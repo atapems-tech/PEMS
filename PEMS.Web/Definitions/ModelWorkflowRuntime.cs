@@ -25,6 +25,9 @@ namespace PEMS.Web.Definitions;
 /// <summary>One status of a model workflow.</summary>
 public sealed record FlowStatus(string Slug, string? En, string? Fa, bool Initial, bool Final, bool Retired)
 {
+    /// <summary>SCRUM-1287: a responsible status (it has a <c>responsible</c> block): the initiator may not act on it (the old engine's implicit separation of duties). B2 validates the block.</summary>
+    public bool Responsible { get; init; }
+
     public string Title(string? culture) => (culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? Fa ?? En : En ?? Fa) ?? Slug;
 }
 
@@ -34,6 +37,15 @@ public sealed record FlowEffect(string Kind, string? Field, JsonNode? Value, str
 /// <summary>One transition of a model workflow.</summary>
 public sealed record FlowTransition(string Slug, string? En, string? Fa, IReadOnlyList<string> From, string To, IReadOnlyList<string> Roles, string? Condition, IReadOnlyList<FlowEffect> Effects, bool Retired)
 {
+    /// <summary>SCRUM-1287: the flow's initiator may not take this step (the old <c>ForbidInitiator</c>), compared on employee ids.</summary>
+    public bool ForbidInitiator { get; init; }
+
+    /// <summary>SCRUM-1287: this step starts the flow again (a resubmit after a return that ended the old instance): its actor becomes the initiator.</summary>
+    public bool Start { get; init; }
+
+    /// <summary>SCRUM-1287: the step leaves a responsible status, so the implicit separation of duties applies.</summary>
+    public bool FromResponsible { get; init; }
+
     public string Title(string? culture) => (culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? Fa ?? En : En ?? Fa) ?? Slug;
 }
 
@@ -58,7 +70,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
         {
             if (KindChecks.Str(s["slug"]) is not { } slug || !PEMS.Application.Definitions.Slug.IsValid(slug) || statuses.Any(x => x.Slug == slug)) continue;
             var (en, fa) = Text(s["title"]);
-            statuses.Add(new FlowStatus(slug, en, fa, Flag(s["initial"]), Flag(s["final"]), Flag(s["retired"])));
+            statuses.Add(new FlowStatus(slug, en, fa, Flag(s["initial"]), Flag(s["final"]), Flag(s["retired"])) { Responsible = s["responsible"] is JsonObject });
         }
         var transitions = new List<FlowTransition>();
         foreach (var t in (root["transitions"] as JsonArray ?? []).OfType<JsonObject>())
@@ -69,7 +81,11 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
                 .Select(e => new FlowEffect(KindChecks.Str(e["kind"]) ?? "", KindChecks.Str(e["field"]), e["value"]?.DeepClone(), KindChecks.Str(e["model"]), Names(e["roles"]), e["text"] as JsonObject,
                     KindChecks.Str(e["function"])))
                 .ToList();
-            transitions.Add(new FlowTransition(slug, en, fa, Names(t["from"]), to, Names(t["roles"]), KindChecks.Str(t["condition"]), effects, Flag(t["retired"])));
+            var from = Names(t["from"]);
+            transitions.Add(new FlowTransition(slug, en, fa, from, to, Names(t["roles"]), KindChecks.Str(t["condition"]), effects, Flag(t["retired"]))
+            {
+                ForbidInitiator = Flag(t["forbidInitiator"]), Start = Flag(t["start"]), FromResponsible = from.Any(f => statuses.Any(x => x.Slug == f && x.Responsible)),
+            });
         }
         return statuses.Count == 0 ? null : new ModelFlow(modelKey, KindChecks.Str(root["slug"]) ?? model, statuses, transitions);
     }
@@ -109,12 +125,12 @@ public static class ModelFlows
     /// <summary>One history row; written only when the table exists (it is made at start by the schema applier from the admin module).</summary>
     public const string HistoryInsert = """
         IF OBJECT_ID(N'[admin].[workflow-history]', N'U') IS NOT NULL
-        INSERT INTO [admin].[workflow-history] ([module], [model], [record], [transition], [from-status], [to-status], [comment], [role], [created-by]) VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8);
+        INSERT INTO [admin].[workflow-history] ([module], [model], [record], [transition], [from-status], [to-status], [comment], [role], [created-by], [employee]) VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9);
         """;
 
-    /// <summary>The history of one record, newest first.</summary>
+    /// <summary>The history of one record, newest first (SCRUM-1287: with the actor's employee, and the legacy mark and old action name of a row carried over from the old engine).</summary>
     public const string HistorySelect = """
-        SELECT TOP (100) [transition], [from-status], [to-status], [comment], [role], [created-by], [created-at] FROM [admin].[workflow-history]
+        SELECT TOP (100) [transition], [from-status], [to-status], [comment], [role], [created-by], [created-at], [employee], [legacy], [action] FROM [admin].[workflow-history]
         WHERE [module] = @p0 AND [model] = @p1 AND [record] = @p2 ORDER BY [id] DESC;
         """;
 
@@ -123,6 +139,7 @@ public static class ModelFlows
 
     private static TranslatableText Msg(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
     private static ActionOutcome NotSetUp() => ActionOutcome.Refused(Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است."));
+    private static FlowCheck NotSetUpCheck() => new(false, true, Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است."));
 
     /// <summary>The workflow that drives <paramref name="type"/>: its published redesign workflow <c>m.x</c>, when the model has a status field; null for a record type or a model without one.</summary>
     public static async Task<ModelFlow?> ForAsync(IServiceProvider services, RecordType type, CancellationToken ct)
@@ -138,28 +155,52 @@ public static class ModelFlows
         if (ModelFlow.StatusField(type) is { } field && flow.Initial is { } initial) row[field.Name] = initial.Slug;
     }
 
-    /// <summary>The start of a new record in the history (no transition, from nothing to the initial status).</summary>
-    public static Task StartedAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, string? userName, CancellationToken ct)
-        => flow.Initial is { } initial ? WriteHistoryAsync(db, type, id, null, null, initial.Slug, null, null, userName, ct) : Task.CompletedTask;
+    /// <summary>The start of a new record in the history (no transition, from nothing to the initial status); SCRUM-1287: its employee is the flow's initiator.</summary>
+    public static async Task StartedAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, string? userName, CancellationToken ct)
+    {
+        if (flow.Initial is { } initial) await WriteHistoryAsync(db, type, id, null, null, initial.Slug, null, null, userName, await ModelFlowActors.EmployeeOfAsync(db, userName, ct), ct);
+    }
 
-    private static Task WriteHistoryAsync(PEMSDbContext db, RecordType type, int id, string? transition, string? from, string to, string? comment, string? role, string? userName, CancellationToken ct)
+    /// <summary>One history row; SCRUM-1287: with the employee of the user who wrote it (as the old WorkflowHistory.UserId holds it).</summary>
+    private static Task WriteHistoryAsync(PEMSDbContext db, RecordType type, int id, string? transition, string? from, string to, string? comment, string? role, string? userName, int? employee,
+        CancellationToken ct)
     {
         RecordSql.IsModelKey(type.Key, out var module, out var model);
-        return RecordDb.ExecuteAsync(db, HistoryInsert, [module, model, id, transition, from, to, comment, role, userName], ct);
+        return RecordDb.ExecuteAsync(db, HistoryInsert, [module, model, id, transition, from, to, comment, role, userName, employee], ct);
+    }
+
+    /// <summary>
+    /// SCRUM-1283: the part of <see cref="CheckAsync"/> that depends on the user's rights only, no row read: one of the transition's roles (when it names roles), then the permission
+    /// <c>m.x.{transition}</c> with the model's write roles. Null when they may; else why not. <see cref="CheckAsync"/> asks it first, and so does whoever lists who may take a step.
+    /// </summary>
+    public static async Task<TranslatableText?> RefusalAsync(IServiceProvider services, RecordType type, FlowTransition transition, IReadOnlyCollection<string> roles, CancellationToken ct)
+    {
+        if (transition.Roles.Count > 0 && !transition.Roles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase)))
+            return Msg("Your role may not take this step.", "نقش شما اجازه‌ی این گام را ندارد.");
+        RecordSql.IsModelKey(type.Key, out var module, out var model);
+        if (!await RecordAccess.CanWriteAsync(services, type, ModelRecords.Permission(module, model, transition.Slug), roles, ct))
+            return Msg("You may not take this step.", "اجازه‌ی این گام را ندارید.");
+        return null;
     }
 
     /// <summary>
     /// Whether the user may take <paramref name="transition"/> on <paramref name="row"/>: one of its roles (when it names roles) and the permission <c>m.x.{transition}</c> (else it is not offered), then
-    /// its condition over record and user (else it is offered but not allowed, with the reason).
+    /// SCRUM-1287 separation of duties (<see cref="ModelFlowActors.Refusal"/>), then its condition over record and user (else it is offered but not allowed, with the reason).
+    /// <paramref name="parties"/> are the actor's and the initiator's employees; when not given and the step needs them, they are read for the record <c>row["id"]</c>.
     /// </summary>
     public static async Task<FlowCheck> CheckAsync(IServiceProvider services, RecordType type, FlowTransition transition, IReadOnlyDictionary<string, object?> row, IReadOnlyCollection<string> roles,
-        string? userName, CancellationToken ct)
+        string? userName, CancellationToken ct, FlowParties? parties = null)
     {
-        if (transition.Roles.Count > 0 && !transition.Roles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase)))
-            return new(false, false, Msg("Your role may not take this step.", "نقش شما اجازه‌ی این گام را ندارد."));
-        RecordSql.IsModelKey(type.Key, out var module, out var model);
-        if (!await RecordAccess.CanWriteAsync(services, type, ModelRecords.Permission(module, model, transition.Slug), roles, ct))
-            return new(false, false, Msg("You may not take this step.", "اجازه‌ی این گام را ندارید."));
+        if (await RefusalAsync(services, type, transition, roles, ct) is { } refused) return new(false, false, refused);
+        if (ModelFlowActors.Needs(transition))
+        {
+            if (parties is null)
+            {
+                if (ModelFlowActors.Employee(row.GetValueOrDefault("id")) is not { } id || await ForAsync(services, type, ct) is not { } flow) return NotSetUpCheck();
+                parties = await ModelFlowActors.PartiesAsync(services.GetRequiredService<PEMSDbContext>(), flow, type, id, userName, ct);
+            }
+            if (ModelFlowActors.Refusal(transition, parties) is { } sod) return sod;
+        }
         if (transition.Condition is not { Length: > 0 } condition) return FlowCheck.Yes;
         try
         {
@@ -191,7 +232,10 @@ public static class ModelFlows
         var current = flow.Current(stored);
         if (flow.Leaving(current, transitionSlug) is not { } transition)
             return ActionOutcome.Refused(Msg("This step is not available at the record's current status.", "این گام در وضعیت فعلی رکورد در دسترس نیست."));
-        var check = await CheckAsync(services, type, transition, row, invocation.Roles, invocation.UserName, ct);
+        // SCRUM-1287: the actor's employee goes on the history row; the initiator is read only for a step with separation of duties
+        var actor = await ModelFlowActors.EmployeeOfAsync(db, invocation.UserName, ct);
+        var parties = new FlowParties(actor, ModelFlowActors.Needs(transition) ? await ModelFlowActors.InitiatorAsync(db, flow, type, id, ct) : null);
+        var check = await CheckAsync(services, type, transition, row, invocation.Roles, invocation.UserName, ct, parties);
         if (!check.Allowed) return ActionOutcome.Refused(check.Reason ?? Msg("You may not take this step.", "اجازه‌ی این گام را ندارید."));
         comment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim();
         if (comment is { Length: > MaxComment }) return ActionOutcome.Refused("comment", Msg($"The comment has at most {MaxComment} characters.", $"توضیح حداکثر {MaxComment} نویسه است."));
@@ -210,7 +254,7 @@ public static class ModelFlows
             if (await RunEffectAsync(services, db, type, id, row, field, transition, current, effect, invocation, ct) is { } refused) return refused;   // the transaction is undone (own is disposed uncommitted)
 
         var role = transition.Roles.FirstOrDefault(r => invocation.Roles.Contains(r, StringComparer.OrdinalIgnoreCase));
-        await WriteHistoryAsync(db, type, id, transition.Slug, current, transition.To, comment, role, invocation.UserName, ct);
+        await WriteHistoryAsync(db, type, id, transition.Slug, current, transition.To, comment, role, invocation.UserName, actor, ct);
         if (own is not null) await own.CommitAsync(ct);
         return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["id"] = id.ToString(CultureInfo.InvariantCulture), ["status"] = transition.To });
     }
@@ -306,7 +350,7 @@ public static class ModelFlows
     public static async Task<List<Dictionary<string, object?>>> HistoryAsync(PEMSDbContext db, RecordType type, int id, CancellationToken ct)
     {
         RecordSql.IsModelKey(type.Key, out var module, out var model);
-        try { return await RecordDb.RowsAsync(db, HistorySelect, [module, model, id], ["transition", "from-status", "to-status", "comment", "role", "created-by", "created-at"], ct); }
+        try { return await RecordDb.RowsAsync(db, HistorySelect, [module, model, id], ["transition", "from-status", "to-status", "comment", "role", "created-by", "created-at", "employee", "legacy", "action"], ct); }
         catch (DbException) { return []; }
     }
 }
@@ -316,8 +360,22 @@ public static class ModelFlows
 /// <c>workflow-action-bar</c> posts it), <c>transition</c> (or <c>actionType</c>), <c>comment</c>. The checks and the move are <see cref="ModelFlows.MoveAsync"/>. Derived for every model with a workflow
 /// as the action <c>m.x.transition</c>; the API posts it as <c>POST /api/m/x/{id}/{transition}</c>.
 /// </summary>
-public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IActionHandler
+public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
 {
+    /// <summary>
+    /// SCRUM-1283: the rights part of the run's check (<see cref="ModelFlows.RefusalAsync"/>) for the posted transition; true when no transition of the model's flow is named (the run refuses that
+    /// for another reason).
+    /// </summary>
+    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        var slug = (invocation.Values.GetValueOrDefault("transition") is { Length: > 0 } t ? t : invocation.Values.GetValueOrDefault("actionType"))?.Trim();
+        using var scope = ActionScope.Open(scopes);
+        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct);
+        if (type is not { IsModel: true } || await ModelFlows.ForAsync(scope.ServiceProvider, type, ct) is not { } flow) return true;
+        var transition = flow.Transitions.FirstOrDefault(x => string.Equals(x.Slug, slug, StringComparison.Ordinal));
+        return transition is null || await ModelFlows.RefusalAsync(scope.ServiceProvider, type, transition, invocation.Roles, ct) is null;
+    }
+
     public string Key => "workflow.transition";
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
@@ -348,8 +406,11 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IAct
 /// the permission <c>m.x.{transition}</c> allow; one whose condition does not hold is shown disabled with the reason); <c>history</c> (title, detail from → to, actor, comment, when, tone).
 /// Derived for every model with a workflow as the data source <c>m.x.workflow</c>.
 /// </summary>
-public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
 {
+    /// <summary>SCRUM-1283: the read of the record type, as the run checks it once a record is named.</summary>
+    public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);
+
     public string Key => "model-workflow";
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
@@ -368,8 +429,9 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDa
         if (part is not null && !RecordWorkflowProvider.Parts.Contains(part)) throw new GridQueryException("part is instance, stages, actions or history.");
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        var type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(request.Parameters.GetValueOrDefault("recordType"), ct) ?? throw new GridQueryException("unknown model");
-        if (!await RecordAccess.CanReadAsync(services, type, request.Roles, ct)) throw new UnauthorizedAccessException();
+        var (gated, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);   // SCRUM-1283: the gate MayAsync asks
+        var type = gated ?? throw new GridQueryException("unknown model");
+        if (!may) throw new UnauthorizedAccessException();
         var flow = await ModelFlows.ForAsync(services, type, ct);
         var field = ModelFlow.StatusField(type);
         if (flow is null || field is null) return ([], 0);
@@ -379,8 +441,13 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDa
         var history = part is null or "stages" or "history" ? await ModelFlows.HistoryAsync(db, type, id, ct) : [];
         var checks = new List<(FlowTransition Transition, FlowCheck Check)>();
         if (part is null or "actions")
-            foreach (var t in flow.Leaving(flow.Current(row.GetValueOrDefault(field.Name))))
-                checks.Add((t, await ModelFlows.CheckAsync(services, type, t, row, request.Roles, request.UserName, ct)));
+        {
+            var leaving = flow.Leaving(flow.Current(row.GetValueOrDefault(field.Name)));
+            // SCRUM-1287: the actor's and the initiator's employees, read once for all the steps (and only when one has separation of duties)
+            var parties = leaving.Any(ModelFlowActors.Needs) ? await ModelFlowActors.PartiesAsync(db, flow, type, id, request.UserName, ct) : new FlowParties(null, null);
+            foreach (var t in leaving)
+                checks.Add((t, await ModelFlows.CheckAsync(services, type, t, row, request.Roles, request.UserName, ct, parties)));
+        }
         var actors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         if (part is null or "history")
         {
@@ -430,15 +497,20 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : IGridDa
                 var from = TitleOf(h.GetValueOrDefault("from-status"));
                 var to = TitleOf(h.GetValueOrDefault("to-status"));
                 var by = h.GetValueOrDefault("created-by") as string;
+                // SCRUM-1287 (ruling 2): a row carried over from the old engine that matches no transition keeps its old action name (Return, AutoSkip, ...); it is no start, and it is titled
+                // and toned as the old history showed it (WorkflowComponents.History)
+                var legacy = h.GetValueOrDefault("legacy") is true && transition is null
+                    ? PEMS.Web.Models.WorkflowComponents.History([new PEMS.WorkflowPlatform.Interfaces.WorkflowHistorySummaryItem { ActionType = h.GetValueOrDefault("action") as string ?? "" }], fa).Single()
+                    : null;
                 rows.Add(new Dictionary<string, object?>
                 {
                     ["part"] = "history", ["instanceId"] = id,
-                    ["title"] = transition is null ? DefaultTexts.In(DefaultTexts.Text("workflow.started"), fa ? "fa" : "en") : flow.Transitions.FirstOrDefault(x => x.Slug == transition)?.Title(culture) ?? transition,
+                    ["title"] = legacy is not null ? legacy.Title : (transition is null ? DefaultTexts.In(DefaultTexts.Text("workflow.started"), fa ? "fa" : "en") : flow.Transitions.FirstOrDefault(x => x.Slug == transition)?.Title(culture) ?? transition),
                     ["detail"] = from is null ? to : to is null ? from : from + " → " + to,
                     ["actor"] = by is not null && actors is not null && actors.TryGetValue(by, out var name) && name.Length > 0 ? name : by,
                     ["comment"] = h.GetValueOrDefault("comment") as string,
                     ["when"] = h.GetValueOrDefault("created-at") is DateTime at ? DateTime.SpecifyKind(at, DateTimeKind.Utc).ToString("o", CultureInfo.InvariantCulture) : null,
-                    ["tone"] = transition is null ? "info" : flow.Status(h.GetValueOrDefault("to-status") as string) is { Final: true } ? "success" : "neutral",
+                    ["tone"] = legacy is not null ? legacy.Tone : transition is null ? "info" : flow.Status(h.GetValueOrDefault("to-status") as string) is { Final: true } ? "success" : "neutral",
                 });
             }
         return rows;

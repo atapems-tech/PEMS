@@ -1,0 +1,5223 @@
+{
+  "addresses": {
+    "/a/avl-entry-create": {
+      "handler": "record.create",
+      "handlerGate": true,
+      "key": "avl-entry-create",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "approvalStatus": "approvalStatus",
+          "brandModel": "brandModel",
+          "companyName": "companyName",
+          "discipline": "discipline",
+          "equipmentGroupCode": "equipmentGroupCode",
+          "equipmentGroupName": "equipmentGroupName",
+          "expiryDate": "expiryDate",
+          "listVersionId": "listVersionId",
+          "matchStatus": "matchStatus",
+          "notes": "notes",
+          "origin": "origin",
+          "sourcePage": "sourcePage",
+          "sourceRow": "sourceRow",
+          "vendorId": "vendorId"
+        },
+        "recordType": "avl-entry"
+      },
+      "redirect": "/p/avl",
+      "success": {
+        "en": "Approved Vendor List (AVL) entry saved.",
+        "fa": "ردیف فهرست تأمین‌کنندگان مجاز (AVL) ثبت شد."
+      }
+    },
+    "/a/avl-entry-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "avl-entry-edit",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "approvalStatus": "approvalStatus",
+          "brandModel": "brandModel",
+          "companyName": "companyName",
+          "discipline": "discipline",
+          "equipmentGroupCode": "equipmentGroupCode",
+          "equipmentGroupName": "equipmentGroupName",
+          "expiryDate": "expiryDate",
+          "matchStatus": "matchStatus",
+          "notes": "notes",
+          "origin": "origin",
+          "sourcePage": "sourcePage",
+          "sourceRow": "sourceRow",
+          "vendorId": "vendorId"
+        },
+        "recordType": "avl-entry"
+      },
+      "redirect": "/p/avl",
+      "success": {
+        "en": "Saved.",
+        "fa": "ذخیره شد."
+      }
+    },
+    "/a/avl-import-commit": {
+      "handler": "record.import.commit",
+      "handlerGate": true,
+      "key": "avl-import-commit",
+      "kind": "action",
+      "parameters": {
+        "batchField": "id",
+        "identityKey": [
+          "listVersionId",
+          "discipline",
+          "equipmentGroupCode",
+          "companyName",
+          "origin"
+        ],
+        "recordType": "avl-entry",
+        "redirect": "/p/avl-import-review?batchId={id}"
+      }
+    },
+    "/a/avl-import-discard": {
+      "handler": "record.import.discard",
+      "handlerGate": true,
+      "key": "avl-import-discard",
+      "kind": "action",
+      "parameters": {
+        "batchField": "id",
+        "recordType": "avl-entry",
+        "redirect": "/p/avl-imports"
+      }
+    },
+    "/a/avl-import-row-exclude": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "avl-import-row-exclude",
+      "kind": "action",
+      "parameters": {
+        "defaults": {
+          "decision": "Exclude"
+        },
+        "map": {
+          "decision": "decision"
+        },
+        "recordType": "staged-import-row"
+      },
+      "success": {
+        "en": "Row excluded from commit.",
+        "fa": "ردیف از ثبت نهایی کنار گذاشته شد."
+      }
+    },
+    "/a/avl-import-row-include": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "avl-import-row-include",
+      "kind": "action",
+      "parameters": {
+        "defaults": {
+          "decision": "Include"
+        },
+        "map": {
+          "decision": "decision"
+        },
+        "recordType": "staged-import-row"
+      },
+      "success": {
+        "en": "Row included for commit.",
+        "fa": "ردیف برای ثبت نهایی انتخاب شد."
+      }
+    },
+    "/a/avl-import-stage": {
+      "handler": "record.import.stage",
+      "handlerGate": true,
+      "key": "avl-import-stage",
+      "kind": "action",
+      "parameters": {
+        "columns": {
+          "ApprovalStatus": "approvalStatus",
+          "BrandModel": "brandModel",
+          "CompanyName": "companyName",
+          "Discipline": "discipline",
+          "EquipmentGroupCode": "equipmentGroupCode",
+          "EquipmentGroupName": "equipmentGroupName",
+          "ExpiryDate": "expiryDate",
+          "Notes": "notes",
+          "Origin": "origin",
+          "SourcePage": "sourcePage",
+          "SourceRow": "sourceRow"
+        },
+        "contextMap": {
+          "listVersionId": "listVersionId"
+        },
+        "defaults": {
+          "approvalStatus": "Approved",
+          "matchStatus": "Unmatched"
+        },
+        "file": "file",
+        "folder": "avl/imports",
+        "identityKey": [
+          "listVersionId",
+          "discipline",
+          "equipmentGroupCode",
+          "companyName",
+          "origin"
+        ],
+        "mappingVersion": "npc-rev-08-v1",
+        "maxRows": 10000,
+        "normalizers": {
+          "companyName": "collapse-spaces",
+          "discipline": "collapse-spaces",
+          "equipmentGroupCode": "upper,collapse-spaces",
+          "equipmentGroupName": "collapse-spaces",
+          "origin": "collapse-spaces"
+        },
+        "parentField": "listVersionId",
+        "previewSubtitle": "{discipline} | {equipmentGroupCode} | {origin}",
+        "previewTitle": "{companyName} — {equipmentGroupName}",
+        "recordType": "avl-entry",
+        "redirect": "/p/avl-import-review?batchId={id}",
+        "required": [
+          "listVersionId",
+          "discipline",
+          "equipmentGroupName",
+          "companyName"
+        ]
+      }
+    },
+    "/a/avl-version-create": {
+      "handler": "action.steps",
+      "handlerGate": true,
+      "key": "avl-version-create",
+      "kind": "action",
+      "parameters": {
+        "steps": [
+          {
+            "as": "pdf",
+            "handler": "file.upload",
+            "parameters": {
+              "field": "sourcePdf",
+              "folder": "avl/versions",
+              "profile": "pdf",
+              "required": false
+            }
+          },
+          {
+            "as": "row",
+            "handler": "record.create",
+            "parameters": {
+              "map": {
+                "authority": "authority",
+                "edition": "edition",
+                "effectiveDate": "effectiveDate",
+                "listType": "listType",
+                "notes": "notes",
+                "sourcePdfKey": "sourcePdf",
+                "sourceSha256": "sourceSha256",
+                "sourceUrl": "sourceUrl",
+                "status": "status"
+              },
+              "recordType": "avl-version",
+              "required": [
+                "authority",
+                "listType",
+                "edition",
+                "effectiveDate"
+              ]
+            },
+            "values": {
+              "sourcePdfKey": "step:pdf.key"
+            }
+          }
+        ]
+      },
+      "redirect": "/p/avl-versions",
+      "success": {
+        "en": "AVL version registered.",
+        "fa": "نسخه‌ی AVL ثبت شد."
+      }
+    },
+    "/a/avl-version-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "avl-version-edit",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "authority": "authority",
+          "edition": "edition",
+          "effectiveDate": "effectiveDate",
+          "listType": "listType",
+          "notes": "notes",
+          "sourceSha256": "sourceSha256",
+          "sourceUrl": "sourceUrl",
+          "status": "status"
+        },
+        "recordType": "avl-version"
+      },
+      "redirect": "/p/avl-versions",
+      "success": {
+        "en": "Saved.",
+        "fa": "ذخیره شد."
+      }
+    },
+    "/d/avl-entries-grid": {
+      "key": "avl-entries-grid",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "listVersionId",
+          "discipline",
+          "equipmentGroupCode",
+          "equipmentGroupName",
+          "companyName",
+          "origin",
+          "brandModel",
+          "approvalStatus",
+          "expiryDate",
+          "sourcePage",
+          "sourceRow",
+          "vendorId",
+          "matchStatus",
+          "isActive"
+        ],
+        "lookups": [
+          {
+            "field": "listVersionId",
+            "label": "edition",
+            "name": "listVersionIdName"
+          }
+        ],
+        "recordType": "avl-entry",
+        "search": [
+          "companyName",
+          "equipmentGroupName",
+          "equipmentGroupCode",
+          "discipline",
+          "origin",
+          "brandModel"
+        ],
+        "sort": [
+          "discipline",
+          "equipmentGroupCode",
+          "companyName"
+        ]
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/avl-import-batches-grid": {
+      "key": "avl-import-batches-grid",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "mappingVersion",
+          "parentRecordId",
+          "fileName",
+          "fileSha256",
+          "status",
+          "totalRows",
+          "validRows",
+          "invalidRows",
+          "duplicateRows",
+          "committedRows",
+          "committedBy",
+          "committedAt",
+          "createdAtUtc"
+        ],
+        "recordType": "staged-import-batch",
+        "search": [
+          "fileName",
+          "mappingVersion",
+          "fileSha256"
+        ],
+        "sort": [
+          "-createdAtUtc"
+        ],
+        "where": {
+          "targetRecordType": "avl-entry"
+        }
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/avl-import-rows-grid": {
+      "key": "avl-import-rows-grid",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "batchId",
+          "rowNumber",
+          "previewTitle",
+          "previewSubtitle",
+          "classification",
+          "decision",
+          "validationErrors",
+          "identityKey",
+          "committedRecordId"
+        ],
+        "recordType": "staged-import-row",
+        "search": [
+          "previewTitle",
+          "previewSubtitle",
+          "identityKey",
+          "validationErrors"
+        ],
+        "sort": [
+          "rowNumber"
+        ]
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/avl-version-options": {
+      "key": "avl-version-options",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "avl-version"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/avl-versions-grid": {
+      "key": "avl-versions-grid",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "code",
+          "authority",
+          "listType",
+          "edition",
+          "effectiveDate",
+          "status",
+          "sourcePdf",
+          "sourceSha256",
+          "entryCount",
+          "isActive"
+        ],
+        "recordType": "avl-version",
+        "search": [
+          "code",
+          "authority",
+          "listType",
+          "edition"
+        ],
+        "sort": [
+          "-effectiveDate"
+        ]
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/avl-entry": {
+      "fieldOrder": [
+        "listVersionId",
+        "discipline",
+        "equipmentGroupCode",
+        "equipmentGroupName",
+        "companyName",
+        "origin",
+        "brandModel",
+        "approvalStatus",
+        "expiryDate",
+        "sourcePage",
+        "sourceRow",
+        "vendorId",
+        "matchStatus",
+        "notes"
+      ],
+      "fields": {
+        "approvalStatus": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Approval status",
+            "fa": "وضعیت تأیید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "approvalStatus",
+          "options": [
+            {
+              "label": {
+                "en": "Approved",
+                "fa": "تأییدشده"
+              },
+              "value": "Approved"
+            },
+            {
+              "label": {
+                "en": "Conditional",
+                "fa": "مشروط"
+              },
+              "value": "Conditional"
+            },
+            {
+              "label": {
+                "en": "Suspended",
+                "fa": "تعلیق‌شده"
+              },
+              "value": "Suspended"
+            },
+            {
+              "label": {
+                "en": "Expired",
+                "fa": "منقضی‌شده"
+              },
+              "value": "Expired"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "brandModel": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Brand / Model",
+            "fa": "برند / مدل"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "brandModel",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "companyName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Company / Manufacturer",
+            "fa": "نام شرکت / سازنده"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "companyName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "discipline": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Discipline",
+            "fa": "دیسیپلین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "discipline",
+          "options": [
+            {
+              "label": {
+                "en": "Mechanical",
+                "fa": "مکانیک (Mechanical)"
+              },
+              "value": "Mechanical"
+            },
+            {
+              "label": {
+                "en": "Electrical",
+                "fa": "برق (Electrical)"
+              },
+              "value": "Electrical"
+            },
+            {
+              "label": {
+                "en": "Instrumentation",
+                "fa": "ابزار دقیق (Instrumentation)"
+              },
+              "value": "Instrumentation"
+            },
+            {
+              "label": {
+                "en": "Telecommunication",
+                "fa": "مخابرات (Telecommunication)"
+              },
+              "value": "Telecommunication"
+            },
+            {
+              "label": {
+                "en": "HSEQ",
+                "fa": "ایمنی و کیفیت (HSEQ)"
+              },
+              "value": "HSEQ"
+            },
+            {
+              "label": {
+                "en": "Civil & Structure",
+                "fa": "عمران و سازه (Civil & Structure)"
+              },
+              "value": "Civil & Structure"
+            },
+            {
+              "label": {
+                "en": "Catalyst/Chemicals/Oil",
+                "fa": "کاتالیست / مواد شیمیایی / روغن"
+              },
+              "value": "Catalyst/Chemicals/Oil"
+            },
+            {
+              "label": {
+                "en": "Laboratory",
+                "fa": "آزمایشگاه (Laboratory)"
+              },
+              "value": "Laboratory"
+            },
+            {
+              "label": {
+                "en": "Workshop",
+                "fa": "کارگاه (Workshop)"
+              },
+              "value": "Workshop"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "equipmentGroupCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Equipment / Material group code",
+            "fa": "کد گروه تجهیز / کالا"
+          },
+          "labelHidden": false,
+          "maxLength": 80,
+          "multiple": false,
+          "name": "equipmentGroupCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "equipmentGroupName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Equipment / Material group",
+            "fa": "نام گروه تجهیز / کالا"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "equipmentGroupName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "expiryDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Expiry date",
+            "fa": "تاریخ انقضا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "expiryDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "listVersionId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "AVL version",
+            "fa": "نسخه‌ی AVL"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "listVersionId",
+          "optionsFrom": "avl-version-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "matchStatus": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Vendor match status",
+            "fa": "وضعیت تطبیق"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "matchStatus",
+          "options": [
+            {
+              "label": {
+                "en": "Unmatched",
+                "fa": "تطبیق‌نشده"
+              },
+              "value": "Unmatched"
+            },
+            {
+              "label": {
+                "en": "Matched",
+                "fa": "تطبیق‌شده"
+              },
+              "value": "Matched"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "notes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Notes",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "notes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "origin": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Origin / Country",
+            "fa": "کشور مبدأ"
+          },
+          "labelHidden": false,
+          "maxLength": 120,
+          "multiple": false,
+          "name": "origin",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "sourcePage": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Source PDF page",
+            "fa": "صفحه‌ی منبع PDF"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "sourcePage",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "sourceRow": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Source row",
+            "fa": "ردیف منبع"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "sourceRow",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "vendorId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Linked Vendor ID (optional)",
+            "fa": "شناسه فروشنده در سیستم (اختیاری)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "vendorId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "avl-entry",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/avl-entry-create",
+      "title": {
+        "en": "New AVL entry",
+        "fa": "ثبت ردیف AVL"
+      }
+    },
+    "/f/avl-entry/{id}": {
+      "fieldOrder": [
+        "discipline",
+        "equipmentGroupCode",
+        "equipmentGroupName",
+        "companyName",
+        "origin",
+        "brandModel",
+        "approvalStatus",
+        "expiryDate",
+        "sourcePage",
+        "sourceRow",
+        "vendorId",
+        "matchStatus",
+        "notes"
+      ],
+      "fields": {
+        "approvalStatus": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Approval status",
+            "fa": "وضعیت تأیید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "approvalStatus",
+          "options": [
+            {
+              "label": {
+                "en": "Approved",
+                "fa": "تأییدشده"
+              },
+              "value": "Approved"
+            },
+            {
+              "label": {
+                "en": "Conditional",
+                "fa": "مشروط"
+              },
+              "value": "Conditional"
+            },
+            {
+              "label": {
+                "en": "Suspended",
+                "fa": "تعلیق‌شده"
+              },
+              "value": "Suspended"
+            },
+            {
+              "label": {
+                "en": "Expired",
+                "fa": "منقضی‌شده"
+              },
+              "value": "Expired"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "brandModel": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Brand / Model",
+            "fa": "برند / مدل"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "brandModel",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "companyName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Company / Manufacturer",
+            "fa": "نام شرکت / سازنده"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "companyName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "discipline": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Discipline",
+            "fa": "دیسیپلین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "discipline",
+          "options": [
+            {
+              "label": {
+                "en": "Mechanical",
+                "fa": "مکانیک (Mechanical)"
+              },
+              "value": "Mechanical"
+            },
+            {
+              "label": {
+                "en": "Electrical",
+                "fa": "برق (Electrical)"
+              },
+              "value": "Electrical"
+            },
+            {
+              "label": {
+                "en": "Instrumentation",
+                "fa": "ابزار دقیق (Instrumentation)"
+              },
+              "value": "Instrumentation"
+            },
+            {
+              "label": {
+                "en": "Telecommunication",
+                "fa": "مخابرات (Telecommunication)"
+              },
+              "value": "Telecommunication"
+            },
+            {
+              "label": {
+                "en": "HSEQ",
+                "fa": "ایمنی و کیفیت (HSEQ)"
+              },
+              "value": "HSEQ"
+            },
+            {
+              "label": {
+                "en": "Civil & Structure",
+                "fa": "عمران و سازه (Civil & Structure)"
+              },
+              "value": "Civil & Structure"
+            },
+            {
+              "label": {
+                "en": "Catalyst/Chemicals/Oil",
+                "fa": "کاتالیست / مواد شیمیایی / روغن"
+              },
+              "value": "Catalyst/Chemicals/Oil"
+            },
+            {
+              "label": {
+                "en": "Laboratory",
+                "fa": "آزمایشگاه (Laboratory)"
+              },
+              "value": "Laboratory"
+            },
+            {
+              "label": {
+                "en": "Workshop",
+                "fa": "کارگاه (Workshop)"
+              },
+              "value": "Workshop"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "equipmentGroupCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Equipment / Material group code",
+            "fa": "کد گروه تجهیز / کالا"
+          },
+          "labelHidden": false,
+          "maxLength": 80,
+          "multiple": false,
+          "name": "equipmentGroupCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "equipmentGroupName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Equipment / Material group",
+            "fa": "نام گروه تجهیز / کالا"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "equipmentGroupName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "expiryDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Expiry date",
+            "fa": "تاریخ انقضا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "expiryDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "matchStatus": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Vendor match status",
+            "fa": "وضعیت تطبیق"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "matchStatus",
+          "options": [
+            {
+              "label": {
+                "en": "Unmatched",
+                "fa": "تطبیق‌نشده"
+              },
+              "value": "Unmatched"
+            },
+            {
+              "label": {
+                "en": "Matched",
+                "fa": "تطبیق‌شده"
+              },
+              "value": "Matched"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "notes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Notes",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "notes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "origin": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Origin / Country",
+            "fa": "کشور مبدأ"
+          },
+          "labelHidden": false,
+          "maxLength": 120,
+          "multiple": false,
+          "name": "origin",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "sourcePage": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Source PDF page",
+            "fa": "صفحه‌ی منبع PDF"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "sourcePage",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "sourceRow": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Source row",
+            "fa": "ردیف منبع"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "sourceRow",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "vendorId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Linked Vendor ID",
+            "fa": "شناسه فروشنده در سیستم"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "vendorId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "avl-entry",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/avl-entry-edit",
+      "title": {
+        "en": "Edit AVL entry",
+        "fa": "ویرایش ردیف AVL"
+      }
+    },
+    "/f/avl-import-commit": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": true,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "avl-import-commit",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/avl-import-commit",
+      "title": {
+        "en": "Commit AVL import batch",
+        "fa": "ثبت نهایی دسته‌ی ایمپورت AVL"
+      }
+    },
+    "/f/avl-import-commit/{id}": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": true,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "avl-import-commit",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/avl-import-commit",
+      "title": {
+        "en": "Commit AVL import batch",
+        "fa": "ثبت نهایی دسته‌ی ایمپورت AVL"
+      }
+    },
+    "/f/avl-import-discard": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": true,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "avl-import-discard",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/avl-import-discard",
+      "title": {
+        "en": "Discard AVL import batch",
+        "fa": "لغو دسته‌ی ایمپورت AVL"
+      }
+    },
+    "/f/avl-import-discard/{id}": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Import batch ID",
+            "fa": "شناسه‌ی دسته‌ی ایمپورت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": true,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "avl-import-discard",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/avl-import-discard",
+      "title": {
+        "en": "Discard AVL import batch",
+        "fa": "لغو دسته‌ی ایمپورت AVL"
+      }
+    },
+    "/f/avl-import-stage": {
+      "fieldOrder": [
+        "listVersionId",
+        "file",
+        "notes"
+      ],
+      "fields": {
+        "file": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "Spreadsheet (.xlsx) or CSV file",
+            "fa": "فایل اکسل (.xlsx) یا CSV"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "file",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "listVersionId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Target AVL version",
+            "fa": "نسخه‌ی AVL مقصد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "listVersionId",
+          "optionsFrom": "avl-version-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "notes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Import batch notes",
+            "fa": "یادداشت دسته‌ی ایمپورت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "notes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        }
+      },
+      "key": "avl-import-stage",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/avl-import-stage",
+      "title": {
+        "en": "Stage AVL import (XLSX / CSV)",
+        "fa": "ایمپورت مرحله‌ای AVL (اکسل / CSV)"
+      }
+    },
+    "/f/avl-import-stage/{id}": {
+      "fieldOrder": [
+        "listVersionId",
+        "file",
+        "notes"
+      ],
+      "fields": {
+        "file": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "Spreadsheet (.xlsx) or CSV file",
+            "fa": "فایل اکسل (.xlsx) یا CSV"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "file",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "listVersionId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Target AVL version",
+            "fa": "نسخه‌ی AVL مقصد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "listVersionId",
+          "optionsFrom": "avl-version-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "notes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Import batch notes",
+            "fa": "یادداشت دسته‌ی ایمپورت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "notes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        }
+      },
+      "key": "avl-import-stage",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/avl-import-stage",
+      "title": {
+        "en": "Stage AVL import (XLSX / CSV)",
+        "fa": "ایمپورت مرحله‌ای AVL (اکسل / CSV)"
+      }
+    },
+    "/f/avl-version": {
+      "fieldOrder": [
+        "authority",
+        "listType",
+        "edition",
+        "effectiveDate",
+        "status",
+        "sourceUrl",
+        "sourceSha256",
+        "sourcePdf",
+        "notes"
+      ],
+      "fields": {
+        "authority": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Issuing authority (e.g. NIPC, NIOC, MOP)",
+            "fa": "مرجع صادرکننده (مثلاً NIPC، NIOC، MOP)"
+          },
+          "labelHidden": false,
+          "maxLength": 120,
+          "multiple": false,
+          "name": "authority",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "edition": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Edition / Revision (e.g. Rev. 08)",
+            "fa": "ویرایش / نسخه (مثلاً Rev. 08)"
+          },
+          "labelHidden": false,
+          "maxLength": 80,
+          "multiple": false,
+          "name": "edition",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "effectiveDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Effective / Published date",
+            "fa": "تاریخ انتشار / اعتبار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "effectiveDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "listType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "List type",
+            "fa": "نوع فهرست"
+          },
+          "labelHidden": false,
+          "maxLength": 160,
+          "multiple": false,
+          "name": "listType",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "notes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Notes",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "notes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "sourcePdf": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "Official source PDF evidence",
+            "fa": "فایل PDF مرجع رسمی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "sourcePdf",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "sourceSha256": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Source PDF SHA-256 (optional)",
+            "fa": "هش SHA-256 فایل مرجع (اختیاری)"
+          },
+          "labelHidden": false,
+          "maxLength": 64,
+          "multiple": false,
+          "name": "sourceSha256",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "sourceUrl": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Official source URL",
+            "fa": "نشانی منبع رسمی"
+          },
+          "labelHidden": false,
+          "maxLength": 400,
+          "multiple": false,
+          "name": "sourceUrl",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Status",
+            "fa": "وضعیت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "status",
+          "options": [
+            {
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "value": "Active"
+            },
+            {
+              "label": {
+                "en": "Draft",
+                "fa": "پیش‌نویس"
+              },
+              "value": "Draft"
+            },
+            {
+              "label": {
+                "en": "Superseded",
+                "fa": "جایگزین‌شده (آرشیو)"
+              },
+              "value": "Superseded"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "avl-version",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/avl-version-create",
+      "title": {
+        "en": "New AVL version",
+        "fa": "ثبت نسخه‌ی جدید AVL"
+      }
+    },
+    "/f/avl-version/{id}": {
+      "fieldOrder": [
+        "authority",
+        "listType",
+        "edition",
+        "effectiveDate",
+        "status",
+        "sourceUrl",
+        "sourceSha256",
+        "notes"
+      ],
+      "fields": {
+        "authority": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Issuing authority",
+            "fa": "مرجع صادرکننده"
+          },
+          "labelHidden": false,
+          "maxLength": 120,
+          "multiple": false,
+          "name": "authority",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "edition": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Edition / Revision",
+            "fa": "ویرایش / نسخه"
+          },
+          "labelHidden": false,
+          "maxLength": 80,
+          "multiple": false,
+          "name": "edition",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "effectiveDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Effective / Published date",
+            "fa": "تاریخ انتشار / اعتبار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "effectiveDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "listType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "List type",
+            "fa": "نوع فهرست"
+          },
+          "labelHidden": false,
+          "maxLength": 160,
+          "multiple": false,
+          "name": "listType",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "notes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Notes",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "notes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "sourceSha256": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Source PDF SHA-256",
+            "fa": "هش SHA-256 فایل مرجع"
+          },
+          "labelHidden": false,
+          "maxLength": 64,
+          "multiple": false,
+          "name": "sourceSha256",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "sourceUrl": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Official source URL",
+            "fa": "نشانی منبع رسمی"
+          },
+          "labelHidden": false,
+          "maxLength": 400,
+          "multiple": false,
+          "name": "sourceUrl",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Status",
+            "fa": "وضعیت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "status",
+          "options": [
+            {
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "value": "Active"
+            },
+            {
+              "label": {
+                "en": "Draft",
+                "fa": "پیش‌نویس"
+              },
+              "value": "Draft"
+            },
+            {
+              "label": {
+                "en": "Superseded",
+                "fa": "جایگزین‌شده (آرشیو)"
+              },
+              "value": "Superseded"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "avl-version",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/avl-version-edit",
+      "title": {
+        "en": "Edit AVL version",
+        "fa": "ویرایش نسخه‌ی AVL"
+      }
+    },
+    "/p/avl": {
+      "key": "avl",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "links",
+        "filters",
+        "entries"
+      ],
+      "parts": {
+        "entries": {
+          "columnOrder": [
+            "listVersionIdName",
+            "discipline",
+            "equipmentGroupCode",
+            "equipmentGroupName",
+            "companyName",
+            "origin",
+            "brandModel",
+            "approvalStatus",
+            "expiryDate",
+            "sourcePage",
+            "matchStatus",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/avl-entry/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 100
+            },
+            "approvalStatus": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "approvalStatus",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "brandModel": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Brand / Model",
+                "fa": "برند / مدل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "brandModel",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "companyName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Company / Manufacturer",
+                "fa": "شرکت / سازنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "companyName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 230
+            },
+            "discipline": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "discipline",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "equipmentGroupCode": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Group code",
+                "fa": "کد گروه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentGroupCode",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "equipmentGroupName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment / Material group",
+                "fa": "گروه تجهیز / کالا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentGroupName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 230
+            },
+            "expiryDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Expiry",
+                "fa": "انقضا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "expiryDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 110
+            },
+            "listVersionIdName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Edition",
+                "fa": "نسخه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "listVersionIdName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "matchStatus": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Vendor match",
+                "fa": "تطبیق فروشنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "matchStatus",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "origin": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Origin",
+                "fa": "کشور مبدأ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "origin",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "sourcePage": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Page",
+                "fa": "صفحه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sourcePage",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/avl-entries-grid?f.listVersionId={{params.listVersionId|url}}&f.discipline={{params.discipline|url}}&f.approvalStatus={{params.approvalStatus|url}}&f.matchStatus={{params.matchStatus|url}}"
+          }
+        },
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "listVersionId",
+            "discipline",
+            "approvalStatus",
+            "matchStatus"
+          ],
+          "fields": {
+            "approvalStatus": {
+              "kind": "select",
+              "label": {
+                "en": "Approval status",
+                "fa": "وضعیت تأیید"
+              },
+              "name": "approvalStatus",
+              "options": [
+                {
+                  "label": {
+                    "en": "Approved",
+                    "fa": "تأییدشده"
+                  },
+                  "value": "Approved"
+                },
+                {
+                  "label": {
+                    "en": "Conditional",
+                    "fa": "مشروط"
+                  },
+                  "value": "Conditional"
+                },
+                {
+                  "label": {
+                    "en": "Suspended",
+                    "fa": "تعلیق‌شده"
+                  },
+                  "value": "Suspended"
+                },
+                {
+                  "label": {
+                    "en": "Expired",
+                    "fa": "منقضی‌شده"
+                  },
+                  "value": "Expired"
+                }
+              ],
+              "value": "{{params.approvalStatus}}"
+            },
+            "discipline": {
+              "kind": "select",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "name": "discipline",
+              "options": [
+                {
+                  "label": {
+                    "en": "Mechanical",
+                    "fa": "مکانیک (Mechanical)"
+                  },
+                  "value": "Mechanical"
+                },
+                {
+                  "label": {
+                    "en": "Electrical",
+                    "fa": "برق (Electrical)"
+                  },
+                  "value": "Electrical"
+                },
+                {
+                  "label": {
+                    "en": "Instrumentation",
+                    "fa": "ابزار دقیق (Instrumentation)"
+                  },
+                  "value": "Instrumentation"
+                },
+                {
+                  "label": {
+                    "en": "Telecommunication",
+                    "fa": "مخابرات (Telecommunication)"
+                  },
+                  "value": "Telecommunication"
+                },
+                {
+                  "label": {
+                    "en": "HSEQ",
+                    "fa": "ایمنی و کیفیت (HSEQ)"
+                  },
+                  "value": "HSEQ"
+                },
+                {
+                  "label": {
+                    "en": "Civil & Structure",
+                    "fa": "عمران و سازه (Civil & Structure)"
+                  },
+                  "value": "Civil & Structure"
+                },
+                {
+                  "label": {
+                    "en": "Catalyst, Chemicals & Oil",
+                    "fa": "کاتالیست / شیمیایی / روغن"
+                  },
+                  "value": "Catalyst, Chemicals & Oil"
+                },
+                {
+                  "label": {
+                    "en": "Laboratory",
+                    "fa": "آزمایشگاه (Laboratory)"
+                  },
+                  "value": "Laboratory"
+                },
+                {
+                  "label": {
+                    "en": "Workshop",
+                    "fa": "کارگاه (Workshop)"
+                  },
+                  "value": "Workshop"
+                }
+              ],
+              "value": "{{params.discipline}}"
+            },
+            "listVersionId": {
+              "kind": "select",
+              "label": {
+                "en": "AVL version",
+                "fa": "نسخه‌ی AVL"
+              },
+              "name": "listVersionId",
+              "value": "{{params.listVersionId}}"
+            },
+            "matchStatus": {
+              "kind": "select",
+              "label": {
+                "en": "Vendor match",
+                "fa": "تطبیق فروشنده"
+              },
+              "name": "matchStatus",
+              "options": [
+                {
+                  "label": {
+                    "en": "Unmatched",
+                    "fa": "تطبیق‌نشده"
+                  },
+                  "value": "Unmatched"
+                },
+                {
+                  "label": {
+                    "en": "Matched",
+                    "fa": "تطبیق‌شده"
+                  },
+                  "value": "Matched"
+                }
+              ],
+              "value": "{{params.matchStatus}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/avl"
+          }
+        },
+        "links": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/avl-entry",
+            "blocks[1].href": "/f/avl-import-stage",
+            "blocks[2].href": "/p/avl-versions",
+            "blocks[3].href": "/p/avl-imports"
+          }
+        }
+      },
+      "permission": "Avl.View",
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true
+      },
+      "route": "avl",
+      "title": {
+        "en": "Oil & Gas Approved Vendor List (AVL)",
+        "fa": "فهرست تأمین‌کنندگان مجاز صنعت نفت و گاز (AVL)"
+      }
+    },
+    "/p/avl-import-review": {
+      "key": "avl-import-review",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "t-file",
+        "t-status",
+        "t-valid",
+        "t-invalid",
+        "t-dup",
+        "t-committed",
+        "actions",
+        "rows"
+      ],
+      "parts": {
+        "actions": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/avl-import-commit?id={{params.batchId}}",
+            "blocks[1].href": "/f/avl-import-discard?id={{params.batchId}}",
+            "blocks[2].href": "/p/avl-imports"
+          }
+        },
+        "rows": {
+          "columnOrder": [
+            "rowNumber",
+            "previewTitle",
+            "previewSubtitle",
+            "classification",
+            "decision",
+            "validationErrors",
+            "committedRecordId",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "include",
+                  "label": {
+                    "en": "Include",
+                    "fa": "پذیرش"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/avl-import-row-include",
+                  "values": {}
+                },
+                {
+                  "key": "exclude",
+                  "label": {
+                    "en": "Exclude",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/avl-import-row-exclude",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 160
+            },
+            "classification": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Classification",
+                "fa": "وضعیت بررسی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "classification",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "committedRecordId": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Committed ID",
+                "fa": "شناسه ثبت‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "committedRecordId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "decision": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Decision",
+                "fa": "تصمیم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "decision",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "previewSubtitle": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline / Code / Origin",
+                "fa": "دیسیپلین / کد / کشور"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "previewSubtitle",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 230
+            },
+            "previewTitle": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Company & group",
+                "fa": "شرکت و گروه تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "previewTitle",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 280
+            },
+            "rowNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Row",
+                "fa": "ردیف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "rowNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 75
+            },
+            "validationErrors": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Validation errors",
+                "fa": "خطاهای اعتبارسنجی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "validationErrors",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/avl-import-rows-grid?f.batchId=eq:{{params.batchId|url}}"
+          }
+        },
+        "t-committed": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Committed",
+            "fa": "ثبت‌شده"
+          }
+        },
+        "t-dup": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Duplicates",
+            "fa": "تکراری"
+          }
+        },
+        "t-file": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Source file",
+            "fa": "فایل منبع"
+          }
+        },
+        "t-invalid": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Invalid",
+            "fa": "نامعتبر"
+          }
+        },
+        "t-status": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Batch status",
+            "fa": "وضعیت دسته"
+          }
+        },
+        "t-valid": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Valid",
+            "fa": "معتبر"
+          }
+        }
+      },
+      "permission": "Avl.Import",
+      "problems": {
+        "Instance \"t-committed\": the record cannot be read here.": true,
+        "Instance \"t-dup\": the record cannot be read here.": true,
+        "Instance \"t-file\": the record cannot be read here.": true,
+        "Instance \"t-invalid\": the record cannot be read here.": true,
+        "Instance \"t-status\": the record cannot be read here.": true,
+        "Instance \"t-valid\": the record cannot be read here.": true
+      },
+      "route": "avl-import-review",
+      "title": {
+        "en": "Review & commit AVL import batch",
+        "fa": "بازبینی و ثبت نهایی دسته‌ی ایمپورت AVL"
+      }
+    },
+    "/p/avl-imports": {
+      "key": "avl-imports",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "links",
+        "batches"
+      ],
+      "parts": {
+        "batches": {
+          "columnOrder": [
+            "fileName",
+            "mappingVersion",
+            "status",
+            "totalRows",
+            "validRows",
+            "invalidRows",
+            "duplicateRows",
+            "committedRows",
+            "fileSha256",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "review",
+                  "label": {
+                    "en": "Review",
+                    "fa": "بازبینی"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/avl-import-review?batchId={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "committedRows": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Committed",
+                "fa": "ثبت‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "committedRows",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "duplicateRows": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Duplicates",
+                "fa": "تکراری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "duplicateRows",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 85
+            },
+            "fileName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "File",
+                "fa": "نام فایل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fileName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "fileSha256": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "SHA-256",
+                "fa": "هش SHA-256"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fileSha256",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "invalidRows": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Invalid",
+                "fa": "نامعتبر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "invalidRows",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 85
+            },
+            "mappingVersion": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Mapping",
+                "fa": "نسخه‌ی نگاشت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "mappingVersion",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "totalRows": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Total",
+                "fa": "کل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "totalRows",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "validRows": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Valid",
+                "fa": "معتبر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "validRows",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/avl-import-batches-grid"
+          }
+        },
+        "links": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/avl-import-stage",
+            "blocks[1].href": "/p/avl"
+          }
+        }
+      },
+      "permission": "Avl.View",
+      "route": "avl-imports",
+      "title": {
+        "en": "AVL staged import history",
+        "fa": "تاریخچه‌ی ایمپورت‌های AVL"
+      }
+    },
+    "/p/avl-versions": {
+      "key": "avl-versions",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "links",
+        "versions"
+      ],
+      "parts": {
+        "links": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/avl-version",
+            "blocks[1].href": "/f/avl-import-stage",
+            "blocks[2].href": "/p/avl"
+          }
+        },
+        "versions": {
+          "columnOrder": [
+            "code",
+            "authority",
+            "listType",
+            "edition",
+            "effectiveDate",
+            "status",
+            "entryCount",
+            "sourceSha256",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "entries",
+                  "label": {
+                    "en": "Entries",
+                    "fa": "ردیف‌ها"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/avl?listVersionId={id}",
+                  "values": {}
+                },
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/avl-version/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 170
+            },
+            "authority": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Authority",
+                "fa": "مرجع صادرکننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "authority",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد نسخه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "edition": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Edition",
+                "fa": "ویرایش / نسخه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "edition",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "effectiveDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Effective date",
+                "fa": "تاریخ انتشار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "effectiveDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "entryCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Entries",
+                "fa": "تعداد ردیف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "entryCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "listType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "List type",
+                "fa": "نوع فهرست"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "listType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "sourceSha256": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "SHA-256",
+                "fa": "هش SHA-256"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sourceSha256",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/avl-versions-grid"
+          }
+        }
+      },
+      "permission": "Avl.View",
+      "route": "avl-versions",
+      "title": {
+        "en": "AVL versions & source PDFs",
+        "fa": "نسخه‌ها و منابع رسمی AVL"
+      }
+    },
+    "redirect /avl": {
+      "declared": "/p/avl",
+      "definition": "avl",
+      "goesTo": "/p/avl",
+      "kind": "redirect",
+      "sample": "/avl"
+    },
+    "redirect /avl-import-review": {
+      "declared": "/p/avl-import-review",
+      "definition": "avl-import-review",
+      "goesTo": "/p/avl-import-review",
+      "kind": "redirect",
+      "sample": "/avl-import-review"
+    },
+    "redirect /avl-imports": {
+      "declared": "/p/avl-imports",
+      "definition": "avl-imports",
+      "goesTo": "/p/avl-imports",
+      "kind": "redirect",
+      "sample": "/avl-imports"
+    },
+    "redirect /avl-versions": {
+      "declared": "/p/avl-versions",
+      "definition": "avl-versions",
+      "goesTo": "/p/avl-versions",
+      "kind": "redirect",
+      "sample": "/avl-versions"
+    }
+  },
+  "appliers": {
+    "permission-set avl-access: the role 'Admin' does not exist; 'Avl.Import' is not granted to it.": true,
+    "permission-set avl-access: the role 'Admin' does not exist; 'Avl.Manage' is not granted to it.": true,
+    "permission-set avl-access: the role 'Admin' does not exist; 'Avl.View' is not granted to it.": true
+  },
+  "definitions": {
+    "action": [
+      "avl-import-commit",
+      "avl-import-discard",
+      "avl-import-row-exclude",
+      "avl-import-row-include",
+      "avl-import-stage",
+      "avl-version-create"
+    ],
+    "data-source": [
+      "avl-entries-grid",
+      "avl-import-batches-grid",
+      "avl-import-rows-grid",
+      "avl-versions-grid"
+    ],
+    "form": [
+      "avl-entry",
+      "avl-import-commit",
+      "avl-import-discard",
+      "avl-import-stage",
+      "avl-version"
+    ],
+    "page": [
+      "avl",
+      "avl-import-review",
+      "avl-imports",
+      "avl-versions"
+    ],
+    "permission-set": [
+      "avl-access"
+    ],
+    "record-type": [
+      "avl-entry",
+      "avl-version"
+    ]
+  },
+  "group": "platform/avl",
+  "menus": {
+    "proc.avl.entries": {
+      "kind": "Link",
+      "order": 10,
+      "parent": "proc.sub.avl",
+      "rule": "Perm:Avl.View",
+      "titleKey": "Nav_Proc_AvlEntries",
+      "url": "/p/avl"
+    },
+    "proc.avl.imports": {
+      "kind": "Link",
+      "order": 30,
+      "parent": "proc.sub.avl",
+      "rule": "Perm:Avl.View",
+      "titleKey": "Nav_Proc_AvlImports",
+      "url": "/p/avl-imports"
+    },
+    "proc.avl.versions": {
+      "kind": "Link",
+      "order": 20,
+      "parent": "proc.sub.avl",
+      "rule": "Perm:Avl.View",
+      "titleKey": "Nav_Proc_AvlVersions",
+      "url": "/p/avl-versions"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/a/avl-entry-create": true,
+        "/a/avl-entry-edit": true,
+        "/a/avl-import-commit": true,
+        "/a/avl-import-discard": true,
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/a/avl-import-stage": true,
+        "/a/avl-version-create": true,
+        "/a/avl-version-edit": true,
+        "/d/avl-entries-grid": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/d/avl-version-options": true,
+        "/d/avl-versions-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true,
+        "/p/avl": true,
+        "/p/avl-import-review": true,
+        "/p/avl-imports": true,
+        "/p/avl-versions": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/avl": {
+          "entries": {
+            "edit": true
+          },
+          "filters": true,
+          "links": true
+        },
+        "/p/avl-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-status": true,
+          "t-valid": true
+        },
+        "/p/avl-imports": {
+          "batches": {
+            "review": true
+          },
+          "links": true
+        },
+        "/p/avl-versions": {
+          "links": true,
+          "versions": {
+            "edit": true,
+            "entries": true
+          }
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/a/avl-entry-create": true,
+        "/a/avl-entry-edit": true,
+        "/a/avl-import-commit": true,
+        "/a/avl-import-discard": true,
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/a/avl-import-stage": true,
+        "/a/avl-version-create": true,
+        "/a/avl-version-edit": true,
+        "/d/avl-entries-grid": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/d/avl-version-options": true,
+        "/d/avl-versions-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true,
+        "/p/avl": true,
+        "/p/avl-import-review": true,
+        "/p/avl-imports": true,
+        "/p/avl-versions": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/avl": {
+          "entries": {
+            "edit": true
+          },
+          "filters": true,
+          "links": true
+        },
+        "/p/avl-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-status": true,
+          "t-valid": true
+        },
+        "/p/avl-imports": {
+          "batches": {
+            "review": true
+          },
+          "links": true
+        },
+        "/p/avl-versions": {
+          "links": true,
+          "versions": {
+            "edit": true,
+            "entries": true
+          }
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-entries-grid": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/d/avl-version-options": true,
+        "/d/avl-versions-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true,
+        "/p/avl": true,
+        "/p/avl-imports": true,
+        "/p/avl-versions": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/avl": {
+          "entries": {
+            "edit": true
+          },
+          "filters": true,
+          "links": true
+        },
+        "/p/avl-imports": {
+          "batches": {
+            "review": true
+          },
+          "links": true
+        },
+        "/p/avl-versions": {
+          "links": true,
+          "versions": {
+            "edit": true,
+            "entries": true
+          }
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/avl-entry-create": true,
+        "/a/avl-entry-edit": true,
+        "/a/avl-import-commit": true,
+        "/a/avl-import-discard": true,
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/a/avl-import-stage": true,
+        "/a/avl-version-create": true,
+        "/a/avl-version-edit": true,
+        "/d/avl-entries-grid": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/d/avl-version-options": true,
+        "/d/avl-versions-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true,
+        "/p/avl": true,
+        "/p/avl-import-review": true,
+        "/p/avl-imports": true,
+        "/p/avl-versions": true
+      },
+      "menu": {
+        "proc.avl.entries": true,
+        "proc.avl.imports": true,
+        "proc.avl.versions": true
+      },
+      "shows": {
+        "/p/avl": {
+          "entries": {
+            "edit": true
+          },
+          "filters": true,
+          "links": true
+        },
+        "/p/avl-import-review": {
+          "actions": true,
+          "rows": {
+            "exclude": true,
+            "include": true
+          },
+          "t-committed": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-status": true,
+          "t-valid": true
+        },
+        "/p/avl-imports": {
+          "batches": {
+            "review": true
+          },
+          "links": true
+        },
+        "/p/avl-versions": {
+          "links": true,
+          "versions": {
+            "edit": true,
+            "entries": true
+          }
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/avl-import-row-exclude": true,
+        "/a/avl-import-row-include": true,
+        "/d/avl-import-batches-grid": true,
+        "/d/avl-import-rows-grid": true,
+        "/f/avl-entry": true,
+        "/f/avl-entry/{id}": true,
+        "/f/avl-import-commit": true,
+        "/f/avl-import-commit/{id}": true,
+        "/f/avl-import-discard": true,
+        "/f/avl-import-discard/{id}": true,
+        "/f/avl-import-stage": true,
+        "/f/avl-import-stage/{id}": true,
+        "/f/avl-version": true,
+        "/f/avl-version/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

@@ -176,6 +176,25 @@ public sealed class RouteTable(IDefinitionStore store)
         return table.Convention.Resolve(trimmed) is { } derived ? new RouteMatch(WithQuery(derived, queryString), false) : null;
     }
 
+    /// <summary>SCRUM-1283: a row of the compiled table: its pattern, declared target, whether it is permanent, the definition it came from, the query parameters it reads, and a request it matches.</summary>
+    public sealed record Row(string Pattern, string Target, bool Permanent, string Key, IReadOnlyList<string> FromQuery, string SamplePath, string? SampleQuery);
+
+    /// <summary>
+    /// SCRUM-1283: the rows of the table in the order <see cref="MatchAsync"/> tries them, each with a sample request built from its parsed template (every parameter <c>1</c>, a catch-all empty,
+    /// the <c>fromQuery</c> parameters <c>1</c>), so whoever lists the old addresses asks the table itself where each goes (an earlier row may win).
+    /// </summary>
+    public async Task<IReadOnlyList<Row>> RowsAsync(string appKey = "core", CancellationToken ct = default)
+        => (await CompileAsync(appKey, ct)).Entries.Select(e => new Row(e.Pattern, e.Target, e.Permanent, e.Key, e.FromQuery ?? [], Sample(e.Pattern),
+            e.FromQuery is { Count: > 0 } names ? "?" + string.Join('&', names.Select(n => n + "=1")) : null)).ToList();
+
+    private static string Sample(string pattern)
+    {
+        var segments = TemplateParser.Parse(pattern).Segments
+            .Select(segment => string.Concat(segment.Parts.Select(part => part.IsLiteral ? part.Text : part.IsCatchAll ? "" : "1")))
+            .Where(text => text.Length > 0);
+        return "/" + string.Join('/', segments);
+    }
+
     private static string WithQuery(string target, string? queryString)
         => string.IsNullOrEmpty(queryString) || queryString == "?" ? target : target + (target.Contains('?') ? "&" : "?") + queryString.TrimStart('?');
 

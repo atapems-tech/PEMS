@@ -90,22 +90,17 @@ document.querySelectorAll('.pems-sidebar .nav-link, .pems-sidebar .nav-section-t
                     if (depthOf(items[j]) > d) descendants.push(items[j]);
                     else break;
                 }
-                if (!descendants.length || li.querySelector(':scope > .pems-sidenav__tree-toggle')) return;
+                if (!descendants.length || !window.PemsTemplate || li.querySelector(':scope > .pems-sidenav__tree-toggle')) return;
 
                 li.classList.add('pems-sidenav__li--branch');
                 var link = li.querySelector(':scope > .pems-sidenav__item');
                 var labelTxt = link ? (link.querySelector('.pems-sidenav__label span:not(.pems-sidenav__dot)') || link).textContent.trim() : '';
                 var nodeKey = (link && link.getAttribute('href')) || labelTxt;
-                var toggle = document.createElement('button');
-                toggle.type = 'button';
-                toggle.className = 'pems-sidenav__tree-toggle';
+                // SCRUM-1291: the button is the shell's sidenav-tree-toggle script template (pems-template.js), not built here
+                var toggle = window.PemsTemplate.clone('sidenav-tree-toggle');
                 var tip = (isFa ? 'باز یا بسته کردن: ' : 'Expand or collapse: ') + labelTxt;
                 toggle.setAttribute('aria-label', tip);
                 toggle.setAttribute('title', tip);
-                var ic = document.createElement('i');
-                ic.className = 'bi bi-chevron-down';
-                ic.setAttribute('aria-hidden', 'true');
-                toggle.appendChild(ic);
                 li.insertBefore(toggle, li.firstChild);
 
                 function setCollapsed(isCol) {

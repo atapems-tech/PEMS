@@ -1,0 +1,104 @@
+{
+  "addresses": {
+    "/p/definition-studio": {
+      "key": "definition-studio",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "studio"
+      ],
+      "parts": {
+        "studio": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[6].cards[0].links[0].href": "/p/definition-workbench",
+            "blocks[6].cards[1].links[0].href": "/p/definition-kinds",
+            "blocks[6].cards[2].links[0].href": "/p/designer-menu?ref=core:menu:sidebar-menu",
+            "blocks[6].cards[3].links[0].href": "/p/component-catalog",
+            "blocks[6].cards[4].links[0].href": "/f/definition-import",
+            "blocks[6].cards[5].links[0].href": "/p/migrator-history",
+            "blocks[6].cards[5].links[1].href": "/f/migrator-run"
+          }
+        }
+      },
+      "permission": "Definitions.View",
+      "route": "definition-studio",
+      "title": {
+        "en": "Definition studio",
+        "fa": "استودیوی تعریف‌ها"
+      }
+    },
+    "redirect /definition-studio": {
+      "declared": "/p/definition-studio",
+      "definition": "definition-studio",
+      "goesTo": "/p/definition-studio",
+      "kind": "redirect",
+      "sample": "/definition-studio"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "module": [
+      "definition-studio"
+    ],
+    "page": [
+      "definition-studio"
+    ],
+    "permission-set": [
+      "definition-studio-access"
+    ]
+  },
+  "group": "definition-studio",
+  "menus": {
+    "definition-studio": {
+      "kind": "Section",
+      "order": 1010,
+      "rule": "Module:Administration&Perm:Definitions.View",
+      "title": {
+        "en": "Definition studio",
+        "fa": "استودیوی تعریف‌ها"
+      },
+      "titleKey": "Definition studio"
+    },
+    "definition-studio.home": {
+      "kind": "Link",
+      "order": 10,
+      "parent": "definition-studio",
+      "rule": "Module:Administration&Perm:Definitions.View",
+      "title": {
+        "en": "How to change without a build",
+        "fa": "تغییر بدون ساخت دوباره"
+      },
+      "titleKey": "How to change without a build",
+      "url": "/p/definition-studio"
+    }
+  },
+  "roles": {
+    "Definitions.Editor": {
+      "may": {
+        "/p/definition-studio": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/definition-studio": {
+          "studio": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/p/definition-studio": true
+      },
+      "menu": {
+        "definition-studio": true,
+        "definition-studio.home": true
+      },
+      "shows": {
+        "/p/definition-studio": {
+          "studio": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

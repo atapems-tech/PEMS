@@ -183,8 +183,10 @@ public static class StagedImportParser
 /// preserving the raw file + SHA-256 checksum, validating every row against the target <c>recordType</c>, and classifying duplicates
 /// without writing directly into the target register.
 /// </summary>
-public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUploadGuard guard) : IActionHandler
+public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUploadGuard guard) : IActionHandler, IAccessGate<ActionInvocation>
 {
+    public Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct) => StagedImportGate.MayAsync(scopes, invocation, ct);   // SCRUM-1283
+
     public const string HandlerKey = "record.import.stage";
     public const string BatchRecordType = "staged-import-batch";
     public const string RowRecordType = "staged-import-row";
@@ -258,7 +260,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         if (targetType is null || batchType is null || rowType is null)
             return ActionOutcome.Refused(Msg("Import record types are not available.", "نوع رکوردهای ایمپورت در دسترس نیستند."));
 
-        if (!await RecordAccess.CanWriteAsync(scope.ServiceProvider, targetType, targetType.CreatePermission, invocation.Roles, ct))
+        if (!await StagedImportGate.MayWriteAsync(scope.ServiceProvider, targetType, invocation.Roles, ct))   // SCRUM-1283: the gate MayAsync asks
             return ActionOutcome.Refused(Msg("You do not have permission to import into this register.", "اجازه‌ی ایمپورت در این فهرست را ندارید."));
         // SCRUM-1263, SCRUM-1260: a column or form value may not fill a field the user may not write (its read and write roles)
         if (Locked(targetType, (p["columns"] as JsonObject ?? []).Select(c => EntityJson.Str(c.Value)).Concat((p["contextMap"] as JsonObject ?? []).Select(c => EntityJson.Str(c.Value))), invocation.Roles))
@@ -512,8 +514,10 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
 /// <c>record.import.commit</c> (SCRUM-1197): explicitly and idempotently commits all <c>Include</c> + <c>Valid</c> rows of a staged import batch
 /// into the target <c>recordType</c>, stamping <c>committedRecordId</c> on each staged row and marking the batch <c>Committed</c>.
 /// </summary>
-public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IActionHandler
+public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
 {
+    public Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct) => StagedImportGate.MayAsync(scopes, invocation, ct);   // SCRUM-1283
+
     public const string HandlerKey = "record.import.commit";
     private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "recordType", "batchField", "identityKey", "redirect" };
 
@@ -551,7 +555,7 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
         if (targetType is null || batchType is null || rowType is null)
             return ActionOutcome.Refused(Msg("Import record types are not available.", "نوع رکوردهای ایمپورت در دسترس نیستند."));
 
-        if (!await RecordAccess.CanWriteAsync(scope.ServiceProvider, targetType, targetType.CreatePermission, invocation.Roles, ct))
+        if (!await StagedImportGate.MayWriteAsync(scope.ServiceProvider, targetType, invocation.Roles, ct))   // SCRUM-1283: the gate MayAsync asks
             return ActionOutcome.Refused(Msg("You do not have permission to commit this import.", "اجازه‌ی ثبت نهایی این ایمپورت را ندارید."));
 
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
@@ -663,8 +667,10 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
 /// <c>record.import.discard</c> (SCRUM-1197): marks a staged (not yet committed) import batch as <c>Discarded</c>.
 /// Committed batches are immutable and cannot be discarded.
 /// </summary>
-public sealed class StagedImportDiscardAction(IServiceScopeFactory scopes) : IActionHandler
+public sealed class StagedImportDiscardAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
 {
+    public Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct) => StagedImportGate.MayAsync(scopes, invocation, ct);   // SCRUM-1283
+
     public const string HandlerKey = "record.import.discard";
     private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "recordType", "batchField", "redirect" };
 
@@ -700,7 +706,7 @@ public sealed class StagedImportDiscardAction(IServiceScopeFactory scopes) : IAc
         if (targetType is null || batchType is null)
             return ActionOutcome.Refused(Msg("Import record types are not available.", "نوع رکوردهای ایمپورت در دسترس نیستند."));
 
-        if (!await RecordAccess.CanWriteAsync(scope.ServiceProvider, targetType, targetType.CreatePermission, invocation.Roles, ct))
+        if (!await StagedImportGate.MayWriteAsync(scope.ServiceProvider, targetType, invocation.Roles, ct))   // SCRUM-1283: the gate MayAsync asks
             return ActionOutcome.Refused(Msg("You do not have permission to discard this import.", "اجازه‌ی لغو این ایمپورت را ندارید."));
 
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
@@ -721,5 +727,23 @@ public sealed class StagedImportDiscardAction(IServiceScopeFactory scopes) : IAc
 
         var redirect = EntityJson.Str(p["redirect"])?.Replace("{id}", batchId.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
         return ActionOutcome.Done(Msg("Import batch discarded.", "دسته‌ی ایمپورت لغو شد."), redirect, new Dictionary<string, string?> { ["id"] = batchId.ToString(CultureInfo.InvariantCulture) });
+    }
+}
+
+/// <summary>
+/// SCRUM-1283: the rights check of the staged import actions, asked by their runs (stage, commit, discard) and by <see cref="IAccessGate{TRequest}.MayAsync"/>: the create right of the record type the
+/// rows are imported into (its write roles and its create permission).
+/// </summary>
+public static class StagedImportGate
+{
+    public static Task<bool> MayWriteAsync(IServiceProvider services, RecordType target, IReadOnlyCollection<string> roles, CancellationToken ct)
+        => RecordAccess.CanWriteAsync(services, target, target.CreatePermission, roles, ct);
+
+    /// <summary>True when the parameters name no record type (refused for the definition, not the user).</summary>
+    public static async Task<bool> MayAsync(IServiceScopeFactory scopes, ActionInvocation invocation, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        var target = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct);
+        return target is null || await MayWriteAsync(scope.ServiceProvider, target, invocation.Roles, ct);
     }
 }

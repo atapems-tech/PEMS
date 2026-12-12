@@ -1,0 +1,3070 @@
+{
+  "addresses": {
+    "/a/efla-commit": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "efla-commit",
+      "kind": "action",
+      "parameters": {
+        "action": "Commit",
+        "args": {
+          "batchId": "field:batchId"
+        },
+        "model": "EquipmentFunctionalLocationAssignment"
+      },
+      "redirect": "/EquipmentFunctionalLocationAssignment/Review?batchId={batchId}",
+      "success": {
+        "en": "The assignment batch was committed; the review shows the counts.",
+        "fa": "دسته‌ی تخصیص تأیید شد؛ شمارش‌ها در بررسی دیده می‌شود."
+      }
+    },
+    "/a/efla-discard": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "efla-discard",
+      "kind": "action",
+      "parameters": {
+        "action": "Discard",
+        "args": {
+          "batchId": "field:batchId"
+        },
+        "model": "EquipmentFunctionalLocationAssignment"
+      },
+      "redirect": "/p/efla",
+      "success": {
+        "en": "The assignment batch was discarded.",
+        "fa": "دسته‌ی تخصیص حذف شد."
+      }
+    },
+    "/a/efla-replace-existing": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "efla-replace-existing",
+      "kind": "action",
+      "parameters": {
+        "action": "ReplaceExisting",
+        "args": {
+          "replace": "field:replace",
+          "rowId": "field:rowId"
+        },
+        "model": "EquipmentFunctionalLocationAssignment"
+      },
+      "redirect": "/p/efla-review?batchId={batchId}",
+      "success": {
+        "en": "The row was updated.",
+        "fa": "ردیف به‌روز شد."
+      }
+    },
+    "/a/efla-toggle-row": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "efla-toggle-row",
+      "kind": "action",
+      "parameters": {
+        "action": "ToggleRow",
+        "args": {
+          "include": "field:include",
+          "rowId": "field:rowId"
+        },
+        "model": "EquipmentFunctionalLocationAssignment"
+      },
+      "redirect": "/p/efla-review?batchId={batchId}",
+      "success": {
+        "en": "The row was updated.",
+        "fa": "ردیف به‌روز شد."
+      }
+    },
+    "/a/efla-upload": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "efla-upload",
+      "kind": "action",
+      "parameters": {
+        "action": "Upload",
+        "args": {
+          "employeeId": "context:employeeId",
+          "file": "file:file",
+          "fileName": "field:fileName"
+        },
+        "model": "EquipmentFunctionalLocationAssignment",
+        "upload": {
+          "maxFileMb": 20,
+          "profile": "spreadsheet"
+        }
+      },
+      "redirect": "/p/efla",
+      "success": {
+        "en": "The file was staged; open the new batch to review it.",
+        "fa": "فایل مرحله‌بندی شد؛ دسته‌ی جدید را برای بررسی باز کنید."
+      }
+    },
+    "/d/efla-batch": {
+      "key": "efla-batch",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Batch",
+        "args": {
+          "batchId": "param:batchId"
+        },
+        "model": "EquipmentFunctionalLocationAssignment"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/efla-batches": {
+      "key": "efla-batches",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Batches",
+        "model": "EquipmentFunctionalLocationAssignment"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/efla-rows": {
+      "key": "efla-rows",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Rows",
+        "args": {
+          "batchId": "param:batchId",
+          "status": "param:status"
+        },
+        "model": "EquipmentFunctionalLocationAssignment"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/efla-commit": {
+      "fieldOrder": [
+        "batchId"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Batch id",
+            "fa": "شناسه‌ی دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "efla-commit",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/efla-commit",
+      "title": {
+        "en": "Commit the batch (changes real records)",
+        "fa": "تأیید دسته (رکورد واقعی تغییر می‌کند)"
+      }
+    },
+    "/f/efla-commit/{id}": {
+      "fieldOrder": [
+        "batchId"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Batch id",
+            "fa": "شناسه‌ی دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "efla-commit",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/efla-commit",
+      "title": {
+        "en": "Commit the batch (changes real records)",
+        "fa": "تأیید دسته (رکورد واقعی تغییر می‌کند)"
+      }
+    },
+    "/f/efla-discard": {
+      "fieldOrder": [
+        "batchId"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Batch id",
+            "fa": "شناسه‌ی دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "efla-discard",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/efla-discard",
+      "title": {
+        "en": "Discard the batch",
+        "fa": "دور ریختن دسته"
+      }
+    },
+    "/f/efla-discard/{id}": {
+      "fieldOrder": [
+        "batchId"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Batch id",
+            "fa": "شناسه‌ی دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "efla-discard",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/efla-discard",
+      "title": {
+        "en": "Discard the batch",
+        "fa": "دور ریختن دسته"
+      }
+    },
+    "/f/efla-replace-existing": {
+      "fieldOrder": [
+        "rowId",
+        "batchId",
+        "replace"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Batch id",
+            "fa": "شناسه‌ی دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "replace": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "checkbox",
+          "label": {
+            "en": "Replace the existing assignment",
+            "fa": "جایگزینی تخصیص موجود"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "replace",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rowId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Row id",
+            "fa": "شناسه‌ی ردیف"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "rowId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "efla-replace-existing",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/efla-replace-existing",
+      "title": {
+        "en": "Allow replacing the existing assignment",
+        "fa": "اجازه جایگزینی تخصیص موجود"
+      }
+    },
+    "/f/efla-replace-existing/{id}": {
+      "fieldOrder": [
+        "rowId",
+        "batchId",
+        "replace"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Batch id",
+            "fa": "شناسه‌ی دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "replace": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "checkbox",
+          "label": {
+            "en": "Replace the existing assignment",
+            "fa": "جایگزینی تخصیص موجود"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "replace",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rowId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Row id",
+            "fa": "شناسه‌ی ردیف"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "rowId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "efla-replace-existing",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/efla-replace-existing",
+      "title": {
+        "en": "Allow replacing the existing assignment",
+        "fa": "اجازه جایگزینی تخصیص موجود"
+      }
+    },
+    "/f/efla-toggle-row": {
+      "fieldOrder": [
+        "rowId",
+        "batchId",
+        "include"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Batch id",
+            "fa": "شناسه‌ی دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "include": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "checkbox",
+          "label": {
+            "en": "Include in the commit",
+            "fa": "شامل در تأیید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "include",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rowId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Row id",
+            "fa": "شناسه‌ی ردیف"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "rowId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "efla-toggle-row",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/efla-toggle-row",
+      "title": {
+        "en": "Include or exclude a row",
+        "fa": "شمول یا حذف ردیف"
+      }
+    },
+    "/f/efla-toggle-row/{id}": {
+      "fieldOrder": [
+        "rowId",
+        "batchId",
+        "include"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Batch id",
+            "fa": "شناسه‌ی دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "include": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "checkbox",
+          "label": {
+            "en": "Include in the commit",
+            "fa": "شامل در تأیید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "include",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rowId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Row id",
+            "fa": "شناسه‌ی ردیف"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "rowId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "efla-toggle-row",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/efla-toggle-row",
+      "title": {
+        "en": "Include or exclude a row",
+        "fa": "شمول یا حذف ردیف"
+      }
+    },
+    "/f/efla-upload": {
+      "fieldOrder": [
+        "file",
+        "fileName"
+      ],
+      "fields": {
+        "file": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "Excel file (.xlsx)",
+            "fa": "فایل Excel (.xlsx)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "file",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "fileName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "File name (with extension)",
+            "fa": "نام فایل (با پسوند)"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "fileName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "efla-upload",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/efla-upload",
+      "title": {
+        "en": "Upload a workbook",
+        "fa": "بارگذاری فایل"
+      }
+    },
+    "/f/efla-upload/{id}": {
+      "fieldOrder": [
+        "file",
+        "fileName"
+      ],
+      "fields": {
+        "file": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "Excel file (.xlsx)",
+            "fa": "فایل Excel (.xlsx)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "file",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "fileName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "File name (with extension)",
+            "fa": "نام فایل (با پسوند)"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "fileName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "efla-upload",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/efla-upload",
+      "title": {
+        "en": "Upload a workbook",
+        "fa": "بارگذاری فایل"
+      }
+    },
+    "/p/efla": {
+      "key": "efla",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "new",
+        "batches"
+      ],
+      "parts": {
+        "batches": {
+          "columnOrder": [
+            "fileName",
+            "importDate",
+            "status",
+            "importedBy",
+            "totalRows",
+            "exactCount",
+            "alreadyAssignedCount",
+            "noChangeCount",
+            "unresolvedCount",
+            "conflictCount",
+            "validationErrorCount",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Review",
+                    "fa": "بررسی"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/efla-review?batchId={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "alreadyAssignedCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Already assigned",
+                "fa": "قبلاً تخصیص‌یافته"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "alreadyAssignedCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 130
+            },
+            "conflictCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Conflict",
+                "fa": "متعارض"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "conflictCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "exactCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Exact",
+                "fa": "دقیق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "exactCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "fileName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "File",
+                "fa": "فایل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fileName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "importDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Imported",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "importDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 140
+            },
+            "importedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "importedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "noChangeCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "No change",
+                "fa": "بدون تغییر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "noChangeCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "totalRows": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Rows",
+                "fa": "ردیف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "totalRows",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "unresolvedCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unresolved",
+                "fa": "نامشخص"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unresolvedCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "validationErrorCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Errors",
+                "fa": "خطا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "validationErrorCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/efla-batches"
+          }
+        },
+        "new": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[1].href": "/f/efla-upload",
+            "blocks[2].href": "/p/equipments"
+          }
+        }
+      },
+      "permission": "EquipmentFunctionalLocationAssignment.View",
+      "route": "efla",
+      "title": {
+        "en": "Equipment functional location assignment",
+        "fa": "تخصیص مکان عملیاتی به تجهیز"
+      }
+    },
+    "/p/efla-review": {
+      "key": "efla-review",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "filters",
+        "actions",
+        "batch",
+        "rows"
+      ],
+      "parts": {
+        "actions": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/efla-commit?batchId={{params.batchId}}",
+            "blocks[1].href": "/f/efla-discard?batchId={{params.batchId}}",
+            "blocks[2].href": "/p/efla"
+          }
+        },
+        "batch": {
+          "columnOrder": [
+            "fileName",
+            "importDate",
+            "status",
+            "importedBy",
+            "totalRows",
+            "exactCount",
+            "alreadyAssignedCount",
+            "noChangeCount",
+            "unresolvedCount",
+            "conflictCount",
+            "validationErrorCount"
+          ],
+          "columns": {
+            "alreadyAssignedCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Already assigned",
+                "fa": "قبلاً تخصیص‌یافته"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "alreadyAssignedCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 130
+            },
+            "conflictCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Conflict",
+                "fa": "متعارض"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "conflictCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "exactCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Exact",
+                "fa": "دقیق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "exactCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "fileName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "File",
+                "fa": "فایل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fileName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "importDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Imported",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "importDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 140
+            },
+            "importedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "importedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "noChangeCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "No change",
+                "fa": "بدون تغییر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "noChangeCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "totalRows": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Rows",
+                "fa": "ردیف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "totalRows",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "unresolvedCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unresolved",
+                "fa": "نامشخص"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unresolvedCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "validationErrorCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Errors",
+                "fa": "خطا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "validationErrorCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/efla-batch?f.batchId={{params.batchId}}"
+          }
+        },
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "status"
+          ],
+          "fields": {
+            "status": {
+              "kind": "select",
+              "label": {
+                "en": "Row status",
+                "fa": "وضعیت ردیف"
+              },
+              "name": "status",
+              "options": [
+                {
+                  "label": {
+                    "en": "Exact",
+                    "fa": "Exact"
+                  },
+                  "value": "Exact"
+                },
+                {
+                  "label": {
+                    "en": "AlreadyAssigned",
+                    "fa": "AlreadyAssigned"
+                  },
+                  "value": "AlreadyAssigned"
+                },
+                {
+                  "label": {
+                    "en": "NoChange",
+                    "fa": "NoChange"
+                  },
+                  "value": "NoChange"
+                },
+                {
+                  "label": {
+                    "en": "UnresolvedEquipment",
+                    "fa": "UnresolvedEquipment"
+                  },
+                  "value": "UnresolvedEquipment"
+                },
+                {
+                  "label": {
+                    "en": "UnresolvedFunctionalLocation",
+                    "fa": "UnresolvedFunctionalLocation"
+                  },
+                  "value": "UnresolvedFunctionalLocation"
+                },
+                {
+                  "label": {
+                    "en": "ConflictEquipment",
+                    "fa": "ConflictEquipment"
+                  },
+                  "value": "ConflictEquipment"
+                },
+                {
+                  "label": {
+                    "en": "ConflictFunctionalLocation",
+                    "fa": "ConflictFunctionalLocation"
+                  },
+                  "value": "ConflictFunctionalLocation"
+                },
+                {
+                  "label": {
+                    "en": "ValidationError",
+                    "fa": "ValidationError"
+                  },
+                  "value": "ValidationError"
+                }
+              ],
+              "value": "{{params.status}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/efla-review?batchId={{params.batchId}}"
+          }
+        },
+        "rows": {
+          "columnOrder": [
+            "rowNumber",
+            "sourceRowNumber",
+            "equipmentTag",
+            "equipmentDescription",
+            "currentLocation",
+            "proposedLocation",
+            "status",
+            "replaceExisting",
+            "includeInCommit",
+            "validationMessage",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "toggle",
+                  "label": {
+                    "en": "Include / exclude",
+                    "fa": "شمول / حذف"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/efla-toggle-row?rowId={id}&batchId={{params.batchId}}&include={raw.includeInCommit}",
+                  "values": {}
+                },
+                {
+                  "key": "replace",
+                  "label": {
+                    "en": "Replace existing",
+                    "fa": "جایگزینی موجود"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/efla-replace-existing?rowId={id}&batchId={{params.batchId}}&replace={raw.replaceExisting}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 160
+            },
+            "currentLocation": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Current location",
+                "fa": "مکان فعلی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "currentLocation",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "equipmentDescription": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentDescription",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "equipmentTag": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment tag",
+                "fa": "تگ تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentTag",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "includeInCommit": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Approved",
+                "fa": "تأییدشده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "includeInCommit",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "proposedLocation": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Proposed location",
+                "fa": "مکان پیشنهادی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "proposedLocation",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "replaceExisting": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Replace existing",
+                "fa": "جایگزینی موجود"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "replaceExisting",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 120
+            },
+            "rowNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Row",
+                "fa": "ردیف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "rowNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 70
+            },
+            "sourceRowNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Source row",
+                "fa": "ردیف منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sourceRowNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Match result",
+                "fa": "نتیجه تطبیق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 190
+            },
+            "validationMessage": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Note",
+                "fa": "یادداشت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "validationMessage",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 280
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/efla-rows?f.batchId={{params.batchId}}&f.status={{params.status|url}}"
+          }
+        }
+      },
+      "permission": "EquipmentFunctionalLocationAssignment.View",
+      "route": "efla-review",
+      "title": {
+        "en": "Equipment functional location assignment review",
+        "fa": "تخصیص مکان عملیاتی به تجهیز بررسی"
+      }
+    },
+    "redirect /EquipmentFunctionalLocationAssignment": {
+      "declared": "/p/efla",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/efla",
+      "kind": "redirect",
+      "sample": "/EquipmentFunctionalLocationAssignment"
+    },
+    "redirect /EquipmentFunctionalLocationAssignment/Index": {
+      "declared": "/p/efla",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/efla",
+      "kind": "redirect",
+      "sample": "/EquipmentFunctionalLocationAssignment/Index"
+    },
+    "redirect /EquipmentFunctionalLocationAssignment/Review": {
+      "declared": "/p/efla-review",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/efla-review",
+      "kind": "redirect",
+      "sample": "/EquipmentFunctionalLocationAssignment/Review"
+    },
+    "redirect /EquipmentFunctionalLocationAssignment/Upload": {
+      "declared": "/p/efla",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/efla",
+      "kind": "redirect",
+      "sample": "/EquipmentFunctionalLocationAssignment/Upload"
+    },
+    "redirect /efla": {
+      "declared": "/p/efla",
+      "definition": "efla",
+      "goesTo": "/p/efla",
+      "kind": "redirect",
+      "sample": "/efla"
+    },
+    "redirect /efla-review": {
+      "declared": "/p/efla-review",
+      "definition": "efla-review",
+      "goesTo": "/p/efla-review",
+      "kind": "redirect",
+      "sample": "/efla-review"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "efla-commit",
+      "efla-discard",
+      "efla-replace-existing",
+      "efla-toggle-row",
+      "efla-upload"
+    ],
+    "data-source": [
+      "efla-batch",
+      "efla-batches",
+      "efla-rows"
+    ],
+    "form": [
+      "efla-commit",
+      "efla-discard",
+      "efla-replace-existing",
+      "efla-toggle-row",
+      "efla-upload"
+    ],
+    "page": [
+      "efla",
+      "efla-review"
+    ]
+  },
+  "group": "platform/efla",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/efla-commit": true,
+        "/a/efla-discard": true,
+        "/a/efla-replace-existing": true,
+        "/a/efla-toggle-row": true,
+        "/a/efla-upload": true,
+        "/d/efla-batch": true,
+        "/d/efla-batches": true,
+        "/d/efla-rows": true,
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true,
+        "/p/efla": true,
+        "/p/efla-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/efla": {
+          "batches": {
+            "open": true
+          },
+          "new": true
+        },
+        "/p/efla-review": {
+          "actions": true,
+          "batch": true,
+          "filters": true,
+          "rows": {
+            "replace": true,
+            "toggle": true
+          }
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/efla-commit": true,
+        "/a/efla-discard": true,
+        "/a/efla-replace-existing": true,
+        "/a/efla-toggle-row": true,
+        "/a/efla-upload": true,
+        "/d/efla-batch": true,
+        "/d/efla-batches": true,
+        "/d/efla-rows": true,
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true,
+        "/p/efla": true,
+        "/p/efla-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/efla": {
+          "batches": {
+            "open": true
+          },
+          "new": true
+        },
+        "/p/efla-review": {
+          "actions": true,
+          "batch": true,
+          "filters": true,
+          "rows": {
+            "replace": true,
+            "toggle": true
+          }
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/efla-commit": true,
+        "/a/efla-discard": true,
+        "/a/efla-replace-existing": true,
+        "/a/efla-toggle-row": true,
+        "/a/efla-upload": true,
+        "/d/efla-batch": true,
+        "/d/efla-batches": true,
+        "/d/efla-rows": true,
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true,
+        "/p/efla": true,
+        "/p/efla-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/efla": {
+          "batches": {
+            "open": true
+          },
+          "new": true
+        },
+        "/p/efla-review": {
+          "actions": true,
+          "batch": true,
+          "filters": true,
+          "rows": {
+            "replace": true,
+            "toggle": true
+          }
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/efla-batch": true,
+        "/d/efla-batches": true,
+        "/d/efla-rows": true,
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true,
+        "/p/efla": true,
+        "/p/efla-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/efla": {
+          "batches": {
+            "open": true
+          },
+          "new": true
+        },
+        "/p/efla-review": {
+          "actions": true,
+          "batch": true,
+          "filters": true,
+          "rows": {
+            "replace": true,
+            "toggle": true
+          }
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/efla-commit": true,
+        "/f/efla-commit/{id}": true,
+        "/f/efla-discard": true,
+        "/f/efla-discard/{id}": true,
+        "/f/efla-replace-existing": true,
+        "/f/efla-replace-existing/{id}": true,
+        "/f/efla-toggle-row": true,
+        "/f/efla-toggle-row/{id}": true,
+        "/f/efla-upload": true,
+        "/f/efla-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

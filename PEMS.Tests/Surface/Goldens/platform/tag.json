@@ -1,0 +1,1126 @@
+{
+  "addresses": {
+    "/a/tag-create": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "tag-create",
+      "kind": "action",
+      "parameters": {
+        "action": "Create",
+        "args": {
+          "color": "field:color",
+          "name": "field:name"
+        },
+        "model": "Tag"
+      },
+      "redirect": "/p/tags",
+      "success": {
+        "en": "The tag was created.",
+        "fa": "برچسب ساخته شد."
+      }
+    },
+    "/a/tag-delete": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "tag-delete",
+      "kind": "action",
+      "parameters": {
+        "action": "Delete",
+        "args": {
+          "tagId": "field:id"
+        },
+        "model": "Tag"
+      },
+      "redirect": "/p/tags",
+      "success": {
+        "en": "The tag was deleted.",
+        "fa": "برچسب حذف شد."
+      }
+    },
+    "/f/tag-create": {
+      "fieldOrder": [
+        "name",
+        "color"
+      ],
+      "fields": {
+        "color": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Colour",
+            "fa": "رنگ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "color",
+          "options": [
+            {
+              "label": {
+                "en": "secondary",
+                "fa": "secondary"
+              },
+              "value": "secondary"
+            },
+            {
+              "label": {
+                "en": "primary",
+                "fa": "primary"
+              },
+              "value": "primary"
+            },
+            {
+              "label": {
+                "en": "success",
+                "fa": "success"
+              },
+              "value": "success"
+            },
+            {
+              "label": {
+                "en": "danger",
+                "fa": "danger"
+              },
+              "value": "danger"
+            },
+            {
+              "label": {
+                "en": "warning",
+                "fa": "warning"
+              },
+              "value": "warning"
+            },
+            {
+              "label": {
+                "en": "info",
+                "fa": "info"
+              },
+              "value": "info"
+            },
+            {
+              "label": {
+                "en": "dark",
+                "fa": "dark"
+              },
+              "value": "dark"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Name is required.",
+              "fa": "نام الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "tag-create",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/tag-create",
+      "title": {
+        "en": "New tag",
+        "fa": "برچسب جدید"
+      }
+    },
+    "/f/tag-create/{id}": {
+      "fieldOrder": [
+        "name",
+        "color"
+      ],
+      "fields": {
+        "color": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Colour",
+            "fa": "رنگ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "color",
+          "options": [
+            {
+              "label": {
+                "en": "secondary",
+                "fa": "secondary"
+              },
+              "value": "secondary"
+            },
+            {
+              "label": {
+                "en": "primary",
+                "fa": "primary"
+              },
+              "value": "primary"
+            },
+            {
+              "label": {
+                "en": "success",
+                "fa": "success"
+              },
+              "value": "success"
+            },
+            {
+              "label": {
+                "en": "danger",
+                "fa": "danger"
+              },
+              "value": "danger"
+            },
+            {
+              "label": {
+                "en": "warning",
+                "fa": "warning"
+              },
+              "value": "warning"
+            },
+            {
+              "label": {
+                "en": "info",
+                "fa": "info"
+              },
+              "value": "info"
+            },
+            {
+              "label": {
+                "en": "dark",
+                "fa": "dark"
+              },
+              "value": "dark"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Name is required.",
+              "fa": "نام الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "tag-create",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/tag-create",
+      "title": {
+        "en": "New tag",
+        "fa": "برچسب جدید"
+      }
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "tag-create",
+      "tag-delete"
+    ],
+    "form": [
+      "tag-create"
+    ]
+  },
+  "group": "platform/tag",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/tag-create": true,
+        "/a/tag-delete": true,
+        "/f/tag-create": true,
+        "/f/tag-create/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

@@ -1,0 +1,1483 @@
+{
+  "addresses": {
+    "/d/cmms-ops-pm": {
+      "key": "cmms-ops-pm",
+      "kind": "data-source",
+      "parameters": {
+        "action": "PmCompliance",
+        "model": "CmmsOperations"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/cmms-ops-totals": {
+      "key": "cmms-ops-totals",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Totals",
+        "model": "CmmsOperations"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/cmms-ops-type-summary": {
+      "key": "cmms-ops-type-summary",
+      "kind": "data-source",
+      "parameters": {
+        "action": "TypeSummary",
+        "model": "CmmsOperations"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/cmms-ops-types": {
+      "key": "cmms-ops-types",
+      "kind": "data-source",
+      "parameters": {
+        "action": "TypeBreakdown",
+        "model": "CmmsOperations"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/cmms-ops-wo-status": {
+      "key": "cmms-ops-wo-status",
+      "kind": "data-source",
+      "parameters": {
+        "action": "WorkOrdersByStatus",
+        "args": {
+          "culture": "context:culture"
+        },
+        "model": "CmmsOperations"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/cmms-ops-wr-status": {
+      "key": "cmms-ops-wr-status",
+      "kind": "data-source",
+      "parameters": {
+        "action": "WorkRequestsByStatus",
+        "args": {
+          "culture": "context:culture"
+        },
+        "model": "CmmsOperations"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/cmms-readiness-classes": {
+      "key": "cmms-readiness-classes",
+      "kind": "data-source",
+      "parameters": {
+        "action": "ClassBacklog",
+        "model": "CmmsReadiness"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/cmms-readiness-equipment-grid": {
+      "key": "cmms-readiness-equipment-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Equipment",
+        "model": "CmmsReadiness"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/cmms-readiness-totals": {
+      "key": "cmms-readiness-totals",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Totals",
+        "model": "CmmsReadiness"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/p/cmms-operations": {
+      "key": "cmms-operations",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "links",
+        "wr-total",
+        "wr-pending",
+        "wo-total",
+        "wo-overdue",
+        "wr-title",
+        "wr-status",
+        "wo-title",
+        "wo-status",
+        "pm-title",
+        "pm",
+        "types-title",
+        "type-summary",
+        "types"
+      ],
+      "parts": {
+        "links": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/maintenance-backlog",
+            "blocks[1].href": "/p/work-requests",
+            "blocks[2].href": "/p/work-orders",
+            "blocks[3].href": "/p/reliability-intelligence"
+          }
+        },
+        "pm": {
+          "component": "record-view",
+          "fieldOrder": [
+            "dataStatus",
+            "compliancePercent",
+            "compliantCount",
+            "completedLateCount",
+            "overdueCount",
+            "notYetDueCount"
+          ],
+          "fields": {
+            "completedLateCount": {
+              "key": "completedLateCount",
+              "label": {
+                "en": "Completed late",
+                "fa": "با تأخیر انجام‌شده"
+              },
+              "type": "number"
+            },
+            "compliancePercent": {
+              "key": "compliancePercent",
+              "label": {
+                "en": "Compliance",
+                "fa": "تطابق"
+              }
+            },
+            "compliantCount": {
+              "key": "compliantCount",
+              "label": {
+                "en": "Compliant",
+                "fa": "منطبق"
+              },
+              "type": "number"
+            },
+            "dataStatus": {
+              "key": "dataStatus",
+              "label": {
+                "en": "Data status",
+                "fa": "وضعیت داده"
+              }
+            },
+            "notYetDueCount": {
+              "key": "notYetDueCount",
+              "label": {
+                "en": "Not yet due",
+                "fa": "هنوز سررسید نشده"
+              },
+              "type": "number"
+            },
+            "overdueCount": {
+              "key": "overdueCount",
+              "label": {
+                "en": "Overdue",
+                "fa": "معوق"
+              },
+              "type": "number"
+            }
+          }
+        },
+        "pm-title": {
+          "component": "content-blocks"
+        },
+        "type-summary": {
+          "component": "record-view",
+          "fieldOrder": [
+            "dataStatus",
+            "emergencyWorkRatio"
+          ],
+          "fields": {
+            "dataStatus": {
+              "key": "dataStatus",
+              "label": {
+                "en": "Data status",
+                "fa": "وضعیت داده"
+              }
+            },
+            "emergencyWorkRatio": {
+              "key": "emergencyWorkRatio",
+              "label": {
+                "en": "Emergency work ratio",
+                "fa": "نسبت کار اضطراری"
+              }
+            }
+          }
+        },
+        "types": {
+          "columnOrder": [
+            "name",
+            "count"
+          ],
+          "columns": {
+            "count": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Count",
+                "fa": "تعداد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "count",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/cmms-ops-types"
+          }
+        },
+        "types-title": {
+          "component": "content-blocks"
+        },
+        "wo-overdue": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Work orders overdue (due date passed)",
+            "fa": "دستورکارهای معوق (گذشتن از سررسید)"
+          }
+        },
+        "wo-status": {
+          "columnOrder": [
+            "name",
+            "count"
+          ],
+          "columns": {
+            "count": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Count",
+                "fa": "تعداد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "count",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/cmms-ops-wo-status"
+          }
+        },
+        "wo-title": {
+          "component": "content-blocks"
+        },
+        "wo-total": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Work orders (total active)",
+            "fa": "دستورکارها (کل فعال)"
+          }
+        },
+        "wr-pending": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "WR pending action (submitted, under review, approved)",
+            "fa": "درخواست‌های منتظر اقدام"
+          }
+        },
+        "wr-status": {
+          "columnOrder": [
+            "name",
+            "count"
+          ],
+          "columns": {
+            "count": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Count",
+                "fa": "تعداد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "count",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/cmms-ops-wr-status"
+          }
+        },
+        "wr-title": {
+          "component": "content-blocks"
+        },
+        "wr-total": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Work requests (total active)",
+            "fa": "درخواست‌های کار (کل فعال)"
+          }
+        }
+      },
+      "permission": "WorkOrder.View",
+      "problems": {
+        "Instance \"pm\": the record cannot be read here.": true,
+        "Instance \"type-summary\": the record cannot be read here.": true,
+        "Instance \"wo-overdue\": the record cannot be read here.": true,
+        "Instance \"wo-total\": the record cannot be read here.": true,
+        "Instance \"wr-pending\": the record cannot be read here.": true,
+        "Instance \"wr-total\": the record cannot be read here.": true
+      },
+      "route": "cmms-operations",
+      "title": {
+        "en": "CMMS operations dashboard",
+        "fa": "داشبورد عملیات CMMS"
+      }
+    },
+    "/p/cmms-readiness": {
+      "key": "cmms-readiness",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "links",
+        "total",
+        "classified",
+        "unclassified",
+        "criticality",
+        "strategy",
+        "pm",
+        "jobplan",
+        "safety",
+        "execution",
+        "classes-title",
+        "classes"
+      ],
+      "parts": {
+        "classes": {
+          "columnOrder": [
+            "name",
+            "code",
+            "equipmentCount",
+            "criticalityReadyCount",
+            "strategyReadyCount",
+            "pmPlanReadyCount",
+            "executionReadyCount",
+            "missing"
+          ],
+          "columns": {
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "criticalityReadyCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Criticality",
+                "fa": "بحرانیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "criticalityReadyCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "equipmentCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment",
+                "fa": "تجهیزات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "executionReadyCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Execution ready",
+                "fa": "آماده اجرا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "executionReadyCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 130
+            },
+            "missing": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Missing requirements",
+                "fa": "نیازهای ناقص"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "missing",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 420
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Class",
+                "fa": "کلاس"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "pmPlanReadyCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "PM plan",
+                "fa": "برنامه PM"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "pmPlanReadyCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "strategyReadyCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Strategy",
+                "fa": "راهبرد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "strategyReadyCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/cmms-readiness-classes"
+          }
+        },
+        "classes-title": {
+          "component": "content-blocks"
+        },
+        "classified": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Classified",
+            "fa": "طبقه‌بندی‌شده"
+          }
+        },
+        "criticality": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Criticality ready",
+            "fa": "آماده از نظر بحرانیت"
+          }
+        },
+        "execution": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Execution ready",
+            "fa": "آماده اجرا"
+          }
+        },
+        "jobplan": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Job plan ready",
+            "fa": "آماده از نظر طرح کار"
+          }
+        },
+        "links": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/EquipmentClassification/Coverage",
+            "blocks[1].href": "/Reliability/Intelligence",
+            "blocks[2].href": "/p/cmms-readiness-equipment"
+          }
+        },
+        "pm": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "PM plan ready",
+            "fa": "آماده از نظر برنامه PM"
+          }
+        },
+        "safety": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Safety ready",
+            "fa": "آماده از نظر ایمنی"
+          }
+        },
+        "strategy": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Strategy ready",
+            "fa": "آماده از نظر راهبرد"
+          }
+        },
+        "total": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Total active equipment",
+            "fa": "کل تجهیزات فعال"
+          }
+        },
+        "unclassified": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Unclassified",
+            "fa": "طبقه‌بندی‌نشده"
+          }
+        }
+      },
+      "permission": "MaintenanceMasterData.View",
+      "problems": {
+        "Instance \"classified\": the record cannot be read here.": true,
+        "Instance \"criticality\": the record cannot be read here.": true,
+        "Instance \"execution\": the record cannot be read here.": true,
+        "Instance \"jobplan\": the record cannot be read here.": true,
+        "Instance \"pm\": the record cannot be read here.": true,
+        "Instance \"safety\": the record cannot be read here.": true,
+        "Instance \"strategy\": the record cannot be read here.": true,
+        "Instance \"total\": the record cannot be read here.": true,
+        "Instance \"unclassified\": the record cannot be read here.": true
+      },
+      "route": "cmms-readiness",
+      "title": {
+        "en": "CMMS operational readiness",
+        "fa": "آمادگی عملیاتی CMMS"
+      }
+    },
+    "/p/cmms-readiness-equipment": {
+      "key": "cmms-readiness-equipment",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "tagNumber",
+            "equipmentClassName",
+            "classification",
+            "criticality",
+            "strategy",
+            "pmPlan",
+            "jobPlan",
+            "safety",
+            "executionReady"
+          ],
+          "columns": {
+            "classification": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Classification",
+                "fa": "طبقه‌بندی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "classification",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "criticality": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Criticality",
+                "fa": "بحرانیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "criticality",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "equipmentClassName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Class",
+                "fa": "کلاس"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentClassName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "executionReady": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Execution ready",
+                "fa": "آماده اجرا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "executionReady",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 130
+            },
+            "jobPlan": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Job plan",
+                "fa": "طرح کار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "jobPlan",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "pmPlan": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "PM plan",
+                "fa": "برنامه PM"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "pmPlan",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "safety": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Safety",
+                "fa": "ایمنی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "safety",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "strategy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Strategy",
+                "fa": "راهبرد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "strategy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "tagNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Tag",
+                "fa": "تگ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "tagNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/cmms-readiness-equipment-grid"
+          }
+        }
+      },
+      "permission": "MaintenanceMasterData.View",
+      "route": "cmms-readiness-equipment",
+      "template": "entity-list",
+      "title": {
+        "en": "Equipment readiness",
+        "fa": "آمادگی تجهیزات"
+      }
+    },
+    "redirect /CmmsReadiness/ClassDetail/{*rest}": {
+      "declared": "/p/cmms-readiness-equipment",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/cmms-readiness-equipment",
+      "kind": "redirect",
+      "sample": "/CmmsReadiness/ClassDetail"
+    },
+    "redirect /cmms-operations": {
+      "declared": "/p/cmms-operations",
+      "definition": "cmms-operations",
+      "goesTo": "/p/cmms-operations",
+      "kind": "redirect",
+      "sample": "/cmms-operations"
+    },
+    "redirect /cmms-readiness": {
+      "declared": "/p/cmms-readiness",
+      "definition": "cmms-readiness",
+      "goesTo": "/p/cmms-readiness",
+      "kind": "redirect",
+      "sample": "/cmms-readiness"
+    },
+    "redirect /cmms-readiness-equipment": {
+      "declared": "/p/cmms-readiness-equipment",
+      "definition": "cmms-readiness-equipment",
+      "goesTo": "/p/cmms-readiness-equipment",
+      "kind": "redirect",
+      "sample": "/cmms-readiness-equipment"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "cmms-ops-pm",
+      "cmms-ops-totals",
+      "cmms-ops-type-summary",
+      "cmms-ops-types",
+      "cmms-ops-wo-status",
+      "cmms-ops-wr-status",
+      "cmms-readiness-classes",
+      "cmms-readiness-equipment-grid",
+      "cmms-readiness-totals"
+    ],
+    "page": [
+      "cmms-operations",
+      "cmms-readiness",
+      "cmms-readiness-equipment"
+    ]
+  },
+  "group": "platform/cmms",
+  "menus": {
+    "cmms.operations": {
+      "kind": "Link",
+      "order": 150,
+      "parent": "sec.cmms",
+      "rule": "CmmsItem:CmmsOperations",
+      "titleKey": "CMMS Operations",
+      "url": "/p/cmms-operations"
+    },
+    "cmms.readiness": {
+      "kind": "Link",
+      "order": 140,
+      "parent": "sec.cmms",
+      "rule": "CmmsItem:CmmsReadiness",
+      "titleKey": "CMMS Readiness",
+      "url": "/p/cmms-readiness"
+    },
+    "cmms.sub.planning": {
+      "kind": "Subheading",
+      "order": 40,
+      "parent": "sec.cmms",
+      "rule": "Always",
+      "titleKey": "Maintenance Planning"
+    }
+  },
+  "roles": {
+    "DisciplineEngineer": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-totals": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wr-status": true,
+        "/p/cmms-operations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/cmms-operations": {
+          "links": true,
+          "pm": true,
+          "pm-title": true,
+          "type-summary": true,
+          "types": true,
+          "types-title": true,
+          "wo-overdue": true,
+          "wo-status": true,
+          "wo-title": true,
+          "wo-total": true,
+          "wr-pending": true,
+          "wr-status": true,
+          "wr-title": true,
+          "wr-total": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-totals": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wr-status": true,
+        "/d/cmms-readiness-classes": true,
+        "/d/cmms-readiness-equipment-grid": true,
+        "/d/cmms-readiness-totals": true,
+        "/p/cmms-operations": true,
+        "/p/cmms-readiness": true,
+        "/p/cmms-readiness-equipment": true
+      },
+      "menu": {
+        "cmms.operations": true,
+        "cmms.readiness": true,
+        "cmms.sub.planning": true
+      },
+      "shows": {
+        "/p/cmms-operations": {
+          "links": true,
+          "pm": true,
+          "pm-title": true,
+          "type-summary": true,
+          "types": true,
+          "types-title": true,
+          "wo-overdue": true,
+          "wo-status": true,
+          "wo-title": true,
+          "wo-total": true,
+          "wr-pending": true,
+          "wr-status": true,
+          "wr-title": true,
+          "wr-total": true
+        },
+        "/p/cmms-readiness": {
+          "classes": true,
+          "classes-title": true,
+          "classified": true,
+          "criticality": true,
+          "execution": true,
+          "jobplan": true,
+          "links": true,
+          "pm": true,
+          "safety": true,
+          "strategy": true,
+          "total": true,
+          "unclassified": true
+        },
+        "/p/cmms-readiness-equipment": {
+          "grid": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-totals": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wr-status": true,
+        "/d/cmms-readiness-classes": true,
+        "/d/cmms-readiness-equipment-grid": true,
+        "/d/cmms-readiness-totals": true,
+        "/p/cmms-operations": true,
+        "/p/cmms-readiness": true,
+        "/p/cmms-readiness-equipment": true
+      },
+      "menu": {
+        "cmms.operations": true,
+        "cmms.readiness": true,
+        "cmms.sub.planning": true
+      },
+      "shows": {
+        "/p/cmms-operations": {
+          "links": true,
+          "pm": true,
+          "pm-title": true,
+          "type-summary": true,
+          "types": true,
+          "types-title": true,
+          "wo-overdue": true,
+          "wo-status": true,
+          "wo-title": true,
+          "wo-total": true,
+          "wr-pending": true,
+          "wr-status": true,
+          "wr-title": true,
+          "wr-total": true
+        },
+        "/p/cmms-readiness": {
+          "classes": true,
+          "classes-title": true,
+          "classified": true,
+          "criticality": true,
+          "execution": true,
+          "jobplan": true,
+          "links": true,
+          "pm": true,
+          "safety": true,
+          "strategy": true,
+          "total": true,
+          "unclassified": true
+        },
+        "/p/cmms-readiness-equipment": {
+          "grid": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-totals": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wr-status": true,
+        "/p/cmms-operations": true
+      },
+      "menu": {
+        "cmms.operations": true,
+        "cmms.sub.planning": true
+      },
+      "shows": {
+        "/p/cmms-operations": {
+          "links": true,
+          "pm": true,
+          "pm-title": true,
+          "type-summary": true,
+          "types": true,
+          "types-title": true,
+          "wo-overdue": true,
+          "wo-status": true,
+          "wo-title": true,
+          "wo-total": true,
+          "wr-pending": true,
+          "wr-status": true,
+          "wr-title": true,
+          "wr-total": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-totals": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wr-status": true,
+        "/p/cmms-operations": true
+      },
+      "menu": {
+        "cmms.operations": true,
+        "cmms.sub.planning": true
+      },
+      "shows": {
+        "/p/cmms-operations": {
+          "links": true,
+          "pm": true,
+          "pm-title": true,
+          "type-summary": true,
+          "types": true,
+          "types-title": true,
+          "wo-overdue": true,
+          "wo-status": true,
+          "wo-title": true,
+          "wo-total": true,
+          "wr-pending": true,
+          "wr-status": true,
+          "wr-title": true,
+          "wr-total": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-totals": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wr-status": true,
+        "/p/cmms-operations": true
+      },
+      "menu": {
+        "cmms.operations": true,
+        "cmms.sub.planning": true
+      },
+      "shows": {
+        "/p/cmms-operations": {
+          "links": true,
+          "pm": true,
+          "pm-title": true,
+          "type-summary": true,
+          "types": true,
+          "types-title": true,
+          "wo-overdue": true,
+          "wo-status": true,
+          "wo-title": true,
+          "wo-total": true,
+          "wr-pending": true,
+          "wr-status": true,
+          "wr-title": true,
+          "wr-total": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-totals": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wr-status": true,
+        "/p/cmms-operations": true
+      },
+      "menu": {
+        "cmms.operations": true,
+        "cmms.sub.planning": true
+      },
+      "shows": {
+        "/p/cmms-operations": {
+          "links": true,
+          "pm": true,
+          "pm-title": true,
+          "type-summary": true,
+          "types": true,
+          "types-title": true,
+          "wo-overdue": true,
+          "wo-status": true,
+          "wo-title": true,
+          "wo-total": true,
+          "wr-pending": true,
+          "wr-status": true,
+          "wr-title": true,
+          "wr-total": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-totals": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wr-status": true,
+        "/p/cmms-operations": true
+      },
+      "menu": {
+        "cmms.operations": true,
+        "cmms.sub.planning": true
+      },
+      "shows": {
+        "/p/cmms-operations": {
+          "links": true,
+          "pm": true,
+          "pm-title": true,
+          "type-summary": true,
+          "types": true,
+          "types-title": true,
+          "wo-overdue": true,
+          "wo-status": true,
+          "wo-title": true,
+          "wo-total": true,
+          "wr-pending": true,
+          "wr-status": true,
+          "wr-title": true,
+          "wr-total": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-totals": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wr-status": true,
+        "/p/cmms-operations": true
+      },
+      "menu": {
+        "cmms.operations": true,
+        "cmms.sub.planning": true
+      },
+      "shows": {
+        "/p/cmms-operations": {
+          "links": true,
+          "pm": true,
+          "pm-title": true,
+          "type-summary": true,
+          "types": true,
+          "types-title": true,
+          "wo-overdue": true,
+          "wo-status": true,
+          "wo-title": true,
+          "wo-total": true,
+          "wr-pending": true,
+          "wr-status": true,
+          "wr-title": true,
+          "wr-total": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-totals": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wr-status": true,
+        "/d/cmms-readiness-classes": true,
+        "/d/cmms-readiness-equipment-grid": true,
+        "/d/cmms-readiness-totals": true,
+        "/p/cmms-operations": true,
+        "/p/cmms-readiness": true,
+        "/p/cmms-readiness-equipment": true
+      },
+      "menu": {
+        "cmms.operations": true,
+        "cmms.readiness": true,
+        "cmms.sub.planning": true
+      },
+      "shows": {
+        "/p/cmms-operations": {
+          "links": true,
+          "pm": true,
+          "pm-title": true,
+          "type-summary": true,
+          "types": true,
+          "types-title": true,
+          "wo-overdue": true,
+          "wo-status": true,
+          "wo-title": true,
+          "wo-total": true,
+          "wr-pending": true,
+          "wr-status": true,
+          "wr-title": true,
+          "wr-total": true
+        },
+        "/p/cmms-readiness": {
+          "classes": true,
+          "classes-title": true,
+          "classified": true,
+          "criticality": true,
+          "execution": true,
+          "jobplan": true,
+          "links": true,
+          "pm": true,
+          "safety": true,
+          "strategy": true,
+          "total": true,
+          "unclassified": true
+        },
+        "/p/cmms-readiness-equipment": {
+          "grid": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-totals": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wr-status": true,
+        "/p/cmms-operations": true
+      },
+      "menu": {
+        "cmms.operations": true,
+        "cmms.sub.planning": true
+      },
+      "shows": {
+        "/p/cmms-operations": {
+          "links": true,
+          "pm": true,
+          "pm-title": true,
+          "type-summary": true,
+          "types": true,
+          "types-title": true,
+          "wo-overdue": true,
+          "wo-status": true,
+          "wo-title": true,
+          "wo-total": true,
+          "wr-pending": true,
+          "wr-status": true,
+          "wr-title": true,
+          "wr-total": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-totals": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wr-status": true,
+        "/d/cmms-readiness-classes": true,
+        "/d/cmms-readiness-equipment-grid": true,
+        "/d/cmms-readiness-totals": true,
+        "/p/cmms-operations": true,
+        "/p/cmms-readiness": true,
+        "/p/cmms-readiness-equipment": true
+      },
+      "menu": {
+        "cmms.operations": true,
+        "cmms.readiness": true,
+        "cmms.sub.planning": true
+      },
+      "shows": {
+        "/p/cmms-operations": {
+          "links": true,
+          "pm": true,
+          "pm-title": true,
+          "type-summary": true,
+          "types": true,
+          "types-title": true,
+          "wo-overdue": true,
+          "wo-status": true,
+          "wo-title": true,
+          "wo-total": true,
+          "wr-pending": true,
+          "wr-status": true,
+          "wr-title": true,
+          "wr-total": true
+        },
+        "/p/cmms-readiness": {
+          "classes": true,
+          "classes-title": true,
+          "classified": true,
+          "criticality": true,
+          "execution": true,
+          "jobplan": true,
+          "links": true,
+          "pm": true,
+          "safety": true,
+          "strategy": true,
+          "total": true,
+          "unclassified": true
+        },
+        "/p/cmms-readiness-equipment": {
+          "grid": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/cmms-ops-pm": true,
+        "/d/cmms-ops-totals": true,
+        "/d/cmms-ops-type-summary": true,
+        "/d/cmms-ops-types": true,
+        "/d/cmms-ops-wo-status": true,
+        "/d/cmms-ops-wr-status": true,
+        "/d/cmms-readiness-classes": true,
+        "/d/cmms-readiness-equipment-grid": true,
+        "/d/cmms-readiness-totals": true,
+        "/p/cmms-operations": true,
+        "/p/cmms-readiness": true,
+        "/p/cmms-readiness-equipment": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/cmms-operations": {
+          "links": true,
+          "pm": true,
+          "pm-title": true,
+          "type-summary": true,
+          "types": true,
+          "types-title": true,
+          "wo-overdue": true,
+          "wo-status": true,
+          "wo-title": true,
+          "wo-total": true,
+          "wr-pending": true,
+          "wr-status": true,
+          "wr-title": true,
+          "wr-total": true
+        },
+        "/p/cmms-readiness": {
+          "classes": true,
+          "classes-title": true,
+          "classified": true,
+          "criticality": true,
+          "execution": true,
+          "jobplan": true,
+          "links": true,
+          "pm": true,
+          "safety": true,
+          "strategy": true,
+          "total": true,
+          "unclassified": true
+        },
+        "/p/cmms-readiness-equipment": {
+          "grid": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

@@ -2,14 +2,14 @@
   "kind": "model",
   "key": "admin.workflow-history",
   "appKey": "core",
-  "version": 1,
+  "version": 2,
   "title": {
     "fa": "تاریخچهٔ گردش‌کار",
     "en": "Workflow history"
   },
   "description": {
-    "fa": "هر گام گردش‌کار یک رکورد مدل: مدل، رکورد، گذار، از وضعیت، به وضعیت، توضیح، نقش، انجام‌دهنده و زمان.",
-    "en": "Each workflow step of a model record: model, record, transition, from status, to status, comment, role, who and when."
+    "fa": "هر گام گردش‌کار یک رکورد مدل: مدل، رکورد، گذار، از وضعیت، به وضعیت، توضیح، نقش، انجام‌دهنده، کارمند او و زمان؛ و برای ردیف منتقل‌شده از موتور قدیم، نشان قدیمی و نام اقدام قدیم.",
+    "en": "Each workflow step of a model record: model, record, transition, from status, to status, comment, role, who, their employee and when; and for a row carried over from the old engine, the legacy mark and the old action name."
   },
   "payload": {
     "fields": [
@@ -87,6 +87,31 @@
           "en": "Role"
         },
         "maxLength": 256
+      },
+      {
+        "slug": "employee",
+        "type": "number",
+        "title": {
+          "fa": "کارمند",
+          "en": "Employee"
+        }
+      },
+      {
+        "slug": "legacy",
+        "type": "bool",
+        "title": {
+          "fa": "منتقل‌شده از موتور قدیم",
+          "en": "Carried over from the old engine"
+        }
+      },
+      {
+        "slug": "action",
+        "type": "text",
+        "title": {
+          "fa": "اقدام قدیم",
+          "en": "Old action"
+        },
+        "maxLength": 60
       }
     ],
     "indexes": [

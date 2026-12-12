@@ -1,0 +1,1259 @@
+{
+  "addresses": {
+    "/a/packager-feed": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "packager-feed",
+      "kind": "action",
+      "parameters": {
+        "action": "BuildFeed",
+        "args": {
+          "entity": "field:entity",
+          "keyFields": "field:keyFields",
+          "mode": "field:mode",
+          "rowsJson": "field:rows",
+          "toVersion": "field:toVersion"
+        },
+        "model": "Packager"
+      }
+    },
+    "/a/packager-feed-preview": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "packager-feed-preview",
+      "kind": "action",
+      "parameters": {
+        "action": "PreviewFeed",
+        "args": {
+          "entity": "field:entity",
+          "keyFields": "field:keyFields",
+          "mode": "field:mode",
+          "rowsJson": "field:rows",
+          "toVersion": "field:toVersion"
+        },
+        "model": "Packager"
+      },
+      "success": {
+        "en": "The preview was made.",
+        "fa": "پیش‌نمایش ساخته شد."
+      }
+    },
+    "/a/packager-install": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "packager-install",
+      "kind": "action",
+      "parameters": {
+        "action": "BuildInstall",
+        "args": {
+          "definitionRefs": "field:definitions",
+          "schemaLevel": "field:schemaLevel",
+          "toVersion": "field:toVersion"
+        },
+        "model": "Packager"
+      }
+    },
+    "/a/packager-update": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "packager-update",
+      "kind": "action",
+      "parameters": {
+        "action": "BuildUpdate",
+        "args": {
+          "definitionRefs": "field:definitions",
+          "fromVersion": "field:fromVersion",
+          "schemaLevel": "field:schemaLevel",
+          "toVersion": "field:toVersion"
+        },
+        "model": "Packager"
+      }
+    },
+    "/f/packager-feed": {
+      "fieldOrder": [
+        "toVersion",
+        "entity",
+        "mode",
+        "keyFields",
+        "rows"
+      ],
+      "fields": {
+        "entity": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Entity",
+            "fa": "موجودیت"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Entity is required.",
+              "fa": "موجودیت الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "entity",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "keyFields": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Key fields (comma separated; default Code, else Name)",
+            "fa": "فیلدهای کلید (با ویرگول؛ پیش‌فرض Code سپس Name)"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "keyFields",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Mode (append, overwrite or merge)",
+            "fa": "حالت (append، overwrite یا merge)"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "messages": {
+            "required": {
+              "en": "Mode (append, overwrite or merge) is required.",
+              "fa": "حالت (append، overwrite یا merge) الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "mode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rows": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Rows (a JSON array of objects, or CSV with the field names in the first line)",
+            "fa": "ردیف‌ها (آرایه JSON از اشیا، یا CSV با نام فیلدها در خط اول)"
+          },
+          "labelHidden": false,
+          "maxLength": 2000000,
+          "messages": {
+            "required": {
+              "en": "Rows (JSON array of objects) is required.",
+              "fa": "ردیف‌ها (آرایه JSON) الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "rows",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "toVersion": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Product version",
+            "fa": "نسخه محصول"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "messages": {
+            "required": {
+              "en": "Product version is required.",
+              "fa": "نسخه محصول الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "toVersion",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "packager-feed",
+      "kind": "form",
+      "mode": "create",
+      "permission": "Definitions.Create",
+      "submits": "/a/packager-feed",
+      "title": {
+        "en": "Vendor: build a feed package",
+        "fa": "فروشنده: ساخت بسته داده"
+      }
+    },
+    "/f/packager-feed-preview": {
+      "fieldOrder": [
+        "toVersion",
+        "entity",
+        "mode",
+        "keyFields",
+        "rows"
+      ],
+      "fields": {
+        "entity": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Entity",
+            "fa": "موجودیت"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Entity is required.",
+              "fa": "موجودیت الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "entity",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "keyFields": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Key fields (comma separated; default Code, else Name)",
+            "fa": "فیلدهای کلید (با ویرگول؛ پیش‌فرض Code سپس Name)"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "keyFields",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Mode (append, overwrite or merge)",
+            "fa": "حالت (append، overwrite یا merge)"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "messages": {
+            "required": {
+              "en": "Mode (append, overwrite or merge) is required.",
+              "fa": "حالت (append، overwrite یا merge) الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "mode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rows": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Rows (a JSON array of objects, or CSV with the field names in the first line)",
+            "fa": "ردیف‌ها (آرایه JSON از اشیا، یا CSV با نام فیلدها در خط اول)"
+          },
+          "labelHidden": false,
+          "maxLength": 2000000,
+          "messages": {
+            "required": {
+              "en": "Rows (JSON array of objects) is required.",
+              "fa": "ردیف‌ها (آرایه JSON) الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "rows",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "toVersion": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Product version",
+            "fa": "نسخه محصول"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "messages": {
+            "required": {
+              "en": "Product version is required.",
+              "fa": "نسخه محصول الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "toVersion",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "packager-feed-preview",
+      "kind": "form",
+      "mode": "create",
+      "permission": "Definitions.Create",
+      "submits": "/a/packager-feed-preview",
+      "title": {
+        "en": "Preview what the feed package would contain (nothing is signed)",
+        "fa": "پیش‌نمایش محتوای بسته (چیزی امضا نمی‌شود)"
+      }
+    },
+    "/f/packager-feed-preview/{id}": {
+      "fieldOrder": [
+        "toVersion",
+        "entity",
+        "mode",
+        "keyFields",
+        "rows"
+      ],
+      "fields": {
+        "entity": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Entity",
+            "fa": "موجودیت"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Entity is required.",
+              "fa": "موجودیت الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "entity",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "keyFields": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Key fields (comma separated; default Code, else Name)",
+            "fa": "فیلدهای کلید (با ویرگول؛ پیش‌فرض Code سپس Name)"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "keyFields",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Mode (append, overwrite or merge)",
+            "fa": "حالت (append، overwrite یا merge)"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "messages": {
+            "required": {
+              "en": "Mode (append, overwrite or merge) is required.",
+              "fa": "حالت (append، overwrite یا merge) الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "mode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rows": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Rows (a JSON array of objects, or CSV with the field names in the first line)",
+            "fa": "ردیف‌ها (آرایه JSON از اشیا، یا CSV با نام فیلدها در خط اول)"
+          },
+          "labelHidden": false,
+          "maxLength": 2000000,
+          "messages": {
+            "required": {
+              "en": "Rows (JSON array of objects) is required.",
+              "fa": "ردیف‌ها (آرایه JSON) الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "rows",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "toVersion": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Product version",
+            "fa": "نسخه محصول"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "messages": {
+            "required": {
+              "en": "Product version is required.",
+              "fa": "نسخه محصول الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "toVersion",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "packager-feed-preview",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "Definitions.Create",
+      "submits": "/a/packager-feed-preview",
+      "title": {
+        "en": "Preview what the feed package would contain (nothing is signed)",
+        "fa": "پیش‌نمایش محتوای بسته (چیزی امضا نمی‌شود)"
+      }
+    },
+    "/f/packager-feed/{id}": {
+      "fieldOrder": [
+        "toVersion",
+        "entity",
+        "mode",
+        "keyFields",
+        "rows"
+      ],
+      "fields": {
+        "entity": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Entity",
+            "fa": "موجودیت"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Entity is required.",
+              "fa": "موجودیت الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "entity",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "keyFields": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Key fields (comma separated; default Code, else Name)",
+            "fa": "فیلدهای کلید (با ویرگول؛ پیش‌فرض Code سپس Name)"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "keyFields",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Mode (append, overwrite or merge)",
+            "fa": "حالت (append، overwrite یا merge)"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "messages": {
+            "required": {
+              "en": "Mode (append, overwrite or merge) is required.",
+              "fa": "حالت (append، overwrite یا merge) الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "mode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rows": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Rows (a JSON array of objects, or CSV with the field names in the first line)",
+            "fa": "ردیف‌ها (آرایه JSON از اشیا، یا CSV با نام فیلدها در خط اول)"
+          },
+          "labelHidden": false,
+          "maxLength": 2000000,
+          "messages": {
+            "required": {
+              "en": "Rows (JSON array of objects) is required.",
+              "fa": "ردیف‌ها (آرایه JSON) الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "rows",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "toVersion": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Product version",
+            "fa": "نسخه محصول"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "messages": {
+            "required": {
+              "en": "Product version is required.",
+              "fa": "نسخه محصول الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "toVersion",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "packager-feed",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "Definitions.Create",
+      "submits": "/a/packager-feed",
+      "title": {
+        "en": "Vendor: build a feed package",
+        "fa": "فروشنده: ساخت بسته داده"
+      }
+    },
+    "/f/packager-install": {
+      "fieldOrder": [
+        "toVersion",
+        "schemaLevel",
+        "definitions"
+      ],
+      "fields": {
+        "definitions": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Definitions (appKey:kind:key, comma separated)",
+            "fa": "تعریف‌ها (appKey:kind:key)"
+          },
+          "labelHidden": false,
+          "maxLength": 20000,
+          "multiple": false,
+          "name": "definitions",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "schemaLevel": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Schema level (last migration id)",
+            "fa": "سطح شما"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "messages": {
+            "required": {
+              "en": "Schema level (last migration id) is required.",
+              "fa": "سطح شما الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "schemaLevel",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "toVersion": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Product version",
+            "fa": "نسخه محصول"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "messages": {
+            "required": {
+              "en": "Product version is required.",
+              "fa": "نسخه محصول الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "toVersion",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "packager-install",
+      "kind": "form",
+      "mode": "create",
+      "permission": "Definitions.Create",
+      "submits": "/a/packager-install",
+      "title": {
+        "en": "Vendor: build an install package",
+        "fa": "فروشنده: ساخت بسته نصب"
+      }
+    },
+    "/f/packager-install/{id}": {
+      "fieldOrder": [
+        "toVersion",
+        "schemaLevel",
+        "definitions"
+      ],
+      "fields": {
+        "definitions": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Definitions (appKey:kind:key, comma separated)",
+            "fa": "تعریف‌ها (appKey:kind:key)"
+          },
+          "labelHidden": false,
+          "maxLength": 20000,
+          "multiple": false,
+          "name": "definitions",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "schemaLevel": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Schema level (last migration id)",
+            "fa": "سطح شما"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "messages": {
+            "required": {
+              "en": "Schema level (last migration id) is required.",
+              "fa": "سطح شما الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "schemaLevel",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "toVersion": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Product version",
+            "fa": "نسخه محصول"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "messages": {
+            "required": {
+              "en": "Product version is required.",
+              "fa": "نسخه محصول الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "toVersion",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "packager-install",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "Definitions.Create",
+      "submits": "/a/packager-install",
+      "title": {
+        "en": "Vendor: build an install package",
+        "fa": "فروشنده: ساخت بسته نصب"
+      }
+    },
+    "/f/packager-update": {
+      "fieldOrder": [
+        "fromVersion",
+        "toVersion",
+        "schemaLevel",
+        "definitions"
+      ],
+      "fields": {
+        "definitions": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Definitions (appKey:kind:key, comma separated)",
+            "fa": "تعریف‌ها (appKey:kind:key)"
+          },
+          "labelHidden": false,
+          "maxLength": 20000,
+          "multiple": false,
+          "name": "definitions",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "fromVersion": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "From version",
+            "fa": "از نسخه"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "messages": {
+            "required": {
+              "en": "From version is required.",
+              "fa": "از نسخه الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "fromVersion",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "schemaLevel": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Schema level (last migration id)",
+            "fa": "سطح شما"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "messages": {
+            "required": {
+              "en": "Schema level (last migration id) is required.",
+              "fa": "سطح شما الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "schemaLevel",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "toVersion": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "To version",
+            "fa": "به نسخه"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "messages": {
+            "required": {
+              "en": "To version is required.",
+              "fa": "به نسخه الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "toVersion",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "packager-update",
+      "kind": "form",
+      "mode": "create",
+      "permission": "Definitions.Create",
+      "submits": "/a/packager-update",
+      "title": {
+        "en": "Vendor: build an update package",
+        "fa": "فروشنده: ساخت بسته به‌روزرسانی"
+      }
+    },
+    "/f/packager-update/{id}": {
+      "fieldOrder": [
+        "fromVersion",
+        "toVersion",
+        "schemaLevel",
+        "definitions"
+      ],
+      "fields": {
+        "definitions": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Definitions (appKey:kind:key, comma separated)",
+            "fa": "تعریف‌ها (appKey:kind:key)"
+          },
+          "labelHidden": false,
+          "maxLength": 20000,
+          "multiple": false,
+          "name": "definitions",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "fromVersion": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "From version",
+            "fa": "از نسخه"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "messages": {
+            "required": {
+              "en": "From version is required.",
+              "fa": "از نسخه الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "fromVersion",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "schemaLevel": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Schema level (last migration id)",
+            "fa": "سطح شما"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "messages": {
+            "required": {
+              "en": "Schema level (last migration id) is required.",
+              "fa": "سطح شما الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "schemaLevel",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "toVersion": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "To version",
+            "fa": "به نسخه"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "messages": {
+            "required": {
+              "en": "To version is required.",
+              "fa": "به نسخه الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "toVersion",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "packager-update",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "Definitions.Create",
+      "submits": "/a/packager-update",
+      "title": {
+        "en": "Vendor: build an update package",
+        "fa": "فروشنده: ساخت بسته به‌روزرسانی"
+      }
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "packager-feed",
+      "packager-feed-preview",
+      "packager-install",
+      "packager-update"
+    ],
+    "form": [
+      "packager-feed",
+      "packager-feed-preview",
+      "packager-install",
+      "packager-update"
+    ]
+  },
+  "group": "platform/packager",
+  "menus": {},
+  "roles": {
+    "Definitions.Editor": {
+      "may": {
+        "/f/packager-feed": true,
+        "/f/packager-feed-preview": true,
+        "/f/packager-feed-preview/{id}": true,
+        "/f/packager-feed/{id}": true,
+        "/f/packager-install": true,
+        "/f/packager-install/{id}": true,
+        "/f/packager-update": true,
+        "/f/packager-update/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/packager-feed": true,
+        "/a/packager-feed-preview": true,
+        "/a/packager-install": true,
+        "/a/packager-update": true,
+        "/f/packager-feed": true,
+        "/f/packager-feed-preview": true,
+        "/f/packager-feed-preview/{id}": true,
+        "/f/packager-feed/{id}": true,
+        "/f/packager-install": true,
+        "/f/packager-install/{id}": true,
+        "/f/packager-update": true,
+        "/f/packager-update/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

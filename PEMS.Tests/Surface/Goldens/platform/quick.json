@@ -1,0 +1,234 @@
+{
+  "addresses": {
+    "/d/quick-setup-grid": {
+      "key": "quick-setup-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Steps",
+        "args": {
+          "userRoles": "context:roles"
+        },
+        "model": "QuickSetup"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/p/quick-setup": {
+      "key": "quick-setup",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "steps",
+        "import"
+      ],
+      "parts": {
+        "import": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/import-center"
+          }
+        },
+        "steps": {
+          "columnOrder": [
+            "title",
+            "description",
+            "status",
+            "missing",
+            "actionLabel",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "{raw.url}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 110
+            },
+            "actionLabel": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Next",
+                "fa": "اقدام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "actionLabel",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "What it is",
+                "fa": "توضیح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 420
+            },
+            "missing": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Missing",
+                "fa": "کمبودها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "missing",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Step",
+                "fa": "مرحله"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/quick-setup-grid"
+          }
+        }
+      },
+      "permission": "Setup.View",
+      "route": "quick-setup",
+      "title": {
+        "en": "Quick Setup",
+        "fa": "راه‌اندازی سریع"
+      }
+    },
+    "redirect /quick-setup": {
+      "declared": "/p/quick-setup",
+      "definition": "quick-setup",
+      "goesTo": "/p/quick-setup",
+      "kind": "redirect",
+      "sample": "/quick-setup"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "quick-setup-grid"
+    ],
+    "page": [
+      "quick-setup"
+    ]
+  },
+  "group": "platform/quick",
+  "menus": {
+    "quicksetup": {
+      "kind": "Link",
+      "order": 30,
+      "rule": "Module:QuickSetup",
+      "titleKey": "Quick Setup",
+      "url": "/p/quick-setup"
+    }
+  },
+  "roles": {
+    "EngineeringManager": {
+      "may": {
+        "/d/quick-setup-grid": true,
+        "/p/quick-setup": true
+      },
+      "menu": {
+        "quicksetup": true
+      },
+      "shows": {
+        "/p/quick-setup": {
+          "import": true,
+          "steps": {
+            "open": true
+          }
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/quick-setup-grid": true,
+        "/p/quick-setup": true
+      },
+      "menu": {
+        "quicksetup": true
+      },
+      "shows": {
+        "/p/quick-setup": {
+          "import": true,
+          "steps": {
+            "open": true
+          }
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

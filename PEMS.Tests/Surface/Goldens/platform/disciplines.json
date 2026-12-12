@@ -1,0 +1,3000 @@
+{
+  "addresses": {
+    "/a/disciplines-activate": {
+      "handler": "entity.update",
+      "handlerGate": true,
+      "key": "disciplines-activate",
+      "kind": "action",
+      "parameters": {
+        "entity": "Discipline",
+        "map": {
+          "isActive": "IsActive"
+        },
+        "transform": {
+          "IsActive": [
+            {
+              "kind": "default",
+              "value": true
+            }
+          ]
+        }
+      },
+      "redirect": "/p/disciplines",
+      "success": {
+        "en": "Discipline reactivated.",
+        "fa": "دیسیپلین فعال شد."
+      }
+    },
+    "/a/disciplines-create": {
+      "handler": "entity.create",
+      "handlerGate": true,
+      "key": "disciplines-create",
+      "kind": "action",
+      "parameters": {
+        "defaults": {
+          "CreatedDate": "$now",
+          "IsActive": true
+        },
+        "deny": [
+          {
+            "message": {
+              "en": "Code or name is too long.",
+              "fa": "کد یا نام بیش از حد طولانی است."
+            },
+            "when": "len(trim(values.code)) > 20 or len(trim(values.name)) > 150"
+          },
+          {
+            "message": {
+              "en": "Transmittal code must be a single letter.",
+              "fa": "کد ترانسمیتال باید یک حرف باشد."
+            },
+            "when": "not isEmpty(trim(values.transmittalCode)) and (len(trim(values.transmittalCode)) != 1 or not isLetter(trim(values.transmittalCode)))"
+          }
+        ],
+        "entity": "Discipline",
+        "map": {
+          "code": "Code",
+          "description": "Description",
+          "importAliases": "ImportAliases",
+          "name": "Name",
+          "transmittalCode": "TransmittalCode"
+        },
+        "required": [
+          "Code",
+          "Name"
+        ],
+        "transform": {
+          "Code": [
+            {
+              "kind": "upper"
+            }
+          ],
+          "ImportAliases": [
+            {
+              "join": ", ",
+              "kind": "list",
+              "separator": ","
+            }
+          ],
+          "TransmittalCode": [
+            {
+              "kind": "upper"
+            }
+          ]
+        },
+        "unique": [
+          {
+            "fields": [
+              "Code"
+            ],
+            "message": {
+              "en": "Another discipline already uses this code.",
+              "fa": "دیسیپلین دیگری از این کد استفاده می‌کند."
+            }
+          },
+          {
+            "fields": [
+              "Name"
+            ],
+            "message": {
+              "en": "Another discipline already uses this name.",
+              "fa": "دیسیپلین دیگری با این نام وجود دارد."
+            }
+          },
+          {
+            "against": [
+              "Code",
+              "Name",
+              "ImportAliases"
+            ],
+            "fields": [
+              "ImportAliases"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "An import alias clashes with another discipline code, name or alias.",
+              "fa": "یک Alias با کد، نام یا Alias دیسیپلین دیگری تداخل دارد."
+            },
+            "separator": ","
+          }
+        ]
+      },
+      "redirect": "/p/disciplines",
+      "success": {
+        "en": "Discipline created.",
+        "fa": "دیسیپلین ایجاد شد."
+      }
+    },
+    "/a/disciplines-deactivate": {
+      "handler": "entity.update",
+      "handlerGate": true,
+      "key": "disciplines-deactivate",
+      "kind": "action",
+      "parameters": {
+        "entity": "Discipline",
+        "map": {
+          "isActive": "IsActive"
+        },
+        "transform": {
+          "IsActive": [
+            {
+              "kind": "default",
+              "value": false
+            }
+          ]
+        }
+      },
+      "redirect": "/p/disciplines",
+      "success": {
+        "en": "Discipline deactivated.",
+        "fa": "دیسیپلین غیرفعال شد."
+      }
+    },
+    "/a/disciplines-edit": {
+      "handler": "entity.update",
+      "handlerGate": true,
+      "key": "disciplines-edit",
+      "kind": "action",
+      "parameters": {
+        "deny": [
+          {
+            "message": {
+              "en": "Code or name is too long.",
+              "fa": "کد یا نام بیش از حد طولانی است."
+            },
+            "when": "len(trim(values.code)) > 20 or len(trim(values.name)) > 150"
+          },
+          {
+            "message": {
+              "en": "Transmittal code must be a single letter.",
+              "fa": "کد ترانسمیتال باید یک حرف باشد."
+            },
+            "when": "not isEmpty(trim(values.transmittalCode)) and (len(trim(values.transmittalCode)) != 1 or not isLetter(trim(values.transmittalCode)))"
+          }
+        ],
+        "entity": "Discipline",
+        "map": {
+          "code": "Code",
+          "description": "Description",
+          "importAliases": "ImportAliases",
+          "name": "Name",
+          "transmittalCode": "TransmittalCode"
+        },
+        "required": [
+          "Code",
+          "Name"
+        ],
+        "transform": {
+          "Code": [
+            {
+              "kind": "upper"
+            }
+          ],
+          "ImportAliases": [
+            {
+              "join": ", ",
+              "kind": "list",
+              "separator": ","
+            }
+          ],
+          "TransmittalCode": [
+            {
+              "kind": "upper"
+            }
+          ]
+        },
+        "unique": [
+          {
+            "fields": [
+              "Code"
+            ],
+            "message": {
+              "en": "Another discipline already uses this code.",
+              "fa": "دیسیپلین دیگری از این کد استفاده می‌کند."
+            }
+          },
+          {
+            "fields": [
+              "Name"
+            ],
+            "message": {
+              "en": "Another discipline already uses this name.",
+              "fa": "دیسیپلین دیگری با این نام وجود دارد."
+            }
+          },
+          {
+            "against": [
+              "Code",
+              "Name",
+              "ImportAliases"
+            ],
+            "fields": [
+              "ImportAliases"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "An import alias clashes with another discipline code, name or alias.",
+              "fa": "یک Alias با کد، نام یا Alias دیسیپلین دیگری تداخل دارد."
+            },
+            "separator": ","
+          }
+        ]
+      },
+      "redirect": "/p/disciplines",
+      "success": {
+        "en": "Discipline saved.",
+        "fa": "دیسیپلین ذخیره شد."
+      }
+    },
+    "/d/disciplines-grid": {
+      "key": "disciplines-grid",
+      "kind": "data-source",
+      "parameters": {
+        "counts": [
+          {
+            "entity": "Employee",
+            "foreignKey": "DisciplineId",
+            "name": "employeeCount"
+          },
+          {
+            "entity": "EngineeringDocument",
+            "foreignKey": "DisciplineId",
+            "name": "documentCount"
+          }
+        ],
+        "entity": "Discipline",
+        "fields": [
+          "Code",
+          "Name",
+          "Description",
+          "ImportAliases",
+          "TransmittalCode",
+          "IsActive"
+        ],
+        "search": [
+          "Code",
+          "Name",
+          "Description",
+          "ImportAliases"
+        ],
+        "sort": [
+          "-IsActive",
+          "Name",
+          "Code"
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/disciplines": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "description",
+        "importAliases",
+        "transmittalCode"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "messages": {
+            "required": {
+              "en": "Code is required.",
+              "fa": "کد الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "owner": "platform",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "importAliases": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Import aliases (comma separated)",
+            "fa": "نام‌های مستعار ایمپورت (جداشده با ویرگول)"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "importAliases",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 150,
+          "messages": {
+            "required": {
+              "en": "Name is required.",
+              "fa": "نام الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "transmittalCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Transmittal code (one letter)",
+            "fa": "کد ترانسمیتال (یک حرف)"
+          },
+          "labelHidden": false,
+          "maxLength": 1,
+          "multiple": false,
+          "name": "transmittalCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "disciplines",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/disciplines-create",
+      "title": {
+        "en": "New discipline",
+        "fa": "دیسیپلین جدید"
+      }
+    },
+    "/f/disciplines/{id}": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "description",
+        "importAliases",
+        "transmittalCode"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "messages": {
+            "required": {
+              "en": "Code is required.",
+              "fa": "کد الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "owner": "platform",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "importAliases": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Import aliases (comma separated)",
+            "fa": "نام‌های مستعار ایمپورت (جداشده با ویرگول)"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "importAliases",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 150,
+          "messages": {
+            "required": {
+              "en": "Name is required.",
+              "fa": "نام الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "transmittalCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Transmittal code (one letter)",
+            "fa": "کد ترانسمیتال (یک حرف)"
+          },
+          "labelHidden": false,
+          "maxLength": 1,
+          "multiple": false,
+          "name": "transmittalCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "disciplines",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/disciplines-edit",
+      "title": {
+        "en": "Edit discipline",
+        "fa": "ویرایش دیسیپلین"
+      }
+    },
+    "/p/disciplines": {
+      "key": "disciplines",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "code",
+            "name",
+            "description",
+            "importAliases",
+            "transmittalCode",
+            "employeeCount",
+            "documentCount",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/disciplines/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Activate this discipline?",
+                    "fa": "این دیسیپلین فعال شود؟"
+                  },
+                  "key": "activate",
+                  "label": {
+                    "en": "Activate",
+                    "fa": "فعال‌سازی"
+                  },
+                  "method": "post",
+                  "showWhen": "row.isActive == false",
+                  "tone": "secondary",
+                  "url": "/a/disciplines-activate",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Deactivate this discipline?",
+                    "fa": "این دیسیپلین غیرفعال شود؟"
+                  },
+                  "key": "deactivate",
+                  "label": {
+                    "en": "Deactivate",
+                    "fa": "غیرفعال‌سازی"
+                  },
+                  "method": "post",
+                  "showWhen": "row.isActive",
+                  "tone": "secondary",
+                  "url": "/a/disciplines-deactivate",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 280
+            },
+            "documentCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Documents",
+                "fa": "اسناد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "employeeCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Employees",
+                "fa": "کارکنان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "employeeCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "importAliases": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Import aliases",
+                "fa": "نام‌های مستعار ایمپورت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "importAliases",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "transmittalCode": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Transmittal code",
+                "fa": "کد ترانسمیتال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "transmittalCode",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/disciplines-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New discipline",
+            "fa": "دیسیپلین جدید"
+          },
+          "links": {
+            "href": "/f/disciplines"
+          }
+        }
+      },
+      "route": "disciplines",
+      "template": "entity-list",
+      "title": {
+        "en": "Disciplines",
+        "fa": "دیسیپلین‌ها"
+      }
+    },
+    "/p/disciplines-details": {
+      "key": "disciplines-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/p/disciplines"
+          }
+        },
+        "edit": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/f/disciplines/{{params.id|url}}"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "code",
+            "name",
+            "description",
+            "importAliases",
+            "transmittalCode",
+            "employeeCount",
+            "documentCount",
+            "isActive"
+          ],
+          "fields": {
+            "code": {
+              "key": "code",
+              "label": {
+                "en": "Code",
+                "fa": "کد"
+              }
+            },
+            "description": {
+              "key": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "wide": true
+            },
+            "documentCount": {
+              "key": "documentCount",
+              "label": {
+                "en": "Documents",
+                "fa": "اسناد"
+              },
+              "type": "number"
+            },
+            "employeeCount": {
+              "key": "employeeCount",
+              "label": {
+                "en": "Employees",
+                "fa": "کارکنان"
+              },
+              "type": "number"
+            },
+            "importAliases": {
+              "key": "importAliases",
+              "label": {
+                "en": "Import aliases",
+                "fa": "نام‌های مستعار ایمپورت"
+              }
+            },
+            "isActive": {
+              "key": "isActive",
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "type": "bool"
+            },
+            "name": {
+              "key": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              }
+            },
+            "transmittalCode": {
+              "key": "transmittalCode",
+              "label": {
+                "en": "Transmittal code",
+                "fa": "کد ترانسمیتال"
+              }
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Disciplines details",
+        "fa": "جزئیات دیسیپلین‌ها"
+      }
+    },
+    "redirect /disciplines": {
+      "declared": "/p/disciplines",
+      "definition": "disciplines",
+      "goesTo": "/p/disciplines",
+      "kind": "redirect",
+      "sample": "/disciplines"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "disciplines-activate",
+      "disciplines-create",
+      "disciplines-deactivate",
+      "disciplines-edit"
+    ],
+    "data-source": [
+      "disciplines-grid"
+    ],
+    "form": [
+      "disciplines"
+    ],
+    "page": [
+      "disciplines"
+    ]
+  },
+  "group": "platform/disciplines",
+  "menus": {
+    "admin.disciplines": {
+      "kind": "Link",
+      "order": 30,
+      "parent": "admin.sub.org",
+      "rule": "Module:Administration|Flag:DisciplineMaster",
+      "titleKey": "Disc_Master_Nav",
+      "url": "/p/disciplines"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/disciplines-activate": true,
+        "/a/disciplines-create": true,
+        "/a/disciplines-deactivate": true,
+        "/a/disciplines-edit": true,
+        "/d/disciplines-grid": true,
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {
+        "admin.disciplines": true
+      },
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/disciplines-activate": true,
+        "/a/disciplines-create": true,
+        "/a/disciplines-deactivate": true,
+        "/a/disciplines-edit": true,
+        "/d/disciplines-grid": true,
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {
+        "admin.disciplines": true
+      },
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/disciplines": true,
+        "/f/disciplines/{id}": true,
+        "/p/disciplines": true,
+        "/p/disciplines-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/disciplines": {
+          "grid": {
+            "activate": true,
+            "deactivate": true,
+            "edit": true
+          },
+          "new": true
+        },
+        "/p/disciplines-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

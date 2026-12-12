@@ -1,0 +1,201 @@
+{
+  "addresses": {
+    "/d/cal-employee-options": {
+      "key": "cal-employee-options",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Employee",
+        "fields": [
+          "FirstName",
+          "LastName"
+        ],
+        "labels": [
+          {
+            "name": "fullName",
+            "template": "{FirstName} {LastName}"
+          }
+        ],
+        "sort": [
+          "FirstName",
+          "LastName"
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/cal-team-options": {
+      "key": "cal-team-options",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Team",
+        "fields": [
+          "Name"
+        ],
+        "sort": [
+          "Name"
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "cal-employee-options",
+      "cal-team-options"
+    ]
+  },
+  "group": "platform/cal",
+  "menus": {},
+  "roles": {
+    "ContractManager": {
+      "may": {
+        "/d/cal-employee-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/d/cal-employee-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/cal-employee-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/d/cal-employee-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/d/cal-employee-options": true,
+        "/d/cal-team-options": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/cal-employee-options": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

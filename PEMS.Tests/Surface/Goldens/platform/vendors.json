@@ -1,0 +1,672 @@
+{
+  "addresses": {
+    "/d/vendors-grid": {
+      "key": "vendors-grid",
+      "kind": "data-source",
+      "parameters": {
+        "counts": [
+          {
+            "entity": "Contract",
+            "foreignKey": "VendorId",
+            "name": "contracts"
+          },
+          {
+            "entity": "VDRItem",
+            "foreignKey": "VendorId",
+            "name": "vdrItems"
+          },
+          {
+            "entity": "VDRItem",
+            "foreignKey": "VendorId",
+            "name": "overdueVdrItems",
+            "where": {
+              "PlannedFirstIssueDate": {
+                "lt": "$now"
+              },
+              "Submissions": {
+                "none": true
+              },
+              "WorkflowStatus": {
+                "ne": "Closed"
+              }
+            }
+          }
+        ],
+        "entity": "Vendor",
+        "fields": [
+          "Name",
+          "VendorCode",
+          "Country",
+          "ContactName",
+          "RiskLevel",
+          "RiskScore",
+          "IsActive"
+        ],
+        "limit": 2000,
+        "search": [
+          "Name",
+          "VendorCode",
+          "Country",
+          "ContactName",
+          "RiskLevel"
+        ],
+        "sort": [
+          "Name"
+        ]
+      },
+      "permission": "Vendors.View",
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/p/vendors": {
+      "key": "vendors",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "vendors",
+        "vendors.new",
+        "vendors.grid"
+      ],
+      "parts": {
+        "vendors": {
+          "columnOrder": [
+            "name",
+            "vendorCode",
+            "country",
+            "contactName",
+            "riskLevel",
+            "riskScore",
+            "contracts",
+            "vdrItems",
+            "overdueVdrItems",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "details",
+                  "label": {
+                    "en": "Details",
+                    "fa": "جزئیات"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/vendor-details?id={id}",
+                  "values": {}
+                },
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/vendor/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status of this vendor?",
+                    "fa": "وضعیت این فروشنده تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/vendor-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 330
+            },
+            "contactName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Contact",
+                "fa": "رابط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "contactName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "contracts": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Contracts",
+                "fa": "قراردادها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "contracts",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "country": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Country",
+                "fa": "کشور"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "country",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "overdueVdrItems": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Overdue VDR",
+                "fa": "VDR معوق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "overdueVdrItems",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "riskLevel": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Risk level",
+                "fa": "سطح ریسک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "riskLevel",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "tones": {
+                "High": "danger",
+                "Low": "success",
+                "Medium": "warning"
+              },
+              "type": "badge",
+              "width": 100
+            },
+            "riskScore": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Risk score",
+                "fa": "امتیاز ریسک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "riskScore",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "vdrItems": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "VDR items",
+                "fa": "اقلام VDR"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vdrItems",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "vendorCode": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vendorCode",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            }
+          },
+          "component": "def:entity-list",
+          "links": {
+            "newUrl": "/f/vendor",
+            "url": "/d/vendors-grid"
+          }
+        },
+        "vendors.grid": {
+          "columnOrder": [
+            "name",
+            "vendorCode",
+            "country",
+            "contactName",
+            "riskLevel",
+            "riskScore",
+            "contracts",
+            "vdrItems",
+            "overdueVdrItems",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "details",
+                  "label": {
+                    "en": "Details",
+                    "fa": "جزئیات"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/vendor-details?id={id}",
+                  "values": {}
+                },
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/vendor/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status of this vendor?",
+                    "fa": "وضعیت این فروشنده تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/vendor-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 330
+            },
+            "contactName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Contact",
+                "fa": "رابط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "contactName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "contracts": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Contracts",
+                "fa": "قراردادها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "contracts",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "country": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Country",
+                "fa": "کشور"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "country",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "overdueVdrItems": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Overdue VDR",
+                "fa": "VDR معوق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "overdueVdrItems",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "riskLevel": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Risk level",
+                "fa": "سطح ریسک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "riskLevel",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "tones": {
+                "High": "danger",
+                "Low": "success",
+                "Medium": "warning"
+              },
+              "type": "badge",
+              "width": 100
+            },
+            "riskScore": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Risk score",
+                "fa": "امتیاز ریسک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "riskScore",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "vdrItems": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "VDR items",
+                "fa": "اقلام VDR"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vdrItems",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "vendorCode": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vendorCode",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/vendors-grid"
+          }
+        },
+        "vendors.new": {
+          "component": "button",
+          "label": {
+            "en": "New vendor",
+            "fa": "فروشنده‌ی جدید"
+          },
+          "links": {
+            "href": "/f/vendor"
+          }
+        }
+      },
+      "permission": "Vendors.View",
+      "route": "vendors",
+      "title": {
+        "en": "Vendors",
+        "fa": "فروشندگان"
+      }
+    },
+    "redirect /vendors": {
+      "declared": "/p/vendors",
+      "definition": "vendors",
+      "goesTo": "/p/vendors",
+      "kind": "redirect",
+      "sample": "/vendors"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "vendors-grid"
+    ],
+    "page": [
+      "vendors"
+    ]
+  },
+  "group": "platform/vendors",
+  "menus": {
+    "proc.vendors": {
+      "kind": "Link",
+      "order": 10,
+      "parent": "sec.procurement",
+      "rule": "Module:ContractManagement&Perm:Vendors.View",
+      "titleKey": "Vendors",
+      "url": "/p/vendors"
+    }
+  },
+  "roles": {
+    "ContractManager": {
+      "may": {
+        "/d/vendors-grid": true,
+        "/p/vendors": true
+      },
+      "menu": {
+        "proc.vendors": true
+      },
+      "shows": {
+        "/p/vendors": {
+          "vendors": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "vendors.grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "vendors.new": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/vendors-grid": true,
+        "/p/vendors": true
+      },
+      "menu": {
+        "proc.vendors": true
+      },
+      "shows": {
+        "/p/vendors": {
+          "vendors": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "vendors.grid": {
+            "details": true,
+            "edit": true,
+            "toggle": true
+          },
+          "vendors.new": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

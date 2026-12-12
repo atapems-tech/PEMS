@@ -1,0 +1,37 @@
+{
+  "addresses": {
+    "/d/menu-tree-grid": {
+      "key": "menu-tree-grid",
+      "kind": "data-source",
+      "parameters": {},
+      "permission": "Definitions.View",
+      "provider": "menu-tree",
+      "serves": "grid"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "menu-tree-grid"
+    ]
+  },
+  "group": "platform/menu",
+  "menus": {},
+  "roles": {
+    "Definitions.Editor": {
+      "may": {
+        "/d/menu-tree-grid": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/menu-tree-grid": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

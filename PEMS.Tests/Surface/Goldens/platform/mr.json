@@ -1,0 +1,4498 @@
+{
+  "addresses": {
+    "/a/mr-add-quotation": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "mr-add-quotation",
+      "kind": "action",
+      "parameters": {
+        "action": "AddQuotation",
+        "args": {
+          "currency": "field:currency",
+          "inquiryDate": "field:inquiryDate",
+          "mrId": "field:mrId",
+          "mrqNumber": "field:mrqNumber",
+          "notes": "field:notes",
+          "quotedAmount": "field:quotedAmount",
+          "vendorName": "field:vendorName"
+        },
+        "model": "MaterialRequisition"
+      },
+      "redirect": "/p/mr-details?id={mrId}",
+      "success": {
+        "en": "The quotation was added.",
+        "fa": "استعلام افزوده شد."
+      }
+    },
+    "/a/mr-change-status": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "mr-change-status",
+      "kind": "action",
+      "parameters": {
+        "action": "ChangeStatus",
+        "args": {
+          "mrId": "field:mrId",
+          "status": "field:status",
+          "userRoles": "context:roles"
+        },
+        "model": "MaterialRequisition"
+      },
+      "redirect": "/p/mr-details?id={mrId}",
+      "success": {
+        "en": "The MR status was updated.",
+        "fa": "وضعیت MR به‌روز شد."
+      }
+    },
+    "/a/mr-create": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "mr-create",
+      "kind": "action",
+      "parameters": {
+        "action": "Create",
+        "args": {
+          "description": "field:description",
+          "disciplineId": "field:disciplineId",
+          "equipmentTagNumber": "field:equipmentTagNumber",
+          "items": "field:items",
+          "mrNumber": "field:mrNumber",
+          "projectId": "field:projectId",
+          "requiredDate": "field:requiredDate",
+          "responsibleEngineerId": "field:responsibleEngineerId"
+        },
+        "model": "MaterialRequisition"
+      },
+      "redirect": "/p/material-requisitions",
+      "success": {
+        "en": "The MR was created.",
+        "fa": "MR ساخته شد."
+      }
+    },
+    "/a/mr-update-quotation": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "mr-update-quotation",
+      "kind": "action",
+      "parameters": {
+        "action": "UpdateQuotationEvaluation",
+        "args": {
+          "approval": "field:approval",
+          "commercial": "field:commercial",
+          "mrqId": "field:mrqId",
+          "technical": "field:technical"
+        },
+        "model": "MaterialRequisition"
+      },
+      "redirect": "/p/mr-details?id={mrId}",
+      "success": {
+        "en": "The evaluation was updated.",
+        "fa": "ارزیابی به‌روز شد."
+      }
+    },
+    "/d/mr-detail": {
+      "key": "mr-detail",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Detail",
+        "args": {
+          "id": "param:id",
+          "userRoles": "context:roles"
+        },
+        "model": "MaterialRequisition"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/mr-disciplines": {
+      "key": "mr-disciplines",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "Discipline",
+        "label": "Name",
+        "value": "DisciplineId"
+      },
+      "permission": "MaterialRequisition.Create",
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/mr-engineers": {
+      "key": "mr-engineers",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "Employee",
+        "label": "{FirstName} {LastName}",
+        "value": "EmployeeId"
+      },
+      "permission": "MaterialRequisition.Create",
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/mr-grid": {
+      "key": "mr-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "List",
+        "model": "MaterialRequisition"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/mr-items": {
+      "key": "mr-items",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Items",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "MaterialRequisition"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/mr-letters": {
+      "key": "mr-letters",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Letters",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "MaterialRequisition"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/mr-part-lookup": {
+      "key": "mr-part-lookup",
+      "kind": "data-source",
+      "parameters": {
+        "action": "PartLookup",
+        "args": {
+          "q": "param:q"
+        },
+        "model": "MaterialRequisition"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/mr-projects": {
+      "key": "mr-projects",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "Project",
+        "label": "ProjectName",
+        "value": "ProjectId"
+      },
+      "permission": "MaterialRequisition.Create",
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/mr-quotations": {
+      "key": "mr-quotations",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Quotations",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "MaterialRequisition"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/mr-add-quotation": {
+      "fieldOrder": [
+        "mrId",
+        "mrqNumber",
+        "vendorName",
+        "inquiryDate",
+        "quotedAmount",
+        "currency",
+        "notes"
+      ],
+      "fields": {
+        "currency": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Currency",
+            "fa": "ارز"
+          },
+          "labelHidden": false,
+          "maxLength": 10,
+          "multiple": false,
+          "name": "currency",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "inquiryDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Inquiry date",
+            "fa": "تاریخ استعلام"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "inquiryDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mrId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "MR id",
+            "fa": "شناسه‌ی MR"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "mrId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mrqNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "MRQ number",
+            "fa": "شماره MRQ"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "mrqNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "notes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Notes",
+            "fa": "یادداشت"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "notes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "quotedAmount": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Amount",
+            "fa": "مبلغ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "quotedAmount",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "vendorName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Vendor",
+            "fa": "فروشنده"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "vendorName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mr-add-quotation",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/mr-add-quotation",
+      "title": {
+        "en": "Add a quotation (MRQ)",
+        "fa": "افزودن استعلام (MRQ)"
+      }
+    },
+    "/f/mr-add-quotation/{id}": {
+      "fieldOrder": [
+        "mrId",
+        "mrqNumber",
+        "vendorName",
+        "inquiryDate",
+        "quotedAmount",
+        "currency",
+        "notes"
+      ],
+      "fields": {
+        "currency": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Currency",
+            "fa": "ارز"
+          },
+          "labelHidden": false,
+          "maxLength": 10,
+          "multiple": false,
+          "name": "currency",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "inquiryDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Inquiry date",
+            "fa": "تاریخ استعلام"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "inquiryDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mrId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "MR id",
+            "fa": "شناسه‌ی MR"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "mrId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mrqNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "MRQ number",
+            "fa": "شماره MRQ"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "mrqNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "notes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Notes",
+            "fa": "یادداشت"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "notes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "quotedAmount": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Amount",
+            "fa": "مبلغ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "quotedAmount",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "vendorName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Vendor",
+            "fa": "فروشنده"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "vendorName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mr-add-quotation",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/mr-add-quotation",
+      "title": {
+        "en": "Add a quotation (MRQ)",
+        "fa": "افزودن استعلام (MRQ)"
+      }
+    },
+    "/f/mr-change-status": {
+      "fieldOrder": [
+        "mrId",
+        "status"
+      ],
+      "fields": {
+        "mrId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "MR id",
+            "fa": "شناسه‌ی MR"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "mrId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Status",
+            "fa": "وضعیت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "status",
+          "options": [
+            {
+              "label": {
+                "en": "Draft",
+                "fa": "پیش‌نویس"
+              },
+              "value": "Draft"
+            },
+            {
+              "label": {
+                "en": "Submitted",
+                "fa": "ارسال‌شده"
+              },
+              "value": "Submitted"
+            },
+            {
+              "label": {
+                "en": "Under Technical Review",
+                "fa": "در بررسی فنی"
+              },
+              "value": "Under Technical Review"
+            },
+            {
+              "label": {
+                "en": "Approved",
+                "fa": "تأییدشده"
+              },
+              "value": "Approved"
+            },
+            {
+              "label": {
+                "en": "Issued to Procurement",
+                "fa": "ارسال به خرید"
+              },
+              "value": "Issued to Procurement"
+            },
+            {
+              "label": {
+                "en": "Closed",
+                "fa": "بسته"
+              },
+              "value": "Closed"
+            },
+            {
+              "label": {
+                "en": "Cancelled",
+                "fa": "لغوشده"
+              },
+              "value": "Cancelled"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mr-change-status",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/mr-change-status",
+      "title": {
+        "en": "Change the MR status",
+        "fa": "تغییر وضعیت MR"
+      }
+    },
+    "/f/mr-change-status/{id}": {
+      "fieldOrder": [
+        "mrId",
+        "status"
+      ],
+      "fields": {
+        "mrId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "MR id",
+            "fa": "شناسه‌ی MR"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "mrId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Status",
+            "fa": "وضعیت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "status",
+          "options": [
+            {
+              "label": {
+                "en": "Draft",
+                "fa": "پیش‌نویس"
+              },
+              "value": "Draft"
+            },
+            {
+              "label": {
+                "en": "Submitted",
+                "fa": "ارسال‌شده"
+              },
+              "value": "Submitted"
+            },
+            {
+              "label": {
+                "en": "Under Technical Review",
+                "fa": "در بررسی فنی"
+              },
+              "value": "Under Technical Review"
+            },
+            {
+              "label": {
+                "en": "Approved",
+                "fa": "تأییدشده"
+              },
+              "value": "Approved"
+            },
+            {
+              "label": {
+                "en": "Issued to Procurement",
+                "fa": "ارسال به خرید"
+              },
+              "value": "Issued to Procurement"
+            },
+            {
+              "label": {
+                "en": "Closed",
+                "fa": "بسته"
+              },
+              "value": "Closed"
+            },
+            {
+              "label": {
+                "en": "Cancelled",
+                "fa": "لغوشده"
+              },
+              "value": "Cancelled"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mr-change-status",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/mr-change-status",
+      "title": {
+        "en": "Change the MR status",
+        "fa": "تغییر وضعیت MR"
+      }
+    },
+    "/f/mr-create": {
+      "fieldOrder": [
+        "mrNumber",
+        "projectId",
+        "disciplineId",
+        "equipmentTagNumber",
+        "requiredDate",
+        "responsibleEngineerId",
+        "description",
+        "items"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "disciplineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Discipline",
+            "fa": "دیسیپلین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "disciplineId",
+          "optionsFrom": "mr-disciplines",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "equipmentTagNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Equipment tag",
+            "fa": "تگ تجهیز"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "equipmentTagNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "items": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "itemRows": {
+            "columns": [
+              {
+                "key": "description",
+                "kind": "text",
+                "label": {
+                  "en": "Description",
+                  "fa": "شرح"
+                }
+              },
+              {
+                "fill": {
+                  "description": "description",
+                  "unit": "unit"
+                },
+                "key": "part",
+                "kind": "lookup",
+                "label": {
+                  "en": "Part number",
+                  "fa": "شماره قطعه"
+                },
+                "labelField": "text",
+                "source": "/d/mr-part-lookup?pageSize=20&q={q}",
+                "valueField": "partNumber"
+              },
+              {
+                "key": "qty",
+                "kind": "number",
+                "label": {
+                  "en": "Quantity",
+                  "fa": "تعداد"
+                }
+              },
+              {
+                "key": "unit",
+                "kind": "text",
+                "label": {
+                  "en": "Unit",
+                  "fa": "واحد"
+                }
+              }
+            ]
+          },
+          "kind": "textArea",
+          "label": {
+            "en": "Items, one per line: description | part number | quantity | unit (a registered part number alone is enough)",
+            "fa": "اقلام، هر خط یک قلم: شرح | شماره قطعه | تعداد | واحد (شماره قطعه‌ی ثبت‌شده به‌تنهایی کافی است)"
+          },
+          "labelHidden": false,
+          "maxLength": 4000,
+          "multiple": false,
+          "name": "items",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "mrNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "MR number",
+            "fa": "شماره MR"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "mrNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "projectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "projectId",
+          "optionsFrom": "mr-projects",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "requiredDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Required date",
+            "fa": "تاریخ نیاز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "requiredDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "responsibleEngineerId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Responsible engineer",
+            "fa": "مهندس مسئول"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "responsibleEngineerId",
+          "optionsFrom": "mr-engineers",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mr-create",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/mr-create",
+      "title": {
+        "en": "New MR",
+        "fa": "MR جدید"
+      }
+    },
+    "/f/mr-create/{id}": {
+      "fieldOrder": [
+        "mrNumber",
+        "projectId",
+        "disciplineId",
+        "equipmentTagNumber",
+        "requiredDate",
+        "responsibleEngineerId",
+        "description",
+        "items"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "disciplineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Discipline",
+            "fa": "دیسیپلین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "disciplineId",
+          "optionsFrom": "mr-disciplines",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "equipmentTagNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Equipment tag",
+            "fa": "تگ تجهیز"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "equipmentTagNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "items": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "itemRows": {
+            "columns": [
+              {
+                "key": "description",
+                "kind": "text",
+                "label": {
+                  "en": "Description",
+                  "fa": "شرح"
+                }
+              },
+              {
+                "fill": {
+                  "description": "description",
+                  "unit": "unit"
+                },
+                "key": "part",
+                "kind": "lookup",
+                "label": {
+                  "en": "Part number",
+                  "fa": "شماره قطعه"
+                },
+                "labelField": "text",
+                "source": "/d/mr-part-lookup?pageSize=20&q={q}",
+                "valueField": "partNumber"
+              },
+              {
+                "key": "qty",
+                "kind": "number",
+                "label": {
+                  "en": "Quantity",
+                  "fa": "تعداد"
+                }
+              },
+              {
+                "key": "unit",
+                "kind": "text",
+                "label": {
+                  "en": "Unit",
+                  "fa": "واحد"
+                }
+              }
+            ]
+          },
+          "kind": "textArea",
+          "label": {
+            "en": "Items, one per line: description | part number | quantity | unit (a registered part number alone is enough)",
+            "fa": "اقلام، هر خط یک قلم: شرح | شماره قطعه | تعداد | واحد (شماره قطعه‌ی ثبت‌شده به‌تنهایی کافی است)"
+          },
+          "labelHidden": false,
+          "maxLength": 4000,
+          "multiple": false,
+          "name": "items",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "mrNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "MR number",
+            "fa": "شماره MR"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "mrNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "projectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "projectId",
+          "optionsFrom": "mr-projects",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "requiredDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Required date",
+            "fa": "تاریخ نیاز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "requiredDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "responsibleEngineerId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Responsible engineer",
+            "fa": "مهندس مسئول"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "responsibleEngineerId",
+          "optionsFrom": "mr-engineers",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mr-create",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/mr-create",
+      "title": {
+        "en": "New MR",
+        "fa": "MR جدید"
+      }
+    },
+    "/f/mr-update-quotation": {
+      "fieldOrder": [
+        "mrId",
+        "mrqId",
+        "technical",
+        "commercial",
+        "approval"
+      ],
+      "fields": {
+        "approval": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Approval status",
+            "fa": "وضعیت تأیید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "approval",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "commercial": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Commercial",
+            "fa": "بازرگانی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "commercial",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mrId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "MR id",
+            "fa": "شناسه‌ی MR"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "mrId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mrqId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Quotation id",
+            "fa": "شناسه‌ی استعلام"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "mrqId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "technical": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Technical",
+            "fa": "فنی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "technical",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mr-update-quotation",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/mr-update-quotation",
+      "title": {
+        "en": "Evaluate a quotation",
+        "fa": "ارزیابی استعلام"
+      }
+    },
+    "/f/mr-update-quotation/{id}": {
+      "fieldOrder": [
+        "mrId",
+        "mrqId",
+        "technical",
+        "commercial",
+        "approval"
+      ],
+      "fields": {
+        "approval": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Approval status",
+            "fa": "وضعیت تأیید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "approval",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "commercial": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Commercial",
+            "fa": "بازرگانی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "commercial",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mrId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "MR id",
+            "fa": "شناسه‌ی MR"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "mrId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mrqId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Quotation id",
+            "fa": "شناسه‌ی استعلام"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "mrqId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "technical": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Technical",
+            "fa": "فنی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "technical",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mr-update-quotation",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/mr-update-quotation",
+      "title": {
+        "en": "Evaluate a quotation",
+        "fa": "ارزیابی استعلام"
+      }
+    },
+    "/p/mr-details": {
+      "key": "mr-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "record",
+        "items",
+        "items.title",
+        "items.grid",
+        "quotations",
+        "quotations.title",
+        "quotations.grid",
+        "letters",
+        "letters.title",
+        "letters.grid"
+      ],
+      "parts": {
+        "items": {
+          "columnOrder": [
+            "description",
+            "partNumber",
+            "quantity",
+            "unit",
+            "inCatalogue"
+          ],
+          "columns": {
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "inCatalogue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Catalogued",
+                "fa": "ثبت در کاتالوگ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inCatalogue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 120
+            },
+            "partNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Part no",
+                "fa": "شماره قطعه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "partNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "quantity": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Qty",
+                "fa": "تعداد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "quantity",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "unit": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unit",
+                "fa": "واحد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unit",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 80
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Items",
+            "fa": "اقلام"
+          },
+          "links": {
+            "url": "/d/mr-items?f.id={{params.id|url}}"
+          }
+        },
+        "items.grid": {
+          "columnOrder": [
+            "description",
+            "partNumber",
+            "quantity",
+            "unit",
+            "inCatalogue"
+          ],
+          "columns": {
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "inCatalogue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Catalogued",
+                "fa": "ثبت در کاتالوگ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inCatalogue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 120
+            },
+            "partNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Part no",
+                "fa": "شماره قطعه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "partNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "quantity": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Qty",
+                "fa": "تعداد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "quantity",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "unit": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unit",
+                "fa": "واحد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unit",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 80
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/mr-items?f.id={{params.id|url}}"
+          }
+        },
+        "items.title": {
+          "component": "content-blocks"
+        },
+        "letters": {
+          "columnOrder": [
+            "type",
+            "number",
+            "subject",
+            "date",
+            "status",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/Letter/Details/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 100
+            },
+            "date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 110
+            },
+            "number": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Letter no",
+                "fa": "شماره نامه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "number",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "subject": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Subject",
+                "fa": "موضوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "subject",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "type": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Related correspondence",
+            "fa": "مکاتبات مرتبط"
+          },
+          "links": {
+            "url": "/d/mr-letters?f.id={{params.id|url}}"
+          }
+        },
+        "letters.grid": {
+          "columnOrder": [
+            "type",
+            "number",
+            "subject",
+            "date",
+            "status",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/Letter/Details/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 100
+            },
+            "date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 110
+            },
+            "number": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Letter no",
+                "fa": "شماره نامه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "number",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "subject": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Subject",
+                "fa": "موضوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "subject",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "type": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/mr-letters?f.id={{params.id|url}}"
+          }
+        },
+        "letters.title": {
+          "component": "content-blocks"
+        },
+        "quotations": {
+          "columnOrder": [
+            "mrqNumber",
+            "vendor",
+            "inquiryDate",
+            "quotedAmount",
+            "currency",
+            "status",
+            "technical",
+            "commercial",
+            "approval",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "evaluate",
+                  "label": {
+                    "en": "Evaluate",
+                    "fa": "ارزیابی"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/mr-update-quotation?mrId={{params.id}}&mrqId={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "approval": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Approval",
+                "fa": "تأیید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "approval",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "commercial": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Commercial",
+                "fa": "بازرگانی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "commercial",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "currency": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Currency",
+                "fa": "ارز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "currency",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 80
+            },
+            "inquiryDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Inquiry",
+                "fa": "تاریخ استعلام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inquiryDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 130
+            },
+            "mrqNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "MRQ",
+                "fa": "MRQ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "mrqNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "quotedAmount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Amount",
+                "fa": "مبلغ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "quotedAmount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "technical": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Technical",
+                "fa": "فنی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "technical",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "vendor": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vendor",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Quotations (MRQ)",
+            "fa": "استعلام‌ها (MRQ)"
+          },
+          "links": {
+            "url": "/d/mr-quotations?f.id={{params.id|url}}"
+          }
+        },
+        "quotations.grid": {
+          "columnOrder": [
+            "mrqNumber",
+            "vendor",
+            "inquiryDate",
+            "quotedAmount",
+            "currency",
+            "status",
+            "technical",
+            "commercial",
+            "approval",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "evaluate",
+                  "label": {
+                    "en": "Evaluate",
+                    "fa": "ارزیابی"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/mr-update-quotation?mrId={{params.id}}&mrqId={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "approval": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Approval",
+                "fa": "تأیید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "approval",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "commercial": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Commercial",
+                "fa": "بازرگانی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "commercial",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "currency": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Currency",
+                "fa": "ارز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "currency",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 80
+            },
+            "inquiryDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Inquiry",
+                "fa": "تاریخ استعلام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inquiryDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 130
+            },
+            "mrqNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "MRQ",
+                "fa": "MRQ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "mrqNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "quotedAmount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Amount",
+                "fa": "مبلغ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "quotedAmount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "technical": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Technical",
+                "fa": "فنی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "technical",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "vendor": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vendor",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/mr-quotations?f.id={{params.id|url}}"
+          }
+        },
+        "quotations.title": {
+          "component": "content-blocks"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "mrNumber",
+            "project",
+            "discipline",
+            "equipmentTag",
+            "requiredDate",
+            "responsible",
+            "status",
+            "description"
+          ],
+          "fields": {
+            "description": {
+              "key": "description",
+              "label": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "wide": true
+            },
+            "discipline": {
+              "key": "discipline",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              }
+            },
+            "equipmentTag": {
+              "key": "equipmentTag",
+              "label": {
+                "en": "Equipment tag",
+                "fa": "تگ تجهیز"
+              },
+              "mono": true
+            },
+            "mrNumber": {
+              "key": "mrNumber",
+              "label": {
+                "en": "MR number",
+                "fa": "شماره MR"
+              },
+              "mono": true
+            },
+            "project": {
+              "key": "project",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              }
+            },
+            "requiredDate": {
+              "key": "requiredDate",
+              "label": {
+                "en": "Required date",
+                "fa": "تاریخ نیاز"
+              },
+              "type": "date"
+            },
+            "responsible": {
+              "key": "responsible",
+              "label": {
+                "en": "Responsible",
+                "fa": "مسئول"
+              }
+            },
+            "status": {
+              "key": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "type": "badge"
+            }
+          },
+          "links": {
+            "hero.actions[0].href": "/f/mr-change-status?mrId={{mrId}}",
+            "hero.actions[1].href": "/f/mr-add-quotation?mrId={{mrId}}",
+            "hero.actions[2].href": "/f/po-create-from-mr?mrId={{mrId}}"
+          }
+        }
+      },
+      "permission": "MaterialRequisition.View",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "route": "mr-details",
+      "title": {
+        "en": "MR details",
+        "fa": "جزئیات MR"
+      }
+    },
+    "/p/mr-quotations": {
+      "key": "mr-quotations",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "mrqs",
+        "mrqs.grid"
+      ],
+      "parts": {
+        "mrqs": {
+          "columnOrder": [
+            "mrqNumber",
+            "mrNumber",
+            "vendor",
+            "inquiryDate",
+            "quotedAmount",
+            "currency",
+            "status",
+            "technical",
+            "commercial",
+            "approval",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "mr",
+                  "label": {
+                    "en": "Open the MR",
+                    "fa": "باز کردن MR"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/mr-details?id={raw.mrId}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "approval": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Approval",
+                "fa": "تأیید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "approval",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "commercial": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Commercial",
+                "fa": "بازرگانی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "commercial",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "currency": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Currency",
+                "fa": "ارز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "currency",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 80
+            },
+            "inquiryDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Inquiry",
+                "fa": "تاریخ استعلام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inquiryDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 130
+            },
+            "mrNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "MR",
+                "fa": "MR"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "mrNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "mrqNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "MRQ",
+                "fa": "MRQ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "mrqNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "quotedAmount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Amount",
+                "fa": "مبلغ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "quotedAmount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "badge",
+              "width": 120
+            },
+            "technical": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Technical",
+                "fa": "فنی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "technical",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "vendor": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vendor",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            }
+          },
+          "component": "def:entity-list",
+          "links": {
+            "url": "/d/mrq-grid"
+          }
+        },
+        "mrqs.grid": {
+          "columnOrder": [
+            "mrqNumber",
+            "mrNumber",
+            "vendor",
+            "inquiryDate",
+            "quotedAmount",
+            "currency",
+            "status",
+            "technical",
+            "commercial",
+            "approval",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "mr",
+                  "label": {
+                    "en": "Open the MR",
+                    "fa": "باز کردن MR"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/mr-details?id={raw.mrId}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "approval": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Approval",
+                "fa": "تأیید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "approval",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "commercial": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Commercial",
+                "fa": "بازرگانی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "commercial",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "currency": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Currency",
+                "fa": "ارز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "currency",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 80
+            },
+            "inquiryDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Inquiry",
+                "fa": "تاریخ استعلام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inquiryDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 130
+            },
+            "mrNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "MR",
+                "fa": "MR"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "mrNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "mrqNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "MRQ",
+                "fa": "MRQ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "mrqNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "quotedAmount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Amount",
+                "fa": "مبلغ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "quotedAmount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "badge",
+              "width": 120
+            },
+            "technical": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Technical",
+                "fa": "فنی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "technical",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "vendor": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vendor",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/mrq-grid"
+          }
+        }
+      },
+      "permission": "MaterialRequisition.View",
+      "route": "mr-quotations",
+      "title": {
+        "en": "MRQ Management",
+        "fa": "مدیریت MRQ"
+      }
+    },
+    "redirect /MaterialRequisition/Create": {
+      "declared": "/f/mr-create",
+      "definition": "legacy-redirects",
+      "goesTo": "/f/mr-create",
+      "kind": "redirect",
+      "sample": "/MaterialRequisition/Create"
+    },
+    "redirect /MaterialRequisition/Details/{id}": {
+      "declared": "/p/mr-details?id={id}",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/mr-details?id=1",
+      "kind": "redirect",
+      "sample": "/MaterialRequisition/Details/1"
+    },
+    "redirect /MaterialRequisition/Quotations": {
+      "declared": "/p/mr-quotations",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/mr-quotations",
+      "kind": "redirect",
+      "sample": "/MaterialRequisition/Quotations"
+    },
+    "redirect /mr-details": {
+      "declared": "/p/mr-details",
+      "definition": "mr-details",
+      "goesTo": "/p/mr-details",
+      "kind": "redirect",
+      "sample": "/mr-details"
+    },
+    "redirect /mr-quotations": {
+      "declared": "/p/mr-quotations",
+      "definition": "mr-quotations",
+      "goesTo": "/p/mr-quotations",
+      "kind": "redirect",
+      "sample": "/mr-quotations"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "mr-add-quotation",
+      "mr-change-status",
+      "mr-create",
+      "mr-update-quotation"
+    ],
+    "data-source": [
+      "mr-detail",
+      "mr-disciplines",
+      "mr-engineers",
+      "mr-grid",
+      "mr-items",
+      "mr-letters",
+      "mr-part-lookup",
+      "mr-projects",
+      "mr-quotations"
+    ],
+    "form": [
+      "mr-add-quotation",
+      "mr-change-status",
+      "mr-create",
+      "mr-update-quotation"
+    ],
+    "page": [
+      "mr-details",
+      "mr-quotations"
+    ]
+  },
+  "group": "platform/mr",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/mr-add-quotation": true,
+        "/a/mr-change-status": true,
+        "/a/mr-create": true,
+        "/a/mr-update-quotation": true,
+        "/d/mr-detail": true,
+        "/d/mr-disciplines": true,
+        "/d/mr-engineers": true,
+        "/d/mr-grid": true,
+        "/d/mr-items": true,
+        "/d/mr-letters": true,
+        "/d/mr-part-lookup": true,
+        "/d/mr-projects": true,
+        "/d/mr-quotations": true,
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true,
+        "/p/mr-details": true,
+        "/p/mr-quotations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mr-details": {
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "letters": {
+            "open": true
+          },
+          "letters.grid": {
+            "open": true
+          },
+          "letters.title": true,
+          "quotations": {
+            "evaluate": true
+          },
+          "quotations.grid": {
+            "evaluate": true
+          },
+          "quotations.title": true,
+          "record": true
+        },
+        "/p/mr-quotations": {
+          "mrqs": {
+            "mr": true
+          },
+          "mrqs.grid": {
+            "mr": true
+          }
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/mr-add-quotation": true,
+        "/a/mr-change-status": true,
+        "/a/mr-create": true,
+        "/a/mr-update-quotation": true,
+        "/d/mr-detail": true,
+        "/d/mr-disciplines": true,
+        "/d/mr-engineers": true,
+        "/d/mr-grid": true,
+        "/d/mr-items": true,
+        "/d/mr-letters": true,
+        "/d/mr-part-lookup": true,
+        "/d/mr-projects": true,
+        "/d/mr-quotations": true,
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true,
+        "/p/mr-details": true,
+        "/p/mr-quotations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mr-details": {
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "letters": {
+            "open": true
+          },
+          "letters.grid": {
+            "open": true
+          },
+          "letters.title": true,
+          "quotations": {
+            "evaluate": true
+          },
+          "quotations.grid": {
+            "evaluate": true
+          },
+          "quotations.title": true,
+          "record": true
+        },
+        "/p/mr-quotations": {
+          "mrqs": {
+            "mr": true
+          },
+          "mrqs.grid": {
+            "mr": true
+          }
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/a/mr-add-quotation": true,
+        "/a/mr-change-status": true,
+        "/a/mr-create": true,
+        "/a/mr-update-quotation": true,
+        "/d/mr-detail": true,
+        "/d/mr-disciplines": true,
+        "/d/mr-engineers": true,
+        "/d/mr-grid": true,
+        "/d/mr-items": true,
+        "/d/mr-letters": true,
+        "/d/mr-part-lookup": true,
+        "/d/mr-projects": true,
+        "/d/mr-quotations": true,
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true,
+        "/p/mr-details": true,
+        "/p/mr-quotations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mr-details": {
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "letters": {
+            "open": true
+          },
+          "letters.grid": {
+            "open": true
+          },
+          "letters.title": true,
+          "quotations": {
+            "evaluate": true
+          },
+          "quotations.grid": {
+            "evaluate": true
+          },
+          "quotations.title": true,
+          "record": true
+        },
+        "/p/mr-quotations": {
+          "mrqs": {
+            "mr": true
+          },
+          "mrqs.grid": {
+            "mr": true
+          }
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/a/mr-add-quotation": true,
+        "/a/mr-change-status": true,
+        "/a/mr-update-quotation": true,
+        "/d/mr-detail": true,
+        "/d/mr-grid": true,
+        "/d/mr-items": true,
+        "/d/mr-letters": true,
+        "/d/mr-quotations": true,
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true,
+        "/p/mr-details": true,
+        "/p/mr-quotations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mr-details": {
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "letters": {
+            "open": true
+          },
+          "letters.grid": {
+            "open": true
+          },
+          "letters.title": true,
+          "quotations": {
+            "evaluate": true
+          },
+          "quotations.grid": {
+            "evaluate": true
+          },
+          "quotations.title": true,
+          "record": true
+        },
+        "/p/mr-quotations": {
+          "mrqs": {
+            "mr": true
+          },
+          "mrqs.grid": {
+            "mr": true
+          }
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/mr-add-quotation": true,
+        "/a/mr-change-status": true,
+        "/a/mr-create": true,
+        "/a/mr-update-quotation": true,
+        "/d/mr-detail": true,
+        "/d/mr-disciplines": true,
+        "/d/mr-engineers": true,
+        "/d/mr-grid": true,
+        "/d/mr-items": true,
+        "/d/mr-letters": true,
+        "/d/mr-part-lookup": true,
+        "/d/mr-projects": true,
+        "/d/mr-quotations": true,
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true,
+        "/p/mr-details": true,
+        "/p/mr-quotations": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mr-details": {
+          "items": true,
+          "items.grid": true,
+          "items.title": true,
+          "letters": {
+            "open": true
+          },
+          "letters.grid": {
+            "open": true
+          },
+          "letters.title": true,
+          "quotations": {
+            "evaluate": true
+          },
+          "quotations.grid": {
+            "evaluate": true
+          },
+          "quotations.title": true,
+          "record": true
+        },
+        "/p/mr-quotations": {
+          "mrqs": {
+            "mr": true
+          },
+          "mrqs.grid": {
+            "mr": true
+          }
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/mr-add-quotation": true,
+        "/f/mr-add-quotation/{id}": true,
+        "/f/mr-change-status": true,
+        "/f/mr-change-status/{id}": true,
+        "/f/mr-create": true,
+        "/f/mr-create/{id}": true,
+        "/f/mr-update-quotation": true,
+        "/f/mr-update-quotation/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

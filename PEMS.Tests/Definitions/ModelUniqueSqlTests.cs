@@ -1,0 +1,191 @@
+using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using PEMS.Application.Definitions;
+using PEMS.Persistence.Context;
+using PEMS.Tests.TestSupport;
+using PEMS.Web.Definitions;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>
+/// SCRUM-1284 (E1-A1 of SCRUM-1250), heavy: a model's unique field and unique rules refuse a duplicate through the record engine's write path (record.create, record.update, record.createFrom) on
+/// SQL Server. Each test makes its own throwaway module schema. Run after R17 (the runner leaves SQL classes out of the light tiers).
+/// </summary>
+public sealed class ModelUniqueSqlTests
+{
+    private const string Ticket = """
+        { "titleField": "code",
+          "fields": [
+            { "slug": "category", "type": "choice", "title": { "fa": "دسته", "en": "Category" },
+              "choices": [ { "slug": "hardware", "title": { "fa": "سخت‌افزار", "en": "Hardware" } }, { "slug": "software", "title": { "fa": "نرم‌افزار", "en": "Software" } } ] },
+            { "slug": "code", "type": "text", "maxLength": 30, "unique": true, "title": { "fa": "کد", "en": "Code" } },
+            { "slug": "name", "type": "text", "maxLength": 200, "title": { "fa": "نام", "en": "Name" } } ],
+          "unique": [ { "fields": [ "category", "name" ], "ignoreEmpty": true,
+                        "message": { "fa": "این نام در این دسته هست.", "en": "This name already exists in this category." } } ] }
+        """;
+
+    private const string Template = """
+        { "fields": [
+            { "slug": "code", "type": "text", "maxLength": 30, "title": { "fa": "کد", "en": "Code" } },
+            { "slug": "name", "type": "text", "maxLength": 200, "title": { "fa": "نام", "en": "Name" } } ] }
+        """;
+
+    private static readonly JsonObject Map = new() { ["category"] = "category", ["code"] = "code", ["name"] = "name" };
+
+    private static Dictionary<string, string?> Values(string? category, string? code, string? name) => new(StringComparer.Ordinal) { ["category"] = category, ["code"] = code, ["name"] = name };
+
+    [Fact]
+    public async Task A_second_row_with_the_same_code_is_refused_on_its_form_field()
+    {
+        await using var h = await ModelSqlHarness.StartAsync(("ticket", Ticket));
+        Assert.True((await h.CreateAsync("ticket", Map, Values("hardware", "AB ", "Printer"))).Ok);
+        var second = await h.CreateAsync("ticket", Map, Values("software", "ab", "Mail"));
+        Assert.False(second.Ok);
+        var error = Assert.Single(second.FieldErrors!);
+        Assert.Equal("code", error.Key);
+        Assert.Equal(("This already exists.", "این مورد از قبل وجود دارد."), (error.Value.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")), error.Value.Resolve(System.Globalization.CultureInfo.GetCultureInfo("fa"))));
+        Assert.Single(await h.ColumnAsync("ticket", "code"));
+    }
+
+    [Fact]
+    public async Task The_same_name_under_another_category_is_allowed()
+    {
+        await using var h = await ModelSqlHarness.StartAsync(("ticket", Ticket));
+        Assert.True((await h.CreateAsync("ticket", Map, Values("hardware", "A1", "Printer"))).Ok);
+        Assert.True((await h.CreateAsync("ticket", Map, Values("software", "A2", "Printer"))).Ok);
+        var same = await h.CreateAsync("ticket", Map, Values("hardware", "A3", " printer"));
+        Assert.False(same.Ok);
+        Assert.Equal("This name already exists in this category.", Assert.Single(same.FieldErrors!).Value.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")));
+    }
+
+    [Fact]
+    public async Task Saving_a_row_again_keeps_its_own_code()
+    {
+        await using var h = await ModelSqlHarness.StartAsync(("ticket", Ticket));
+        var created = await h.CreateAsync("ticket", Map, Values("hardware", "A1", "Printer"));
+        var id = created.Returned!["id"];
+        var again = await h.UpdateAsync("ticket", Map, new Dictionary<string, string?>(Values("hardware", "a1", "Printer"), StringComparer.Ordinal) { ["id"] = id });
+        Assert.True(again.Ok);
+        Assert.True((await h.CreateAsync("ticket", Map, Values("software", "B1", "Mail"))).Ok);
+        var clash = await h.UpdateAsync("ticket", Map, new Dictionary<string, string?>(Values("hardware", "b1", "Printer"), StringComparer.Ordinal) { ["id"] = id });
+        Assert.False(clash.Ok);
+    }
+
+    [Fact]
+    public async Task Empty_values_are_not_compared()
+    {
+        await using var h = await ModelSqlHarness.StartAsync(("ticket", Ticket));
+        Assert.True((await h.CreateAsync("ticket", Map, Values("hardware", null, null))).Ok);
+        Assert.True((await h.CreateAsync("ticket", Map, Values("hardware", null, null))).Ok);   // an empty code and an empty name are never a duplicate
+        Assert.Equal(2, (await h.ColumnAsync("ticket", "id")).Count);
+    }
+
+    [Fact]
+    public async Task CreateFrom_checks_unique_per_row()
+    {
+        await using var h = await ModelSqlHarness.StartAsync(("ticket", Ticket), ("template", Template));
+        Assert.True((await h.CreateAsync("template", new JsonObject { ["code"] = "code", ["name"] = "name" }, new Dictionary<string, string?>(StringComparer.Ordinal) { ["code"] = "T1", ["name"] = "One" })).Ok);
+        Assert.True((await h.CreateAsync("template", new JsonObject { ["code"] = "code", ["name"] = "name" }, new Dictionary<string, string?>(StringComparer.Ordinal) { ["code"] = "t1 ", ["name"] = "Two" })).Ok);
+        var copy = await h.RunAsync(new RecordCreateFromAction(h.Scopes), new JsonObject
+        {
+            ["recordType"] = h.Key("ticket"), ["map"] = new JsonObject { ["code"] = "code", ["name"] = "name" },
+            ["source"] = new JsonObject { ["recordType"] = h.Key("template") },
+        }, new Dictionary<string, string?>(StringComparer.Ordinal));
+        Assert.False(copy.Ok);   // the second template row has the first one's code
+        Assert.Empty(await h.ColumnAsync("ticket", "id"));   // nothing of the copy is kept
+    }
+}
+
+/// <summary>
+/// SCRUM-1284: a throwaway module on the regression database for the heavy model tests: its schema and model tables, a definition store that publishes the models (and workflows) given, and every
+/// definition open to the test user.
+/// </summary>
+internal sealed class ModelSqlHarness : IAsyncDisposable
+{
+    private readonly List<PublishedDefinition> _definitions = [];
+    private readonly List<string> _tables = [];
+    private readonly ServiceProvider _provider;
+
+    public string Module { get; } = "qa" + Guid.NewGuid().ToString("N")[..12];
+    public IServiceScopeFactory Scopes => _provider.GetRequiredService<IServiceScopeFactory>();
+
+    private sealed class Store(List<PublishedDefinition> definitions) : IDefinitionStore
+    {
+        public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult(definitions.FirstOrDefault(d => d.Kind == kind && d.Key == key));
+        public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<PublishedDefinition>>(definitions.Where(d => d.Kind == kind).ToList());
+    }
+
+    private sealed class Access : IDefinitionAccess
+    {
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(true);
+    }
+
+    private ModelSqlHarness()
+        => _provider = new ServiceCollection()
+            .AddScoped(_ => PemsDbContextFactory.CreateSqlServerOrThrow())
+            .AddSingleton<IDefinitionStore>(new Store(_definitions))
+            .AddSingleton<IDefinitionAccess>(new Access())
+            .AddScoped<RecordTypeRegistry>()
+            .BuildServiceProvider();
+
+    public string Key(string model) => Slug.Address(Module, model);
+
+    public static async Task<ModelSqlHarness> StartAsync(params (string Slug, string Payload)[] models)
+    {
+        var h = new ModelSqlHarness();
+        using var scope = h.Scopes.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        await db.Database.ExecuteSqlRawAsync(ModelSql.EnsureSchema(h.Module));
+        foreach (var (slug, template) in models)
+        {
+            var payload = h.Own(template);
+            h._definitions.Add(new PublishedDefinition(SlugKinds.Model, h.Key(slug), "core", 1, payload, "h-" + slug, """{ "fa": "آزمون", "en": "Test" }"""));
+            await db.Database.ExecuteSqlRawAsync(ModelSql.CreateTable(ModelTable.Parse(h.Module, slug, JsonNode.Parse(payload)!.AsObject())));
+            h._tables.Add(ModelSql.Table(h.Module, slug));
+        }
+        return h;
+    }
+
+    /// <summary>A payload with <c>@module</c> (a lookup target, an effect's model) made the throwaway module.</summary>
+    public string Own(string payload) => payload.Replace("@module", Module, StringComparison.Ordinal);
+
+    /// <summary>Publishes the redesign workflow of a model (key <c>m.x</c>).</summary>
+    public void Workflow(string model, string payload) => _definitions.Add(new PublishedDefinition(SlugKinds.Workflow, Key(model), "core", 1, Own(payload), "w-" + model));
+
+    public Task<ActionOutcome> RunAsync(IActionHandler handler, JsonObject parameters, IReadOnlyDictionary<string, string?> values)
+        => handler.ExecuteAsync(new ActionInvocation(values, "en", ["Tester"], "tester", parameters), CancellationToken.None);
+
+    public Task<ActionOutcome> CreateAsync(string model, JsonObject map, IReadOnlyDictionary<string, string?> values)
+        => RunAsync(new RecordCreateAction(Scopes), new JsonObject { ["recordType"] = Key(model), ["map"] = map.DeepClone() }, values);
+
+    public Task<ActionOutcome> UpdateAsync(string model, JsonObject map, IReadOnlyDictionary<string, string?> values)
+        => RunAsync(new RecordUpdateAction(Scopes), new JsonObject { ["recordType"] = Key(model), ["map"] = map.DeepClone() }, values);
+
+    /// <summary>The values of one column of a model table, in the order of the rows.</summary>
+    public async Task<IReadOnlyList<string?>> ColumnAsync(string model, string field)
+    {
+        using var scope = Scopes.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        await db.Database.OpenConnectionAsync();
+        await using var command = db.Database.GetDbConnection().CreateCommand();
+        command.CommandText = $"SELECT CAST({ModelSql.Name(field)} AS nvarchar(400)) FROM {ModelSql.Table(Module, model)} ORDER BY [id];";
+        var values = new List<string?>();
+        await using var reader = await command.ExecuteReaderAsync();
+        while (await reader.ReadAsync()) values.Add(reader.IsDBNull(0) ? null : reader.GetString(0));
+        return values;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        using (var scope = Scopes.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+            foreach (var table in _tables) await db.Database.ExecuteSqlRawAsync($"DROP TABLE IF EXISTS {table};");
+            await db.Database.ExecuteSqlRawAsync($"IF SCHEMA_ID(N'{Module}') IS NOT NULL EXEC(N'DROP SCHEMA {ModelSql.Name(Module)}');");
+        }
+        await _provider.DisposeAsync();
+    }
+}

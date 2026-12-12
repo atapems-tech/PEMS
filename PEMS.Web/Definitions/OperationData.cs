@@ -42,6 +42,22 @@ public sealed class OperationReader(IServiceScopeFactory scopes, OperationCatalo
     private static bool IsRoles(ParameterInfo p) => p.Name!.EndsWith("Roles", StringComparison.OrdinalIgnoreCase) && p.ParameterType != typeof(string) && typeof(IEnumerable<string>).IsAssignableFrom(p.ParameterType);
     private static bool IsSource(string s) => s.StartsWith("literal:") || s.StartsWith("param:") && s.Length > 6 || s.StartsWith("context:") && s[8..] is "employeeId" or "roles" or "userName" or "culture" or "userId";
 
+    /// <summary>
+    /// SCRUM-1283: who may call a registered operation, read or write: its permission (<see cref="IDefinitionAccess"/>) and, when it names roles (SCRUM-773), one of them. The reads here and
+    /// <see cref="OperationInvokeAction"/> ask it before the service is called.
+    /// </summary>
+    public static async Task<bool> MayRunAsync(IServiceProvider services, OperationRegistration op, IReadOnlyCollection<string> roles, CancellationToken ct)
+        => await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(op.Permission, roles, ct)
+            && (op.Roles.Count == 0 || roles.Any(r => op.Roles.Contains(r, StringComparer.OrdinalIgnoreCase)));
+
+    /// <summary>SCRUM-1283: <see cref="MayRunAsync"/> for the operation the parameters of a read name; true when they name none (refused for the definition, not the user).</summary>
+    public async Task<bool> MayReadAsync(IReadOnlyDictionary<string, string?> parameters, IReadOnlyCollection<string> roles, CancellationToken ct)
+    {
+        if (catalog.Get(parameters.GetValueOrDefault("model"), parameters.GetValueOrDefault("action")) is not { } op) return true;
+        using var scope = scopes.CreateScope();
+        return await MayRunAsync(scope.ServiceProvider, op, roles, ct);
+    }
+
     /// <summary>What a call of a read operation answered: Allowed false when the user may not run it, NoInput when a required argument was not given (the service is not called), else the raw answer.</summary>
     public sealed record Invoked(bool Allowed, bool NoInput, object? Answer);
 
@@ -50,8 +66,7 @@ public sealed class OperationReader(IServiceScopeFactory scopes, OperationCatalo
     {
         var op = catalog.Get(parameters.GetValueOrDefault("model"), parameters.GetValueOrDefault("action")) ?? throw new InvalidOperationException("unknown operation");
         using var scope = scopes.CreateScope();
-        if (!await scope.ServiceProvider.GetRequiredService<IDefinitionAccess>().CanOpenAsync(op.Permission, roles, ct)
-            || op.Roles.Count > 0 && !roles.Any(r => op.Roles.Contains(r, StringComparer.OrdinalIgnoreCase))) return new(false, false, null);
+        if (!await MayRunAsync(scope.ServiceProvider, op, roles, ct)) return new(false, false, null);
 
         var argsJson = parameters.GetValueOrDefault("args");
         var args = argsJson is { } json ? JsonNode.Parse(json) as JsonObject ?? [] : [];
@@ -121,8 +136,10 @@ public sealed class OperationReader(IServiceScopeFactory scopes, OperationCatalo
 }
 
 /// <summary>Grid rows from a read operation (parameters: model, action, args, path). The standard grid query (quick search over the text columns, equality filters, sort, paging) is applied to the rows.</summary>
-public sealed class OperationGridProvider(OperationReader reader) : IGridDataProvider
+public sealed class OperationGridProvider(OperationReader reader) : IGridDataProvider, IAccessGate<GridDataRequest>
 {
+    public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => reader.MayReadAsync(request.Parameters, request.Roles, ct);   // SCRUM-1283
+
     public string Key => "operation";
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
@@ -173,8 +190,10 @@ public sealed class OperationGridProvider(OperationReader reader) : IGridDataPro
 }
 
 /// <summary>Choices from a read operation (parameters: model, action, args, path, and value and label unless the answer is a list of text).</summary>
-public sealed class OperationOptionsProvider(OperationReader reader) : IDataSourceProvider
+public sealed class OperationOptionsProvider(OperationReader reader) : IDataSourceProvider, IAccessGate<DataSourceRequest>
 {
+    public Task<bool> MayAsync(DataSourceRequest request, CancellationToken ct) => reader.MayReadAsync(request.Parameters, request.Roles, ct);   // SCRUM-1283
+
     public string Key => "operation-options";
     public IReadOnlyCollection<string>? AllowedRoles => null;
 

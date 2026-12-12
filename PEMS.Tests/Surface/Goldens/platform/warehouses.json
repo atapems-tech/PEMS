@@ -1,0 +1,3159 @@
+{
+  "addresses": {
+    "/a/warehouses-create": {
+      "handler": "entity.create",
+      "handlerGate": true,
+      "key": "warehouses-create",
+      "kind": "action",
+      "parameters": {
+        "defaults": {
+          "CreatedDate": "$now",
+          "IsActive": true
+        },
+        "entity": "Warehouse",
+        "map": {
+          "code": "Code",
+          "description": "Description",
+          "name": "Name"
+        },
+        "required": [
+          "Code",
+          "Name"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "Code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد از قبل وجود دارد."
+            }
+          }
+        ]
+      },
+      "redirect": "/p/warehouses",
+      "success": {
+        "en": "Warehouse created.",
+        "fa": "انبار ایجاد شد."
+      }
+    },
+    "/a/warehouses-create-with-location": {
+      "handler": "action.steps",
+      "handlerGate": true,
+      "key": "warehouses-create-with-location",
+      "kind": "action",
+      "parameters": {
+        "steps": [
+          {
+            "as": "warehouse",
+            "handler": "entity.create",
+            "parameters": {
+              "defaults": {
+                "CreatedDate": "$now",
+                "IsActive": true
+              },
+              "entity": "Warehouse",
+              "map": {
+                "code": "Code",
+                "description": "Description",
+                "name": "Name"
+              },
+              "required": [
+                "Code",
+                "Name"
+              ],
+              "unique": [
+                {
+                  "fields": [
+                    "Code"
+                  ],
+                  "message": {
+                    "en": "This code already exists.",
+                    "fa": "این کد از قبل وجود دارد."
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "as": "location",
+            "handler": "entity.create",
+            "parameters": {
+              "defaults": {
+                "CreatedDate": "$now",
+                "IsActive": true
+              },
+              "entity": "StorageLocation",
+              "map": {
+                "locationCode": "Code",
+                "locationName": "Name",
+                "warehouseId": "WarehouseId"
+              },
+              "required": [
+                "Code",
+                "Name",
+                "WarehouseId"
+              ]
+            },
+            "values": {
+              "warehouseId": "step:warehouse.WarehouseId"
+            }
+          }
+        ],
+        "transaction": true
+      },
+      "redirect": "/p/warehouses",
+      "success": {
+        "en": "Warehouse and its first location created.",
+        "fa": "انبار و نخستین محل نگهداری ایجاد شد."
+      }
+    },
+    "/a/warehouses-edit": {
+      "handler": "entity.update",
+      "handlerGate": true,
+      "key": "warehouses-edit",
+      "kind": "action",
+      "parameters": {
+        "entity": "Warehouse",
+        "map": {
+          "description": "Description",
+          "name": "Name"
+        },
+        "required": [
+          "Name"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "Code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد از قبل وجود دارد."
+            }
+          }
+        ]
+      },
+      "redirect": "/p/warehouses",
+      "success": {
+        "en": "Warehouse saved.",
+        "fa": "انبار ذخیره شد."
+      }
+    },
+    "/a/warehouses-toggle": {
+      "handler": "entity.toggle",
+      "handlerGate": true,
+      "key": "warehouses-toggle",
+      "kind": "action",
+      "parameters": {
+        "entity": "Warehouse",
+        "property": "IsActive"
+      },
+      "redirect": "/p/warehouses",
+      "success": {
+        "en": "Status updated.",
+        "fa": "وضعیت به‌روز شد."
+      }
+    },
+    "/d/warehouses-grid": {
+      "key": "warehouses-grid",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Warehouse",
+        "fields": [
+          "Code",
+          "Name",
+          "Description",
+          "IsActive"
+        ],
+        "search": [
+          "Code",
+          "Name",
+          "Description"
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/warehouses": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "description"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "messages": {
+            "required": {
+              "en": "Code is required.",
+              "fa": "کد الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "owner": "platform",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Name is required.",
+              "fa": "نام الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "warehouses",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/warehouses-create",
+      "title": {
+        "en": "New warehouse",
+        "fa": "انبار جدید"
+      }
+    },
+    "/f/warehouses-create-with-location": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "description",
+        "locationCode",
+        "locationName"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "messages": {
+            "required": {
+              "en": "Code is required.",
+              "fa": "کد الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "owner": "platform",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "locationCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Location code",
+            "fa": "کد محل نگهداری"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "messages": {
+            "required": {
+              "en": "Location code is required.",
+              "fa": "کد محل نگهداری الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "locationCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "locationName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Location name",
+            "fa": "نام محل نگهداری"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Location name is required.",
+              "fa": "نام محل نگهداری الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "locationName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Name is required.",
+              "fa": "نام الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "warehouses-create-with-location",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/warehouses-create-with-location",
+      "title": {
+        "en": "New warehouse with a location",
+        "fa": "انبار جدید با محل نگهداری"
+      }
+    },
+    "/f/warehouses-create-with-location/{id}": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "description",
+        "locationCode",
+        "locationName"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "messages": {
+            "required": {
+              "en": "Code is required.",
+              "fa": "کد الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "owner": "platform",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "locationCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Location code",
+            "fa": "کد محل نگهداری"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "messages": {
+            "required": {
+              "en": "Location code is required.",
+              "fa": "کد محل نگهداری الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "locationCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "locationName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Location name",
+            "fa": "نام محل نگهداری"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Location name is required.",
+              "fa": "نام محل نگهداری الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "locationName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Name is required.",
+              "fa": "نام الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "warehouses-create-with-location",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/warehouses-create-with-location",
+      "title": {
+        "en": "New warehouse with a location",
+        "fa": "انبار جدید با محل نگهداری"
+      }
+    },
+    "/f/warehouses/{id}": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "description"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "messages": {
+            "required": {
+              "en": "Code is required.",
+              "fa": "کد الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "owner": "platform",
+          "readOnly": true,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Name is required.",
+              "fa": "نام الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "warehouses",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/warehouses-edit",
+      "title": {
+        "en": "Edit warehouse",
+        "fa": "ویرایش انبار"
+      }
+    },
+    "/p/warehouses": {
+      "key": "warehouses",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "code",
+            "name",
+            "description",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/warehouses/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/warehouses-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/warehouses-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New warehouse",
+            "fa": "انبار جدید"
+          },
+          "links": {
+            "href": "/f/warehouses"
+          }
+        }
+      },
+      "route": "warehouses",
+      "template": "entity-list",
+      "title": {
+        "en": "Warehouses",
+        "fa": "انبارها"
+      }
+    },
+    "/p/warehouses-details": {
+      "key": "warehouses-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/p/warehouses"
+          }
+        },
+        "edit": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/f/warehouses/{{params.id|url}}"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "code",
+            "name",
+            "description",
+            "isActive"
+          ],
+          "fields": {
+            "code": {
+              "key": "code",
+              "label": {
+                "en": "Code",
+                "fa": "کد"
+              }
+            },
+            "description": {
+              "key": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "wide": true
+            },
+            "isActive": {
+              "key": "isActive",
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "type": "bool"
+            },
+            "name": {
+              "key": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              }
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Warehouses details",
+        "fa": "جزئیات انبارها"
+      }
+    },
+    "redirect /warehouses": {
+      "declared": "/p/warehouses",
+      "definition": "warehouses",
+      "goesTo": "/p/warehouses",
+      "kind": "redirect",
+      "sample": "/warehouses"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "warehouses-create",
+      "warehouses-create-with-location",
+      "warehouses-edit",
+      "warehouses-toggle"
+    ],
+    "data-source": [
+      "warehouses-grid"
+    ],
+    "form": [
+      "warehouses",
+      "warehouses-create-with-location"
+    ],
+    "page": [
+      "warehouses"
+    ]
+  },
+  "group": "platform/warehouses",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/warehouses-create": true,
+        "/a/warehouses-create-with-location": true,
+        "/a/warehouses-edit": true,
+        "/a/warehouses-toggle": true,
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/warehouses-create": true,
+        "/a/warehouses-create-with-location": true,
+        "/a/warehouses-edit": true,
+        "/a/warehouses-toggle": true,
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/warehouses-create": true,
+        "/a/warehouses-create-with-location": true,
+        "/a/warehouses-edit": true,
+        "/a/warehouses-toggle": true,
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/warehouses-create": true,
+        "/a/warehouses-create-with-location": true,
+        "/a/warehouses-edit": true,
+        "/a/warehouses-toggle": true,
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/warehouses-edit": true,
+        "/a/warehouses-toggle": true,
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/warehouses-create": true,
+        "/a/warehouses-create-with-location": true,
+        "/a/warehouses-edit": true,
+        "/a/warehouses-toggle": true,
+        "/d/warehouses-grid": true,
+        "/f/warehouses": true,
+        "/f/warehouses-create-with-location": true,
+        "/f/warehouses-create-with-location/{id}": true,
+        "/f/warehouses/{id}": true,
+        "/p/warehouses": true,
+        "/p/warehouses-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouses": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/warehouses-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

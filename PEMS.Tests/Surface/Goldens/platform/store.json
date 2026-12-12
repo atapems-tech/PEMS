@@ -1,0 +1,4887 @@
+{
+  "addresses": {
+    "/a/store-requisition-add-line": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "store-requisition-add-line",
+      "kind": "action",
+      "parameters": {
+        "action": "AddLine",
+        "args": {
+          "materialItemId": "field:materialItemId",
+          "requestedQuantity": "field:requestedQuantity",
+          "storeRequisitionId": "field:storeRequisitionId"
+        },
+        "model": "StoreRequisition"
+      },
+      "redirect": "/p/store-requisition-details?id={storeRequisitionId}",
+      "success": {
+        "en": "The line was added.",
+        "fa": "قلم افزوده شد."
+      }
+    },
+    "/a/store-requisition-advance": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "store-requisition-advance",
+      "kind": "action",
+      "parameters": {
+        "action": "Advance",
+        "args": {
+          "id": "field:id",
+          "reason": "field:reason"
+        },
+        "model": "StoreRequisition"
+      },
+      "redirect": "/p/store-requisition-details?id={id}",
+      "success": {
+        "en": "The status was changed.",
+        "fa": "وضعیت تغییر کرد."
+      }
+    },
+    "/a/store-requisition-cancel": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "store-requisition-cancel",
+      "kind": "action",
+      "parameters": {
+        "action": "Cancel",
+        "args": {
+          "id": "field:id",
+          "reason": "field:reason"
+        },
+        "model": "StoreRequisition"
+      },
+      "redirect": "/p/store-requisition-details?id={id}",
+      "success": {
+        "en": "The requisition was cancelled.",
+        "fa": "درخواست لغو شد."
+      }
+    },
+    "/a/store-requisition-close-short": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "store-requisition-close-short",
+      "kind": "action",
+      "parameters": {
+        "action": "CloseShort",
+        "args": {
+          "id": "field:id",
+          "reason": "field:reason"
+        },
+        "model": "StoreRequisition"
+      },
+      "redirect": "/p/store-requisition-details?id={id}",
+      "success": {
+        "en": "The requisition was closed with a shortage.",
+        "fa": "درخواست با کسری بسته شد."
+      }
+    },
+    "/a/store-requisition-create": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "store-requisition-create",
+      "kind": "action",
+      "parameters": {
+        "action": "Create",
+        "args": {
+          "purpose": "field:purpose",
+          "warehouseId": "field:warehouseId",
+          "workOrderId": "field:workOrderId"
+        },
+        "model": "StoreRequisition"
+      },
+      "redirect": "/p/store-requisitions",
+      "success": {
+        "en": "The store requisition was created.",
+        "fa": "درخواست انبار ساخته شد."
+      }
+    },
+    "/a/store-requisition-issue-all": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "store-requisition-issue-all",
+      "kind": "action",
+      "parameters": {
+        "action": "IssueAll",
+        "args": {
+          "id": "field:id",
+          "reason": "field:reason"
+        },
+        "model": "StoreRequisition"
+      },
+      "redirect": "/p/store-requisition-details?id={id}",
+      "success": {
+        "en": "The issue was recorded.",
+        "fa": "تحویل ثبت شد."
+      }
+    },
+    "/a/store-requisition-issue-line": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "store-requisition-issue-line",
+      "kind": "action",
+      "parameters": {
+        "action": "IssueLine",
+        "args": {
+          "id": "field:id",
+          "lineId": "field:lineId",
+          "quantity": "field:quantity",
+          "reason": "field:reason"
+        },
+        "model": "StoreRequisition"
+      },
+      "redirect": "/p/store-requisition-details?id={id}",
+      "success": {
+        "en": "The issue was recorded.",
+        "fa": "تحویل ثبت شد."
+      }
+    },
+    "/a/store-requisition-reject": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "store-requisition-reject",
+      "kind": "action",
+      "parameters": {
+        "action": "Reject",
+        "args": {
+          "id": "field:id",
+          "reason": "field:reason"
+        },
+        "model": "StoreRequisition"
+      },
+      "redirect": "/p/store-requisition-details?id={id}",
+      "success": {
+        "en": "The requisition was rejected.",
+        "fa": "درخواست رد شد."
+      }
+    },
+    "/a/store-requisition-set-approved": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "store-requisition-set-approved",
+      "kind": "action",
+      "parameters": {
+        "action": "SetApprovedQuantity",
+        "args": {
+          "approved": "field:approved",
+          "id": "field:id",
+          "lineId": "field:lineId"
+        },
+        "model": "StoreRequisition"
+      },
+      "redirect": "/p/store-requisition-details?id={id}",
+      "success": {
+        "en": "The approved quantity was saved.",
+        "fa": "مقدار تأییدشده ثبت شد."
+      }
+    },
+    "/d/store-requisition-detail": {
+      "key": "store-requisition-detail",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Detail",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "StoreRequisition"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/store-requisition-history": {
+      "key": "store-requisition-history",
+      "kind": "data-source",
+      "parameters": {
+        "action": "History",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "StoreRequisition"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/store-requisition-lines": {
+      "key": "store-requisition-lines",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Lines",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "StoreRequisition"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/store-requisition-materials": {
+      "key": "store-requisition-materials",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "MaterialItem",
+        "label": "{MaterialCode} - {Description}",
+        "orderBy": "MaterialCode",
+        "value": "MaterialItemId",
+        "where": {
+          "IsStockItem": true
+        }
+      },
+      "permission": "StoreRequisition.View",
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/store-requisition-warehouses": {
+      "key": "store-requisition-warehouses",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "Warehouse",
+        "label": "Code",
+        "value": "WarehouseId"
+      },
+      "permission": "StoreRequisition.View",
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/store-requisitions-grid": {
+      "key": "store-requisitions-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "List",
+        "args": {
+          "status": "param:status"
+        },
+        "model": "StoreRequisition"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/store-requisition-add-line": {
+      "fieldOrder": [
+        "storeRequisitionId",
+        "materialItemId",
+        "requestedQuantity"
+      ],
+      "fields": {
+        "materialItemId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Material",
+            "fa": "ماده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "materialItemId",
+          "optionsFrom": "store-requisition-materials",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "requestedQuantity": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Quantity",
+            "fa": "مقدار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "requestedQuantity",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "storeRequisitionId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Requisition id",
+            "fa": "شناسه‌ی درخواست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "storeRequisitionId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "store-requisition-add-line",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/store-requisition-add-line",
+      "title": {
+        "en": "Add a line",
+        "fa": "افزودن قلم"
+      }
+    },
+    "/f/store-requisition-add-line/{id}": {
+      "fieldOrder": [
+        "storeRequisitionId",
+        "materialItemId",
+        "requestedQuantity"
+      ],
+      "fields": {
+        "materialItemId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Material",
+            "fa": "ماده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "materialItemId",
+          "optionsFrom": "store-requisition-materials",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "requestedQuantity": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Quantity",
+            "fa": "مقدار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "requestedQuantity",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "storeRequisitionId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Requisition id",
+            "fa": "شناسه‌ی درخواست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "storeRequisitionId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "store-requisition-add-line",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/store-requisition-add-line",
+      "title": {
+        "en": "Add a line",
+        "fa": "افزودن قلم"
+      }
+    },
+    "/f/store-requisition-advance": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Requisition id",
+            "fa": "شناسه‌ی درخواست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "store-requisition-advance",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/store-requisition-advance",
+      "title": {
+        "en": "Move to the next status",
+        "fa": "رفتن به وضعیت بعدی"
+      }
+    },
+    "/f/store-requisition-advance/{id}": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Requisition id",
+            "fa": "شناسه‌ی درخواست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "store-requisition-advance",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/store-requisition-advance",
+      "title": {
+        "en": "Move to the next status",
+        "fa": "رفتن به وضعیت بعدی"
+      }
+    },
+    "/f/store-requisition-cancel": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Requisition id",
+            "fa": "شناسه‌ی درخواست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "store-requisition-cancel",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/store-requisition-cancel",
+      "title": {
+        "en": "Cancel a requisition",
+        "fa": "لغو درخواست"
+      }
+    },
+    "/f/store-requisition-cancel/{id}": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Requisition id",
+            "fa": "شناسه‌ی درخواست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "store-requisition-cancel",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/store-requisition-cancel",
+      "title": {
+        "en": "Cancel a requisition",
+        "fa": "لغو درخواست"
+      }
+    },
+    "/f/store-requisition-close-short": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Requisition id",
+            "fa": "شناسه‌ی درخواست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "store-requisition-close-short",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/store-requisition-close-short",
+      "title": {
+        "en": "Close with a shortage",
+        "fa": "بستن با کسری"
+      }
+    },
+    "/f/store-requisition-close-short/{id}": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Requisition id",
+            "fa": "شناسه‌ی درخواست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "store-requisition-close-short",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/store-requisition-close-short",
+      "title": {
+        "en": "Close with a shortage",
+        "fa": "بستن با کسری"
+      }
+    },
+    "/f/store-requisition-create": {
+      "fieldOrder": [
+        "warehouseId",
+        "workOrderId",
+        "purpose"
+      ],
+      "fields": {
+        "purpose": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Purpose",
+            "fa": "هدف"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "purpose",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "warehouseId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Warehouse",
+            "fa": "انبار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "warehouseId",
+          "optionsFrom": "store-requisition-warehouses",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "workOrderId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Work order id (optional)",
+            "fa": "شناسه‌ی دستور کار (اختیاری)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "workOrderId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "store-requisition-create",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/store-requisition-create",
+      "title": {
+        "en": "New store requisition",
+        "fa": "درخواست انبار جدید"
+      }
+    },
+    "/f/store-requisition-create/{id}": {
+      "fieldOrder": [
+        "warehouseId",
+        "workOrderId",
+        "purpose"
+      ],
+      "fields": {
+        "purpose": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Purpose",
+            "fa": "هدف"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "purpose",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "warehouseId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Warehouse",
+            "fa": "انبار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "warehouseId",
+          "optionsFrom": "store-requisition-warehouses",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "workOrderId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Work order id (optional)",
+            "fa": "شناسه‌ی دستور کار (اختیاری)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "workOrderId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "store-requisition-create",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/store-requisition-create",
+      "title": {
+        "en": "New store requisition",
+        "fa": "درخواست انبار جدید"
+      }
+    },
+    "/f/store-requisition-issue-all": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Requisition id",
+            "fa": "شناسه‌ی درخواست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "store-requisition-issue-all",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/store-requisition-issue-all",
+      "title": {
+        "en": "Issue everything reserved",
+        "fa": "تحویل همه‌ی رزرو"
+      }
+    },
+    "/f/store-requisition-issue-all/{id}": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Requisition id",
+            "fa": "شناسه‌ی درخواست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "store-requisition-issue-all",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/store-requisition-issue-all",
+      "title": {
+        "en": "Issue everything reserved",
+        "fa": "تحویل همه‌ی رزرو"
+      }
+    },
+    "/f/store-requisition-issue-line": {
+      "fieldOrder": [
+        "id",
+        "lineId",
+        "quantity",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Requisition id",
+            "fa": "شناسه‌ی درخواست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "lineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Line id",
+            "fa": "شناسه‌ی قلم"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "lineId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "quantity": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Quantity to issue",
+            "fa": "مقدار تحویل"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "quantity",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "store-requisition-issue-line",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/store-requisition-issue-line",
+      "title": {
+        "en": "Issue a line",
+        "fa": "تحویل یک قلم"
+      }
+    },
+    "/f/store-requisition-issue-line/{id}": {
+      "fieldOrder": [
+        "id",
+        "lineId",
+        "quantity",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Requisition id",
+            "fa": "شناسه‌ی درخواست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "lineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Line id",
+            "fa": "شناسه‌ی قلم"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "lineId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "quantity": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Quantity to issue",
+            "fa": "مقدار تحویل"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "quantity",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "store-requisition-issue-line",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/store-requisition-issue-line",
+      "title": {
+        "en": "Issue a line",
+        "fa": "تحویل یک قلم"
+      }
+    },
+    "/f/store-requisition-reject": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Requisition id",
+            "fa": "شناسه‌ی درخواست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "store-requisition-reject",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/store-requisition-reject",
+      "title": {
+        "en": "Reject a requisition",
+        "fa": "رد درخواست"
+      }
+    },
+    "/f/store-requisition-reject/{id}": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Requisition id",
+            "fa": "شناسه‌ی درخواست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "store-requisition-reject",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/store-requisition-reject",
+      "title": {
+        "en": "Reject a requisition",
+        "fa": "رد درخواست"
+      }
+    },
+    "/f/store-requisition-set-approved": {
+      "fieldOrder": [
+        "id",
+        "lineId",
+        "approved"
+      ],
+      "fields": {
+        "approved": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Approved quantity",
+            "fa": "مقدار تأییدشده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "approved",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Requisition id",
+            "fa": "شناسه‌ی درخواست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "lineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Line id",
+            "fa": "شناسه‌ی قلم"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "lineId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "store-requisition-set-approved",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/store-requisition-set-approved",
+      "title": {
+        "en": "Set the approved quantity of a line",
+        "fa": "تعیین مقدار تأییدشده‌ی یک قلم"
+      }
+    },
+    "/f/store-requisition-set-approved/{id}": {
+      "fieldOrder": [
+        "id",
+        "lineId",
+        "approved"
+      ],
+      "fields": {
+        "approved": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Approved quantity",
+            "fa": "مقدار تأییدشده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "approved",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Requisition id",
+            "fa": "شناسه‌ی درخواست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "lineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Line id",
+            "fa": "شناسه‌ی قلم"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "lineId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "store-requisition-set-approved",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/store-requisition-set-approved",
+      "title": {
+        "en": "Set the approved quantity of a line",
+        "fa": "تعیین مقدار تأییدشده‌ی یک قلم"
+      }
+    },
+    "/p/store-requisition-details": {
+      "key": "store-requisition-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "record",
+        "actions",
+        "lines",
+        "lines.title",
+        "lines.grid",
+        "history",
+        "history.title",
+        "history.grid"
+      ],
+      "parts": {
+        "actions": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/store-requisition-advance?id={{params.id}}",
+            "blocks[1].href": "/f/store-requisition-issue-all?id={{params.id}}",
+            "blocks[2].href": "/f/store-requisition-close-short?id={{params.id}}",
+            "blocks[3].href": "/f/store-requisition-reject?id={{params.id}}",
+            "blocks[4].href": "/f/store-requisition-cancel?id={{params.id}}",
+            "blocks[5].href": "/f/store-requisition-add-line?storeRequisitionId={{params.id}}",
+            "blocks[6].href": "/p/store-requisitions"
+          }
+        },
+        "history": {
+          "columnOrder": [
+            "date",
+            "from",
+            "to",
+            "by",
+            "reason"
+          ],
+          "columns": {
+            "by": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "by",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 160
+            },
+            "from": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "From",
+                "fa": "از"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "from",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "reason": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reason",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "to": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "To",
+                "fa": "به"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "to",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Status history",
+            "fa": "تاریخچه‌ی وضعیت"
+          },
+          "links": {
+            "url": "/d/store-requisition-history?f.id={{params.id|url}}"
+          }
+        },
+        "history.grid": {
+          "columnOrder": [
+            "date",
+            "from",
+            "to",
+            "by",
+            "reason"
+          ],
+          "columns": {
+            "by": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "by",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 160
+            },
+            "from": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "From",
+                "fa": "از"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "from",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "reason": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reason",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "to": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "To",
+                "fa": "به"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "to",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/store-requisition-history?f.id={{params.id|url}}"
+          }
+        },
+        "history.title": {
+          "component": "content-blocks"
+        },
+        "lines": {
+          "columnOrder": [
+            "material",
+            "requested",
+            "approved",
+            "issued",
+            "remaining",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "approve",
+                  "label": {
+                    "en": "Set approved quantity",
+                    "fa": "تعیین مقدار تأییدشده"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/store-requisition-set-approved?id={{params.id}}&lineId={id}&approved={raw.requested}",
+                  "values": {}
+                },
+                {
+                  "key": "issue",
+                  "label": {
+                    "en": "Issue this line",
+                    "fa": "تحویل این قلم"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/store-requisition-issue-line?id={{params.id}}&lineId={id}&quantity={raw.remaining}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 320
+            },
+            "approved": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Approved",
+                "fa": "تأییدشده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "approved",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "issued": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Issued",
+                "fa": "تحویل‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "issued",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "material": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Material",
+                "fa": "ماده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "material",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "remaining": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Remaining",
+                "fa": "باقی‌مانده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "remaining",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "requested": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Requested",
+                "fa": "درخواستی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "requested",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Lines",
+            "fa": "اقلام"
+          },
+          "links": {
+            "url": "/d/store-requisition-lines?f.id={{params.id|url}}"
+          }
+        },
+        "lines.grid": {
+          "columnOrder": [
+            "material",
+            "requested",
+            "approved",
+            "issued",
+            "remaining",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "approve",
+                  "label": {
+                    "en": "Set approved quantity",
+                    "fa": "تعیین مقدار تأییدشده"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/store-requisition-set-approved?id={{params.id}}&lineId={id}&approved={raw.requested}",
+                  "values": {}
+                },
+                {
+                  "key": "issue",
+                  "label": {
+                    "en": "Issue this line",
+                    "fa": "تحویل این قلم"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/store-requisition-issue-line?id={{params.id}}&lineId={id}&quantity={raw.remaining}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 320
+            },
+            "approved": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Approved",
+                "fa": "تأییدشده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "approved",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "issued": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Issued",
+                "fa": "تحویل‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "issued",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "material": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Material",
+                "fa": "ماده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "material",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "remaining": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Remaining",
+                "fa": "باقی‌مانده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "remaining",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "requested": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Requested",
+                "fa": "درخواستی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "requested",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/store-requisition-lines?f.id={{params.id|url}}"
+          }
+        },
+        "lines.title": {
+          "component": "content-blocks"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "requisitionNumber",
+            "status",
+            "nextStatus",
+            "warehouse",
+            "requestedBy",
+            "approvedBy",
+            "workOrder",
+            "requestedDate",
+            "purpose"
+          ],
+          "fields": {
+            "approvedBy": {
+              "key": "approvedBy",
+              "label": {
+                "en": "Approved by",
+                "fa": "تأییدکننده"
+              }
+            },
+            "nextStatus": {
+              "key": "nextStatus",
+              "label": {
+                "en": "Next status",
+                "fa": "وضعیت بعدی"
+              }
+            },
+            "purpose": {
+              "key": "purpose",
+              "label": {
+                "en": "Purpose",
+                "fa": "هدف"
+              },
+              "wide": true
+            },
+            "requestedBy": {
+              "key": "requestedBy",
+              "label": {
+                "en": "Requested by",
+                "fa": "درخواست‌کننده"
+              }
+            },
+            "requestedDate": {
+              "key": "requestedDate",
+              "label": {
+                "en": "Requested",
+                "fa": "تاریخ درخواست"
+              },
+              "type": "date"
+            },
+            "requisitionNumber": {
+              "key": "requisitionNumber",
+              "label": {
+                "en": "Number",
+                "fa": "شماره"
+              },
+              "mono": true
+            },
+            "status": {
+              "key": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              }
+            },
+            "warehouse": {
+              "key": "warehouse",
+              "label": {
+                "en": "Warehouse",
+                "fa": "انبار"
+              }
+            },
+            "workOrder": {
+              "key": "workOrder",
+              "label": {
+                "en": "Work order",
+                "fa": "دستور کار"
+              }
+            }
+          }
+        }
+      },
+      "permission": "StoreRequisition.View",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "route": "store-requisition-details",
+      "title": {
+        "en": "Store requisition",
+        "fa": "درخواست انبار"
+      }
+    },
+    "/p/store-requisitions": {
+      "key": "store-requisitions",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "filters",
+        "new",
+        "requisitions"
+      ],
+      "parts": {
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "status"
+          ],
+          "fields": {
+            "status": {
+              "allText": {
+                "en": "All statuses",
+                "fa": "همه‌ی وضعیت‌ها"
+              },
+              "kind": "select",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "name": "status",
+              "options": [
+                {
+                  "label": {
+                    "en": "Draft",
+                    "fa": "پیش‌نویس"
+                  },
+                  "value": "Draft"
+                },
+                {
+                  "label": {
+                    "en": "Submitted",
+                    "fa": "ارسال‌شده"
+                  },
+                  "value": "Submitted"
+                },
+                {
+                  "label": {
+                    "en": "Approved",
+                    "fa": "تأییدشده"
+                  },
+                  "value": "Approved"
+                },
+                {
+                  "label": {
+                    "en": "Reserved",
+                    "fa": "رزروشده"
+                  },
+                  "value": "Reserved"
+                },
+                {
+                  "label": {
+                    "en": "PartiallyIssued",
+                    "fa": "تحویل بخشی"
+                  },
+                  "value": "PartiallyIssued"
+                },
+                {
+                  "label": {
+                    "en": "Issued",
+                    "fa": "تحویل‌شده"
+                  },
+                  "value": "Issued"
+                },
+                {
+                  "label": {
+                    "en": "Closed",
+                    "fa": "بسته"
+                  },
+                  "value": "Closed"
+                },
+                {
+                  "label": {
+                    "en": "Rejected",
+                    "fa": "ردشده"
+                  },
+                  "value": "Rejected"
+                },
+                {
+                  "label": {
+                    "en": "Cancelled",
+                    "fa": "لغوشده"
+                  },
+                  "value": "Cancelled"
+                }
+              ],
+              "value": "{{params.status}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/store-requisitions"
+          }
+        },
+        "new": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/store-requisition-create",
+            "blocks[1].href": "/p/inventory"
+          }
+        },
+        "requisitions": {
+          "columnOrder": [
+            "requisitionNumber",
+            "status",
+            "warehouse",
+            "requestedBy",
+            "requestedDate",
+            "purpose",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/store-requisition-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "purpose": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Purpose",
+                "fa": "هدف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "purpose",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "requestedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Requested by",
+                "fa": "درخواست‌کننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "requestedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "requestedDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Requested",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "requestedDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 150
+            },
+            "requisitionNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Number",
+                "fa": "شماره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "requisitionNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "tones": {
+                "Approved": "warning",
+                "Cancelled": "danger",
+                "Closed": "success",
+                "Draft": "neutral",
+                "Issued": "success",
+                "PartiallyIssued": "warning",
+                "Rejected": "danger",
+                "Reserved": "warning",
+                "Submitted": "warning"
+              },
+              "type": "badge",
+              "width": 140
+            },
+            "warehouse": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Warehouse",
+                "fa": "انبار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "warehouse",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/store-requisitions-grid?f.status={{params.status|url}}"
+          }
+        }
+      },
+      "permission": "StoreRequisition.View",
+      "route": "store-requisitions",
+      "title": {
+        "en": "Store Requisitions",
+        "fa": "درخواست‌های انبار"
+      }
+    },
+    "redirect /store-requisition-details": {
+      "declared": "/p/store-requisition-details",
+      "definition": "store-requisition-details",
+      "goesTo": "/p/store-requisition-details",
+      "kind": "redirect",
+      "sample": "/store-requisition-details"
+    },
+    "redirect /store-requisitions": {
+      "declared": "/p/store-requisitions",
+      "definition": "store-requisitions",
+      "goesTo": "/p/store-requisitions",
+      "kind": "redirect",
+      "sample": "/store-requisitions"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "store-requisition-add-line",
+      "store-requisition-advance",
+      "store-requisition-cancel",
+      "store-requisition-close-short",
+      "store-requisition-create",
+      "store-requisition-issue-all",
+      "store-requisition-issue-line",
+      "store-requisition-reject",
+      "store-requisition-set-approved"
+    ],
+    "data-source": [
+      "store-requisition-detail",
+      "store-requisition-history",
+      "store-requisition-lines",
+      "store-requisition-materials",
+      "store-requisition-warehouses",
+      "store-requisitions-grid"
+    ],
+    "form": [
+      "store-requisition-add-line",
+      "store-requisition-advance",
+      "store-requisition-cancel",
+      "store-requisition-close-short",
+      "store-requisition-create",
+      "store-requisition-issue-all",
+      "store-requisition-issue-line",
+      "store-requisition-reject",
+      "store-requisition-set-approved"
+    ],
+    "page": [
+      "store-requisition-details",
+      "store-requisitions"
+    ]
+  },
+  "group": "platform/store",
+  "menus": {
+    "proc.wh.sr": {
+      "kind": "Link",
+      "order": 50,
+      "parent": "proc.sub.warehouse",
+      "rule": "Module:Inventory&Perm:StoreRequisition.View",
+      "titleKey": "Store Requisitions",
+      "url": "/p/store-requisitions"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/store-requisition-add-line": true,
+        "/a/store-requisition-advance": true,
+        "/a/store-requisition-cancel": true,
+        "/a/store-requisition-close-short": true,
+        "/a/store-requisition-create": true,
+        "/a/store-requisition-issue-all": true,
+        "/a/store-requisition-issue-line": true,
+        "/a/store-requisition-reject": true,
+        "/a/store-requisition-set-approved": true,
+        "/d/store-requisition-detail": true,
+        "/d/store-requisition-history": true,
+        "/d/store-requisition-lines": true,
+        "/d/store-requisition-materials": true,
+        "/d/store-requisition-warehouses": true,
+        "/d/store-requisitions-grid": true,
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true,
+        "/p/store-requisition-details": true,
+        "/p/store-requisitions": true
+      },
+      "menu": {
+        "proc.wh.sr": true
+      },
+      "shows": {
+        "/p/store-requisition-details": {
+          "actions": true,
+          "history": true,
+          "history.grid": true,
+          "history.title": true,
+          "lines": {
+            "approve": true,
+            "issue": true
+          },
+          "lines.grid": {
+            "approve": true,
+            "issue": true
+          },
+          "lines.title": true,
+          "record": true
+        },
+        "/p/store-requisitions": {
+          "filters": true,
+          "new": true,
+          "requisitions": {
+            "open": true
+          }
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/store-requisition-add-line": true,
+        "/a/store-requisition-advance": true,
+        "/a/store-requisition-cancel": true,
+        "/a/store-requisition-close-short": true,
+        "/a/store-requisition-create": true,
+        "/a/store-requisition-issue-all": true,
+        "/a/store-requisition-issue-line": true,
+        "/a/store-requisition-reject": true,
+        "/a/store-requisition-set-approved": true,
+        "/d/store-requisition-detail": true,
+        "/d/store-requisition-history": true,
+        "/d/store-requisition-lines": true,
+        "/d/store-requisition-materials": true,
+        "/d/store-requisition-warehouses": true,
+        "/d/store-requisitions-grid": true,
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true,
+        "/p/store-requisition-details": true,
+        "/p/store-requisitions": true
+      },
+      "menu": {
+        "proc.wh.sr": true
+      },
+      "shows": {
+        "/p/store-requisition-details": {
+          "actions": true,
+          "history": true,
+          "history.grid": true,
+          "history.title": true,
+          "lines": {
+            "approve": true,
+            "issue": true
+          },
+          "lines.grid": {
+            "approve": true,
+            "issue": true
+          },
+          "lines.title": true,
+          "record": true
+        },
+        "/p/store-requisitions": {
+          "filters": true,
+          "new": true,
+          "requisitions": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/store-requisition-add-line": true,
+        "/a/store-requisition-advance": true,
+        "/a/store-requisition-cancel": true,
+        "/a/store-requisition-close-short": true,
+        "/a/store-requisition-create": true,
+        "/a/store-requisition-issue-all": true,
+        "/a/store-requisition-issue-line": true,
+        "/a/store-requisition-reject": true,
+        "/a/store-requisition-set-approved": true,
+        "/d/store-requisition-detail": true,
+        "/d/store-requisition-history": true,
+        "/d/store-requisition-lines": true,
+        "/d/store-requisition-materials": true,
+        "/d/store-requisition-warehouses": true,
+        "/d/store-requisitions-grid": true,
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true,
+        "/p/store-requisition-details": true,
+        "/p/store-requisitions": true
+      },
+      "menu": {
+        "proc.wh.sr": true
+      },
+      "shows": {
+        "/p/store-requisition-details": {
+          "actions": true,
+          "history": true,
+          "history.grid": true,
+          "history.title": true,
+          "lines": {
+            "approve": true,
+            "issue": true
+          },
+          "lines.grid": {
+            "approve": true,
+            "issue": true
+          },
+          "lines.title": true,
+          "record": true
+        },
+        "/p/store-requisitions": {
+          "filters": true,
+          "new": true,
+          "requisitions": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/store-requisition-add-line": true,
+        "/a/store-requisition-advance": true,
+        "/a/store-requisition-cancel": true,
+        "/a/store-requisition-close-short": true,
+        "/a/store-requisition-create": true,
+        "/a/store-requisition-issue-all": true,
+        "/a/store-requisition-issue-line": true,
+        "/a/store-requisition-reject": true,
+        "/a/store-requisition-set-approved": true,
+        "/d/store-requisition-detail": true,
+        "/d/store-requisition-history": true,
+        "/d/store-requisition-lines": true,
+        "/d/store-requisition-materials": true,
+        "/d/store-requisition-warehouses": true,
+        "/d/store-requisitions-grid": true,
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true,
+        "/p/store-requisition-details": true,
+        "/p/store-requisitions": true
+      },
+      "menu": {
+        "proc.wh.sr": true
+      },
+      "shows": {
+        "/p/store-requisition-details": {
+          "actions": true,
+          "history": true,
+          "history.grid": true,
+          "history.title": true,
+          "lines": {
+            "approve": true,
+            "issue": true
+          },
+          "lines.grid": {
+            "approve": true,
+            "issue": true
+          },
+          "lines.title": true,
+          "record": true
+        },
+        "/p/store-requisitions": {
+          "filters": true,
+          "new": true,
+          "requisitions": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/a/store-requisition-advance": true,
+        "/a/store-requisition-cancel": true,
+        "/a/store-requisition-close-short": true,
+        "/a/store-requisition-issue-all": true,
+        "/a/store-requisition-issue-line": true,
+        "/a/store-requisition-reject": true,
+        "/a/store-requisition-set-approved": true,
+        "/d/store-requisition-detail": true,
+        "/d/store-requisition-history": true,
+        "/d/store-requisition-lines": true,
+        "/d/store-requisition-materials": true,
+        "/d/store-requisition-warehouses": true,
+        "/d/store-requisitions-grid": true,
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true,
+        "/p/store-requisition-details": true,
+        "/p/store-requisitions": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/store-requisition-details": {
+          "actions": true,
+          "history": true,
+          "history.grid": true,
+          "history.title": true,
+          "lines": {
+            "approve": true,
+            "issue": true
+          },
+          "lines.grid": {
+            "approve": true,
+            "issue": true
+          },
+          "lines.title": true,
+          "record": true
+        },
+        "/p/store-requisitions": {
+          "filters": true,
+          "new": true,
+          "requisitions": {
+            "open": true
+          }
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/store-requisition-add-line": true,
+        "/a/store-requisition-advance": true,
+        "/a/store-requisition-cancel": true,
+        "/a/store-requisition-close-short": true,
+        "/a/store-requisition-create": true,
+        "/a/store-requisition-issue-all": true,
+        "/a/store-requisition-issue-line": true,
+        "/a/store-requisition-reject": true,
+        "/a/store-requisition-set-approved": true,
+        "/d/store-requisition-detail": true,
+        "/d/store-requisition-history": true,
+        "/d/store-requisition-lines": true,
+        "/d/store-requisition-materials": true,
+        "/d/store-requisition-warehouses": true,
+        "/d/store-requisitions-grid": true,
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true,
+        "/p/store-requisition-details": true,
+        "/p/store-requisitions": true
+      },
+      "menu": {
+        "proc.wh.sr": true
+      },
+      "shows": {
+        "/p/store-requisition-details": {
+          "actions": true,
+          "history": true,
+          "history.grid": true,
+          "history.title": true,
+          "lines": {
+            "approve": true,
+            "issue": true
+          },
+          "lines.grid": {
+            "approve": true,
+            "issue": true
+          },
+          "lines.title": true,
+          "record": true
+        },
+        "/p/store-requisitions": {
+          "filters": true,
+          "new": true,
+          "requisitions": {
+            "open": true
+          }
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/store-requisition-add-line": true,
+        "/a/store-requisition-advance": true,
+        "/a/store-requisition-cancel": true,
+        "/a/store-requisition-close-short": true,
+        "/a/store-requisition-create": true,
+        "/a/store-requisition-issue-all": true,
+        "/a/store-requisition-issue-line": true,
+        "/a/store-requisition-reject": true,
+        "/a/store-requisition-set-approved": true,
+        "/d/store-requisition-detail": true,
+        "/d/store-requisition-history": true,
+        "/d/store-requisition-lines": true,
+        "/d/store-requisition-materials": true,
+        "/d/store-requisition-warehouses": true,
+        "/d/store-requisitions-grid": true,
+        "/f/store-requisition-add-line": true,
+        "/f/store-requisition-add-line/{id}": true,
+        "/f/store-requisition-advance": true,
+        "/f/store-requisition-advance/{id}": true,
+        "/f/store-requisition-cancel": true,
+        "/f/store-requisition-cancel/{id}": true,
+        "/f/store-requisition-close-short": true,
+        "/f/store-requisition-close-short/{id}": true,
+        "/f/store-requisition-create": true,
+        "/f/store-requisition-create/{id}": true,
+        "/f/store-requisition-issue-all": true,
+        "/f/store-requisition-issue-all/{id}": true,
+        "/f/store-requisition-issue-line": true,
+        "/f/store-requisition-issue-line/{id}": true,
+        "/f/store-requisition-reject": true,
+        "/f/store-requisition-reject/{id}": true,
+        "/f/store-requisition-set-approved": true,
+        "/f/store-requisition-set-approved/{id}": true,
+        "/p/store-requisition-details": true,
+        "/p/store-requisitions": true
+      },
+      "menu": {
+        "proc.wh.sr": true
+      },
+      "shows": {
+        "/p/store-requisition-details": {
+          "actions": true,
+          "history": true,
+          "history.grid": true,
+          "history.title": true,
+          "lines": {
+            "approve": true,
+            "issue": true
+          },
+          "lines.grid": {
+            "approve": true,
+            "issue": true
+          },
+          "lines.title": true,
+          "record": true
+        },
+        "/p/store-requisitions": {
+          "filters": true,
+          "new": true,
+          "requisitions": {
+            "open": true
+          }
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

@@ -1,0 +1,2373 @@
+{
+  "addresses": {
+    "/a/finding-close": {
+      "handler": "entity.update",
+      "handlerGate": true,
+      "key": "finding-close",
+      "kind": "action",
+      "parameters": {
+        "deny": [
+          {
+            "message": {
+              "en": "A finding can only be closed here.",
+              "fa": "در این فرم فقط می‌توان یافته را بست."
+            },
+            "when": "not (values.status == 'Closed')"
+          }
+        ],
+        "entity": "Finding",
+        "map": {
+          "status": "Status"
+        },
+        "required": [
+          "Status"
+        ]
+      },
+      "redirect": "/p/findings?f.equipmentId={equipmentId}",
+      "success": {
+        "en": "The finding was closed.",
+        "fa": "یافته بسته شد."
+      }
+    },
+    "/a/finding-create-from-inspection": {
+      "handler": "entity.create",
+      "handlerGate": true,
+      "key": "finding-create-from-inspection",
+      "kind": "action",
+      "parameters": {
+        "defaults": {
+          "CreatedDate": "$now",
+          "IsActive": true,
+          "Status": "Open"
+        },
+        "entity": "Finding",
+        "map": {
+          "description": "Description",
+          "failureCauseId": "FailureCauseId",
+          "failureModeId": "FailureModeId",
+          "inspectionRecordId": "InspectionRecordId",
+          "recommendedAction": "RecommendedAction"
+        },
+        "required": [
+          "InspectionRecordId",
+          "Description"
+        ],
+        "transform": {
+          "Condition": [
+            {
+              "entity": "InspectionRecord",
+              "key": "inspectionRecordId",
+              "kind": "copyFrom",
+              "property": "Condition"
+            },
+            {
+              "entity": "InspectionRecord",
+              "key": "inspectionRecordId",
+              "kind": "copyFrom",
+              "property": "Result",
+              "whenBlank": true
+            },
+            {
+              "kind": "default",
+              "value": "Unknown"
+            }
+          ],
+          "EquipmentId": [
+            {
+              "entity": "InspectionRecord",
+              "key": "inspectionRecordId",
+              "kind": "copyFrom",
+              "property": "EquipmentId"
+            }
+          ],
+          "ObservedAt": [
+            {
+              "entity": "InspectionRecord",
+              "key": "inspectionRecordId",
+              "kind": "copyFrom",
+              "property": "InspectionDate"
+            }
+          ]
+        }
+      },
+      "redirect": "/p/findings?f.equipmentId={equipmentId}",
+      "success": {
+        "en": "The finding was recorded.",
+        "fa": "یافته ثبت شد."
+      }
+    },
+    "/a/finding-create-from-reading": {
+      "handler": "entity.create",
+      "handlerGate": true,
+      "key": "finding-create-from-reading",
+      "kind": "action",
+      "parameters": {
+        "defaults": {
+          "CreatedDate": "$now",
+          "IsActive": true,
+          "Status": "Open"
+        },
+        "entity": "Finding",
+        "map": {
+          "conditionReadingId": "ConditionReadingId",
+          "description": "Description",
+          "failureCauseId": "FailureCauseId",
+          "failureModeId": "FailureModeId",
+          "recommendedAction": "RecommendedAction"
+        },
+        "required": [
+          "ConditionReadingId",
+          "Description"
+        ],
+        "transform": {
+          "Condition": [
+            {
+              "entity": "ConditionReading",
+              "key": "conditionReadingId",
+              "kind": "copyFrom",
+              "property": "EvaluationStatus"
+            }
+          ],
+          "EquipmentId": [
+            {
+              "entity": "ConditionMonitoringPoint",
+              "key": {
+                "entity": "ConditionReading",
+                "key": "conditionReadingId",
+                "property": "ConditionMonitoringPointId"
+              },
+              "kind": "copyFrom",
+              "property": "EquipmentId"
+            }
+          ],
+          "ObservedAt": [
+            {
+              "entity": "ConditionReading",
+              "key": "conditionReadingId",
+              "kind": "copyFrom",
+              "property": "ReadingDate"
+            }
+          ]
+        }
+      },
+      "redirect": "/Reliability/ConditionMonitoring?equipmentId={equipmentId}",
+      "success": {
+        "en": "The finding was recorded.",
+        "fa": "یافته ثبت شد."
+      }
+    },
+    "/a/finding-raise-work-request": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "finding-raise-work-request",
+      "kind": "action",
+      "parameters": {
+        "action": "RaiseWorkRequest",
+        "args": {
+          "employeeId": "context:employeeId",
+          "findingId": "field:findingId"
+        },
+        "model": "Finding"
+      },
+      "redirect": "/p/findings?f.equipmentId={equipmentId}",
+      "success": {
+        "en": "The work request was created from the finding.",
+        "fa": "Work Request از یافته ساخته شد."
+      }
+    },
+    "/d/finding-failure-causes": {
+      "key": "finding-failure-causes",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "FailureCause",
+        "label": "Name",
+        "value": "FailureCauseId"
+      },
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/finding-failure-modes": {
+      "key": "finding-failure-modes",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "FailureMode",
+        "label": "Name",
+        "orderBy": "Name",
+        "value": "FailureModeId"
+      },
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/finding-list": {
+      "key": "finding-list",
+      "kind": "data-source",
+      "parameters": {
+        "computed": [
+          {
+            "expression": "if(isEmpty(ConditionReadingId), if(isEmpty(InspectionRecordId), \"\", \"Inspection #\" + text(InspectionRecordId)), \"Reading #\" + text(ConditionReadingId))",
+            "name": "source"
+          }
+        ],
+        "entity": "Finding",
+        "fields": [
+          "EquipmentId",
+          "ObservedAt",
+          "Condition",
+          "Description",
+          "RecommendedAction",
+          "Status",
+          "FailureModeId",
+          "FailureCauseId",
+          "ConditionReadingId",
+          "InspectionRecordId",
+          "WorkRequestId"
+        ],
+        "lookups": [
+          {
+            "entity": "Equipment",
+            "foreignKey": "EquipmentId",
+            "label": "TagNumber",
+            "name": "equipment"
+          },
+          {
+            "entity": "FailureMode",
+            "foreignKey": "FailureModeId",
+            "label": "Name",
+            "name": "failureMode"
+          },
+          {
+            "entity": "FailureCause",
+            "foreignKey": "FailureCauseId",
+            "label": "Name",
+            "name": "failureCause"
+          }
+        ],
+        "sort": [
+          "-ObservedAt"
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/finding-close": {
+      "fieldOrder": [
+        "id",
+        "equipmentId",
+        "status"
+      ],
+      "fields": {
+        "equipmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Equipment id",
+            "fa": "شناسه‌ی تجهیز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Finding id",
+            "fa": "شناسه‌ی یافته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "Closed",
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Status",
+            "fa": "وضعیت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "status",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "finding-close",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/finding-close",
+      "title": {
+        "en": "Close the finding",
+        "fa": "بستن یافته"
+      }
+    },
+    "/f/finding-close/{id}": {
+      "fieldOrder": [
+        "id",
+        "equipmentId",
+        "status"
+      ],
+      "fields": {
+        "equipmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Equipment id",
+            "fa": "شناسه‌ی تجهیز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Finding id",
+            "fa": "شناسه‌ی یافته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "Closed",
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Status",
+            "fa": "وضعیت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "status",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "finding-close",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/finding-close",
+      "title": {
+        "en": "Close the finding",
+        "fa": "بستن یافته"
+      }
+    },
+    "/f/finding-create-from-inspection": {
+      "fieldOrder": [
+        "inspectionRecordId",
+        "equipmentId",
+        "description",
+        "recommendedAction",
+        "failureModeId",
+        "failureCauseId"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Description",
+            "fa": "توضیح"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "equipmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Equipment id",
+            "fa": "شناسه‌ی تجهیز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "failureCauseId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Failure cause",
+            "fa": "علت خرابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "failureCauseId",
+          "optionsFrom": "finding-failure-causes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "failureModeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Failure mode",
+            "fa": "حالت خرابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "failureModeId",
+          "optionsFrom": "finding-failure-modes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "inspectionRecordId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Inspection record id",
+            "fa": "شناسه‌ی بازرسی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "inspectionRecordId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "recommendedAction": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Recommended action",
+            "fa": "اقدام پیشنهادی"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "recommendedAction",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "finding-create-from-inspection",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/finding-create-from-inspection",
+      "title": {
+        "en": "Raise a finding from an inspection",
+        "fa": "ثبت یافته از بازرسی"
+      }
+    },
+    "/f/finding-create-from-inspection/{id}": {
+      "fieldOrder": [
+        "inspectionRecordId",
+        "equipmentId",
+        "description",
+        "recommendedAction",
+        "failureModeId",
+        "failureCauseId"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Description",
+            "fa": "توضیح"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "equipmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Equipment id",
+            "fa": "شناسه‌ی تجهیز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "failureCauseId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Failure cause",
+            "fa": "علت خرابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "failureCauseId",
+          "optionsFrom": "finding-failure-causes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "failureModeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Failure mode",
+            "fa": "حالت خرابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "failureModeId",
+          "optionsFrom": "finding-failure-modes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "inspectionRecordId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Inspection record id",
+            "fa": "شناسه‌ی بازرسی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "inspectionRecordId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "recommendedAction": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Recommended action",
+            "fa": "اقدام پیشنهادی"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "recommendedAction",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "finding-create-from-inspection",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/finding-create-from-inspection",
+      "title": {
+        "en": "Raise a finding from an inspection",
+        "fa": "ثبت یافته از بازرسی"
+      }
+    },
+    "/f/finding-create-from-reading": {
+      "fieldOrder": [
+        "conditionReadingId",
+        "description",
+        "recommendedAction",
+        "failureModeId",
+        "failureCauseId"
+      ],
+      "fields": {
+        "conditionReadingId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Condition reading id",
+            "fa": "شناسه‌ی قرائت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "conditionReadingId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Description",
+            "fa": "توضیح"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "failureCauseId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Failure cause",
+            "fa": "علت خرابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "failureCauseId",
+          "optionsFrom": "finding-failure-causes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "failureModeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Failure mode",
+            "fa": "حالت خرابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "failureModeId",
+          "optionsFrom": "finding-failure-modes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "recommendedAction": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Recommended action",
+            "fa": "اقدام پیشنهادی"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "recommendedAction",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "finding-create-from-reading",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/finding-create-from-reading",
+      "title": {
+        "en": "Raise a finding from a condition reading",
+        "fa": "ثبت یافته از قرائت پایش وضعیت"
+      }
+    },
+    "/f/finding-create-from-reading/{id}": {
+      "fieldOrder": [
+        "conditionReadingId",
+        "description",
+        "recommendedAction",
+        "failureModeId",
+        "failureCauseId"
+      ],
+      "fields": {
+        "conditionReadingId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Condition reading id",
+            "fa": "شناسه‌ی قرائت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "conditionReadingId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Description",
+            "fa": "توضیح"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "failureCauseId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Failure cause",
+            "fa": "علت خرابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "failureCauseId",
+          "optionsFrom": "finding-failure-causes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "failureModeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Failure mode",
+            "fa": "حالت خرابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "failureModeId",
+          "optionsFrom": "finding-failure-modes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "recommendedAction": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Recommended action",
+            "fa": "اقدام پیشنهادی"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "recommendedAction",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "finding-create-from-reading",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/finding-create-from-reading",
+      "title": {
+        "en": "Raise a finding from a condition reading",
+        "fa": "ثبت یافته از قرائت پایش وضعیت"
+      }
+    },
+    "/f/finding-raise-work-request": {
+      "fieldOrder": [
+        "findingId",
+        "equipmentId"
+      ],
+      "fields": {
+        "equipmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Equipment id",
+            "fa": "شناسه‌ی تجهیز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "findingId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Finding id",
+            "fa": "شناسه‌ی یافته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "findingId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "finding-raise-work-request",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/finding-raise-work-request",
+      "title": {
+        "en": "Raise a work request from the finding",
+        "fa": "ایجاد درخواست کار از یافته"
+      }
+    },
+    "/f/finding-raise-work-request/{id}": {
+      "fieldOrder": [
+        "findingId",
+        "equipmentId"
+      ],
+      "fields": {
+        "equipmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Equipment id",
+            "fa": "شناسه‌ی تجهیز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "findingId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Finding id",
+            "fa": "شناسه‌ی یافته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "findingId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "finding-raise-work-request",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/finding-raise-work-request",
+      "title": {
+        "en": "Raise a work request from the finding",
+        "fa": "ایجاد درخواست کار از یافته"
+      }
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "finding-close",
+      "finding-create-from-inspection",
+      "finding-create-from-reading",
+      "finding-raise-work-request"
+    ],
+    "data-source": [
+      "finding-failure-causes",
+      "finding-failure-modes",
+      "finding-list"
+    ],
+    "form": [
+      "finding-close",
+      "finding-create-from-inspection",
+      "finding-create-from-reading",
+      "finding-raise-work-request"
+    ]
+  },
+  "group": "platform/finding",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/finding-raise-work-request": true,
+        "/d/finding-failure-causes": true,
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/finding-raise-work-request": true,
+        "/d/finding-failure-causes": true,
+        "/d/finding-failure-modes": true,
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/finding-raise-work-request": true,
+        "/d/finding-failure-causes": true,
+        "/d/finding-failure-modes": true,
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/finding-failure-causes": true,
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/finding-failure-causes": true,
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/finding-failure-causes": true,
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/finding-failure-causes": true,
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/finding-failure-causes": true,
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/finding-failure-causes": true,
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/finding-raise-work-request": true,
+        "/d/finding-failure-causes": true,
+        "/d/finding-failure-modes": true,
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/finding-failure-causes": true,
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/finding-close": true,
+        "/a/finding-create-from-inspection": true,
+        "/a/finding-create-from-reading": true,
+        "/a/finding-raise-work-request": true,
+        "/d/finding-failure-causes": true,
+        "/d/finding-failure-modes": true,
+        "/d/finding-list": true,
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/d/finding-failure-causes": true,
+        "/d/finding-failure-modes": true,
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/finding-close": true,
+        "/f/finding-close/{id}": true,
+        "/f/finding-create-from-inspection": true,
+        "/f/finding-create-from-inspection/{id}": true,
+        "/f/finding-create-from-reading": true,
+        "/f/finding-create-from-reading/{id}": true,
+        "/f/finding-raise-work-request": true,
+        "/f/finding-raise-work-request/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

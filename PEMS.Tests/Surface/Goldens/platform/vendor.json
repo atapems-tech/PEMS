@@ -1,0 +1,2677 @@
+{
+  "addresses": {
+    "/a/vendor-create": {
+      "handler": "entity.create",
+      "handlerGate": true,
+      "key": "vendor-create",
+      "kind": "action",
+      "parameters": {
+        "defaults": {
+          "CreatedDate": "$now",
+          "IsActive": true
+        },
+        "entity": "Vendor",
+        "map": {
+          "contactEmail": "ContactEmail",
+          "contactName": "ContactName",
+          "contactPhone": "ContactPhone",
+          "country": "Country",
+          "name": "Name",
+          "vendorCode": "VendorCode"
+        },
+        "required": [
+          "Name"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "Name"
+            ],
+            "message": {
+              "en": "A vendor with this name already exists.",
+              "fa": "فروشنده‌ای با این نام وجود دارد."
+            }
+          }
+        ]
+      },
+      "redirect": "/p/vendors",
+      "success": {
+        "en": "The vendor was created.",
+        "fa": "فروشنده ساخته شد."
+      }
+    },
+    "/a/vendor-edit": {
+      "handler": "entity.update",
+      "handlerGate": true,
+      "key": "vendor-edit",
+      "kind": "action",
+      "parameters": {
+        "entity": "Vendor",
+        "map": {
+          "contactEmail": "ContactEmail",
+          "contactName": "ContactName",
+          "contactPhone": "ContactPhone",
+          "country": "Country",
+          "name": "Name",
+          "vendorCode": "VendorCode"
+        },
+        "required": [
+          "Name"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "Name"
+            ],
+            "message": {
+              "en": "A vendor with this name already exists.",
+              "fa": "فروشنده‌ای با این نام وجود دارد."
+            }
+          }
+        ]
+      },
+      "redirect": "/p/vendors",
+      "success": {
+        "en": "The vendor was updated.",
+        "fa": "فروشنده به‌روز شد."
+      }
+    },
+    "/a/vendor-qualification": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "vendor-qualification",
+      "kind": "action",
+      "parameters": {
+        "action": "SetQualification",
+        "args": {
+          "actorEmployeeId": "context:employeeId",
+          "category": "field:category",
+          "effectiveDate": "field:effectiveDate",
+          "evidenceReference": "field:evidenceReference",
+          "expiryDate": "field:expiryDate",
+          "newStatus": "field:newStatus",
+          "reason": "field:reason",
+          "vendorId": "field:id"
+        },
+        "model": "Vendor"
+      },
+      "redirect": "/p/vendor-details?id={id}",
+      "success": {
+        "en": "The qualification was saved.",
+        "fa": "صلاحیت ثبت شد."
+      }
+    },
+    "/a/vendor-recalculate-risk": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "vendor-recalculate-risk",
+      "kind": "action",
+      "parameters": {
+        "action": "RecalculateRisk",
+        "args": {
+          "vendorId": "field:id"
+        },
+        "model": "Vendor"
+      },
+      "redirect": "/p/vendor-details?id={id}",
+      "success": {
+        "en": "The risk score was recalculated.",
+        "fa": "امتیاز ریسک دوباره محاسبه شد."
+      }
+    },
+    "/a/vendor-toggle": {
+      "handler": "entity.toggle",
+      "handlerGate": true,
+      "key": "vendor-toggle",
+      "kind": "action",
+      "parameters": {
+        "entity": "Vendor",
+        "property": "IsActive"
+      },
+      "redirect": "/p/vendors",
+      "success": {
+        "en": "The vendor status was updated.",
+        "fa": "وضعیت فروشنده به‌روز شد."
+      }
+    },
+    "/d/vendor-detail": {
+      "key": "vendor-detail",
+      "kind": "data-source",
+      "parameters": {
+        "counts": [
+          {
+            "entity": "Contract",
+            "foreignKey": "VendorId",
+            "name": "contracts"
+          },
+          {
+            "entity": "VDRItem",
+            "foreignKey": "VendorId",
+            "name": "vdrItems"
+          },
+          {
+            "entity": "VDRItem",
+            "foreignKey": "VendorId",
+            "name": "overdueVdrItems",
+            "where": {
+              "PlannedFirstIssueDate": {
+                "lt": "$now"
+              },
+              "Submissions": {
+                "none": true
+              },
+              "WorkflowStatus": {
+                "ne": "Closed"
+              }
+            }
+          }
+        ],
+        "entity": "Vendor",
+        "fields": [
+          "Name",
+          "VendorCode",
+          "Country",
+          "ContactName",
+          "ContactEmail",
+          "ContactPhone",
+          "RiskLevel",
+          "RiskScore",
+          "RiskAssessedDate",
+          "IsActive",
+          "QualificationStatus",
+          "QualificationCategory",
+          "QualificationEffectiveDate",
+          "QualificationExpiryDate",
+          "QualificationEvidenceReference",
+          "QualificationNotes"
+        ],
+        "search": []
+      },
+      "permission": "Vendors.View",
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/vendor-qualification-history": {
+      "key": "vendor-qualification-history",
+      "kind": "data-source",
+      "parameters": {
+        "action": "QualificationHistory",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "Vendor"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/vendor": {
+      "fieldOrder": [
+        "name",
+        "vendorCode",
+        "country",
+        "contactName",
+        "contactEmail",
+        "contactPhone"
+      ],
+      "fields": {
+        "contactEmail": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Contact email",
+            "fa": "ایمیل رابط"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "contactEmail",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "contactName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Contact name",
+            "fa": "نام رابط"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "contactName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "contactPhone": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Contact phone",
+            "fa": "تلفن رابط"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "contactPhone",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "country": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Country",
+            "fa": "کشور"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "country",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "vendorCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Vendor code",
+            "fa": "کد فروشنده"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "vendorCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "vendor",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/vendor-create",
+      "title": {
+        "en": "New vendor",
+        "fa": "فروشنده‌ی جدید"
+      }
+    },
+    "/f/vendor-qualification": {
+      "fieldOrder": [
+        "id",
+        "newStatus",
+        "category",
+        "effectiveDate",
+        "expiryDate",
+        "evidenceReference",
+        "reason"
+      ],
+      "fields": {
+        "category": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Category",
+            "fa": "دسته"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "category",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "effectiveDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Effective from",
+            "fa": "شروع اعتبار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "effectiveDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "evidenceReference": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Evidence reference",
+            "fa": "مرجع مدرک"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "evidenceReference",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "expiryDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Expires",
+            "fa": "انقضا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "expiryDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Vendor id",
+            "fa": "شناسه‌ی فروشنده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "newStatus": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "New status",
+            "fa": "وضعیت جدید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "newStatus",
+          "options": [
+            {
+              "label": {
+                "en": "NotQualified",
+                "fa": "فاقد صلاحیت"
+              },
+              "value": "NotQualified"
+            },
+            {
+              "label": {
+                "en": "Pending",
+                "fa": "در انتظار"
+              },
+              "value": "Pending"
+            },
+            {
+              "label": {
+                "en": "Qualified",
+                "fa": "واجد صلاحیت"
+              },
+              "value": "Qualified"
+            },
+            {
+              "label": {
+                "en": "Suspended",
+                "fa": "معلق"
+              },
+              "value": "Suspended"
+            },
+            {
+              "label": {
+                "en": "Expired",
+                "fa": "منقضی"
+              },
+              "value": "Expired"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        }
+      },
+      "key": "vendor-qualification",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/vendor-qualification",
+      "title": {
+        "en": "Set the qualification",
+        "fa": "ثبت صلاحیت"
+      }
+    },
+    "/f/vendor-qualification/{id}": {
+      "fieldOrder": [
+        "id",
+        "newStatus",
+        "category",
+        "effectiveDate",
+        "expiryDate",
+        "evidenceReference",
+        "reason"
+      ],
+      "fields": {
+        "category": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Category",
+            "fa": "دسته"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "category",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "effectiveDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Effective from",
+            "fa": "شروع اعتبار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "effectiveDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "evidenceReference": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Evidence reference",
+            "fa": "مرجع مدرک"
+          },
+          "labelHidden": false,
+          "maxLength": 300,
+          "multiple": false,
+          "name": "evidenceReference",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "expiryDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Expires",
+            "fa": "انقضا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "expiryDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Vendor id",
+            "fa": "شناسه‌ی فروشنده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "newStatus": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "New status",
+            "fa": "وضعیت جدید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "newStatus",
+          "options": [
+            {
+              "label": {
+                "en": "NotQualified",
+                "fa": "فاقد صلاحیت"
+              },
+              "value": "NotQualified"
+            },
+            {
+              "label": {
+                "en": "Pending",
+                "fa": "در انتظار"
+              },
+              "value": "Pending"
+            },
+            {
+              "label": {
+                "en": "Qualified",
+                "fa": "واجد صلاحیت"
+              },
+              "value": "Qualified"
+            },
+            {
+              "label": {
+                "en": "Suspended",
+                "fa": "معلق"
+              },
+              "value": "Suspended"
+            },
+            {
+              "label": {
+                "en": "Expired",
+                "fa": "منقضی"
+              },
+              "value": "Expired"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        }
+      },
+      "key": "vendor-qualification",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/vendor-qualification",
+      "title": {
+        "en": "Set the qualification",
+        "fa": "ثبت صلاحیت"
+      }
+    },
+    "/f/vendor-recalculate-risk": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Vendor id",
+            "fa": "شناسه‌ی فروشنده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "vendor-recalculate-risk",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/vendor-recalculate-risk",
+      "title": {
+        "en": "Recalculate the risk",
+        "fa": "محاسبه‌ی مجدد ریسک"
+      }
+    },
+    "/f/vendor-recalculate-risk/{id}": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Vendor id",
+            "fa": "شناسه‌ی فروشنده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "vendor-recalculate-risk",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/vendor-recalculate-risk",
+      "title": {
+        "en": "Recalculate the risk",
+        "fa": "محاسبه‌ی مجدد ریسک"
+      }
+    },
+    "/f/vendor/{id}": {
+      "fieldOrder": [
+        "name",
+        "vendorCode",
+        "country",
+        "contactName",
+        "contactEmail",
+        "contactPhone"
+      ],
+      "fields": {
+        "contactEmail": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Contact email",
+            "fa": "ایمیل رابط"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "contactEmail",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "contactName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Contact name",
+            "fa": "نام رابط"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "contactName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "contactPhone": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Contact phone",
+            "fa": "تلفن رابط"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "contactPhone",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "country": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Country",
+            "fa": "کشور"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "country",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "vendorCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Vendor code",
+            "fa": "کد فروشنده"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "vendorCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "vendor",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/vendor-edit",
+      "title": {
+        "en": "Vendor",
+        "fa": "فروشنده"
+      }
+    },
+    "/p/vendor-details": {
+      "key": "vendor-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "record",
+        "history",
+        "history.title",
+        "history.grid"
+      ],
+      "parts": {
+        "history": {
+          "columnOrder": [
+            "date",
+            "from",
+            "to",
+            "category",
+            "effective",
+            "expiry",
+            "evidence",
+            "reason",
+            "by"
+          ],
+          "columns": {
+            "by": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Changed by",
+                "fa": "تغییردهنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "by",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "category": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Category",
+                "fa": "دسته"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "category",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Changed at",
+                "fa": "زمان تغییر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 150
+            },
+            "effective": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Effective",
+                "fa": "شروع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "effective",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "evidence": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Evidence",
+                "fa": "مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "evidence",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "expiry": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Expires",
+                "fa": "انقضا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "expiry",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "from": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "From",
+                "fa": "از"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "from",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "reason": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reason",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "to": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "To",
+                "fa": "به"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "to",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Qualification history",
+            "fa": "تاریخچه‌ی صلاحیت"
+          },
+          "links": {
+            "url": "/d/vendor-qualification-history?f.id={{params.id|url}}"
+          }
+        },
+        "history.grid": {
+          "columnOrder": [
+            "date",
+            "from",
+            "to",
+            "category",
+            "effective",
+            "expiry",
+            "evidence",
+            "reason",
+            "by"
+          ],
+          "columns": {
+            "by": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Changed by",
+                "fa": "تغییردهنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "by",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "category": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Category",
+                "fa": "دسته"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "category",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Changed at",
+                "fa": "زمان تغییر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 150
+            },
+            "effective": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Effective",
+                "fa": "شروع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "effective",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "evidence": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Evidence",
+                "fa": "مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "evidence",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "expiry": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Expires",
+                "fa": "انقضا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "expiry",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "from": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "From",
+                "fa": "از"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "from",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "reason": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reason",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "to": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "To",
+                "fa": "به"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "to",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/vendor-qualification-history?f.id={{params.id|url}}"
+          }
+        },
+        "history.title": {
+          "component": "content-blocks"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "vendorCode",
+            "country",
+            "contracts",
+            "vdrItems",
+            "overdueVdrItems",
+            "contactName",
+            "contactEmail",
+            "contactPhone",
+            "riskLevel",
+            "riskScore",
+            "riskAssessedDate",
+            "isActive",
+            "qualificationStatus",
+            "qualificationCategory",
+            "qualificationEffectiveDate",
+            "qualificationExpiryDate",
+            "qualificationEvidenceReference",
+            "qualificationNotes"
+          ],
+          "fields": {
+            "contactEmail": {
+              "key": "contactEmail",
+              "label": {
+                "en": "Email",
+                "fa": "ایمیل"
+              }
+            },
+            "contactName": {
+              "key": "contactName",
+              "label": {
+                "en": "Contact",
+                "fa": "رابط"
+              }
+            },
+            "contactPhone": {
+              "key": "contactPhone",
+              "label": {
+                "en": "Phone",
+                "fa": "تلفن"
+              }
+            },
+            "contracts": {
+              "key": "contracts",
+              "label": {
+                "en": "Contracts",
+                "fa": "قراردادها"
+              },
+              "type": "number"
+            },
+            "country": {
+              "key": "country",
+              "label": {
+                "en": "Country",
+                "fa": "کشور"
+              }
+            },
+            "isActive": {
+              "key": "isActive",
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "type": "bool"
+            },
+            "overdueVdrItems": {
+              "key": "overdueVdrItems",
+              "label": {
+                "en": "Overdue VDR items",
+                "fa": "اقلام VDR معوق"
+              },
+              "type": "number"
+            },
+            "qualificationCategory": {
+              "key": "qualificationCategory",
+              "label": {
+                "en": "Qualification category",
+                "fa": "دسته‌ی صلاحیت"
+              }
+            },
+            "qualificationEffectiveDate": {
+              "key": "qualificationEffectiveDate",
+              "label": {
+                "en": "Effective",
+                "fa": "شروع اعتبار"
+              },
+              "type": "date"
+            },
+            "qualificationEvidenceReference": {
+              "key": "qualificationEvidenceReference",
+              "label": {
+                "en": "Evidence",
+                "fa": "مدرک"
+              },
+              "wide": true
+            },
+            "qualificationExpiryDate": {
+              "key": "qualificationExpiryDate",
+              "label": {
+                "en": "Expires",
+                "fa": "انقضا"
+              },
+              "type": "date"
+            },
+            "qualificationNotes": {
+              "key": "qualificationNotes",
+              "label": {
+                "en": "Notes",
+                "fa": "یادداشت"
+              },
+              "wide": true
+            },
+            "qualificationStatus": {
+              "key": "qualificationStatus",
+              "label": {
+                "en": "Qualification",
+                "fa": "صلاحیت"
+              },
+              "section": {
+                "en": "Qualification",
+                "fa": "صلاحیت"
+              },
+              "sectionIcon": "bi-patch-check",
+              "type": "badge"
+            },
+            "riskAssessedDate": {
+              "key": "riskAssessedDate",
+              "label": {
+                "en": "Risk assessed",
+                "fa": "ارزیابی ریسک"
+              },
+              "type": "date"
+            },
+            "riskLevel": {
+              "key": "riskLevel",
+              "label": {
+                "en": "Risk level",
+                "fa": "سطح ریسک"
+              }
+            },
+            "riskScore": {
+              "key": "riskScore",
+              "label": {
+                "en": "Risk score",
+                "fa": "امتیاز ریسک"
+              },
+              "type": "number"
+            },
+            "vdrItems": {
+              "key": "vdrItems",
+              "label": {
+                "en": "VDR items",
+                "fa": "اقلام VDR"
+              },
+              "type": "number"
+            },
+            "vendorCode": {
+              "key": "vendorCode",
+              "label": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "mono": true,
+              "section": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "sectionIcon": "bi-building"
+            }
+          },
+          "links": {
+            "hero.actions[0].href": "/p/vdr?vendorId={{vendorId}}",
+            "hero.actions[1].href": "/p/relationship-explorer?kind=vendor&id={{vendorId}}",
+            "hero.actions[2].href": "/f/vendor-recalculate-risk?id={{vendorId}}",
+            "hero.actions[3].href": "/f/vendor-qualification?id={{vendorId}}",
+            "hero.actions[4].href": "/f/vendor/{{vendorId}}"
+          }
+        }
+      },
+      "permission": "Vendors.View",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "route": "vendor-details",
+      "title": {
+        "en": "Vendor",
+        "fa": "فروشنده"
+      }
+    },
+    "redirect /vendor-details": {
+      "declared": "/p/vendor-details",
+      "definition": "vendor-details",
+      "goesTo": "/p/vendor-details",
+      "kind": "redirect",
+      "sample": "/vendor-details"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "vendor-create",
+      "vendor-edit",
+      "vendor-qualification",
+      "vendor-recalculate-risk",
+      "vendor-toggle"
+    ],
+    "data-source": [
+      "vendor-detail",
+      "vendor-qualification-history"
+    ],
+    "form": [
+      "vendor",
+      "vendor-qualification",
+      "vendor-recalculate-risk"
+    ],
+    "page": [
+      "vendor-details"
+    ]
+  },
+  "group": "platform/vendor",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/a/vendor-create": true,
+        "/a/vendor-edit": true,
+        "/a/vendor-qualification": true,
+        "/a/vendor-recalculate-risk": true,
+        "/a/vendor-toggle": true,
+        "/d/vendor-detail": true,
+        "/d/vendor-qualification-history": true,
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true,
+        "/p/vendor-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/vendor-details": {
+          "history": true,
+          "history.grid": true,
+          "history.title": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/vendor-create": true,
+        "/a/vendor-edit": true,
+        "/a/vendor-qualification": true,
+        "/a/vendor-recalculate-risk": true,
+        "/a/vendor-toggle": true,
+        "/d/vendor-detail": true,
+        "/d/vendor-qualification-history": true,
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true,
+        "/p/vendor-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/vendor-details": {
+          "history": true,
+          "history.grid": true,
+          "history.title": true,
+          "record": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/vendor": true,
+        "/f/vendor-qualification": true,
+        "/f/vendor-qualification/{id}": true,
+        "/f/vendor-recalculate-risk": true,
+        "/f/vendor-recalculate-risk/{id}": true,
+        "/f/vendor/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

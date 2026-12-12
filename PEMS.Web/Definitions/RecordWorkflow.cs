@@ -70,8 +70,27 @@ public sealed class WorkflowDefinitionKind : IDefinitionKind
 /// <c>workflow.start</c>: starts the workflow of a record. Parameters: <c>workflow</c> (the key of a workflow definition), <c>recordType</c>. Values: <c>recordId</c> (or <c>id</c>), usually
 /// <c>step:{as}.id</c> of the record.create step before it. The user needs the create (or else edit) permission of the record type; the runtime applies its own rules. Returns <c>instanceId</c>.
 /// </summary>
-public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : IActionHandler
+public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
 {
+    /// <summary>SCRUM-1283: the gate of the run (the record type and workflow of the parameters, then the type's create or edit right), no row read.</summary>
+    private static async Task<(RecordType? Type, string? Module, string? Context, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
+    {
+        var p = invocation.Parameters;
+        var type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p?["recordType"]), ct);
+        var workflow = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("workflow", EntityJson.Str(p?["workflow"]) ?? "", "core", ct);
+        var (module, context) = workflow is null ? (null, null) : WorkflowDefinitionKind.Identity(workflow.PayloadJson);
+        if (type is null || module is null || context is null) return (null, null, null, GateResult.Stop(ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."))));
+        if (!await RecordAccess.CanWriteAsync(services, type, type.CreatePermission ?? type.EditPermission, invocation.Roles, ct))
+            return (null, null, null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
+        return (type, module, context, GateResult.Pass);
+    }
+
+    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        return !(await GateAsync(scope.ServiceProvider, invocation, ct)).Gate.Denied;
+    }
+
     public string Key => "workflow.start";
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
@@ -87,15 +106,12 @@ public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : IActionHa
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        var p = invocation.Parameters;
         if (!int.TryParse(invocation.Values.GetValueOrDefault("recordId") ?? invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var recordId))
             return ActionOutcome.Refused(Msg("The record is missing.", "رکورد مشخص نیست."));
         using var scope = ActionScope.Open(scopes);
-        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p?["recordType"]), ct);
-        var workflow = await scope.ServiceProvider.GetRequiredService<IDefinitionStore>().GetPublishedAsync("workflow", EntityJson.Str(p?["workflow"]) ?? "", "core", ct);
-        var (module, context) = workflow is null ? (null, null) : WorkflowDefinitionKind.Identity(workflow.PayloadJson);
-        if (type is null || module is null || context is null) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
-        if (!await RecordAccess.CanWriteAsync(scope.ServiceProvider, type, type.CreatePermission ?? type.EditPermission, invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
+        var (gatedType, gatedModule, gatedContext, gate) = await GateAsync(scope.ServiceProvider, invocation, ct);
+        if (gate.Refusal is { } refused) return refused;
+        var (type, module, context) = (gatedType!, gatedModule!, gatedContext!);
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         if (await RecordFields.RowAsync(db, type, recordId, ct) is null || !await RecordRowAccess.CanSeeAsync(db, type, recordId, invocation.Roles, invocation.UserName, ct))   // SCRUM-1005
             return ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));

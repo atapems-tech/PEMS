@@ -1,0 +1,2615 @@
+{
+  "addresses": {
+    "/a/uoms-create": {
+      "handler": "entity.create",
+      "handlerGate": true,
+      "key": "uoms-create",
+      "kind": "action",
+      "parameters": {
+        "defaults": {
+          "CreatedDate": "$now",
+          "IsActive": true
+        },
+        "entity": "MaterialUOM",
+        "map": {
+          "code": "Code",
+          "description": "Description",
+          "name": "Name"
+        },
+        "required": [
+          "Code",
+          "Name"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "Code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد از قبل وجود دارد."
+            }
+          }
+        ]
+      },
+      "redirect": "/p/uoms",
+      "success": {
+        "en": "Unit of measure created.",
+        "fa": "واحد اندازه‌گیری ایجاد شد."
+      }
+    },
+    "/a/uoms-edit": {
+      "handler": "entity.update",
+      "handlerGate": true,
+      "key": "uoms-edit",
+      "kind": "action",
+      "parameters": {
+        "entity": "MaterialUOM",
+        "map": {
+          "description": "Description",
+          "name": "Name"
+        },
+        "required": [
+          "Name"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "Code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد از قبل وجود دارد."
+            }
+          }
+        ]
+      },
+      "redirect": "/p/uoms",
+      "success": {
+        "en": "Unit of measure saved.",
+        "fa": "واحد اندازه‌گیری ذخیره شد."
+      }
+    },
+    "/a/uoms-toggle": {
+      "handler": "entity.toggle",
+      "handlerGate": true,
+      "key": "uoms-toggle",
+      "kind": "action",
+      "parameters": {
+        "entity": "MaterialUOM",
+        "property": "IsActive"
+      },
+      "redirect": "/p/uoms",
+      "success": {
+        "en": "Status updated.",
+        "fa": "وضعیت به‌روز شد."
+      }
+    },
+    "/d/uoms-grid": {
+      "key": "uoms-grid",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "MaterialUOM",
+        "fields": [
+          "Code",
+          "Name",
+          "Description",
+          "ConversionFactor",
+          "IsActive"
+        ],
+        "search": [
+          "Code",
+          "Name",
+          "Description"
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/uoms": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "description"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "messages": {
+            "required": {
+              "en": "Code is required.",
+              "fa": "کد الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "owner": "platform",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Name is required.",
+              "fa": "نام الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "uoms",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/uoms-create",
+      "title": {
+        "en": "New unit of measure",
+        "fa": "واحد اندازه‌گیری جدید"
+      }
+    },
+    "/f/uoms/{id}": {
+      "fieldOrder": [
+        "code",
+        "name",
+        "description"
+      ],
+      "fields": {
+        "code": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "labelHidden": false,
+          "maxLength": 30,
+          "messages": {
+            "required": {
+              "en": "Code is required.",
+              "fa": "کد الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "code",
+          "ordered": false,
+          "owner": "platform",
+          "readOnly": true,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "messages": {
+            "required": {
+              "en": "Name is required.",
+              "fa": "نام الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "uoms",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/uoms-edit",
+      "title": {
+        "en": "Edit unit of measure",
+        "fa": "ویرایش واحد اندازه‌گیری"
+      }
+    },
+    "/p/uoms": {
+      "key": "uoms",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "code",
+            "name",
+            "description",
+            "conversionFactor",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/uoms/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/uoms-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "conversionFactor": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Conversion factor",
+                "fa": "ضریب تبدیل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "conversionFactor",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/uoms-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New unit of measure",
+            "fa": "واحد اندازه‌گیری جدید"
+          },
+          "links": {
+            "href": "/f/uoms"
+          }
+        }
+      },
+      "route": "uoms",
+      "template": "entity-list",
+      "title": {
+        "en": "Units of measure",
+        "fa": "واحدهای اندازه‌گیری"
+      }
+    },
+    "/p/uoms-details": {
+      "key": "uoms-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/p/uoms"
+          }
+        },
+        "edit": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/f/uoms/{{params.id|url}}"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "code",
+            "name",
+            "description",
+            "conversionFactor",
+            "isActive"
+          ],
+          "fields": {
+            "code": {
+              "key": "code",
+              "label": {
+                "en": "Code",
+                "fa": "کد"
+              }
+            },
+            "conversionFactor": {
+              "key": "conversionFactor",
+              "label": {
+                "en": "Conversion factor",
+                "fa": "ضریب تبدیل"
+              },
+              "type": "number"
+            },
+            "description": {
+              "key": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "wide": true
+            },
+            "isActive": {
+              "key": "isActive",
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "type": "bool"
+            },
+            "name": {
+              "key": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              }
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Units of measure details",
+        "fa": "جزئیات واحدهای اندازه‌گیری"
+      }
+    },
+    "redirect /uoms": {
+      "declared": "/p/uoms",
+      "definition": "uoms",
+      "goesTo": "/p/uoms",
+      "kind": "redirect",
+      "sample": "/uoms"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "uoms-create",
+      "uoms-edit",
+      "uoms-toggle"
+    ],
+    "data-source": [
+      "uoms-grid"
+    ],
+    "form": [
+      "uoms"
+    ],
+    "page": [
+      "uoms"
+    ]
+  },
+  "group": "platform/uoms",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/uoms-create": true,
+        "/a/uoms-edit": true,
+        "/a/uoms-toggle": true,
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/uoms-create": true,
+        "/a/uoms-edit": true,
+        "/a/uoms-toggle": true,
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/uoms-create": true,
+        "/a/uoms-edit": true,
+        "/a/uoms-toggle": true,
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/uoms-create": true,
+        "/a/uoms-edit": true,
+        "/a/uoms-toggle": true,
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/uoms-edit": true,
+        "/a/uoms-toggle": true,
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/uoms-create": true,
+        "/a/uoms-edit": true,
+        "/a/uoms-toggle": true,
+        "/d/uoms-grid": true,
+        "/f/uoms": true,
+        "/f/uoms/{id}": true,
+        "/p/uoms": true,
+        "/p/uoms-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/uoms": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/uoms-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

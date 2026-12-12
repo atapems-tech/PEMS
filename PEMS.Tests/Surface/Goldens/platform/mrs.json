@@ -1,0 +1,3170 @@
+{
+  "addresses": {
+    "/a/mrs-import-commit": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "mrs-import-commit",
+      "kind": "action",
+      "parameters": {
+        "action": "Commit",
+        "args": {
+          "batchId": "field:batchId",
+          "employeeId": "context:employeeId",
+          "rowIds": "field:ids"
+        },
+        "model": "MrsImport"
+      },
+      "redirect": "/p/mrs-import-review?batchId={batchId}",
+      "success": {
+        "en": "The rows were committed.",
+        "fa": "ردیف‌ها تأیید شدند."
+      }
+    },
+    "/a/mrs-import-commit-status": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "mrs-import-commit-status",
+      "kind": "action",
+      "parameters": {
+        "action": "CommitByStatus",
+        "args": {
+          "batchId": "field:batchId",
+          "employeeId": "context:employeeId",
+          "matchStatus": "field:matchStatus"
+        },
+        "model": "MrsImport"
+      },
+      "redirect": "/p/mrs-import-review?batchId={batchId}",
+      "success": {
+        "en": "The rows of the status were committed.",
+        "fa": "ردیف‌های این وضعیت تأیید شدند."
+      }
+    },
+    "/a/mrs-import-reject": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "mrs-import-reject",
+      "kind": "action",
+      "parameters": {
+        "action": "Reject",
+        "args": {
+          "batchId": "field:batchId",
+          "employeeId": "context:employeeId",
+          "rowIds": "field:ids"
+        },
+        "model": "MrsImport"
+      },
+      "redirect": "/p/mrs-import-review?batchId={batchId}",
+      "success": {
+        "en": "The rows were rejected.",
+        "fa": "ردیف‌ها رد شدند."
+      }
+    },
+    "/a/mrs-import-reject-status": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "mrs-import-reject-status",
+      "kind": "action",
+      "parameters": {
+        "action": "RejectByStatus",
+        "args": {
+          "batchId": "field:batchId",
+          "employeeId": "context:employeeId",
+          "matchStatus": "field:matchStatus"
+        },
+        "model": "MrsImport"
+      },
+      "redirect": "/p/mrs-import-review?batchId={batchId}",
+      "success": {
+        "en": "The rows of the status were rejected.",
+        "fa": "ردیف‌های این وضعیت رد شدند."
+      }
+    },
+    "/a/mrs-import-upload": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "mrs-import-upload",
+      "kind": "action",
+      "parameters": {
+        "action": "Upload",
+        "args": {
+          "employeeId": "context:employeeId",
+          "file": "file:file",
+          "sheetName": "field:sheetName"
+        },
+        "model": "MrsImport",
+        "upload": {
+          "maxFileMb": 20,
+          "profile": "spreadsheet"
+        }
+      },
+      "redirect": "/p/mrs-import",
+      "success": {
+        "en": "The file was staged; open the new batch to review it.",
+        "fa": "فایل مرحله‌بندی شد؛ دسته‌ی جدید را برای بررسی باز کنید."
+      }
+    },
+    "/d/mrs-import-batch": {
+      "key": "mrs-import-batch",
+      "kind": "data-source",
+      "parameters": {
+        "counts": [
+          {
+            "entity": "MrsImportRow",
+            "foreignKey": "MrsImportBatchId",
+            "name": "newCount",
+            "where": {
+              "MatchStatus": "New"
+            }
+          },
+          {
+            "entity": "MrsImportRow",
+            "foreignKey": "MrsImportBatchId",
+            "name": "matchedCount",
+            "where": {
+              "MatchStatus": "MatchedExisting"
+            }
+          },
+          {
+            "entity": "MrsImportRow",
+            "foreignKey": "MrsImportBatchId",
+            "name": "duplicateCount",
+            "where": {
+              "MatchStatus": "DuplicateInBatch"
+            }
+          },
+          {
+            "entity": "MrsImportRow",
+            "foreignKey": "MrsImportBatchId",
+            "name": "invalidCount",
+            "where": {
+              "MatchStatus": "Invalid"
+            }
+          },
+          {
+            "entity": "MrsImportRow",
+            "foreignKey": "MrsImportBatchId",
+            "name": "approvedCount",
+            "where": {
+              "ReviewStatus": "Approved"
+            }
+          }
+        ],
+        "entity": "MrsImportBatch",
+        "fields": [
+          "SourceFileName",
+          "SourceSheet",
+          "Status",
+          "TotalRows",
+          "ImportDate"
+        ],
+        "sort": [
+          "-ImportDate"
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/mrs-import-rows": {
+      "key": "mrs-import-rows",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "MrsImportRow",
+        "fields": [
+          "MrsImportRowId",
+          "MrsImportBatchId",
+          "RawMrsNo",
+          "RawItemCode",
+          "RawSupplier",
+          "RawPoNo",
+          "RawDescription",
+          "RawUom",
+          "RawQtyReceived",
+          "RawQtyIssued",
+          "RawInventory",
+          "RawDateReceived",
+          "ResolvedWarehouseCode",
+          "MatchStatus",
+          "MatchedMaterialItemId",
+          "ReviewStatus",
+          "ErrorMessage"
+        ],
+        "lookups": [
+          {
+            "entity": "MaterialItem",
+            "foreignKey": "MatchedMaterialItemId",
+            "label": "MaterialCode",
+            "name": "matchedMaterial"
+          }
+        ],
+        "sort": [
+          "MrsImportRowId"
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/mrs-import-commit": {
+      "fieldOrder": [
+        "batchId",
+        "ids"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Batch id",
+            "fa": "شناسه‌ی دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "ids": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Row ids, separated by commas",
+            "fa": "شناسه‌ی ردیف‌ها، با ویرگول"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "ids",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mrs-import-commit",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/mrs-import-commit",
+      "title": {
+        "en": "Commit rows",
+        "fa": "تأیید ردیف‌ها"
+      }
+    },
+    "/f/mrs-import-commit-status": {
+      "fieldOrder": [
+        "batchId",
+        "matchStatus"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Batch id",
+            "fa": "شناسه‌ی دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "matchStatus": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Match status",
+            "fa": "وضعیت تطبیق"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "matchStatus",
+          "options": [
+            {
+              "label": {
+                "en": "New",
+                "fa": "جدید"
+              },
+              "value": "New"
+            },
+            {
+              "label": {
+                "en": "MatchedExisting",
+                "fa": "منطبق با موجود"
+              },
+              "value": "MatchedExisting"
+            },
+            {
+              "label": {
+                "en": "DuplicateInBatch",
+                "fa": "تکراری در دسته"
+              },
+              "value": "DuplicateInBatch"
+            },
+            {
+              "label": {
+                "en": "Invalid",
+                "fa": "نامعتبر"
+              },
+              "value": "Invalid"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mrs-import-commit-status",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/mrs-import-commit-status",
+      "title": {
+        "en": "Commit a whole match status",
+        "fa": "تأیید یک وضعیت کامل"
+      }
+    },
+    "/f/mrs-import-commit-status/{id}": {
+      "fieldOrder": [
+        "batchId",
+        "matchStatus"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Batch id",
+            "fa": "شناسه‌ی دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "matchStatus": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Match status",
+            "fa": "وضعیت تطبیق"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "matchStatus",
+          "options": [
+            {
+              "label": {
+                "en": "New",
+                "fa": "جدید"
+              },
+              "value": "New"
+            },
+            {
+              "label": {
+                "en": "MatchedExisting",
+                "fa": "منطبق با موجود"
+              },
+              "value": "MatchedExisting"
+            },
+            {
+              "label": {
+                "en": "DuplicateInBatch",
+                "fa": "تکراری در دسته"
+              },
+              "value": "DuplicateInBatch"
+            },
+            {
+              "label": {
+                "en": "Invalid",
+                "fa": "نامعتبر"
+              },
+              "value": "Invalid"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mrs-import-commit-status",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/mrs-import-commit-status",
+      "title": {
+        "en": "Commit a whole match status",
+        "fa": "تأیید یک وضعیت کامل"
+      }
+    },
+    "/f/mrs-import-commit/{id}": {
+      "fieldOrder": [
+        "batchId",
+        "ids"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Batch id",
+            "fa": "شناسه‌ی دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "ids": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Row ids, separated by commas",
+            "fa": "شناسه‌ی ردیف‌ها، با ویرگول"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "ids",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mrs-import-commit",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/mrs-import-commit",
+      "title": {
+        "en": "Commit rows",
+        "fa": "تأیید ردیف‌ها"
+      }
+    },
+    "/f/mrs-import-reject": {
+      "fieldOrder": [
+        "batchId",
+        "ids"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Batch id",
+            "fa": "شناسه‌ی دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "ids": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Row ids, separated by commas",
+            "fa": "شناسه‌ی ردیف‌ها، با ویرگول"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "ids",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mrs-import-reject",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/mrs-import-reject",
+      "title": {
+        "en": "Reject rows",
+        "fa": "رد ردیف‌ها"
+      }
+    },
+    "/f/mrs-import-reject-status": {
+      "fieldOrder": [
+        "batchId",
+        "matchStatus"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Batch id",
+            "fa": "شناسه‌ی دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "matchStatus": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Match status",
+            "fa": "وضعیت تطبیق"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "matchStatus",
+          "options": [
+            {
+              "label": {
+                "en": "New",
+                "fa": "جدید"
+              },
+              "value": "New"
+            },
+            {
+              "label": {
+                "en": "MatchedExisting",
+                "fa": "منطبق با موجود"
+              },
+              "value": "MatchedExisting"
+            },
+            {
+              "label": {
+                "en": "DuplicateInBatch",
+                "fa": "تکراری در دسته"
+              },
+              "value": "DuplicateInBatch"
+            },
+            {
+              "label": {
+                "en": "Invalid",
+                "fa": "نامعتبر"
+              },
+              "value": "Invalid"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mrs-import-reject-status",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/mrs-import-reject-status",
+      "title": {
+        "en": "Reject a whole match status",
+        "fa": "رد یک وضعیت کامل"
+      }
+    },
+    "/f/mrs-import-reject-status/{id}": {
+      "fieldOrder": [
+        "batchId",
+        "matchStatus"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Batch id",
+            "fa": "شناسه‌ی دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "matchStatus": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Match status",
+            "fa": "وضعیت تطبیق"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "matchStatus",
+          "options": [
+            {
+              "label": {
+                "en": "New",
+                "fa": "جدید"
+              },
+              "value": "New"
+            },
+            {
+              "label": {
+                "en": "MatchedExisting",
+                "fa": "منطبق با موجود"
+              },
+              "value": "MatchedExisting"
+            },
+            {
+              "label": {
+                "en": "DuplicateInBatch",
+                "fa": "تکراری در دسته"
+              },
+              "value": "DuplicateInBatch"
+            },
+            {
+              "label": {
+                "en": "Invalid",
+                "fa": "نامعتبر"
+              },
+              "value": "Invalid"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mrs-import-reject-status",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/mrs-import-reject-status",
+      "title": {
+        "en": "Reject a whole match status",
+        "fa": "رد یک وضعیت کامل"
+      }
+    },
+    "/f/mrs-import-reject/{id}": {
+      "fieldOrder": [
+        "batchId",
+        "ids"
+      ],
+      "fields": {
+        "batchId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Batch id",
+            "fa": "شناسه‌ی دسته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "batchId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "ids": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Row ids, separated by commas",
+            "fa": "شناسه‌ی ردیف‌ها، با ویرگول"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "ids",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mrs-import-reject",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/mrs-import-reject",
+      "title": {
+        "en": "Reject rows",
+        "fa": "رد ردیف‌ها"
+      }
+    },
+    "/f/mrs-import-upload": {
+      "fieldOrder": [
+        "file",
+        "sheetName"
+      ],
+      "fields": {
+        "file": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "Excel file (.xlsx, .xlsm)",
+            "fa": "فایل Excel (.xlsx, .xlsm)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "file",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "sheetName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Sheet name (optional)",
+            "fa": "نام شیت (اختیاری)"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "sheetName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mrs-import-upload",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/mrs-import-upload",
+      "title": {
+        "en": "Upload an MRS file",
+        "fa": "بارگذاری فایل MRS"
+      }
+    },
+    "/f/mrs-import-upload/{id}": {
+      "fieldOrder": [
+        "file",
+        "sheetName"
+      ],
+      "fields": {
+        "file": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "Excel file (.xlsx, .xlsm)",
+            "fa": "فایل Excel (.xlsx, .xlsm)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "file",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "sheetName": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Sheet name (optional)",
+            "fa": "نام شیت (اختیاری)"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "sheetName",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mrs-import-upload",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/mrs-import-upload",
+      "title": {
+        "en": "Upload an MRS file",
+        "fa": "بارگذاری فایل MRS"
+      }
+    },
+    "/p/mrs-import": {
+      "key": "mrs-import",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "go",
+        "batches"
+      ],
+      "parts": {
+        "batches": {
+          "columnOrder": [
+            "sourceFileName",
+            "sourceSheet",
+            "status",
+            "totalRows",
+            "newCount",
+            "matchedCount",
+            "duplicateCount",
+            "invalidCount",
+            "approvedCount",
+            "importDate",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "review",
+                  "label": {
+                    "en": "Review",
+                    "fa": "بررسی"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/mrs-import-review?batchId={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "approvedCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Approved",
+                "fa": "تأییدشده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "approvedCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "duplicateCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Duplicate",
+                "fa": "تکراری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "duplicateCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "importDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Imported",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "importDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 140
+            },
+            "invalidCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Invalid",
+                "fa": "نامعتبر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "invalidCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "matchedCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Matched",
+                "fa": "منطبق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "matchedCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "newCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "New",
+                "fa": "جدید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "newCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "sourceFileName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "File",
+                "fa": "فایل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sourceFileName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "sourceSheet": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Sheet",
+                "fa": "شیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sourceSheet",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "totalRows": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Rows",
+                "fa": "ردیف‌ها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "totalRows",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/mrs-import-batch"
+          }
+        },
+        "go": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/mrs-import-upload",
+            "blocks[1].href": "/p/import-center"
+          }
+        }
+      },
+      "permission": "MrsImport.View",
+      "route": "mrs-import",
+      "title": {
+        "en": "MRS Import",
+        "fa": "ورود MRS"
+      }
+    },
+    "/p/mrs-import-review": {
+      "key": "mrs-import-review",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "t-file",
+        "t-rows",
+        "t-new",
+        "t-matched",
+        "t-dup",
+        "t-invalid",
+        "t-approved",
+        "filters",
+        "actions",
+        "rows"
+      ],
+      "parts": {
+        "actions": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/mrs-import-commit?batchId={{params.batchId}}",
+            "blocks[1].href": "/f/mrs-import-reject?batchId={{params.batchId}}",
+            "blocks[2].href": "/f/mrs-import-commit-status?batchId={{params.batchId}}&matchStatus={{params.matchStatus}}",
+            "blocks[3].href": "/f/mrs-import-reject-status?batchId={{params.batchId}}&matchStatus={{params.matchStatus}}",
+            "blocks[4].href": "/p/mrs-import"
+          }
+        },
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "batchId",
+            "matchStatus"
+          ],
+          "fields": {
+            "batchId": {
+              "kind": "text",
+              "label": {
+                "en": "Batch id",
+                "fa": "شناسه‌ی دسته"
+              },
+              "name": "batchId",
+              "value": "{{params.batchId}}"
+            },
+            "matchStatus": {
+              "kind": "select",
+              "label": {
+                "en": "Match status",
+                "fa": "وضعیت تطبیق"
+              },
+              "name": "matchStatus",
+              "options": [
+                {
+                  "label": {
+                    "en": "New",
+                    "fa": "جدید"
+                  },
+                  "value": "New"
+                },
+                {
+                  "label": {
+                    "en": "MatchedExisting",
+                    "fa": "منطبق با موجود"
+                  },
+                  "value": "MatchedExisting"
+                },
+                {
+                  "label": {
+                    "en": "DuplicateInBatch",
+                    "fa": "تکراری در دسته"
+                  },
+                  "value": "DuplicateInBatch"
+                },
+                {
+                  "label": {
+                    "en": "Invalid",
+                    "fa": "نامعتبر"
+                  },
+                  "value": "Invalid"
+                }
+              ],
+              "value": "{{params.matchStatus}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/mrs-import-review?batchId={{params.batchId}}"
+          }
+        },
+        "rows": {
+          "columnOrder": [
+            "rawMrsNo",
+            "rawItemCode",
+            "rawSupplier",
+            "rawPoNo",
+            "rawDescription",
+            "rawUom",
+            "rawQtyReceived",
+            "rawQtyIssued",
+            "rawInventory",
+            "rawDateReceived",
+            "resolvedWarehouseCode",
+            "matchStatus",
+            "matchedMaterial",
+            "reviewStatus",
+            "errorMessage",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "commit",
+                  "label": {
+                    "en": "Commit this row",
+                    "fa": "تأیید این ردیف"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/mrs-import-commit?batchId={{params.batchId}}&ids={id}",
+                  "values": {}
+                },
+                {
+                  "key": "reject",
+                  "label": {
+                    "en": "Reject this row",
+                    "fa": "رد این ردیف"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/mrs-import-reject?batchId={{params.batchId}}&ids={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 260
+            },
+            "errorMessage": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Error",
+                "fa": "خطا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "errorMessage",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "matchStatus": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Match",
+                "fa": "تطبیق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "matchStatus",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "matchedMaterial": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Matched material",
+                "fa": "ماده‌ی منطبق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "matchedMaterial",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "rawDateReceived": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "rawDateReceived",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 110
+            },
+            "rawDescription": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "rawDescription",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "rawInventory": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Inventory",
+                "fa": "موجودی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "rawInventory",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "rawItemCode": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Item code",
+                "fa": "کد قلم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "rawItemCode",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "rawMrsNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "MRS no",
+                "fa": "شماره MRS"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "rawMrsNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "rawPoNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "PO",
+                "fa": "سفارش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "rawPoNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "rawQtyIssued": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Issued",
+                "fa": "تحویلی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "rawQtyIssued",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "rawQtyReceived": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Received",
+                "fa": "دریافتی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "rawQtyReceived",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "rawSupplier": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Supplier",
+                "fa": "تأمین‌کننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "rawSupplier",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "rawUom": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unit",
+                "fa": "واحد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "rawUom",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 70
+            },
+            "resolvedWarehouseCode": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Warehouse",
+                "fa": "انبار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "resolvedWarehouseCode",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "reviewStatus": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Review",
+                "fa": "بررسی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reviewStatus",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "bulkActions[commit].formUrl": "/f/mrs-import-commit?batchId={{params.batchId}}",
+            "bulkActions[reject].formUrl": "/f/mrs-import-reject?batchId={{params.batchId}}",
+            "url": "/d/mrs-import-rows?f.mrsImportBatchId=eq:{{params.batchId|url}}&f.matchStatus={{params.matchStatus|url}}"
+          }
+        },
+        "t-approved": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Approved",
+            "fa": "تأییدشده"
+          }
+        },
+        "t-dup": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Duplicate in batch",
+            "fa": "تکراری در دسته"
+          }
+        },
+        "t-file": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "File",
+            "fa": "فایل"
+          }
+        },
+        "t-invalid": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Invalid",
+            "fa": "نامعتبر"
+          }
+        },
+        "t-matched": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Matched",
+            "fa": "منطبق"
+          }
+        },
+        "t-new": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          }
+        },
+        "t-rows": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Rows",
+            "fa": "ردیف‌ها"
+          }
+        }
+      },
+      "permission": "MrsImport.View",
+      "problems": {
+        "Instance \"t-approved\": the record cannot be read here.": true,
+        "Instance \"t-dup\": the record cannot be read here.": true,
+        "Instance \"t-file\": the record cannot be read here.": true,
+        "Instance \"t-invalid\": the record cannot be read here.": true,
+        "Instance \"t-matched\": the record cannot be read here.": true,
+        "Instance \"t-new\": the record cannot be read here.": true,
+        "Instance \"t-rows\": the record cannot be read here.": true
+      },
+      "route": "mrs-import-review",
+      "title": {
+        "en": "MRS Import Review",
+        "fa": "بررسی ورود MRS"
+      }
+    },
+    "redirect /Warehouse/MrsImport/Review": {
+      "declared": "/p/mrs-import-review",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/mrs-import-review",
+      "kind": "redirect",
+      "sample": "/Warehouse/MrsImport/Review"
+    },
+    "redirect /mrs-import": {
+      "declared": "/p/mrs-import",
+      "definition": "mrs-import",
+      "goesTo": "/p/mrs-import",
+      "kind": "redirect",
+      "sample": "/mrs-import"
+    },
+    "redirect /mrs-import-review": {
+      "declared": "/p/mrs-import-review",
+      "definition": "mrs-import-review",
+      "goesTo": "/p/mrs-import-review",
+      "kind": "redirect",
+      "sample": "/mrs-import-review"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "mrs-import-commit",
+      "mrs-import-commit-status",
+      "mrs-import-reject",
+      "mrs-import-reject-status",
+      "mrs-import-upload"
+    ],
+    "data-source": [
+      "mrs-import-batch",
+      "mrs-import-rows"
+    ],
+    "form": [
+      "mrs-import-commit",
+      "mrs-import-commit-status",
+      "mrs-import-reject",
+      "mrs-import-reject-status",
+      "mrs-import-upload"
+    ],
+    "page": [
+      "mrs-import",
+      "mrs-import-review"
+    ]
+  },
+  "group": "platform/mrs",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/mrs-import-commit": true,
+        "/a/mrs-import-commit-status": true,
+        "/a/mrs-import-reject": true,
+        "/a/mrs-import-reject-status": true,
+        "/a/mrs-import-upload": true,
+        "/d/mrs-import-batch": true,
+        "/d/mrs-import-rows": true,
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true,
+        "/p/mrs-import": true,
+        "/p/mrs-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mrs-import": {
+          "batches": {
+            "review": true
+          },
+          "go": true
+        },
+        "/p/mrs-import-review": {
+          "actions": true,
+          "filters": true,
+          "rows": {
+            "commit": true,
+            "reject": true
+          },
+          "t-approved": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-matched": true,
+          "t-new": true,
+          "t-rows": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/mrs-import-commit": true,
+        "/a/mrs-import-commit-status": true,
+        "/a/mrs-import-reject": true,
+        "/a/mrs-import-reject-status": true,
+        "/a/mrs-import-upload": true,
+        "/d/mrs-import-batch": true,
+        "/d/mrs-import-rows": true,
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true,
+        "/p/mrs-import": true,
+        "/p/mrs-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mrs-import": {
+          "batches": {
+            "review": true
+          },
+          "go": true
+        },
+        "/p/mrs-import-review": {
+          "actions": true,
+          "filters": true,
+          "rows": {
+            "commit": true,
+            "reject": true
+          },
+          "t-approved": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-matched": true,
+          "t-new": true,
+          "t-rows": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/mrs-import-commit": true,
+        "/a/mrs-import-commit-status": true,
+        "/a/mrs-import-reject": true,
+        "/a/mrs-import-reject-status": true,
+        "/a/mrs-import-upload": true,
+        "/d/mrs-import-batch": true,
+        "/d/mrs-import-rows": true,
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true,
+        "/p/mrs-import": true,
+        "/p/mrs-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mrs-import": {
+          "batches": {
+            "review": true
+          },
+          "go": true
+        },
+        "/p/mrs-import-review": {
+          "actions": true,
+          "filters": true,
+          "rows": {
+            "commit": true,
+            "reject": true
+          },
+          "t-approved": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-matched": true,
+          "t-new": true,
+          "t-rows": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/mrs-import-batch": true,
+        "/d/mrs-import-rows": true,
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true,
+        "/p/mrs-import": true,
+        "/p/mrs-import-review": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/mrs-import": {
+          "batches": {
+            "review": true
+          },
+          "go": true
+        },
+        "/p/mrs-import-review": {
+          "actions": true,
+          "filters": true,
+          "rows": {
+            "commit": true,
+            "reject": true
+          },
+          "t-approved": true,
+          "t-dup": true,
+          "t-file": true,
+          "t-invalid": true,
+          "t-matched": true,
+          "t-new": true,
+          "t-rows": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/mrs-import-commit": true,
+        "/f/mrs-import-commit-status": true,
+        "/f/mrs-import-commit-status/{id}": true,
+        "/f/mrs-import-commit/{id}": true,
+        "/f/mrs-import-reject": true,
+        "/f/mrs-import-reject-status": true,
+        "/f/mrs-import-reject-status/{id}": true,
+        "/f/mrs-import-reject/{id}": true,
+        "/f/mrs-import-upload": true,
+        "/f/mrs-import-upload/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

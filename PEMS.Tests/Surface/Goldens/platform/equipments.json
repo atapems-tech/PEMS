@@ -1,0 +1,2436 @@
+{
+  "addresses": {
+    "/p/equipments": {
+      "key": "equipments",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "k-total",
+        "k-active",
+        "k-inactive",
+        "k-disciplines",
+        "list",
+        "list.new",
+        "list.grid"
+      ],
+      "parts": {
+        "k-active": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Active",
+            "fa": "فعال"
+          }
+        },
+        "k-disciplines": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Discipline",
+            "fa": "دیسیپلین"
+          }
+        },
+        "k-inactive": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Inactive",
+            "fa": "غیرفعال"
+          }
+        },
+        "k-total": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Total",
+            "fa": "کل"
+          }
+        },
+        "list": {
+          "columnOrder": [
+            "tagNumber",
+            "name",
+            "equipmentType",
+            "projectName",
+            "disciplineName",
+            "status",
+            "manufacturer",
+            "model",
+            "area",
+            "criticalityClass",
+            "documentsCount",
+            "vdrItemsCount",
+            "workOrdersCount",
+            "functionalLocationBreadcrumb",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "passport",
+                  "label": {
+                    "en": "Passport",
+                    "fa": "شناسنامه"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/equipment-passport?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "area": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Area",
+                "fa": "ناحیه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "area",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "criticalityClass": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Criticality",
+                "fa": "بحرانی‌بودن"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "criticalityClass",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "disciplineName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "disciplineName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "documentsCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Documents",
+                "fa": "مدارک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentsCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "equipmentType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "functionalLocationBreadcrumb": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Functional location",
+                "fa": "محل عملکردی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "functionalLocationBreadcrumb",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "manufacturer": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Manufacturer",
+                "fa": "سازنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "manufacturer",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "model": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "model",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "projectName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "projectName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "tagNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Tag",
+                "fa": "تگ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "href": "/p/equipment-passport?id={id}",
+              "inlineActions": 1,
+              "key": "tagNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "vdrItemsCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "VDR items",
+                "fa": "اقلام VDR"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vdrItemsCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "workOrdersCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Work orders",
+                "fa": "دستور کار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "workOrdersCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            }
+          },
+          "component": "def:entity-list",
+          "links": {
+            "facets.source": "/d/equipment-discipline-counts",
+            "newUrl": "/f/equipment",
+            "url": "/d/equipment-grid"
+          }
+        },
+        "list.grid": {
+          "columnOrder": [
+            "tagNumber",
+            "name",
+            "equipmentType",
+            "projectName",
+            "disciplineName",
+            "status",
+            "manufacturer",
+            "model",
+            "area",
+            "criticalityClass",
+            "documentsCount",
+            "vdrItemsCount",
+            "workOrdersCount",
+            "functionalLocationBreadcrumb",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "passport",
+                  "label": {
+                    "en": "Passport",
+                    "fa": "شناسنامه"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/equipment-passport?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "area": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Area",
+                "fa": "ناحیه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "area",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "criticalityClass": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Criticality",
+                "fa": "بحرانی‌بودن"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "criticalityClass",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "disciplineName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "disciplineName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "documentsCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Documents",
+                "fa": "مدارک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentsCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "equipmentType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "functionalLocationBreadcrumb": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Functional location",
+                "fa": "محل عملکردی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "functionalLocationBreadcrumb",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "manufacturer": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Manufacturer",
+                "fa": "سازنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "manufacturer",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "model": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "model",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "projectName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "projectName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "tagNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Tag",
+                "fa": "تگ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "href": "/p/equipment-passport?id={id}",
+              "inlineActions": 1,
+              "key": "tagNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "vdrItemsCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "VDR items",
+                "fa": "اقلام VDR"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vdrItemsCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "workOrdersCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Work orders",
+                "fa": "دستور کار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "workOrdersCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "facets.source": "/d/equipment-discipline-counts",
+            "url": "/d/equipment-grid"
+          }
+        },
+        "list.new": {
+          "component": "button",
+          "label": {
+            "en": "New equipment",
+            "fa": "تجهیز جدید"
+          },
+          "links": {
+            "href": "/f/equipment"
+          }
+        }
+      },
+      "problems": {
+        "Instance \"k-active\": the record cannot be read here.": true,
+        "Instance \"k-disciplines\": the rows cannot be read here.": true,
+        "Instance \"k-inactive\": the record cannot be read here.": true,
+        "Instance \"k-total\": the record cannot be read here.": true
+      },
+      "route": "equipments",
+      "title": {
+        "en": "Equipment",
+        "fa": "تجهیزات"
+      }
+    },
+    "redirect /equipments": {
+      "declared": "/p/equipments",
+      "definition": "equipments",
+      "goesTo": "/p/equipments",
+      "kind": "redirect",
+      "sample": "/equipments"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "page": [
+      "equipments"
+    ]
+  },
+  "group": "platform/equipments",
+  "menus": {
+    "cmms.equipment": {
+      "kind": "Link",
+      "order": 10,
+      "parent": "sec.cmms",
+      "rule": "CmmsItem:Equipment",
+      "titleKey": "Equipment",
+      "url": "/p/equipments"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {
+        "cmms.equipment": true
+      },
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {
+        "cmms.equipment": true
+      },
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {
+        "cmms.equipment": true
+      },
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {
+        "cmms.equipment": true
+      },
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/p/equipments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/equipments": {
+          "k-active": true,
+          "k-disciplines": true,
+          "k-inactive": true,
+          "k-total": true,
+          "list": {
+            "passport": true
+          },
+          "list.grid": {
+            "passport": true
+          },
+          "list.new": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

@@ -1,0 +1,953 @@
+{
+  "addresses": {
+    "/p/privacy": {
+      "key": "privacy",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "text"
+      ],
+      "parts": {
+        "text": {
+          "component": "content-blocks"
+        }
+      },
+      "route": "privacy",
+      "title": {
+        "en": "Privacy policy",
+        "fa": "سیاست حریم خصوصی"
+      }
+    },
+    "redirect /privacy": {
+      "declared": "/p/privacy",
+      "definition": "privacy",
+      "goesTo": "/p/privacy",
+      "kind": "redirect",
+      "sample": "/privacy"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "page": [
+      "privacy"
+    ]
+  },
+  "group": "platform/privacy",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/p/privacy": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/privacy": {
+          "text": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

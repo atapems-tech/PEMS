@@ -1,0 +1,6897 @@
+{
+  "addresses": {
+    "/a/po-add-lines": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "po-add-lines",
+      "kind": "action",
+      "parameters": {
+        "action": "AddLinesFromRequisition",
+        "args": {
+          "mrId": "field:mrId",
+          "poId": "field:id"
+        },
+        "model": "PurchaseOrder"
+      },
+      "redirect": "/p/purchase-order-details?id={id}",
+      "success": {
+        "en": "The lines were added.",
+        "fa": "اقلام افزوده شد."
+      }
+    },
+    "/a/po-approve": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "po-approve",
+      "kind": "action",
+      "parameters": {
+        "action": "Approve",
+        "args": {
+          "poId": "field:id"
+        },
+        "model": "PurchaseOrder"
+      },
+      "redirect": "/p/purchase-order-details?id={id}",
+      "success": {
+        "en": "The order was approved.",
+        "fa": "سفارش تأیید شد."
+      }
+    },
+    "/a/po-authority-create": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "po-authority-create",
+      "kind": "action",
+      "parameters": {
+        "action": "Save",
+        "args": {
+          "input": {
+            "approverRole": "field:approverRole",
+            "currency": "field:currency",
+            "description": "field:description",
+            "id": "literal:",
+            "isActive": "field:isActive",
+            "level": "field:level",
+            "maxAmount": "field:maxAmount",
+            "minAmount": "field:minAmount"
+          }
+        },
+        "model": "PoAuthority"
+      },
+      "redirect": "/p/po-authority",
+      "success": {
+        "en": "Authority level created.",
+        "fa": "سطح اختیار ایجاد شد."
+      }
+    },
+    "/a/po-authority-edit": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "po-authority-edit",
+      "kind": "action",
+      "parameters": {
+        "action": "Save",
+        "args": {
+          "input": {
+            "approverRole": "field:approverRole",
+            "currency": "field:currency",
+            "description": "field:description",
+            "id": "field:id",
+            "isActive": "field:isActive",
+            "level": "field:level",
+            "maxAmount": "field:maxAmount",
+            "minAmount": "field:minAmount"
+          }
+        },
+        "load": {
+          "entity": "PurchaseOrderAuthorityRule",
+          "map": {
+            "approverRole": "ApproverRole",
+            "currency": "Currency",
+            "description": "Description",
+            "isActive": "IsActive",
+            "level": "Level",
+            "maxAmount": "MaxAmount",
+            "minAmount": "MinAmount"
+          }
+        },
+        "model": "PoAuthority"
+      },
+      "redirect": "/p/po-authority",
+      "success": {
+        "en": "Authority level saved.",
+        "fa": "سطح اختیار ذخیره شد."
+      }
+    },
+    "/a/po-authority-toggle": {
+      "handler": "entity.toggle",
+      "handlerGate": true,
+      "key": "po-authority-toggle",
+      "kind": "action",
+      "parameters": {
+        "entity": "PurchaseOrderAuthorityRule",
+        "property": "IsActive"
+      },
+      "redirect": "/p/po-authority",
+      "success": {
+        "en": "Status updated.",
+        "fa": "وضعیت به‌روز شد."
+      }
+    },
+    "/a/po-create": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "po-create",
+      "kind": "action",
+      "parameters": {
+        "action": "Create",
+        "args": {
+          "contractId": "field:contractId",
+          "description": "field:description",
+          "ip": "context:ip",
+          "poNumber": "field:poNumber",
+          "projectId": "field:projectId",
+          "userId": "context:userId",
+          "value": "field:value",
+          "vendorId": "field:vendorId"
+        },
+        "model": "PurchaseOrder"
+      },
+      "redirect": "/p/purchase-orders",
+      "success": {
+        "en": "The purchase order was created as a Draft.",
+        "fa": "سفارش خرید به‌صورت پیش‌نویس ساخته شد."
+      }
+    },
+    "/a/po-create-from-mr": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "po-create-from-mr",
+      "kind": "action",
+      "parameters": {
+        "action": "CreateFromRequisition",
+        "args": {
+          "currency": "field:currency",
+          "ip": "context:ip",
+          "mrId": "field:mrId",
+          "poNumber": "field:poNumber",
+          "userId": "context:userId",
+          "vendorId": "field:vendorId"
+        },
+        "model": "PurchaseOrder"
+      },
+      "redirect": "/p/purchase-orders",
+      "success": {
+        "en": "The purchase order was created.",
+        "fa": "سفارش خرید ساخته شد."
+      }
+    },
+    "/a/po-issue": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "po-issue",
+      "kind": "action",
+      "parameters": {
+        "action": "Issue",
+        "args": {
+          "poId": "field:id"
+        },
+        "guard": {
+          "action": "Approve",
+          "mode": "strict",
+          "resource": "PurchaseOrder",
+          "resourceId": "field:id"
+        },
+        "model": "PurchaseOrder"
+      },
+      "redirect": "/p/purchase-order-details?id={id}",
+      "success": {
+        "en": "The purchase order was issued.",
+        "fa": "سفارش خرید صادر شد."
+      }
+    },
+    "/a/po-reject": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "po-reject",
+      "kind": "action",
+      "parameters": {
+        "action": "Reject",
+        "args": {
+          "poId": "field:id",
+          "reason": "field:reason"
+        },
+        "model": "PurchaseOrder"
+      },
+      "redirect": "/p/purchase-order-details?id={id}",
+      "success": {
+        "en": "The order was rejected.",
+        "fa": "سفارش رد شد."
+      }
+    },
+    "/a/po-release-inspection": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "po-release-inspection",
+      "kind": "action",
+      "parameters": {
+        "action": "ReleaseInspection",
+        "args": {
+          "inspectionTestPlanId": "field:inspectionTestPlanId",
+          "purchaseOrderLineId": "field:lineId"
+        },
+        "model": "PurchaseOrder"
+      },
+      "redirect": "/p/purchase-order-details?id={id}",
+      "success": {
+        "en": "The inspection was released.",
+        "fa": "بازرسی آزاد شد."
+      }
+    },
+    "/a/po-remove-line": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "po-remove-line",
+      "kind": "action",
+      "parameters": {
+        "action": "RemoveLine",
+        "args": {
+          "lineId": "field:lineId"
+        },
+        "model": "PurchaseOrder"
+      },
+      "redirect": "/p/purchase-order-details?id={id}",
+      "success": {
+        "en": "The line was removed.",
+        "fa": "قلم حذف شد."
+      }
+    },
+    "/a/po-route": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "po-route",
+      "kind": "action",
+      "parameters": {
+        "action": "Route",
+        "args": {
+          "poId": "field:id"
+        },
+        "model": "PurchaseOrder"
+      },
+      "redirect": "/p/purchase-order-details?id={id}",
+      "success": {
+        "en": "The order was routed again.",
+        "fa": "سفارش دوباره مسیریابی شد."
+      }
+    },
+    "/a/po-submit": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "po-submit",
+      "kind": "action",
+      "parameters": {
+        "action": "Submit",
+        "args": {
+          "poId": "field:id"
+        },
+        "model": "PurchaseOrder"
+      },
+      "redirect": "/p/purchase-order-details?id={id}",
+      "success": {
+        "en": "The order was submitted.",
+        "fa": "سفارش ارسال شد."
+      }
+    },
+    "/a/po-update-line": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "po-update-line",
+      "kind": "action",
+      "parameters": {
+        "action": "UpdateLine",
+        "args": {
+          "input": {
+            "commodityGroupId": "field:commodityGroupId",
+            "freeTextReason": "field:freeTextReason",
+            "isStockLine": "field:isStockLine",
+            "quantity": "field:quantity",
+            "requiredDate": "field:requiredDate",
+            "unitPrice": "field:unitPrice",
+            "warehouseId": "field:warehouseId"
+          },
+          "lineId": "field:lineId"
+        },
+        "model": "PurchaseOrder"
+      },
+      "redirect": "/p/purchase-order-details?id={id}",
+      "success": {
+        "en": "The line was saved.",
+        "fa": "قلم ذخیره شد."
+      }
+    },
+    "/d/po-authority-approver-role-options": {
+      "key": "po-authority-approver-role-options",
+      "kind": "data-source",
+      "parameters": {
+        "action": "ApproverRoles",
+        "model": "PoAuthority"
+      },
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/po-authority-grid": {
+      "key": "po-authority-grid",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "PurchaseOrderAuthorityRule",
+        "fields": [
+          "Level",
+          "Currency",
+          "MinAmount",
+          "MaxAmount",
+          "ApproverRole",
+          "Description",
+          "IsActive"
+        ],
+        "search": [
+          "ApproverRole",
+          "Description"
+        ],
+        "sort": [
+          "Level",
+          "Currency"
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/po-contracts": {
+      "key": "po-contracts",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Contracts",
+        "label": "label",
+        "model": "PurchaseOrder",
+        "value": "value"
+      },
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/po-projects": {
+      "key": "po-projects",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "Project",
+        "label": "ProjectName",
+        "value": "ProjectId"
+      },
+      "permission": "PurchaseOrder.Create",
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/po-requisitions": {
+      "key": "po-requisitions",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Requisitions",
+        "label": "label",
+        "model": "PurchaseOrder",
+        "value": "value"
+      },
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/po-vendors": {
+      "key": "po-vendors",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "Vendor",
+        "label": "Name",
+        "value": "VendorId"
+      },
+      "permission": "PurchaseOrder.Create",
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/f/po-add-lines": {
+      "fieldOrder": [
+        "id",
+        "mrId"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order id",
+            "fa": "شناسه‌ی سفارش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mrId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "MR",
+            "fa": "MR"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "mrId",
+          "optionsFrom": "po-requisitions",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-add-lines",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/po-add-lines",
+      "title": {
+        "en": "Add the lines of an MR",
+        "fa": "افزودن اقلام یک MR"
+      }
+    },
+    "/f/po-add-lines/{id}": {
+      "fieldOrder": [
+        "id",
+        "mrId"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order id",
+            "fa": "شناسه‌ی سفارش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mrId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "MR",
+            "fa": "MR"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "mrId",
+          "optionsFrom": "po-requisitions",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-add-lines",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/po-add-lines",
+      "title": {
+        "en": "Add the lines of an MR",
+        "fa": "افزودن اقلام یک MR"
+      }
+    },
+    "/f/po-approve": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order id",
+            "fa": "شناسه‌ی سفارش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-approve",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/po-approve",
+      "title": {
+        "en": "Approve the order",
+        "fa": "تأیید سفارش"
+      }
+    },
+    "/f/po-approve/{id}": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order id",
+            "fa": "شناسه‌ی سفارش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-approve",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/po-approve",
+      "title": {
+        "en": "Approve the order",
+        "fa": "تأیید سفارش"
+      }
+    },
+    "/f/po-authority": {
+      "fieldOrder": [
+        "level",
+        "currency",
+        "minAmount",
+        "maxAmount",
+        "approverRole",
+        "description",
+        "isActive"
+      ],
+      "fields": {
+        "approverRole": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Approver role",
+            "fa": "نقش تأییدکننده"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Approver role is required.",
+              "fa": "نقش تأییدکننده الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "approverRole",
+          "optionsFrom": "po-authority-approver-role-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "currency": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Currency",
+            "fa": "ارز"
+          },
+          "labelHidden": false,
+          "maxLength": 10,
+          "messages": {
+            "required": {
+              "en": "Currency is required.",
+              "fa": "ارز الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "currency",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "isActive": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Active",
+            "fa": "فعال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "isActive",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "level": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Level",
+            "fa": "سطح"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Level is required.",
+              "fa": "سطح الزامی است."
+            }
+          },
+          "min": 1,
+          "multiple": false,
+          "name": "level",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "maxAmount": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "To (blank = no limit)",
+            "fa": "تا مبلغ (خالی = بدون سقف)"
+          },
+          "labelHidden": false,
+          "min": 0,
+          "multiple": false,
+          "name": "maxAmount",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "minAmount": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "From",
+            "fa": "از مبلغ"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "From is required.",
+              "fa": "از مبلغ الزامی است."
+            }
+          },
+          "min": 0,
+          "multiple": false,
+          "name": "minAmount",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-authority",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/po-authority-create",
+      "title": {
+        "en": "New authority level",
+        "fa": "سطح اختیار جدید"
+      }
+    },
+    "/f/po-authority/{id}": {
+      "fieldOrder": [
+        "level",
+        "currency",
+        "minAmount",
+        "maxAmount",
+        "approverRole",
+        "description",
+        "isActive"
+      ],
+      "fields": {
+        "approverRole": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Approver role",
+            "fa": "نقش تأییدکننده"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Approver role is required.",
+              "fa": "نقش تأییدکننده الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "approverRole",
+          "optionsFrom": "po-authority-approver-role-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "currency": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Currency",
+            "fa": "ارز"
+          },
+          "labelHidden": false,
+          "maxLength": 10,
+          "messages": {
+            "required": {
+              "en": "Currency is required.",
+              "fa": "ارز الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "currency",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "isActive": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Active",
+            "fa": "فعال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "isActive",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "level": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Level",
+            "fa": "سطح"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Level is required.",
+              "fa": "سطح الزامی است."
+            }
+          },
+          "min": 1,
+          "multiple": false,
+          "name": "level",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "maxAmount": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "To (blank = no limit)",
+            "fa": "تا مبلغ (خالی = بدون سقف)"
+          },
+          "labelHidden": false,
+          "min": 0,
+          "multiple": false,
+          "name": "maxAmount",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "minAmount": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "From",
+            "fa": "از مبلغ"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "From is required.",
+              "fa": "از مبلغ الزامی است."
+            }
+          },
+          "min": 0,
+          "multiple": false,
+          "name": "minAmount",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-authority",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/po-authority-edit",
+      "title": {
+        "en": "Edit authority level",
+        "fa": "ویرایش سطح اختیار"
+      }
+    },
+    "/f/po-create": {
+      "fieldOrder": [
+        "poNumber",
+        "projectId",
+        "vendorId",
+        "contractId",
+        "value",
+        "description"
+      ],
+      "fields": {
+        "contractId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Contract",
+            "fa": "قرارداد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "contractId",
+          "optionsFrom": "po-contracts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "poNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "PO number",
+            "fa": "شماره سفارش"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "poNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "projectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "projectId",
+          "optionsFrom": "po-projects",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "value": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Value",
+            "fa": "مبلغ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "value",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "vendorId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Vendor",
+            "fa": "فروشنده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "vendorId",
+          "optionsFrom": "po-vendors",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-create",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/po-create",
+      "title": {
+        "en": "New purchase order",
+        "fa": "سفارش خرید جدید"
+      }
+    },
+    "/f/po-create-from-mr": {
+      "fieldOrder": [
+        "mrId",
+        "vendorId",
+        "currency",
+        "poNumber"
+      ],
+      "fields": {
+        "currency": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Currency",
+            "fa": "ارز"
+          },
+          "labelHidden": false,
+          "maxLength": 10,
+          "multiple": false,
+          "name": "currency",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mrId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "MR",
+            "fa": "MR"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "mrId",
+          "optionsFrom": "po-requisitions",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "poNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "PO number (blank = automatic)",
+            "fa": "شماره سفارش (خالی = خودکار)"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "poNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "vendorId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Vendor",
+            "fa": "فروشنده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "vendorId",
+          "optionsFrom": "po-vendors",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-create-from-mr",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/po-create-from-mr",
+      "title": {
+        "en": "Create a purchase order from an MR",
+        "fa": "ساخت سفارش خرید از MR"
+      }
+    },
+    "/f/po-create-from-mr/{id}": {
+      "fieldOrder": [
+        "mrId",
+        "vendorId",
+        "currency",
+        "poNumber"
+      ],
+      "fields": {
+        "currency": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Currency",
+            "fa": "ارز"
+          },
+          "labelHidden": false,
+          "maxLength": 10,
+          "multiple": false,
+          "name": "currency",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mrId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "MR",
+            "fa": "MR"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "mrId",
+          "optionsFrom": "po-requisitions",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "poNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "PO number (blank = automatic)",
+            "fa": "شماره سفارش (خالی = خودکار)"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "poNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "vendorId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Vendor",
+            "fa": "فروشنده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "vendorId",
+          "optionsFrom": "po-vendors",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-create-from-mr",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/po-create-from-mr",
+      "title": {
+        "en": "Create a purchase order from an MR",
+        "fa": "ساخت سفارش خرید از MR"
+      }
+    },
+    "/f/po-create/{id}": {
+      "fieldOrder": [
+        "poNumber",
+        "projectId",
+        "vendorId",
+        "contractId",
+        "value",
+        "description"
+      ],
+      "fields": {
+        "contractId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Contract",
+            "fa": "قرارداد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "contractId",
+          "optionsFrom": "po-contracts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "poNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "PO number",
+            "fa": "شماره سفارش"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "poNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "projectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "projectId",
+          "optionsFrom": "po-projects",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "value": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Value",
+            "fa": "مبلغ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "value",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "vendorId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Vendor",
+            "fa": "فروشنده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "vendorId",
+          "optionsFrom": "po-vendors",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-create",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/po-create",
+      "title": {
+        "en": "New purchase order",
+        "fa": "سفارش خرید جدید"
+      }
+    },
+    "/f/po-issue": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order id",
+            "fa": "شناسه‌ی سفارش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-issue",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/po-issue",
+      "title": {
+        "en": "Issue the order",
+        "fa": "صدور سفارش"
+      }
+    },
+    "/f/po-issue/{id}": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order id",
+            "fa": "شناسه‌ی سفارش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-issue",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/po-issue",
+      "title": {
+        "en": "Issue the order",
+        "fa": "صدور سفارش"
+      }
+    },
+    "/f/po-reject": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order id",
+            "fa": "شناسه‌ی سفارش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-reject",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/po-reject",
+      "title": {
+        "en": "Reject the order",
+        "fa": "رد سفارش"
+      }
+    },
+    "/f/po-reject/{id}": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order id",
+            "fa": "شناسه‌ی سفارش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-reject",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/po-reject",
+      "title": {
+        "en": "Reject the order",
+        "fa": "رد سفارش"
+      }
+    },
+    "/f/po-release-inspection": {
+      "fieldOrder": [
+        "id",
+        "lineId",
+        "inspectionTestPlanId"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order id",
+            "fa": "شناسه‌ی سفارش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "inspectionTestPlanId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Inspection test plan id",
+            "fa": "شناسه‌ی ITP"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "inspectionTestPlanId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "lineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Line id",
+            "fa": "شناسه‌ی قلم"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "lineId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-release-inspection",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/po-release-inspection",
+      "title": {
+        "en": "Release the inspection before shipment",
+        "fa": "آزادسازی بازرسی پیش از حمل"
+      }
+    },
+    "/f/po-release-inspection/{id}": {
+      "fieldOrder": [
+        "id",
+        "lineId",
+        "inspectionTestPlanId"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order id",
+            "fa": "شناسه‌ی سفارش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "inspectionTestPlanId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Inspection test plan id",
+            "fa": "شناسه‌ی ITP"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "inspectionTestPlanId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "lineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Line id",
+            "fa": "شناسه‌ی قلم"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "lineId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-release-inspection",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/po-release-inspection",
+      "title": {
+        "en": "Release the inspection before shipment",
+        "fa": "آزادسازی بازرسی پیش از حمل"
+      }
+    },
+    "/f/po-remove-line": {
+      "fieldOrder": [
+        "id",
+        "lineId"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order id",
+            "fa": "شناسه‌ی سفارش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "lineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Line id",
+            "fa": "شناسه‌ی قلم"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "lineId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-remove-line",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/po-remove-line",
+      "title": {
+        "en": "Remove a line",
+        "fa": "حذف قلم"
+      }
+    },
+    "/f/po-remove-line/{id}": {
+      "fieldOrder": [
+        "id",
+        "lineId"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order id",
+            "fa": "شناسه‌ی سفارش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "lineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Line id",
+            "fa": "شناسه‌ی قلم"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "lineId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-remove-line",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/po-remove-line",
+      "title": {
+        "en": "Remove a line",
+        "fa": "حذف قلم"
+      }
+    },
+    "/f/po-route": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order id",
+            "fa": "شناسه‌ی سفارش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-route",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/po-route",
+      "title": {
+        "en": "Route again",
+        "fa": "مسیریابی دوباره"
+      }
+    },
+    "/f/po-route/{id}": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order id",
+            "fa": "شناسه‌ی سفارش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-route",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/po-route",
+      "title": {
+        "en": "Route again",
+        "fa": "مسیریابی دوباره"
+      }
+    },
+    "/f/po-submit": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order id",
+            "fa": "شناسه‌ی سفارش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-submit",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/po-submit",
+      "title": {
+        "en": "Submit for approval",
+        "fa": "ارسال برای تأیید"
+      }
+    },
+    "/f/po-submit/{id}": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order id",
+            "fa": "شناسه‌ی سفارش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-submit",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/po-submit",
+      "title": {
+        "en": "Submit for approval",
+        "fa": "ارسال برای تأیید"
+      }
+    },
+    "/f/po-update-line": {
+      "fieldOrder": [
+        "id",
+        "lineId",
+        "quantity",
+        "unitPrice",
+        "requiredDate",
+        "isStockLine",
+        "commodityGroupId",
+        "freeTextReason",
+        "warehouseId"
+      ],
+      "fields": {
+        "commodityGroupId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Commodity group id",
+            "fa": "شناسه‌ی گروه کالا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "commodityGroupId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "freeTextReason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason for a free-text line",
+            "fa": "دلیل قلم آزاد"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "freeTextReason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order id",
+            "fa": "شناسه‌ی سفارش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "isStockLine": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Stock line",
+            "fa": "قلم انباری"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "isStockLine",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "lineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Line id",
+            "fa": "شناسه‌ی قلم"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "lineId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "quantity": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Quantity",
+            "fa": "تعداد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "quantity",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "requiredDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Required date",
+            "fa": "تاریخ نیاز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "requiredDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "unitPrice": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Unit price",
+            "fa": "قیمت واحد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "unitPrice",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "warehouseId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Delivery warehouse id",
+            "fa": "شناسه‌ی انبار تحویل"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "warehouseId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-update-line",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/po-update-line",
+      "title": {
+        "en": "Edit a line",
+        "fa": "ویرایش قلم"
+      }
+    },
+    "/f/po-update-line/{id}": {
+      "fieldOrder": [
+        "id",
+        "lineId",
+        "quantity",
+        "unitPrice",
+        "requiredDate",
+        "isStockLine",
+        "commodityGroupId",
+        "freeTextReason",
+        "warehouseId"
+      ],
+      "fields": {
+        "commodityGroupId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Commodity group id",
+            "fa": "شناسه‌ی گروه کالا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "commodityGroupId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "freeTextReason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason for a free-text line",
+            "fa": "دلیل قلم آزاد"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "freeTextReason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Order id",
+            "fa": "شناسه‌ی سفارش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "isStockLine": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Stock line",
+            "fa": "قلم انباری"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "isStockLine",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "lineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Line id",
+            "fa": "شناسه‌ی قلم"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "lineId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "quantity": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Quantity",
+            "fa": "تعداد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "quantity",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "requiredDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Required date",
+            "fa": "تاریخ نیاز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "requiredDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "unitPrice": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Unit price",
+            "fa": "قیمت واحد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "unitPrice",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "warehouseId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Delivery warehouse id",
+            "fa": "شناسه‌ی انبار تحویل"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "warehouseId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "po-update-line",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/po-update-line",
+      "title": {
+        "en": "Edit a line",
+        "fa": "ویرایش قلم"
+      }
+    },
+    "/p/po-authority": {
+      "key": "po-authority",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "level",
+            "currency",
+            "minAmount",
+            "maxAmount",
+            "approverRole",
+            "description",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/po-authority/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/po-authority-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "approverRole": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Approver role",
+                "fa": "نقش تأییدکننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "approverRole",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "currency": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Currency",
+                "fa": "ارز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "currency",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "level": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Level",
+                "fa": "سطح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "level",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "maxAmount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "To",
+                "fa": "تا مبلغ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "maxAmount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "minAmount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "From",
+                "fa": "از مبلغ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "minAmount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/po-authority-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New rule",
+            "fa": "قاعده‌ی جدید"
+          },
+          "links": {
+            "href": "/f/po-authority"
+          }
+        }
+      },
+      "route": "po-authority",
+      "template": "entity-list",
+      "title": {
+        "en": "PO authority levels",
+        "fa": "سطوح اختیار سفارش خرید"
+      }
+    },
+    "/p/po-authority-details": {
+      "key": "po-authority-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/p/po-authority"
+          }
+        },
+        "edit": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/f/po-authority/{{params.id|url}}"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "level",
+            "currency",
+            "minAmount",
+            "maxAmount",
+            "approverRole",
+            "description",
+            "isActive"
+          ],
+          "fields": {
+            "approverRole": {
+              "key": "approverRole",
+              "label": {
+                "en": "Approver role",
+                "fa": "نقش تأییدکننده"
+              }
+            },
+            "currency": {
+              "key": "currency",
+              "label": {
+                "en": "Currency",
+                "fa": "ارز"
+              }
+            },
+            "description": {
+              "key": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "wide": true
+            },
+            "isActive": {
+              "key": "isActive",
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "type": "bool"
+            },
+            "level": {
+              "key": "level",
+              "label": {
+                "en": "Level",
+                "fa": "سطح"
+              },
+              "type": "number"
+            },
+            "maxAmount": {
+              "key": "maxAmount",
+              "label": {
+                "en": "To",
+                "fa": "تا مبلغ"
+              },
+              "type": "number"
+            },
+            "minAmount": {
+              "key": "minAmount",
+              "label": {
+                "en": "From",
+                "fa": "از مبلغ"
+              },
+              "type": "number"
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "PO authority levels details",
+        "fa": "جزئیات سطوح اختیار سفارش خرید"
+      }
+    },
+    "redirect /Admin/PurchaseOrderAuthority/{*rest}": {
+      "declared": "/p/po-authority",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/po-authority",
+      "kind": "redirect",
+      "sample": "/Admin/PurchaseOrderAuthority"
+    },
+    "redirect /PurchaseOrder/Create": {
+      "declared": "/f/po-create",
+      "definition": "legacy-redirects",
+      "goesTo": "/f/po-create",
+      "kind": "redirect",
+      "sample": "/PurchaseOrder/Create"
+    },
+    "redirect /po-authority": {
+      "declared": "/p/po-authority",
+      "definition": "po-authority",
+      "goesTo": "/p/po-authority",
+      "kind": "redirect",
+      "sample": "/po-authority"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "po-add-lines",
+      "po-approve",
+      "po-authority-create",
+      "po-authority-edit",
+      "po-authority-toggle",
+      "po-create",
+      "po-create-from-mr",
+      "po-issue",
+      "po-reject",
+      "po-release-inspection",
+      "po-remove-line",
+      "po-route",
+      "po-submit",
+      "po-update-line"
+    ],
+    "data-source": [
+      "po-authority-approver-role-options",
+      "po-authority-grid",
+      "po-contracts",
+      "po-projects",
+      "po-requisitions",
+      "po-vendors"
+    ],
+    "form": [
+      "po-add-lines",
+      "po-approve",
+      "po-authority",
+      "po-create",
+      "po-create-from-mr",
+      "po-issue",
+      "po-reject",
+      "po-release-inspection",
+      "po-remove-line",
+      "po-route",
+      "po-submit",
+      "po-update-line"
+    ],
+    "page": [
+      "po-authority"
+    ]
+  },
+  "group": "platform/po",
+  "menus": {
+    "admin.poauthority": {
+      "kind": "Link",
+      "order": 75,
+      "parent": "admin.sub.ai",
+      "rule": "Module:Administration",
+      "titleKey": "Po_AuthorityTitle",
+      "url": "/p/po-authority"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/a/po-add-lines": true,
+        "/a/po-approve": true,
+        "/a/po-create": true,
+        "/a/po-create-from-mr": true,
+        "/a/po-reject": true,
+        "/a/po-release-inspection": true,
+        "/a/po-remove-line": true,
+        "/a/po-route": true,
+        "/a/po-submit": true,
+        "/a/po-update-line": true,
+        "/d/po-contracts": true,
+        "/d/po-projects": true,
+        "/d/po-requisitions": true,
+        "/d/po-vendors": true,
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/a/po-add-lines": true,
+        "/a/po-approve": true,
+        "/a/po-create": true,
+        "/a/po-create-from-mr": true,
+        "/a/po-reject": true,
+        "/a/po-release-inspection": true,
+        "/a/po-remove-line": true,
+        "/a/po-route": true,
+        "/a/po-submit": true,
+        "/a/po-update-line": true,
+        "/d/po-contracts": true,
+        "/d/po-projects": true,
+        "/d/po-requisitions": true,
+        "/d/po-vendors": true,
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/a/po-add-lines": true,
+        "/a/po-approve": true,
+        "/a/po-issue": true,
+        "/a/po-reject": true,
+        "/a/po-release-inspection": true,
+        "/a/po-remove-line": true,
+        "/a/po-route": true,
+        "/a/po-submit": true,
+        "/a/po-update-line": true,
+        "/d/po-requisitions": true,
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/po-add-lines": true,
+        "/a/po-approve": true,
+        "/a/po-authority-create": true,
+        "/a/po-authority-edit": true,
+        "/a/po-authority-toggle": true,
+        "/a/po-create": true,
+        "/a/po-create-from-mr": true,
+        "/a/po-reject": true,
+        "/a/po-release-inspection": true,
+        "/a/po-remove-line": true,
+        "/a/po-route": true,
+        "/a/po-submit": true,
+        "/a/po-update-line": true,
+        "/d/po-authority-approver-role-options": true,
+        "/d/po-authority-grid": true,
+        "/d/po-contracts": true,
+        "/d/po-projects": true,
+        "/d/po-requisitions": true,
+        "/d/po-vendors": true,
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {
+        "admin.poauthority": true
+      },
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/a/po-add-lines": true,
+        "/a/po-approve": true,
+        "/a/po-reject": true,
+        "/a/po-release-inspection": true,
+        "/a/po-remove-line": true,
+        "/a/po-route": true,
+        "/a/po-submit": true,
+        "/a/po-update-line": true,
+        "/d/po-requisitions": true,
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/po-add-lines": true,
+        "/f/po-add-lines/{id}": true,
+        "/f/po-approve": true,
+        "/f/po-approve/{id}": true,
+        "/f/po-authority": true,
+        "/f/po-authority/{id}": true,
+        "/f/po-create": true,
+        "/f/po-create-from-mr": true,
+        "/f/po-create-from-mr/{id}": true,
+        "/f/po-create/{id}": true,
+        "/f/po-issue": true,
+        "/f/po-issue/{id}": true,
+        "/f/po-reject": true,
+        "/f/po-reject/{id}": true,
+        "/f/po-release-inspection": true,
+        "/f/po-release-inspection/{id}": true,
+        "/f/po-remove-line": true,
+        "/f/po-remove-line/{id}": true,
+        "/f/po-route": true,
+        "/f/po-route/{id}": true,
+        "/f/po-submit": true,
+        "/f/po-submit/{id}": true,
+        "/f/po-update-line": true,
+        "/f/po-update-line/{id}": true,
+        "/p/po-authority": true,
+        "/p/po-authority-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/po-authority": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/po-authority-details": {
+          "back": true,
+          "edit": true,
+          "record": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

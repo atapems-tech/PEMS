@@ -1,0 +1,1727 @@
+{
+  "addresses": {
+    "/a/permission-matrix-edit": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "permission-matrix-edit",
+      "kind": "action",
+      "parameters": {
+        "action": "SetRole",
+        "args": {
+          "cells": "field:cells",
+          "roleName": "field:id"
+        },
+        "load": {
+          "operation": {
+            "action": "CellsOfRole",
+            "args": {
+              "roleName": "param:id"
+            },
+            "model": "PermissionMatrix"
+          }
+        },
+        "model": "PermissionMatrix"
+      },
+      "redirect": "/p/permission-matrix",
+      "success": {
+        "en": "Permissions saved.",
+        "fa": "مجوزها ذخیره شد."
+      }
+    },
+    "/d/permission-matrix-modules": {
+      "key": "permission-matrix-modules",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Modules",
+        "label": "module",
+        "model": "PermissionMatrix",
+        "value": "module"
+      },
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/permission-matrix-roles": {
+      "key": "permission-matrix-roles",
+      "kind": "data-source",
+      "parameters": {
+        "counts": [
+          {
+            "entity": "RolePermission",
+            "foreignKey": "RoleName",
+            "name": "configuredModules",
+            "parentKey": "Name"
+          }
+        ],
+        "entity": "ApplicationRole",
+        "fields": [
+          "Name",
+          "DisplayName",
+          "Domain",
+          "Category"
+        ],
+        "search": [
+          "Name",
+          "DisplayName"
+        ],
+        "sort": [
+          "Name"
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/permission-matrix-edit": {
+      "fieldOrder": [
+        "cells"
+      ],
+      "fields": {
+        "cells": {
+          "autoFocus": false,
+          "columnToggles": true,
+          "columns": [
+            {
+              "label": {
+                "en": "View",
+                "fa": "مشاهده"
+              },
+              "value": "View"
+            },
+            {
+              "label": {
+                "en": "Create",
+                "fa": "ایجاد"
+              },
+              "value": "Create"
+            },
+            {
+              "label": {
+                "en": "Edit",
+                "fa": "ویرایش"
+              },
+              "value": "Edit"
+            },
+            {
+              "label": {
+                "en": "Delete",
+                "fa": "حذف"
+              },
+              "value": "Delete"
+            },
+            {
+              "label": {
+                "en": "Approve",
+                "fa": "تأیید"
+              },
+              "value": "Approve"
+            },
+            {
+              "label": {
+                "en": "Manual number",
+                "fa": "شماره‌ی دستی"
+              },
+              "value": "ManualNumber"
+            },
+            {
+              "label": {
+                "en": "Freeze",
+                "fa": "فریز"
+              },
+              "value": "Freeze"
+            },
+            {
+              "label": {
+                "en": "Unfreeze",
+                "fa": "رفع فریز"
+              },
+              "value": "Unfreeze"
+            },
+            {
+              "label": {
+                "en": "Hold",
+                "fa": "نگه‌داشت"
+              },
+              "value": "Hold"
+            },
+            {
+              "label": {
+                "en": "Release hold",
+                "fa": "رفع نگه‌داشت"
+              },
+              "value": "ReleaseHold"
+            }
+          ],
+          "hidden": false,
+          "kind": "checkboxMatrix",
+          "label": {
+            "en": "Modules and actions",
+            "fa": "ماژول‌ها و کنش‌ها"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "cells",
+          "optionsFrom": "permission-matrix-modules",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": true,
+          "rowToggles": true,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "permission-matrix-edit",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/permission-matrix-edit",
+      "title": {
+        "en": "Permissions of the role",
+        "fa": "مجوزهای نقش"
+      }
+    },
+    "/f/permission-matrix-edit/{id}": {
+      "fieldOrder": [
+        "cells"
+      ],
+      "fields": {
+        "cells": {
+          "autoFocus": false,
+          "columnToggles": true,
+          "columns": [
+            {
+              "label": {
+                "en": "View",
+                "fa": "مشاهده"
+              },
+              "value": "View"
+            },
+            {
+              "label": {
+                "en": "Create",
+                "fa": "ایجاد"
+              },
+              "value": "Create"
+            },
+            {
+              "label": {
+                "en": "Edit",
+                "fa": "ویرایش"
+              },
+              "value": "Edit"
+            },
+            {
+              "label": {
+                "en": "Delete",
+                "fa": "حذف"
+              },
+              "value": "Delete"
+            },
+            {
+              "label": {
+                "en": "Approve",
+                "fa": "تأیید"
+              },
+              "value": "Approve"
+            },
+            {
+              "label": {
+                "en": "Manual number",
+                "fa": "شماره‌ی دستی"
+              },
+              "value": "ManualNumber"
+            },
+            {
+              "label": {
+                "en": "Freeze",
+                "fa": "فریز"
+              },
+              "value": "Freeze"
+            },
+            {
+              "label": {
+                "en": "Unfreeze",
+                "fa": "رفع فریز"
+              },
+              "value": "Unfreeze"
+            },
+            {
+              "label": {
+                "en": "Hold",
+                "fa": "نگه‌داشت"
+              },
+              "value": "Hold"
+            },
+            {
+              "label": {
+                "en": "Release hold",
+                "fa": "رفع نگه‌داشت"
+              },
+              "value": "ReleaseHold"
+            }
+          ],
+          "hidden": false,
+          "kind": "checkboxMatrix",
+          "label": {
+            "en": "Modules and actions",
+            "fa": "ماژول‌ها و کنش‌ها"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "cells",
+          "optionsFrom": "permission-matrix-modules",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": true,
+          "rowToggles": true,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "permission-matrix-edit",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/permission-matrix-edit",
+      "title": {
+        "en": "Permissions of the role",
+        "fa": "مجوزهای نقش"
+      }
+    },
+    "/p/permission-matrix": {
+      "key": "permission-matrix",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "name",
+            "displayName",
+            "domain",
+            "category",
+            "configuredModules",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit permissions",
+                    "fa": "ویرایش مجوزها"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/permission-matrix-edit/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 200
+            },
+            "category": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Category",
+                "fa": "دسته"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "category",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "configuredModules": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Configured modules",
+                "fa": "ماژول‌های پیکربندی‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "configuredModules",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "number",
+              "width": 160
+            },
+            "displayName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Display name",
+                "fa": "نام نمایشی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "displayName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "domain": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Domain",
+                "fa": "حوزه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "domain",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Role",
+                "fa": "نقش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/permission-matrix-roles"
+          }
+        }
+      },
+      "route": "permission-matrix",
+      "template": "entity-list",
+      "title": {
+        "en": "Permission matrix",
+        "fa": "ماتریس مجوز"
+      }
+    },
+    "redirect /Admin/PermissionMatrix/{*rest}": {
+      "declared": "/p/permission-matrix",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/permission-matrix",
+      "kind": "redirect",
+      "sample": "/Admin/PermissionMatrix"
+    },
+    "redirect /permission-matrix": {
+      "declared": "/p/permission-matrix",
+      "definition": "permission-matrix",
+      "goesTo": "/p/permission-matrix",
+      "kind": "redirect",
+      "sample": "/permission-matrix"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "permission-matrix-edit"
+    ],
+    "data-source": [
+      "permission-matrix-modules",
+      "permission-matrix-roles"
+    ],
+    "form": [
+      "permission-matrix-edit"
+    ],
+    "page": [
+      "permission-matrix"
+    ]
+  },
+  "group": "platform/permission",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/permission-matrix-edit": true,
+        "/d/permission-matrix-modules": true,
+        "/d/permission-matrix-roles": true,
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/permission-matrix-edit": true,
+        "/f/permission-matrix-edit/{id}": true,
+        "/p/permission-matrix": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/permission-matrix": {
+          "grid": {
+            "edit": true
+          }
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

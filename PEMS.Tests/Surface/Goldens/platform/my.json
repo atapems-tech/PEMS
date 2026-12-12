@@ -1,0 +1,3881 @@
+{
+  "addresses": {
+    "/d/my-profile": {
+      "key": "my-profile",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Profile",
+        "args": {
+          "userName": "context:userName"
+        },
+        "model": "MyProfile"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/my-work-grid": {
+      "key": "my-work-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Approvals",
+        "args": {
+          "culture": "context:culture",
+          "employeeId": "context:employeeId",
+          "roles": "context:roles"
+        },
+        "model": "MyWork"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/my-work-summary": {
+      "key": "my-work-summary",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Summary",
+        "args": {
+          "employeeId": "context:employeeId",
+          "roles": "context:roles",
+          "userId": "context:userId"
+        },
+        "model": "MyWork"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/my-profile-photo": {
+      "fieldOrder": [
+        "file"
+      ],
+      "fields": {
+        "file": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "Photo (jpg, png, webp)",
+            "fa": "عکس (jpg، png، webp)"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Choose a photo.",
+              "fa": "یک عکس انتخاب کنید."
+            }
+          },
+          "multiple": false,
+          "name": "file",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "my-profile-photo",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/profile-photo-save",
+      "title": {
+        "en": "Profile photo",
+        "fa": "عکس پروفایل"
+      }
+    },
+    "/f/my-profile-photo/{id}": {
+      "fieldOrder": [
+        "file"
+      ],
+      "fields": {
+        "file": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "Photo (jpg, png, webp)",
+            "fa": "عکس (jpg، png، webp)"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Choose a photo.",
+              "fa": "یک عکس انتخاب کنید."
+            }
+          },
+          "multiple": false,
+          "name": "file",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "my-profile-photo",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/profile-photo-save",
+      "title": {
+        "en": "Profile photo",
+        "fa": "عکس پروفایل"
+      }
+    },
+    "/p/my-profile": {
+      "key": "my-profile",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "t-message",
+        "t-name",
+        "t-position",
+        "t-code",
+        "h-photo",
+        "photo",
+        "photo-link",
+        "h-signature",
+        "signature"
+      ],
+      "parts": {
+        "h-photo": {
+          "component": "content-blocks"
+        },
+        "h-signature": {
+          "component": "content-blocks"
+        },
+        "photo": {
+          "component": "image"
+        },
+        "photo-link": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/my-profile-photo"
+          }
+        },
+        "signature": {
+          "component": "signature-pad"
+        },
+        "t-code": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Personnel code",
+            "fa": "کد پرسنلی"
+          }
+        },
+        "t-message": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Account",
+            "fa": "حساب کاربری"
+          }
+        },
+        "t-name": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Employee",
+            "fa": "کارمند"
+          }
+        },
+        "t-position": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Position",
+            "fa": "سمت"
+          }
+        }
+      },
+      "problems": {
+        "Instance \"photo\": the record cannot be read here.": true,
+        "Instance \"signature\": the record cannot be read here.": true,
+        "Instance \"t-code\": the record cannot be read here.": true,
+        "Instance \"t-message\": the record cannot be read here.": true,
+        "Instance \"t-name\": the record cannot be read here.": true,
+        "Instance \"t-position\": the record cannot be read here.": true
+      },
+      "route": "my-profile",
+      "title": {
+        "en": "My Profile",
+        "fa": "پروفایل من"
+      }
+    },
+    "/p/my-work": {
+      "key": "my-work",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "approvals-heading",
+        "no-sla",
+        "kpi-total",
+        "kpi-personal",
+        "kpi-overdue",
+        "kpi-notifications",
+        "kpi-action-items",
+        "filters",
+        "grid"
+      ],
+      "parts": {
+        "approvals-heading": {
+          "component": "content-blocks"
+        },
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "module",
+            "isPersonal",
+            "isOverdue"
+          ],
+          "fields": {
+            "isOverdue": {
+              "kind": "select",
+              "label": {
+                "en": "Overdue",
+                "fa": "معوق"
+              },
+              "name": "isOverdue",
+              "options": [
+                {
+                  "label": {
+                    "en": "Yes",
+                    "fa": "بله"
+                  },
+                  "value": "true"
+                }
+              ],
+              "value": "{{params.isOverdue}}"
+            },
+            "isPersonal": {
+              "kind": "select",
+              "label": {
+                "en": "Assigned to me",
+                "fa": "ارجاع شخصی"
+              },
+              "name": "isPersonal",
+              "options": [
+                {
+                  "label": {
+                    "en": "Yes",
+                    "fa": "بله"
+                  },
+                  "value": "true"
+                }
+              ],
+              "value": "{{params.isPersonal}}"
+            },
+            "module": {
+              "kind": "text",
+              "label": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "name": "module",
+              "value": "{{params.module}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/my-work"
+          }
+        },
+        "grid": {
+          "columnOrder": [
+            "moduleLabel",
+            "stage",
+            "isPersonal",
+            "recordId",
+            "assignedDate",
+            "dueDate",
+            "isOverdue",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "showWhen": "row.recordPath != ''",
+                  "tone": "secondary",
+                  "url": "{raw.recordPath}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "assignedDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Assigned",
+                "fa": "تاریخ ارجاع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "assignedDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 170
+            },
+            "dueDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Due",
+                "fa": "سررسید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "dueDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 170
+            },
+            "isOverdue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Overdue",
+                "fa": "معوق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isOverdue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "isPersonal": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Assigned to me",
+                "fa": "ارجاع شخصی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isPersonal",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 120
+            },
+            "moduleLabel": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "moduleLabel",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "recordId": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Record",
+                "fa": "رکورد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "recordId",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "stage": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Stage",
+                "fa": "مرحله"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "stage",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/my-work-grid?f.isPersonal={{params.isPersonal|url}}&f.isOverdue={{params.isOverdue|url}}&f.module={{params.module|url}}"
+          }
+        },
+        "kpi-action-items": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Action items",
+            "fa": "اقدامات"
+          },
+          "links": {
+            "href": "/p/task-actions"
+          }
+        },
+        "kpi-notifications": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Notifications",
+            "fa": "اعلان‌ها"
+          },
+          "links": {
+            "href": "/p/notifications"
+          }
+        },
+        "kpi-overdue": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Overdue",
+            "fa": "معوق"
+          }
+        },
+        "kpi-personal": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Assigned to me",
+            "fa": "ارجاع شخصی"
+          }
+        },
+        "kpi-total": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "All",
+            "fa": "همه"
+          }
+        },
+        "no-sla": {
+          "component": "content-blocks"
+        }
+      },
+      "problems": {
+        "Instance \"kpi-action-items\": the record cannot be read here.": true,
+        "Instance \"kpi-notifications\": the record cannot be read here.": true,
+        "Instance \"kpi-overdue\": the record cannot be read here.": true,
+        "Instance \"kpi-personal\": the record cannot be read here.": true,
+        "Instance \"kpi-total\": the record cannot be read here.": true,
+        "Instance \"no-sla\": the record cannot be read here.": true
+      },
+      "route": "my-work",
+      "template": "entity-list",
+      "title": {
+        "en": "My work",
+        "fa": "کارهای من"
+      }
+    },
+    "redirect /my-profile": {
+      "declared": "/p/my-profile",
+      "definition": "my-profile",
+      "goesTo": "/p/my-profile",
+      "kind": "redirect",
+      "sample": "/my-profile"
+    },
+    "redirect /my-work": {
+      "declared": "/p/my-work",
+      "definition": "my-work",
+      "goesTo": "/p/my-work",
+      "kind": "redirect",
+      "sample": "/my-work"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "my-profile",
+      "my-work-grid",
+      "my-work-summary"
+    ],
+    "form": [
+      "my-profile-photo"
+    ],
+    "page": [
+      "my-profile",
+      "my-work"
+    ]
+  },
+  "group": "platform/my",
+  "menus": {
+    "mywork": {
+      "kind": "Link",
+      "order": 20,
+      "rule": "Always",
+      "titleKey": "My Work",
+      "url": "/p/my-work"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/d/my-profile": true,
+        "/d/my-work-grid": true,
+        "/d/my-work-summary": true,
+        "/f/my-profile-photo": true,
+        "/f/my-profile-photo/{id}": true,
+        "/p/my-profile": true,
+        "/p/my-work": true
+      },
+      "menu": {
+        "mywork": true
+      },
+      "shows": {
+        "/p/my-profile": {
+          "h-photo": true,
+          "h-signature": true,
+          "photo": true,
+          "photo-link": true,
+          "signature": true,
+          "t-code": true,
+          "t-message": true,
+          "t-name": true,
+          "t-position": true
+        },
+        "/p/my-work": {
+          "approvals-heading": true,
+          "filters": true,
+          "grid": {
+            "open": true
+          },
+          "kpi-action-items": true,
+          "kpi-notifications": true,
+          "kpi-overdue": true,
+          "kpi-personal": true,
+          "kpi-total": true,
+          "no-sla": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}
