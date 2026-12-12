@@ -107,5 +107,52 @@ public sealed class OrgChartTests
         Assert.Contains(".exportSvg()", js);
     }
 
+    // SCRUM-1299 (E2 IB8a): rows mode gets the team tree's discipline-style filter and staffing summary when the inputs name them
+    private const string RowsChartWithFilterAndSummary = """{"rows":{"url":"/d/team-nodes","id":"id","parent":"parent","title":"name","subtitle":"holder","badge":"node-type","filter":"discipline","summary":{"vacant":"holder","active":"is-active","where":{"node-type":"Position"}}}}""";
+
+    [Fact]
+    public void Rows_mode_shows_the_filter_and_the_summary_when_named()
+    {
+        var html = System.Net.WebUtility.HtmlDecode(Render("en", RowsChartWithFilterAndSummary));
+        Assert.Contains("data-rows-url=\"/d/team-nodes\"", html);
+        Assert.Contains("\"filter\":\"discipline\"", html);
+        Assert.Contains("\"summary\":{\"vacant\":\"holder\",\"active\":\"is-active\",\"where\":{\"node-type\":\"Position\"}}", html);
+        Assert.DoesNotMatch(new Regex(@"id=""orgChartDisciplineFilter""[^>]*hidden|hidden[^>]*id=""orgChartDisciplineFilter"""), html);
+        Assert.DoesNotMatch(new Regex(@"id=""orgChartDisciplineSearch""[^>]*hidden|hidden[^>]*id=""orgChartDisciplineSearch"""), html);
+        Assert.Matches(new Regex(@"<div[^>]*id=""orgChartSummary""[^>]*hidden"), html);   // hidden until the rows are loaded, as for the team tree
+        Assert.Equal(3, Regex.Matches(html, "data-filter=\"(all|filled|vacant)\"").Count);
+        Assert.Matches(new Regex(@"class=""pems-org-legend""[^>]*hidden"), html);         // the legend stays team-only
+        Assert.Contains("\"filter\":\"discipline\"", System.Net.WebUtility.HtmlDecode(Render("fa", RowsChartWithFilterAndSummary)));
+
+        // the script narrows the rows with the shared logic helpers, so the node tests cover what the page does
+        var js = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-org-chart.js"));
+        Assert.Contains("Logic.summarizeRows(", js);
+        Assert.Contains("Logic.filterRowsByField(", js);
+        Assert.Contains("Logic.filterRowsByVacancy(", js);
+        Assert.Contains("Logic.rowOptions(", js);
+    }
+
+    [Fact]
+    public void Without_them_the_output_is_unchanged()
+    {
+        // parity: a rows chart that names neither keeps the SCRUM-1016 element exactly
+        var html = System.Net.WebUtility.HtmlDecode(Render("en", RowsChart));
+        Assert.Contains("data-rows=\"{\"id\":\"id\",\"parent\":\"parentId\",\"title\":\"positionTitle\",\"subtitle\":\"employeeName\",\"badge\":\"lifecycle\",\"itemUrl\":\"/p/position-details?id={id}\",\"kind\":\"Position\"}\"", html);
+        Assert.DoesNotContain("\"filter\"", html);
+        Assert.DoesNotContain("\"summary\"", html);
+        Assert.Matches(new Regex(@"id=""orgChartDisciplineFilter""[^>]*hidden|hidden[^>]*id=""orgChartDisciplineFilter"""), html);
+        Assert.Matches(new Regex(@"id=""orgChartDisciplineSearch""[^>]*hidden|hidden[^>]*id=""orgChartDisciplineSearch"""), html);
+
+        // a blank filter or a summary without its vacant field is the same as none
+        var blank = System.Net.WebUtility.HtmlDecode(Render("en", """{"rows":{"url":"/d/organization-chart-rows","title":"positionTitle","filter":" ","summary":{"vacant":""}}}"""));
+        Assert.DoesNotContain("\"filter\"", blank);
+        Assert.DoesNotContain("\"summary\"", blank);
+        Assert.Matches(new Regex(@"id=""orgChartDisciplineFilter""[^>]*hidden|hidden[^>]*id=""orgChartDisciplineFilter"""), blank);
+
+        // and the team tree keeps its filter shown
+        var team = Render();
+        Assert.DoesNotMatch(new Regex(@"id=""orgChartDisciplineFilter""[^>]*hidden|hidden[^>]*id=""orgChartDisciplineFilter"""), team);
+    }
+
     private static string Root([System.Runtime.CompilerServices.CallerFilePath] string here = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(here)!, ".."));
 }

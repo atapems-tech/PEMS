@@ -1,6 +1,9 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
+using PEMS.Application.Grids;
+using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
@@ -267,5 +270,226 @@ public static class ModelViews
         foreach (var step in steps)
             if (await run(step) is { } refusal) return (step, refusal);
         return (null, null);
+    }
+
+    // ---- SCRUM-1294 (IB1b): the row version, the stale check and the move of a card on the board of a workflow
+
+    /// <summary>The column of the row version of a model table (the system column <c>row-version</c>, ModelSql.SystemColumns), which the grid never reads.</summary>
+    public const string VersionColumn = "[row-version]";
+
+    /// <summary>A card that was changed since it was loaded (the text of the model workflow's own compare-and-swap).</summary>
+    public static readonly TranslatableText Stale = Msg("The record was changed meanwhile; reload and try again.", "رکورد هم‌زمان تغییر کرد؛ دوباره بارگذاری کنید و دوباره تلاش کنید.");
+
+    public static readonly TranslatableText Gone = Msg("The record no longer exists.", "رکورد دیگر وجود ندارد.");
+    public static readonly TranslatableText Missing = Msg("The record is missing.", "رکورد مشخص نیست.");
+    public static readonly TranslatableText NotSetUp = Msg("The action is not set up.", "کنش درست تنظیم نشده است.");
+
+    /// <summary>The version a row is sent with: its row version as hex text; null when there is none.</summary>
+    public static string? Version(object? stored) => stored is byte[] { Length: > 0 } bytes ? Convert.ToHexString(bytes) : null;
+
+    /// <summary>
+    /// Whether a posted version is not the row's current one. The board posts the version it loaded with every card (<c>moveFields</c>); a post that carries none (a caller that read no version)
+    /// is not checked here, and the move's own compare-and-swap on the status still holds.
+    /// </summary>
+    public static bool IsStale(string? posted, string? current)
+        => !string.IsNullOrWhiteSpace(posted) && !string.Equals(posted.Trim(), current, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The row versions of the rows <paramref name="ids"/> of a model, by id (one read for a page of rows).</summary>
+    public static async Task<Dictionary<int, string?>> VersionsAsync(PEMSDbContext db, RecordType type, IReadOnlyList<int> ids, CancellationToken ct)
+    {
+        var versions = new Dictionary<int, string?>();
+        if (ids.Count == 0 || !type.IsModel) return versions;
+        var sql = $"SELECT {RecordSql.Sys(type, "id")}, {VersionColumn} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} IN ("
+                  + string.Join(", ", ids.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture))) + ");";
+        foreach (var row in await RecordDb.RowsAsync(db, sql, ids.Cast<object?>().ToList(), ["id", "version"], ct))
+            if (RecordLookups.Id(row.GetValueOrDefault("id")) is { } id) versions[id] = Version(row.GetValueOrDefault("version"));
+        return versions;
+    }
+
+    /// <summary>
+    /// <c>workflow.move</c> on the record <c>id</c> of <paramref name="type"/>: the posted <c>to</c> (the column the card was dropped on) picks the single transition from the row's status
+    /// (<see cref="Pick"/>; none or several is refused), a posted <c>version</c> that is not the row's current one is refused as stale, then <see cref="ModelFlows.MoveAsync"/> takes it (the user's
+    /// roles, the permission of the step, separation of duties, its condition, the status compare-and-swap, the effects and the history, in one transaction).
+    /// </summary>
+    public static async Task<ActionOutcome> WorkflowMoveAsync(IServiceProvider services, RecordType type, ActionInvocation invocation, CancellationToken ct)
+    {
+        var values = invocation.Values;
+        if (!int.TryParse(values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id <= 0) return ActionOutcome.Refused(Missing);
+        var flow = await ModelFlows.ForAsync(services, type, ct);
+        var field = ModelFlow.StatusField(type);
+        if (flow is null || field is null) return ActionOutcome.Refused(NotSetUp);
+        var db = services.GetRequiredService<PEMSDbContext>();
+        if (await RecordFields.RowAsync(db, type, id, ct) is not { } row || !await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct))
+            return ActionOutcome.Refused(Gone);
+        var (transition, refusal) = Pick(flow, row.GetValueOrDefault(field.Name), values.GetValueOrDefault("to")?.Trim());
+        if (transition is null) return ActionOutcome.Refused(refusal ?? NotAllowed);
+        var current = Version(await RecordDb.ScalarAsync(db, $"SELECT {VersionColumn} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0;", [id], ct));
+        if (IsStale(values.GetValueOrDefault("version"), current)) return ActionOutcome.Refused(Stale);
+        return await ModelFlows.MoveAsync(services, type, id, transition.Slug, values.GetValueOrDefault("comment"), invocation, ct);
+    }
+
+    // ---- SCRUM-1294 (IB1b): the rows of the model-view provider
+
+    /// <summary>
+    /// The parameters of the model's own grid source (<c>m.x</c>, provider <c>record</c>) for the rows of a view: the grid's as they are, plus a label column for each path through one lookup the view
+    /// shows (<paramref name="pathsJson"/>, <c>["assigned-team.name"]</c>), named by the path itself. A path of more lookups is not read.
+    /// </summary>
+    public static Dictionary<string, string?> GridParameters(JsonObject grid, string? pathsJson)
+    {
+        var copy = (JsonObject)grid.DeepClone();
+        if (copy["lookups"] is not JsonArray lookups) copy["lookups"] = lookups = new JsonArray();
+        var named = lookups.OfType<JsonObject>().Select(l => KindChecks.Str(l["name"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var paths = (pathsJson is null ? null : JsonNode.Parse(pathsJson)) as JsonArray ?? [];
+        foreach (var path in paths.Select(KindChecks.Str).OfType<string>())
+        {
+            var steps = path.Split('.');
+            if (steps.Length != 2 || !Slug.IsValid(steps[0]) || !Slug.IsValid(steps[1]) || !named.Add(path)) continue;
+            lookups.Add(new JsonObject { ["name"] = path, ["field"] = steps[0], ["label"] = steps[1] });
+        }
+        return copy.ToDictionary(p => p.Key, p => KindChecks.Str(p.Value) ?? p.Value?.ToJsonString(), StringComparer.Ordinal);
+    }
+
+    /// <summary>
+    /// The flags of each row (in order) as data-view reads them: <c>overdue</c> when the row's <c>overdue</c> field is true, <c>conflict</c> by <see cref="Conflicts"/> over the rows of the
+    /// <paramref name="window"/> (<c>{ "from": "-90d", "to": "+365d" }</c>, the defaults of <see cref="ViewWindow"/>). Null when the view names no flags.
+    /// </summary>
+    public static IReadOnlyList<IReadOnlyList<string>>? Flags(IReadOnlyList<IReadOnlyDictionary<string, object?>> rows, JsonObject? flags, JsonObject? window, DateTime today)
+    {
+        if (flags is null) return null;
+        var marks = rows.Select(_ => new List<string>()).ToList();
+        if (KindChecks.Str(flags["overdue"]) is { } overdue)
+            for (var i = 0; i < rows.Count; i++)
+                if (rows[i].GetValueOrDefault(overdue) is true) marks[i].Add("overdue");
+        if (ConflictRule.Parse(flags["conflict"] as JsonObject) is { } rule && ViewWindow.Parse(KindChecks.Str(window?["from"]), KindChecks.Str(window?["to"]), today) is { } span)
+        {
+            var conflicts = Conflicts(rows, rule, span);
+            for (var i = 0; i < rows.Count; i++)
+                if (conflicts[i]) marks[i].Add("conflict");
+        }
+        return marks;
+    }
+}
+
+/// <summary>
+/// SCRUM-1294 (IB1b): <c>workflow.move</c>, the move of a card on the board of a model's workflow (<c>m.x.move</c>). Parameters: <c>recordType</c> (the model <c>m.x</c>). Values: <c>id</c>, <c>to</c>
+/// (the status the card was dropped on), <c>version</c> (the row version the board loaded) and an optional <c>comment</c>. The run is <see cref="ModelViews.WorkflowMoveAsync"/>.
+/// </summary>
+public sealed class WorkflowMoveAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
+{
+    public string Key => ScreenViews.WorkflowMoveHandler;
+    public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    /// <summary>
+    /// SCRUM-1283: the rights part of the run's check (<see cref="ModelFlows.RefusalAsync"/>, which <see cref="ModelFlows.MoveAsync"/> asks first) without a row: false only when every live
+    /// transition to the posted status is refused to these roles; true when none leads there (the run refuses that for another reason).
+    /// </summary>
+    public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        var to = invocation.Values.GetValueOrDefault("to")?.Trim();
+        using var scope = ActionScope.Open(scopes);
+        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct);
+        if (type is not { IsModel: true } || await ModelFlows.ForAsync(scope.ServiceProvider, type, ct) is not { } flow) return true;
+        var leading = flow.Transitions.Where(t => !t.Retired && string.Equals(t.To, to, StringComparison.Ordinal)).ToList();
+        if (leading.Count == 0) return true;
+        foreach (var transition in leading)
+            if (await ModelFlows.RefusalAsync(scope.ServiceProvider, type, transition, invocation.Roles, ct) is null) return true;
+        return false;
+    }
+
+    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    {
+        if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["recordType"]), out _, out _))
+            return [new("/recordType", "required", "Def_Err_Required", "parameters.recordType is the address of a model (module.model) whose workflow the board moves.")];
+        return [];
+    }
+
+    public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct);
+        if (type is not { IsModel: true }) return ActionOutcome.Refused(ModelViews.NotSetUp);
+        return await ModelViews.WorkflowMoveAsync(scope.ServiceProvider, type, invocation, ct);
+    }
+}
+
+/// <summary>
+/// SCRUM-1294 (IB1b): <c>model-view</c>, the rows of a screen's view (ScreenViews.Source): <c>{ "kind": "grid", "provider": "model-view", "parameters": { "recordType": "m.x", "view": "board",
+/// "group": "status", "paths": ["assigned-team.name"], "flags": { "overdue": "is-overdue", "conflict": { "overlap": "assigned-employee", "start": "planned-start", "end": "planned-finish",
+/// "except": { "status": ["cancelled", "rejected"] } } }, "window": { "from": "-90d", "to": "+365d" } } }</c>. The rows are those of the model's grid source <c>m.x</c> (the same columns, label
+/// columns, row access and hidden fields, read by the record grid provider), each with <c>version</c> (its row version), <c>allowed</c> on a board of the workflow's status (the statuses the card
+/// may be dropped on, <see cref="ModelViews.Allowed"/>) and <c>flags</c> when the view names flags.
+/// </summary>
+public sealed class ModelViewProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
+{
+    /// <summary>SCRUM-1283: the read of the model, as the record grid it reads through checks it.</summary>
+    public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);
+
+    public string Key => ScreenViews.Provider;
+    public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    private static readonly string[] FieldNames = ["date", "end", "lane", "group", "parent", "title", "subtitle", "badge", "image"];
+
+    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    {
+        var errors = new List<DefinitionFieldError>();
+        if (!RecordSql.IsModelKey(EntityJson.Str(parameters?["recordType"]), out _, out _))
+            errors.Add(new("/recordType", "required", "Def_Err_Required", "parameters.recordType is the address of a model (module.model) whose rows the view shows."));
+        if (EntityJson.Str(parameters?["view"]) is not { } view || !ScreenFields.ViewKinds.ContainsKey(view))
+            errors.Add(new("/view", "required", "Def_Err_Required", "parameters.view is one of " + string.Join(", ", ScreenFields.ViewKinds.Keys) + "."));
+        foreach (var name in FieldNames)
+            if (parameters?[name] is { } node && !ScreenFields.IsPath(EntityJson.Str(node)))
+                errors.Add(new("/" + name, "invalid-name", "Def_Err_Key", $"parameters.{name} is a field slug."));
+        if (parameters?["paths"] is { } paths && (paths is not JsonArray list || list.Any(p => !ScreenFields.IsPath(EntityJson.Str(p)))))
+            errors.Add(new("/paths", "wrong-type", "Def_Err_Type", "parameters.paths is a list of field paths (assigned-team.name)."));
+        if (parameters?["flags"] is { } flags)
+        {
+            if (flags is not JsonObject flagSet) errors.Add(new("/flags", "wrong-type", "Def_Err_Type", "parameters.flags is { overdue, conflict }."));
+            else
+            {
+                if (flagSet["overdue"] is { } overdue && !Slug.IsValid(EntityJson.Str(overdue)))
+                    errors.Add(new("/flags/overdue", "invalid-name", "Def_Err_Key", "flags.overdue is the slug of the field that says a row is overdue."));
+                if (flagSet["conflict"] is { } conflict && ConflictRule.Parse(conflict as JsonObject) is null)
+                    errors.Add(new("/flags/conflict", "wrong-type", "Def_Err_Type", "flags.conflict is { overlap, start, end, except }."));
+            }
+        }
+        if (parameters?["window"] is { } window
+            && (window is not JsonObject w || ViewWindow.Parse(EntityJson.Str(w["from"]), EntityJson.Str(w["to"]), DateTime.Today) is null))
+            errors.Add(new("/window", "wrong-type", "Def_Err_Type", "parameters.window is { from, to }: days from today (-90d, +365d) or dates (2026-01-01), from before to."));
+        return errors;
+    }
+
+    public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        var services = scope.ServiceProvider;
+        var (gated, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);   // SCRUM-1283: the gate MayAsync asks
+        var type = gated is { IsModel: true } ? gated : throw new GridQueryException("unknown model");
+        if (!may) throw new UnauthorizedAccessException();
+        // the rows of the model's own grid source, read by the record grid (its row access, hidden fields and lookups), with the paths the view shows
+        var grid = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("data-source", type.Key, "core", ct);
+        if (grid is null || JsonNode.Parse(grid.PayloadJson) is not JsonObject root || EntityJson.Str(root["provider"]) != "record" || root["parameters"] is not JsonObject gridParameters)
+            throw new GridQueryException($"The grid of {type.Key} is not set up.");
+        var parameters = ModelViews.GridParameters(gridParameters, request.Parameters.GetValueOrDefault("paths"));
+        var (items, total) = await new RecordGridProvider(scopes).QueryAsync(new GridDataRequest(request.Grid, request.Culture, request.Roles, request.UserName, parameters), ct);
+        var rows = items.OfType<Dictionary<string, object?>>().ToList();
+        if (rows.Count == 0) return (items, total);
+
+        var db = services.GetRequiredService<PEMSDbContext>();
+        var versions = await ModelViews.VersionsAsync(db, type, rows.Select(r => RecordLookups.Id(r.GetValueOrDefault("id"))).OfType<int>().ToList(), ct);
+        foreach (var row in rows) row["version"] = RecordLookups.Id(row.GetValueOrDefault("id")) is { } rowId ? versions.GetValueOrDefault(rowId) : null;
+
+        // a board of the workflow's status: the statuses each card may be dropped on, each transition gated once
+        if (request.Parameters.GetValueOrDefault("view") == "board" && ModelFlow.StatusField(type) is { } statusField
+            && request.Parameters.GetValueOrDefault("group") == statusField.Name && await ModelFlows.ForAsync(services, type, ct) is { } flow)
+        {
+            var gate = await ModelViews.GateAsync(services, type, flow, request.Roles, ct);
+            var allowed = ModelViews.Allowed(flow, statusField, gate, rows, request.UserName, request.Roles);
+            for (var i = 0; i < rows.Count; i++) rows[i]["allowed"] = allowed[i];
+        }
+        var flags = ModelViews.Flags(rows, JsonNode.Parse(request.Parameters.GetValueOrDefault("flags") ?? "null") as JsonObject,
+            JsonNode.Parse(request.Parameters.GetValueOrDefault("window") ?? "null") as JsonObject, DateTime.Today);
+        if (flags is not null)
+            for (var i = 0; i < rows.Count; i++) rows[i]["flags"] = flags[i];
+        return (rows.Cast<object>().ToList(), total);
     }
 }

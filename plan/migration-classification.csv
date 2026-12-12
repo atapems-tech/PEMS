@@ -17,3 +17,4 @@ area,controller,module,wave,owner,decision,status,notes
 ,FileHost,Platform and shell,"W5 operations, production, organization, other",Hamid,code-only,confirmed,the generic host of the definition engines (code by design)
 ,DefinitionPreviewHost,Platform and shell,"W5 operations, production, organization, other",Hamid,code-only,confirmed,the generic host of the definition engines (code by design)
 ,ModelApi,Platform and shell,"W5 operations, production, organization, other",Hamid,code-only,confirmed,"owner confirmed 2026-12-11: the generic slug REST API of every model (design 3.4d, /api/{module}/{model}): an engine endpoint (code by design)"
+,RecordFiles,Platform and shell,"W5 operations, production, organization, other",Hamid,code-only,proposed,"SCRUM-1296 (E2 IB4a): the GET route /rf/{action} of an inline file.download (preview src); an engine endpoint, owner exception pending"

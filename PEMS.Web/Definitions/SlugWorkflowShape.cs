@@ -32,7 +32,7 @@ public static class SlugWorkflowShape
     private static readonly HashSet<string> Status = new(StringComparer.Ordinal) { "slug", "title", "initial", "final", "retired", "responsible", "slaHours", "escalationRole" };   // SCRUM-1304 B3: the SLA
     // SCRUM-1287: forbidInitiator (separation of duties, the old ForbidInitiator) and start (the step starts the flow again; its actor becomes the initiator)
     // SCRUM-1304: requirePermission (the old RequiredPermission: m.x.<transition> is checked on a responsible status too)
-    private static readonly HashSet<string> Transition = new(StringComparer.Ordinal) { "slug", "title", "from", "to", "roles", "condition", "effects", "retired", "forbidInitiator", "start", "requirePermission" };
+    private static readonly HashSet<string> Transition = new(StringComparer.Ordinal) { "slug", "title", "from", "to", "roles", "condition", "effects", "retired", "forbidInitiator", "start", "requirePermission", "guards", "check" };   // SCRUM-1304 B5: guards (record rules over the record); B6: check (a named function that allows the step)
     private static readonly HashSet<string> Effect = new(StringComparer.Ordinal) { "kind", "field", "value", "model", "roles", "text", "function" };
     /// <summary>SCRUM-1304 (E1-B3): the longest SLA of a status, one year in hours.</summary>
     public const int MaxSlaHours = 8760;
@@ -114,6 +114,8 @@ public static class SlugWorkflowShape
                     Roles(t["roles"], at + "/roles", errors);
                     if (t["condition"] is { } condition) Condition(condition, at + "/condition", errors);
                     if (t["effects"] is { } effects) Effects(effects, at + "/effects", errors);
+                    if (t["check"] is { } check && !(KindChecks.Str(check) is { } fn && FunctionName.IsMatch(fn)))   // SCRUM-1304 (E1-B6): the name pattern of call
+                        errors.Add(new(at + "/check", "invalid-name", "Def_Err_Key", "check names a function (lowercase slugs joined by dots, for example permits.check-approver-authority)."));
                     foreach (var flag in new[] { "retired", "forbidInitiator", "start", "requirePermission" })
                         if (t[flag] is { } v && !(v is JsonValue b && b.TryGetValue<bool>(out _))) errors.Add(new(at + "/" + flag, "wrong-type", "Def_Err_Type", flag + " is true or false."));
                 }
@@ -209,17 +211,42 @@ public static class SlugWorkflowShape
 
     /// <summary>
     /// SCRUM-1304: the checks of a model flow against its model, which <see cref="Validate"/> cannot make without it (run by <see cref="ModelFlowKeyedCheck"/>): a record-field owner names a
-    /// <c>user</c> field of the model.
+    /// <c>user</c> field of the model; B5: each transition's <c>guards</c> are record rules of the model (<see cref="RecordRules.Validate"/>, its pointers rebased from <c>/rules</c> to
+    /// <c>/transitions/t/guards</c>, code and message unchanged).
     /// </summary>
     public static IReadOnlyList<DefinitionFieldError> AgainstModel(JsonObject root, RecordType model)
     {
         var errors = new List<DefinitionFieldError>();
+        var transitions = root["transitions"] as JsonArray ?? [];
+        for (var t = 0; t < transitions.Count; t++)
+        {
+            if (transitions[t] is not JsonObject transition || transition["guards"] is not { } guards) continue;
+            var found = new List<DefinitionFieldError>();
+            RecordRules.Validate(guards, model, found);
+            errors.AddRange(found.Select(e => e with { Pointer = Rebased(e.Pointer, t) }));
+        }
         var statuses = root["statuses"] as JsonArray ?? [];
         for (var i = 0; i < statuses.Count; i++)
             foreach (var (owner, at) in Owners(statuses[i] as JsonObject, $"/statuses/{i}/responsible"))
                 if (KindChecks.Str(owner["kind"]) == PEMS.Persistence.Workflow.ShippedResponsible.RecordField && KindChecks.Str(owner["field"]) is { } field && model.Field(field) is not { Type: "user" })
                     errors.Add(new(at + "/field", "unknown-field", "Def_Err_UnknownField", $"'{field}' is not a user field of the model {model.Key}."));
         return errors;
+    }
+
+    /// <summary>SCRUM-1304 (E1-B5): a pointer of <see cref="RecordRules.Validate"/> on transition <paramref name="t"/>: <c>/rules</c> becomes <c>/transitions/t/guards</c>.</summary>
+    public static string Rebased(string pointer, int t)
+        => pointer.StartsWith("/rules", StringComparison.Ordinal) ? $"/transitions/{t}/guards" + pointer["/rules".Length..] : pointer;
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B5): the start check of each transition's guards, <see cref="RecordRules.Problems"/> over the model with the guards as its rules (a count, settings or lookup naming a model or
+    /// a field that does not exist), each prefixed with the transition's slug.
+    /// </summary>
+    public static IEnumerable<(int Transition, string Problem)> GuardProblems(ModelFlow flow, RecordType model, IReadOnlyDictionary<string, RecordType> types)
+    {
+        for (var t = 0; t < flow.Transitions.Count; t++)
+            if (flow.Transitions[t].Guards is { Count: > 0 } guards)
+                foreach (var problem in RecordRules.Problems(model with { Rules = guards }, types).Where(p => !p.Contains("of the computed field", StringComparison.Ordinal)))
+                    yield return (t, $"transition {flow.Transitions[t].Slug}: {problem}");
     }
 
     /// <summary>The owner entries of one status with their pointers: the one object, or each entry of a list.</summary>
@@ -235,7 +262,7 @@ public static class SlugWorkflowShape
 /// SCRUM-1304 (E1-B2): the keyed check of a model flow (kind workflow, key <c>m.x</c>): <see cref="SlugWorkflowShape.AgainstModel"/> over the model as it will be published (its open draft, else
 /// its published version, as <c>ScreenFieldsCheck</c> reads it). The old workflow document and a flow whose model does not exist yet are left to the other checks.
 /// </summary>
-public sealed class ModelFlowKeyedCheck(PEMSDbContext db) : IDefinitionKeyedCheck
+public sealed class ModelFlowKeyedCheck(PEMSDbContext db, IServiceProvider services) : IDefinitionKeyedCheck
 {
     public string Kind => SlugKinds.Workflow;
 
@@ -245,7 +272,21 @@ public sealed class ModelFlowKeyedCheck(PEMSDbContext db) : IDefinitionKeyedChec
         try { root = JsonNode.Parse(payloadJson) as JsonObject; } catch (JsonException) { return []; }
         if (root is null || !SlugWorkflowShape.IsSlugShape(root) || !RecordSql.IsModelKey(key, out _, out _)) return [];
         var app = string.IsNullOrWhiteSpace(appKey) ? "core" : appKey.Trim();
-        return await ModelAsync(app, key, ct) is { } model ? SlugWorkflowShape.AgainstModel(root, model) : [];
+        if (await ModelAsync(app, key, ct) is not { } model) return [];
+        var errors = SlugWorkflowShape.AgainstModel(root, model).ToList();
+        // SCRUM-1304 (E1-B5): the guards' start check, over the models and record types they name (a model as it will be published, a record type as published)
+        if (ModelFlow.Parse(key, payloadJson) is { } flow && flow.Transitions.Any(t => t.Guards.Count > 0))
+        {
+            var types = new Dictionary<string, RecordType>(StringComparer.Ordinal) { [model.Key] = model };
+            var named = flow.Transitions.SelectMany(t => t.Guards).SelectMany(g => g.Counts.Select(c => c.RecordType).Append(g.Settings ?? ""))
+                .Concat(flow.Transitions.SelectMany(t => t.Guards).SelectMany(g => g.Lookups.Values).Select(f => model.Field(f)?.Target ?? ""));
+            foreach (var other in named.Where(n => n.Length > 0).Distinct(StringComparer.Ordinal).Where(n => !types.ContainsKey(n)))
+                if (((RecordSql.IsModelKey(other, out _, out _) ? await ModelAsync(app, other, ct) : null) ?? await services.GetRequiredService<RecordTypeRegistry>().GetAsync(other, ct)) is { } found)
+                    types[other] = found;
+            foreach (var (index, problem) in SlugWorkflowShape.GuardProblems(flow, model, types))
+                errors.Add(new($"/transitions/{index}/guards", "start-problem", "Def_Err_UnknownField", problem));
+        }
+        return errors;
     }
 
     /// <summary>The model <paramref name="key"/> (<c>m.x</c>) as it will be published: its open draft, else its published version; null when there is none.</summary>

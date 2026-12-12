@@ -64,6 +64,12 @@ public sealed record FlowTransition(string Slug, string? En, string? Fa, IReadOn
     /// <summary>SCRUM-1287: the step leaves a responsible status, so the implicit separation of duties applies.</summary>
     public bool FromResponsible { get; init; }
 
+    /// <summary>SCRUM-1304 (E1-B5): record rules over the record (values, counts, lookups, settings) that refuse the step while one holds, with its message (<see cref="RecordRules"/>).</summary>
+    public IReadOnlyList<RecordRule> Guards { get; init; } = [];
+
+    /// <summary>SCRUM-1304 (E1-B6): the named function (<see cref="INamedFunction"/>) that decides whether the step is allowed, run as a check; null for none.</summary>
+    public string? CheckFunction { get; init; }
+
     /// <summary>SCRUM-1304: the permission <c>m.x.&lt;transition&gt;</c> is checked on a responsible status too (the old RequiredPermission); without it only the candidates are checked there.</summary>
     public bool RequirePermission { get; init; }
 
@@ -116,6 +122,8 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
             {
                 ForbidInitiator = Flag(t["forbidInitiator"]), Start = Flag(t["start"]), FromResponsible = from.Any(f => statuses.Any(x => x.Slug == f && x.Responsible)),
                 RequirePermission = Flag(t["requirePermission"]),
+                Guards = RecordRules.Parse(t["guards"]) ?? [],
+                CheckFunction = KindChecks.Str(t["check"]),
             });
         }
         return statuses.Count == 0 ? null : new ModelFlow(modelKey, KindChecks.Str(root["slug"]) ?? model, statuses, transitions);
@@ -313,7 +321,42 @@ public static class ModelFlows
             if (transition.FromResponsible && ModelFlowActors.MayAct(transition, parties.Task, parties.Actor, parties.Initiator) is { } candidate) return candidate;
             if (ModelFlowActors.Refusal(transition, parties) is { } sod) return sod;
         }
-        if (transition.Condition is not { Length: > 0 } condition) return FlowCheck.Yes;
+        if (transition.Condition is { Length: > 0 } condition && Unmet(condition, row, roles, userName) is { } unmet) return unmet;
+        // SCRUM-1304 (E1-B5): the guards, record rules over the record with the guards as its rules (RecordRules.CheckAsync); one that holds refuses the step with its message
+        if (transition.Guards.Count > 0
+            && await RecordRules.CheckAsync(services, services.GetRequiredService<PEMSDbContext>(), type with { Rules = transition.Guards }, row, ModelFlowActors.Employee(row.GetValueOrDefault("id")), userName, ct) is { } guard)
+            return new(false, true, RecordRules.MessageOf(guard));
+        // SCRUM-1304 (E1-B6): the named check last, the same for the screen and the move (MoveAsync runs this check before the move)
+        if (transition.CheckFunction is { } name) return await CheckedAsync(services, type, transition, row, roles, userName, name, ct);
+        return FlowCheck.Yes;
+    }
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B6): runs the named function <paramref name="name"/> as the check of <paramref name="transition"/>: not registered is not set up; a refusal disables the step with its reason;
+    /// a function that fails refuses with the generic reason (fail closed).
+    /// </summary>
+    private static async Task<FlowCheck> CheckedAsync(IServiceProvider services, RecordType type, FlowTransition transition, IReadOnlyDictionary<string, object?> row, IReadOnlyCollection<string> roles,
+        string? userName, string name, CancellationToken ct)
+    {
+        if (services.GetServices<INamedFunction>().FirstOrDefault(f => string.Equals(f.Name, name, StringComparison.Ordinal)) is not { } function) return NotSetUpCheck();
+        var from = ModelFlow.StatusField(type) is { } field ? row.GetValueOrDefault(field.Name) as string : null;
+        NamedFunctionResult result;
+        try
+        {
+            result = await function.RunAsync(new NamedFunctionCall(type.Key, ModelFlowActors.Employee(row.GetValueOrDefault("id")) ?? 0, new Dictionary<string, object?>(row, StringComparer.Ordinal),
+                transition.Slug, from, transition.To, userName, roles, services) { Check = true }, ct);
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            services.GetService<ILoggerFactory>()?.CreateLogger("PEMS.Web.Definitions.ModelFlows").LogError(e, "The check {Function} of the step {Transition} failed; the step is refused.", name, transition.Slug);
+            return new(false, true, Msg("The step was refused.", "گام پذیرفته نشد."));
+        }
+        return result.Ok ? FlowCheck.Yes : new(false, true, Msg(result.ReasonEn ?? result.ReasonFa ?? "The step was refused.", result.ReasonFa ?? result.ReasonEn ?? "گام پذیرفته نشد."));
+    }
+
+    /// <summary>The refusal of a transition's condition over record and user, or null when it holds.</summary>
+    private static FlowCheck? Unmet(string condition, IReadOnlyDictionary<string, object?> row, IReadOnlyCollection<string> roles, string? userName)
+    {
         try
         {
             var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
@@ -322,7 +365,7 @@ public static class ModelFlows
                 ["user"] = new Dictionary<string, object?> { ["name"] = userName, ["roles"] = roles.ToList() },
             }, DateTime.Now);
             return ExpressionCompiler.Compile(condition, SlugWorkflowShape.ConditionRoots).EvaluateCondition(context)
-                ? FlowCheck.Yes
+                ? null
                 : new(false, true, Msg("The condition of this step does not hold yet.", "شرط این گام هنوز برقرار نیست."));
         }
         catch (ExpressionException) { return new(false, true, Msg("The condition of this step could not be worked out.", "شرط این گام قابل محاسبه نبود.")); }

@@ -23,8 +23,11 @@ namespace PEMS.Web.Definitions;
 /// <summary>A file of the request, for the action to read: the form field it came in, its name, declared type and size, and a way to open it.</summary>
 public sealed record UploadedFile(string Field, string FileName, string? ContentType, long Length, Func<Stream> Open);
 
-/// <summary>A file an action produced for the user to download (SCRUM-615).</summary>
-public sealed record FileResult(byte[] Bytes, string FileName, string ContentType);
+/// <summary>
+/// A file an action produced for the user to download (SCRUM-615). SCRUM-1296: <paramref name="Inline"/> marks a file that may be shown in the page (<c>file.download</c> with <c>inline: true</c>);
+/// only the GET route <c>/rf/{action}</c> reads the mark, under the rule of <c>/Files/Preview</c>. The POST hosts (<c>/a/{key}</c>, the model API) ignore it and always send an attachment.
+/// </summary>
+public sealed record FileResult(byte[] Bytes, string FileName, string ContentType, bool Inline = false);
 
 public static class HostFiles
 {
@@ -51,6 +54,9 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
     };
 
     private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "field", "profile", "folder", "maxFileMb", "required" };
+
+    /// <summary>SCRUM-1296: the upload profiles a definition may name (a model file field's <c>profile</c> is checked against the same list).</summary>
+    public static IReadOnlyCollection<string> ProfileNames => [.. Profiles.Keys];
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
@@ -411,6 +417,8 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
 /// be in, for example <c>vdr/comments</c>: a key outside it is refused, so a definition can only serve the files of the folder it names), <c>fileName</c> (optional name shown to the user; default the stored name), <c>maxMb</c> (default 50).
 /// The action's own permission and roles decide who may run it. <c>authorizeBy</c> (SCRUM-801) is the record-level decision: <c>{ "dataSource": "key", "filter": "fileKey" }</c> reads the grid data source of the owning record, filtered by the file key (<c>f.fileKey=eq:key</c>),
 /// with the rights of the user (its permission and row-level rules); the file is served only when that read returns a record, so a user who may not read the record that owns the file gets nothing.
+/// SCRUM-1296: <c>inline</c> (true or false, default false) marks the produced file as one that may be shown in the page; only such an action runs on the GET route <c>/rf/{action}</c>
+/// (<see cref="PEMS.Web.Controllers.RecordFilesController"/>). The POST hosts ignore the mark, so <c>/a/{key}</c> stays an attachment.
 /// </summary>
 public sealed class FileDownloadAction(IServiceScopeFactory scopes) : IActionHandler
 {
@@ -418,7 +426,7 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : IActionHan
     public const int DefaultMaxMb = 50;
     private static readonly Regex Prefix = new("^[a-z0-9][a-z0-9/_-]{0,60}$", RegexOptions.Compiled);
     private static readonly Regex FieldName = new("^[A-Za-z][A-Za-z0-9_.-]{0,60}$", RegexOptions.Compiled);
-    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "field", "prefix", "fileName", "maxMb", "authorizeBy" };
+    private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "field", "prefix", "fileName", "maxMb", "authorizeBy", "inline" };
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
@@ -428,10 +436,14 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : IActionHan
         => !string.IsNullOrWhiteSpace(key) && key.StartsWith(prefix + "/", StringComparison.Ordinal) && !key.Contains("..", StringComparison.Ordinal)
            && !key.Contains('\\') && !key.Contains(':') && !key.StartsWith('/');
 
+    /// <summary>SCRUM-1296: whether the parameters of a <c>file.download</c> action declare <c>inline: true</c>.</summary>
+    public static bool IsInline(JsonObject? parameters) => parameters?["inline"] is JsonValue v && v.TryGetValue<bool>(out var inline) && inline;
+
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
         foreach (var p in parameters ?? []) if (!Allowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a setting of file.download."));
+        if (parameters is not null && parameters.ContainsKey("inline") && !(parameters["inline"] is JsonValue iv && iv.TryGetValue<bool>(out _))) errors.Add(new("/inline", "wrong-type", "Def_Err_Type", "inline is true or false."));
         if (parameters?["field"] is { } f && !(EntityJson.Str(f) is { } fs && FieldName.IsMatch(fs))) errors.Add(new("/field", "invalid-field", "Def_Err_Type", "field is the name of the posted value that holds the file key."));
         if (EntityJson.Str(parameters?["prefix"]) is not { } prefix || !Prefix.IsMatch(prefix) || prefix.Contains("//", StringComparison.Ordinal)) errors.Add(new("/prefix", "required", "Def_Err_Required", "prefix is the logical folder the files are in (lower-case letters, digits, / _ -)."));
         if (parameters?["fileName"] is { } n && !(EntityJson.Str(n) is { } ns && ns.Length is >= 1 and <= 120)) errors.Add(new("/fileName", "invalid-name", "Def_Err_Type", "fileName is a name of 1 to 120 characters."));
@@ -479,7 +491,7 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : IActionHan
         if (buffer.Length > limit) return ActionOutcome.Refused(field, Text("The file is too large to download here.", "حجم فایل برای دریافت از اینجا بیش از حد است."));
 
         var name = UploadPolicy.SafeFileName(EntityJson.Str(p?["fileName"]) ?? invocation.Values.GetValueOrDefault("fileName") ?? Path.GetFileName(key!));
-        return ActionOutcome.Download(new FileResult(buffer.ToArray(), name, UploadPolicy.ContentTypeFor(name)));
+        return ActionOutcome.Download(new FileResult(buffer.ToArray(), name, UploadPolicy.ContentTypeFor(name), IsInline(p)));
     }
 
     private static TranslatableText Text(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
