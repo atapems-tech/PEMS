@@ -13,7 +13,7 @@ namespace PEMS.Web.Definitions;
 // shipping is made inactive, never deleted. The row key is the record's RecordKey; what the product wrote is remembered in ReferenceDataRowStates. A lookup value may name the RecordKey of the target row
 // ("categoryId": "HAND"); it is stored as that row's Id. A list with "sample": true is synthetic demo data and is applied only where Definitions:Samples:Apply is true (demo, UAT, development).
 // SCRUM-1303 (G-RD): "recordType" may be a model m.x: the same path writes into [m].[x], keyed by the model's unique field (the definition's "keyField", else the model's only unique field) instead
-// of RecordKey, with the model's system columns; a lookup value names the key of the target row the same way (RecordKey of a record type, the unique field of a model).
+// of RecordKey (or by its system column record-key when "keyField" names it), with the model's system columns; a lookup value names the key of the target row the same way (RecordKey of a record type, the unique field of a model).
 
 public static class RecordReferenceDataApplier
 {
@@ -130,7 +130,7 @@ public static class RecordReferenceDataApplier
             if (field.Type == "lookup" && text is not null && !int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out _))
             {
                 var target = await registry.GetAsync(field.Target, ct);
-                var targetKey = target is null ? null : KeyName(target, null);
+                var targetKey = target is null ? null : KeyName(target, null) ?? KeyName(target, RecordSql.SystemName(target, "recordKey"));   // a model with no unique field: its record-key
                 var id = targetKey is null ? null : await RecordDb.ScalarAsync(db, $"SELECT {RecordSql.Sys(target!, "id")} FROM {RecordSql.Quoted(target!.Key)} WHERE {RecordSql.Column(target!, targetKey)} = @p0;", [KeyValue(target!, targetKey, text)], ct);
                 if (id is null) problems.Add($"reference-data {list}: row {row.Key}: '{text}' is not a row key of {field.Target}.");
                 values[name] = id is null ? null : Canon(id);
@@ -184,18 +184,20 @@ public static class RecordReferenceDataApplier
 
     /// <summary>
     /// SCRUM-1303 (G-RD): the name of the column that holds a row's key: <c>recordKey</c> for a record type; for a model the unique field <paramref name="keyField"/> names, else its only unique
-    /// field; null when there is none (a model whose rows cannot be keyed). A unique field is one marked <c>unique</c> or the only field of a unique rule (SCRUM-1284).
+    /// field; null when there is none (a model whose rows cannot be keyed). A unique field is one marked <c>unique</c> or the only field of a unique rule (SCRUM-1284). <paramref name="keyField"/> may
+    /// name the system column <c>record-key</c> (unique where set), which keys the rows of a model with no unique field as a record type's are keyed.
     /// </summary>
     public static string? KeyName(RecordType type, string? keyField)
     {
         if (!type.IsModel) return "recordKey";
+        if (keyField == RecordSql.SystemName(type, "recordKey")) return keyField;
         var unique = type.Fields.Where(f => f.Unique || (type.UniqueRules ?? []).Any(r => r["fields"] is JsonArray { Count: 1 } one && (string?)one[0] == f.Name)).Select(f => f.Name).ToList();
         if (keyField is not null) return unique.Contains(keyField, StringComparer.Ordinal) ? keyField : null;
         return unique.Count == 1 ? unique[0] : null;
     }
 
-    /// <summary>A row key as its column stores it: the text itself for RecordKey, the converted value for a model's key field (a number key of a number field).</summary>
-    private static object? KeyValue(RecordType type, string keyName, string key) => type.IsModel ? Value(type, keyName, key) : key;
+    /// <summary>A row key as its column stores it: the text itself for RecordKey and record-key, the converted value for a model's key field (a number key of a number field).</summary>
+    private static object? KeyValue(RecordType type, string keyName, string key) => type.Field(keyName) is not null ? Value(type, keyName, key) : key;
 
     private static string Audit(RecordType type) => $"{RecordSql.Sys(type, "updatedAtUtc")} = SYSUTCDATETIME(), {RecordSql.Sys(type, "updatedBy")} = N'system'";
 

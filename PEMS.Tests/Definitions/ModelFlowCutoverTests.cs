@@ -83,8 +83,9 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
         var def = new WorkflowDefinition { Name = "Desk request approval", Category = "Request", Module = "Desk" };
         Ctx.WorkflowDefinitions.Add(def);
         Ctx.SaveChanges();
-        _v1 = new WorkflowVersion { WorkflowDefinitionId = def.WorkflowDefinitionId, VersionNumber = 1, Status = "Retired" };
-        _v2 = new WorkflowVersion { WorkflowDefinitionId = def.WorkflowDefinitionId, VersionNumber = 2, Status = "Published" };
+        // the stages are added while both versions are Draft; a Published or Retired version is immutable (WorkflowVersionImmutabilityGuard)
+        _v1 = new WorkflowVersion { WorkflowDefinitionId = def.WorkflowDefinitionId, VersionNumber = 1, Status = "Draft" };
+        _v2 = new WorkflowVersion { WorkflowDefinitionId = def.WorkflowDefinitionId, VersionNumber = 2, Status = "Draft" };
         Ctx.WorkflowVersions.AddRange(_v1, _v2);
         Ctx.SaveChanges();
         _review = new WorkflowStage { WorkflowVersionId = _v2.WorkflowVersionId, Name = "Review", StageOrder = 1, ResponsibleRole = "RoleA", BusinessStatus = "in-review" };
@@ -92,6 +93,9 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
         _oldReview = new WorkflowStage { WorkflowVersionId = _v1.WorkflowVersionId, Name = "Review", StageOrder = 1, ResponsibleRole = "RoleA" };
         _oldHead = new WorkflowStage { WorkflowVersionId = _v1.WorkflowVersionId, Name = "Head of unit approval", StageOrder = 2, BusinessStatus = "head-approval" };
         Ctx.WorkflowStages.AddRange(_review, _head, _oldReview, _oldHead);
+        Ctx.SaveChanges();
+        _v1.Status = "Retired";
+        _v2.Status = "Published";
         Ctx.Users.AddRange(
             new ApplicationUser { Id = 501, UserName = "desk.requester", NormalizedUserName = "DESK.REQUESTER", EmployeeId = 7, FullName = "Desk Requester" },
             new ApplicationUser { Id = 502, UserName = "desk.reviewer", NormalizedUserName = "DESK.REVIEWER", EmployeeId = 21, FullName = "Desk Reviewer" });
