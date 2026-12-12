@@ -54,7 +54,7 @@ public sealed class ModelRecordsTests
         Assert.Equal("is-active", RecordSql.SystemName(t, "isActive"));
         Assert.Throws<ArgumentException>(() => RecordSql.Column(t, "isActive"));      // a model speaks slugs only
         Assert.Throws<ArgumentException>(() => RecordSql.Column(t, "old-note"));      // retired
-        Assert.Throws<ArgumentException>(() => RecordSql.SystemName(t, "recordKey")); // a model has no record key
+        Assert.Equal("record-key", RecordSql.SystemName(t, "recordKey"));             // SCRUM-1303 G-RD: a model's system row key
         Assert.True(t.Readable("created-at"));
         Assert.False(t.Readable("createdAtUtc"));
     }
