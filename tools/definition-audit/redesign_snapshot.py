@@ -11,6 +11,10 @@ file with the screens, fields, permissions, workflow statuses and transitions, a
 
 Usage: python tools/definition-audit/redesign_snapshot.py --root <checkout> --module survey --out docs/audit-snapshots/SCRUM-1250/survey-before.json
 Synthetic data only: nothing is read from a database.
+
+The reference is the C# surface test (SCRUM-1283): PEMS.Tests/Surface/SurfaceParityTests reads every module through the real engine and compares it with
+PEMS.Tests/Surface/Goldens/<module>.json and Accepted/<module>.json (docs/testing/SURFACE_PARITY.md). This script re-implements the derivation in Python and is a quick look
+only; where the two disagree, the C# test is right.
 """
 import argparse
 import glob

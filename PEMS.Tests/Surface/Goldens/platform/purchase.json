@@ -1,0 +1,2048 @@
+{
+  "addresses": {
+    "/d/purchase-order-detail": {
+      "key": "purchase-order-detail",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Detail",
+        "args": {
+          "id": "param:id",
+          "userName": "context:userName",
+          "userRoles": "context:roles"
+        },
+        "model": "PurchaseOrder"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/purchase-order-lines": {
+      "key": "purchase-order-lines",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Lines",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "PurchaseOrder"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/purchase-order-receiving": {
+      "key": "purchase-order-receiving",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Receiving",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "PurchaseOrder"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/purchase-orders-grid": {
+      "key": "purchase-orders-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "List",
+        "model": "PurchaseOrder"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/p/purchase-order-details": {
+      "key": "purchase-order-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "record",
+        "lines",
+        "lines.title",
+        "lines.grid",
+        "receiving",
+        "receiving.title",
+        "receiving.grid"
+      ],
+      "parts": {
+        "lines": {
+          "columnOrder": [
+            "lineNo",
+            "description",
+            "partNumber",
+            "quantity",
+            "unit",
+            "unitPrice",
+            "lineAmount",
+            "requiredDate",
+            "isStockLine",
+            "commodityGroup",
+            "warehouse",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit the line",
+                    "fa": "ویرایش قلم"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/po-update-line?id={{params.id}}&lineId={id}&quantity={raw.quantity}&unitPrice={raw.unitPrice}",
+                  "values": {}
+                },
+                {
+                  "key": "remove",
+                  "label": {
+                    "en": "Remove",
+                    "fa": "حذف"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/po-remove-line?id={{params.id}}&lineId={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 240
+            },
+            "commodityGroup": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Commodity group",
+                "fa": "گروه کالا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "commodityGroup",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "isStockLine": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Stock",
+                "fa": "انباری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isStockLine",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 80
+            },
+            "lineAmount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Amount",
+                "fa": "مبلغ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "lineAmount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "lineNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "No",
+                "fa": "ردیف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "lineNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 70
+            },
+            "partNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Part no",
+                "fa": "شماره قطعه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "partNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "quantity": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Qty",
+                "fa": "تعداد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "quantity",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "requiredDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Required",
+                "fa": "تاریخ نیاز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "requiredDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "unit": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unit",
+                "fa": "واحد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unit",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 70
+            },
+            "unitPrice": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unit price",
+                "fa": "قیمت واحد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unitPrice",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "warehouse": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Warehouse",
+                "fa": "انبار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "warehouse",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Lines",
+            "fa": "اقلام"
+          },
+          "links": {
+            "url": "/d/purchase-order-lines?f.id={{params.id|url}}"
+          }
+        },
+        "lines.grid": {
+          "columnOrder": [
+            "lineNo",
+            "description",
+            "partNumber",
+            "quantity",
+            "unit",
+            "unitPrice",
+            "lineAmount",
+            "requiredDate",
+            "isStockLine",
+            "commodityGroup",
+            "warehouse",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit the line",
+                    "fa": "ویرایش قلم"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/po-update-line?id={{params.id}}&lineId={id}&quantity={raw.quantity}&unitPrice={raw.unitPrice}",
+                  "values": {}
+                },
+                {
+                  "key": "remove",
+                  "label": {
+                    "en": "Remove",
+                    "fa": "حذف"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/po-remove-line?id={{params.id}}&lineId={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 240
+            },
+            "commodityGroup": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Commodity group",
+                "fa": "گروه کالا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "commodityGroup",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "isStockLine": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Stock",
+                "fa": "انباری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isStockLine",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 80
+            },
+            "lineAmount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Amount",
+                "fa": "مبلغ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "lineAmount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "lineNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "No",
+                "fa": "ردیف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "lineNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 70
+            },
+            "partNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Part no",
+                "fa": "شماره قطعه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "partNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "quantity": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Qty",
+                "fa": "تعداد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "quantity",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "requiredDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Required",
+                "fa": "تاریخ نیاز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "requiredDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "unit": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unit",
+                "fa": "واحد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unit",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 70
+            },
+            "unitPrice": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unit price",
+                "fa": "قیمت واحد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unitPrice",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "warehouse": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Warehouse",
+                "fa": "انبار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "warehouse",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/purchase-order-lines?f.id={{params.id|url}}"
+          }
+        },
+        "lines.title": {
+          "component": "content-blocks"
+        },
+        "receiving": {
+          "columnOrder": [
+            "lineNo",
+            "description",
+            "material",
+            "warehouse",
+            "ordered",
+            "received",
+            "inQc",
+            "accepted",
+            "onHold",
+            "outstanding",
+            "overReceived",
+            "inspectionRequired",
+            "inspectionReleasedAt",
+            "inspectionPlan",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "release",
+                  "label": {
+                    "en": "Release inspection",
+                    "fa": "آزادسازی بازرسی"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/po-release-inspection?id={{params.id}}&lineId={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 180
+            },
+            "accepted": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Accepted",
+                "fa": "پذیرفته"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "accepted",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "inQc": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "In QC",
+                "fa": "در QC"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inQc",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "inspectionPlan": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "ITP",
+                "fa": "ITP"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inspectionPlan",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "inspectionReleasedAt": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Released",
+                "fa": "آزادسازی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inspectionReleasedAt",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "inspectionRequired": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Inspection",
+                "fa": "بازرسی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inspectionRequired",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
+            },
+            "lineNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "No",
+                "fa": "ردیف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "lineNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 70
+            },
+            "material": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Material",
+                "fa": "ماده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "material",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "onHold": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "On hold",
+                "fa": "معلق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "onHold",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "ordered": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Ordered",
+                "fa": "سفارش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "ordered",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "outstanding": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Outstanding",
+                "fa": "باقی‌مانده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "outstanding",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "overReceived": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Over",
+                "fa": "اضافه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "overReceived",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "received": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Received",
+                "fa": "دریافتی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "received",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "warehouse": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Warehouse",
+                "fa": "انبار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "warehouse",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Receiving",
+            "fa": "دریافت"
+          },
+          "links": {
+            "url": "/d/purchase-order-receiving?f.id={{params.id|url}}"
+          }
+        },
+        "receiving.grid": {
+          "columnOrder": [
+            "lineNo",
+            "description",
+            "material",
+            "warehouse",
+            "ordered",
+            "received",
+            "inQc",
+            "accepted",
+            "onHold",
+            "outstanding",
+            "overReceived",
+            "inspectionRequired",
+            "inspectionReleasedAt",
+            "inspectionPlan",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "release",
+                  "label": {
+                    "en": "Release inspection",
+                    "fa": "آزادسازی بازرسی"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/po-release-inspection?id={{params.id}}&lineId={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 180
+            },
+            "accepted": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Accepted",
+                "fa": "پذیرفته"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "accepted",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "inQc": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "In QC",
+                "fa": "در QC"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inQc",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "inspectionPlan": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "ITP",
+                "fa": "ITP"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inspectionPlan",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "inspectionReleasedAt": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Released",
+                "fa": "آزادسازی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inspectionReleasedAt",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "inspectionRequired": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Inspection",
+                "fa": "بازرسی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "inspectionRequired",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
+            },
+            "lineNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "No",
+                "fa": "ردیف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "lineNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 70
+            },
+            "material": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Material",
+                "fa": "ماده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "material",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "onHold": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "On hold",
+                "fa": "معلق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "onHold",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "ordered": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Ordered",
+                "fa": "سفارش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "ordered",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "outstanding": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Outstanding",
+                "fa": "باقی‌مانده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "outstanding",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "overReceived": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Over",
+                "fa": "اضافه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "overReceived",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "received": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Received",
+                "fa": "دریافتی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "received",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "warehouse": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Warehouse",
+                "fa": "انبار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "warehouse",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/purchase-order-receiving?f.id={{params.id|url}}"
+          }
+        },
+        "receiving.title": {
+          "component": "content-blocks"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "poNumber",
+            "project",
+            "vendor",
+            "contract",
+            "value",
+            "currency",
+            "status",
+            "requisition",
+            "description",
+            "total",
+            "approverRole",
+            "authorityLevel",
+            "submittedBy",
+            "submittedAt",
+            "approvedBy",
+            "approvedAt",
+            "createdBy",
+            "routeInvalid",
+            "responsibleNotSet"
+          ],
+          "fields": {
+            "approvedAt": {
+              "key": "approvedAt",
+              "label": {
+                "en": "Approved",
+                "fa": "تأیید"
+              },
+              "type": "date"
+            },
+            "approvedBy": {
+              "key": "approvedBy",
+              "label": {
+                "en": "Approved by",
+                "fa": "تأییدکننده"
+              }
+            },
+            "approverRole": {
+              "key": "approverRole",
+              "label": {
+                "en": "Approver role",
+                "fa": "نقش تأییدکننده"
+              }
+            },
+            "authorityLevel": {
+              "key": "authorityLevel",
+              "label": {
+                "en": "Authority level",
+                "fa": "سطح اختیار"
+              },
+              "type": "number"
+            },
+            "contract": {
+              "key": "contract",
+              "label": {
+                "en": "Contract",
+                "fa": "قرارداد"
+              }
+            },
+            "createdBy": {
+              "key": "createdBy",
+              "label": {
+                "en": "Created by",
+                "fa": "ایجادکننده"
+              }
+            },
+            "currency": {
+              "key": "currency",
+              "label": {
+                "en": "Currency",
+                "fa": "ارز"
+              }
+            },
+            "description": {
+              "key": "description",
+              "label": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "wide": true
+            },
+            "poNumber": {
+              "key": "poNumber",
+              "label": {
+                "en": "PO",
+                "fa": "سفارش"
+              },
+              "mono": true,
+              "section": {
+                "en": "Purchase order",
+                "fa": "سفارش خرید"
+              },
+              "sectionIcon": "bi-receipt"
+            },
+            "project": {
+              "key": "project",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              }
+            },
+            "requisition": {
+              "hrefTemplate": "/p/mr-details?id={{materialRequisitionId}}",
+              "key": "requisition",
+              "label": {
+                "en": "MR",
+                "fa": "MR"
+              }
+            },
+            "responsibleNotSet": {
+              "key": "responsibleNotSet",
+              "label": {
+                "en": "Approver not set",
+                "fa": "تأییدکننده تعیین نشده"
+              },
+              "type": "bool"
+            },
+            "routeInvalid": {
+              "key": "routeInvalid",
+              "label": {
+                "en": "Route invalid (route again)",
+                "fa": "مسیر نامعتبر (مسیریابی دوباره)"
+              },
+              "type": "bool"
+            },
+            "status": {
+              "key": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "type": "badge"
+            },
+            "submittedAt": {
+              "key": "submittedAt",
+              "label": {
+                "en": "Submitted",
+                "fa": "ارسال"
+              },
+              "type": "date"
+            },
+            "submittedBy": {
+              "key": "submittedBy",
+              "label": {
+                "en": "Submitted by",
+                "fa": "ارسال‌کننده"
+              }
+            },
+            "total": {
+              "key": "total",
+              "label": {
+                "en": "Total",
+                "fa": "جمع"
+              },
+              "section": {
+                "en": "Approval",
+                "fa": "تأیید"
+              },
+              "sectionIcon": "bi-shield-check",
+              "type": "number"
+            },
+            "value": {
+              "key": "value",
+              "label": {
+                "en": "Value",
+                "fa": "مبلغ"
+              },
+              "type": "number"
+            },
+            "vendor": {
+              "key": "vendor",
+              "label": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              }
+            }
+          },
+          "links": {
+            "hero.actions[0].href": "/f/po-add-lines?id={{poId}}",
+            "hero.actions[1].href": "/f/po-submit?id={{poId}}",
+            "hero.actions[2].href": "/f/po-route?id={{poId}}",
+            "hero.actions[3].href": "/f/po-approve?id={{poId}}",
+            "hero.actions[4].href": "/f/po-reject?id={{poId}}",
+            "hero.actions[5].href": "/f/po-issue?id={{poId}}"
+          }
+        }
+      },
+      "permission": "PurchaseOrder.View",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "route": "purchase-order-details",
+      "title": {
+        "en": "Purchase order",
+        "fa": "سفارش خرید"
+      }
+    },
+    "/p/purchase-orders": {
+      "key": "purchase-orders",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "go",
+        "orders",
+        "orders.new",
+        "orders.grid"
+      ],
+      "parts": {
+        "go": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/material-requisitions"
+          }
+        },
+        "orders": {
+          "columnOrder": [
+            "poNumber",
+            "project",
+            "vendor",
+            "contract",
+            "description",
+            "value",
+            "status",
+            "vdrItems",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "details",
+                  "label": {
+                    "en": "Details",
+                    "fa": "جزئیات"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/purchase-order-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "contract": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Contract",
+                "fa": "قرارداد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "contract",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "poNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "PO",
+                "fa": "سفارش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "poNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "project": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "project",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "tones": {
+                "Approved": "success",
+                "Cancelled": "danger",
+                "Closed": "info",
+                "Draft": "neutral",
+                "Issued": "success",
+                "Rejected": "neutral",
+                "Submitted": "warning"
+              },
+              "type": "badge",
+              "width": 120
+            },
+            "value": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Value",
+                "fa": "مبلغ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "value",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "vdrItems": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "VDR items",
+                "fa": "اقلام VDR"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vdrItems",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "vendor": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vendor",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            }
+          },
+          "component": "def:entity-list",
+          "links": {
+            "newUrl": "/f/po-create",
+            "url": "/d/purchase-orders-grid"
+          }
+        },
+        "orders.grid": {
+          "columnOrder": [
+            "poNumber",
+            "project",
+            "vendor",
+            "contract",
+            "description",
+            "value",
+            "status",
+            "vdrItems",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "details",
+                  "label": {
+                    "en": "Details",
+                    "fa": "جزئیات"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/purchase-order-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "contract": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Contract",
+                "fa": "قرارداد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "contract",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "poNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "PO",
+                "fa": "سفارش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "poNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "project": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "project",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "tones": {
+                "Approved": "success",
+                "Cancelled": "danger",
+                "Closed": "info",
+                "Draft": "neutral",
+                "Issued": "success",
+                "Rejected": "neutral",
+                "Submitted": "warning"
+              },
+              "type": "badge",
+              "width": 120
+            },
+            "value": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Value",
+                "fa": "مبلغ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "value",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "vdrItems": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "VDR items",
+                "fa": "اقلام VDR"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vdrItems",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "vendor": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vendor",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/purchase-orders-grid"
+          }
+        },
+        "orders.new": {
+          "component": "button",
+          "label": {
+            "en": "New purchase order",
+            "fa": "سفارش خرید جدید"
+          },
+          "links": {
+            "href": "/f/po-create"
+          }
+        }
+      },
+      "permission": "PurchaseOrder.View",
+      "route": "purchase-orders",
+      "title": {
+        "en": "Purchase orders",
+        "fa": "سفارش‌های خرید"
+      }
+    },
+    "redirect /purchase-order-details": {
+      "declared": "/p/purchase-order-details",
+      "definition": "purchase-order-details",
+      "goesTo": "/p/purchase-order-details",
+      "kind": "redirect",
+      "sample": "/purchase-order-details"
+    },
+    "redirect /purchase-orders": {
+      "declared": "/p/purchase-orders",
+      "definition": "purchase-orders",
+      "goesTo": "/p/purchase-orders",
+      "kind": "redirect",
+      "sample": "/purchase-orders"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "purchase-order-detail",
+      "purchase-order-lines",
+      "purchase-order-receiving",
+      "purchase-orders-grid"
+    ],
+    "page": [
+      "purchase-order-details",
+      "purchase-orders"
+    ],
+    "permission-set": [
+      "purchase-order-governance"
+    ]
+  },
+  "group": "platform/purchase",
+  "menus": {
+    "proc.po": {
+      "kind": "Link",
+      "order": 40,
+      "parent": "proc.sub.purchasing",
+      "rule": "Module:ContractManagement&Perm:PurchaseOrder.View",
+      "titleKey": "Purchase Orders",
+      "url": "/p/purchase-orders"
+    }
+  },
+  "roles": {
+    "ContractManager": {
+      "may": {
+        "/d/purchase-order-detail": true,
+        "/d/purchase-order-lines": true,
+        "/d/purchase-order-receiving": true,
+        "/d/purchase-orders-grid": true,
+        "/p/purchase-order-details": true,
+        "/p/purchase-orders": true
+      },
+      "menu": {
+        "proc.po": true
+      },
+      "shows": {
+        "/p/purchase-order-details": {
+          "lines": {
+            "edit": true,
+            "remove": true
+          },
+          "lines.grid": {
+            "edit": true,
+            "remove": true
+          },
+          "lines.title": true,
+          "receiving": {
+            "release": true
+          },
+          "receiving.grid": {
+            "release": true
+          },
+          "receiving.title": true,
+          "record": true
+        },
+        "/p/purchase-orders": {
+          "go": true,
+          "orders": {
+            "details": true
+          },
+          "orders.grid": {
+            "details": true
+          },
+          "orders.new": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/purchase-order-detail": true,
+        "/d/purchase-order-lines": true,
+        "/d/purchase-order-receiving": true,
+        "/d/purchase-orders-grid": true,
+        "/p/purchase-order-details": true,
+        "/p/purchase-orders": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/purchase-order-details": {
+          "lines": {
+            "edit": true,
+            "remove": true
+          },
+          "lines.grid": {
+            "edit": true,
+            "remove": true
+          },
+          "lines.title": true,
+          "receiving": {
+            "release": true
+          },
+          "receiving.grid": {
+            "release": true
+          },
+          "receiving.title": true,
+          "record": true
+        },
+        "/p/purchase-orders": {
+          "go": true,
+          "orders": {
+            "details": true
+          },
+          "orders.grid": {
+            "details": true
+          },
+          "orders.new": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/purchase-order-detail": true,
+        "/d/purchase-order-lines": true,
+        "/d/purchase-order-receiving": true,
+        "/d/purchase-orders-grid": true,
+        "/p/purchase-order-details": true,
+        "/p/purchase-orders": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/purchase-order-details": {
+          "lines": {
+            "edit": true,
+            "remove": true
+          },
+          "lines.grid": {
+            "edit": true,
+            "remove": true
+          },
+          "lines.title": true,
+          "receiving": {
+            "release": true
+          },
+          "receiving.grid": {
+            "release": true
+          },
+          "receiving.title": true,
+          "record": true
+        },
+        "/p/purchase-orders": {
+          "go": true,
+          "orders": {
+            "details": true
+          },
+          "orders.grid": {
+            "details": true
+          },
+          "orders.new": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/purchase-order-detail": true,
+        "/d/purchase-order-lines": true,
+        "/d/purchase-order-receiving": true,
+        "/d/purchase-orders-grid": true,
+        "/p/purchase-order-details": true,
+        "/p/purchase-orders": true
+      },
+      "menu": {
+        "proc.po": true
+      },
+      "shows": {
+        "/p/purchase-order-details": {
+          "lines": {
+            "edit": true,
+            "remove": true
+          },
+          "lines.grid": {
+            "edit": true,
+            "remove": true
+          },
+          "lines.title": true,
+          "receiving": {
+            "release": true
+          },
+          "receiving.grid": {
+            "release": true
+          },
+          "receiving.title": true,
+          "record": true
+        },
+        "/p/purchase-orders": {
+          "go": true,
+          "orders": {
+            "details": true
+          },
+          "orders.grid": {
+            "details": true
+          },
+          "orders.new": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/purchase-order-detail": true,
+        "/d/purchase-order-lines": true,
+        "/d/purchase-order-receiving": true,
+        "/d/purchase-orders-grid": true,
+        "/p/purchase-order-details": true,
+        "/p/purchase-orders": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/purchase-order-details": {
+          "lines": {
+            "edit": true,
+            "remove": true
+          },
+          "lines.grid": {
+            "edit": true,
+            "remove": true
+          },
+          "lines.title": true,
+          "receiving": {
+            "release": true
+          },
+          "receiving.grid": {
+            "release": true
+          },
+          "receiving.title": true,
+          "record": true
+        },
+        "/p/purchase-orders": {
+          "go": true,
+          "orders": {
+            "details": true
+          },
+          "orders.grid": {
+            "details": true
+          },
+          "orders.new": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

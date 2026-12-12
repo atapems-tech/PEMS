@@ -1,0 +1,2612 @@
+{
+  "addresses": {
+    "/a/replenishment-dismiss": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "replenishment-dismiss",
+      "kind": "action",
+      "parameters": {
+        "action": "Dismiss",
+        "args": {
+          "id": "field:id",
+          "reason": "field:reason"
+        },
+        "guard": {
+          "action": "Edit",
+          "mode": "strict",
+          "resource": "ReplenishmentRecommendation",
+          "resourceId": "field:id"
+        },
+        "model": "Replenishment"
+      },
+      "redirect": "/p/replenishment-details?id={id}",
+      "success": {
+        "en": "The recommendation was dismissed.",
+        "fa": "توصیه رد شد."
+      }
+    },
+    "/a/replenishment-reopen": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "replenishment-reopen",
+      "kind": "action",
+      "parameters": {
+        "action": "Reopen",
+        "args": {
+          "id": "field:id",
+          "note": "field:note"
+        },
+        "guard": {
+          "action": "Edit",
+          "mode": "strict",
+          "resource": "ReplenishmentRecommendation",
+          "resourceId": "field:id"
+        },
+        "model": "Replenishment"
+      },
+      "redirect": "/p/replenishment-details?id={id}",
+      "success": {
+        "en": "The recommendation was reopened.",
+        "fa": "توصیه دوباره باز شد."
+      }
+    },
+    "/a/replenishment-run": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "replenishment-run",
+      "kind": "action",
+      "parameters": {
+        "action": "Run",
+        "args": {
+          "requestKey": "field:requestKey"
+        },
+        "guard": {
+          "action": "Create",
+          "mode": "strict",
+          "resource": "ReplenishmentRecommendation",
+          "resourceId": "literal:run"
+        },
+        "model": "Replenishment"
+      },
+      "redirect": "/p/replenishment",
+      "success": {
+        "en": "The calculation finished.",
+        "fa": "محاسبه کامل شد."
+      }
+    },
+    "/d/replenishment-detail": {
+      "key": "replenishment-detail",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Detail",
+        "args": {
+          "id": "param:id",
+          "userName": "context:userName",
+          "userRoles": "context:roles"
+        },
+        "model": "Replenishment"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/replenishment-history": {
+      "key": "replenishment-history",
+      "kind": "data-source",
+      "parameters": {
+        "action": "History",
+        "args": {
+          "id": "param:id",
+          "userName": "context:userName",
+          "userRoles": "context:roles"
+        },
+        "model": "Replenishment"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/replenishment-last-run": {
+      "key": "replenishment-last-run",
+      "kind": "data-source",
+      "parameters": {
+        "action": "LastRun",
+        "args": {
+          "userName": "context:userName",
+          "userRoles": "context:roles"
+        },
+        "model": "Replenishment"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/replenishment-list": {
+      "key": "replenishment-list",
+      "kind": "data-source",
+      "parameters": {
+        "action": "List",
+        "args": {
+          "definitiveOnly": "param:definitiveOnly",
+          "q": "param:q",
+          "status": "param:status",
+          "userName": "context:userName",
+          "userRoles": "context:roles"
+        },
+        "model": "Replenishment"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/replenishment-notes-attribution": {
+      "key": "replenishment-notes-attribution",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Notes",
+        "args": {
+          "userName": "context:userName",
+          "userRoles": "context:roles"
+        },
+        "model": "Replenishment",
+        "where": {
+          "kind": "Attribution"
+        }
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/replenishment-notes-other": {
+      "key": "replenishment-notes-other",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Notes",
+        "args": {
+          "userName": "context:userName",
+          "userRoles": "context:roles"
+        },
+        "model": "Replenishment",
+        "where": {
+          "kind": "NotRecommended"
+        }
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/replenishment-sources": {
+      "key": "replenishment-sources",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Sources",
+        "args": {
+          "id": "param:id",
+          "userName": "context:userName",
+          "userRoles": "context:roles"
+        },
+        "model": "Replenishment"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/replenishment-dismiss": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Recommendation id",
+            "fa": "شناسه‌ی توصیه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "replenishment-dismiss",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/replenishment-dismiss",
+      "title": {
+        "en": "Dismiss a recommendation",
+        "fa": "رد توصیه"
+      }
+    },
+    "/f/replenishment-dismiss/{id}": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Recommendation id",
+            "fa": "شناسه‌ی توصیه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "replenishment-dismiss",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/replenishment-dismiss",
+      "title": {
+        "en": "Dismiss a recommendation",
+        "fa": "رد توصیه"
+      }
+    },
+    "/f/replenishment-reopen": {
+      "fieldOrder": [
+        "id",
+        "note"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Recommendation id",
+            "fa": "شناسه‌ی توصیه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "note": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Note",
+            "fa": "یادداشت"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "note",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "replenishment-reopen",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/replenishment-reopen",
+      "title": {
+        "en": "Reopen a recommendation",
+        "fa": "بازگشایی توصیه"
+      }
+    },
+    "/f/replenishment-reopen/{id}": {
+      "fieldOrder": [
+        "id",
+        "note"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Recommendation id",
+            "fa": "شناسه‌ی توصیه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "note": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Note",
+            "fa": "یادداشت"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "note",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "replenishment-reopen",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/replenishment-reopen",
+      "title": {
+        "en": "Reopen a recommendation",
+        "fa": "بازگشایی توصیه"
+      }
+    },
+    "/p/replenishment": {
+      "key": "replenishment",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "note",
+        "filters",
+        "run",
+        "t-run",
+        "t-run-status",
+        "t-run-evaluated",
+        "t-run-created",
+        "t-run-updated",
+        "t-run-closed",
+        "t-run-nd",
+        "fresh",
+        "h-attribution",
+        "attribution",
+        "h-notrec",
+        "not-recommended",
+        "recommendations"
+      ],
+      "parts": {
+        "attribution": {
+          "columnOrder": [
+            "text"
+          ],
+          "columns": {
+            "text": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Note",
+                "fa": "یادداشت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "text",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 700
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/replenishment-notes-attribution"
+          }
+        },
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "q",
+            "status",
+            "definitiveOnly"
+          ],
+          "fields": {
+            "definitiveOnly": {
+              "kind": "select",
+              "label": {
+                "en": "Definitive only",
+                "fa": "فقط قطعی"
+              },
+              "name": "definitiveOnly",
+              "options": [
+                {
+                  "label": {
+                    "en": "Yes",
+                    "fa": "بله"
+                  },
+                  "value": "true"
+                }
+              ],
+              "value": "{{params.definitiveOnly}}"
+            },
+            "q": {
+              "kind": "text",
+              "label": {
+                "en": "Search",
+                "fa": "جستجو"
+              },
+              "name": "q",
+              "value": "{{params.q}}"
+            },
+            "status": {
+              "allText": {
+                "en": "All statuses",
+                "fa": "همه‌ی وضعیت‌ها"
+              },
+              "kind": "select",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "name": "status",
+              "options": [
+                {
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز"
+                  },
+                  "value": "Open"
+                },
+                {
+                  "label": {
+                    "en": "Dismissed",
+                    "fa": "ردشده"
+                  },
+                  "value": "Dismissed"
+                },
+                {
+                  "label": {
+                    "en": "Closed",
+                    "fa": "بسته"
+                  },
+                  "value": "Closed"
+                },
+                {
+                  "label": {
+                    "en": "Converted",
+                    "fa": "تبدیل‌شده"
+                  },
+                  "value": "Converted"
+                }
+              ],
+              "value": "{{params.status}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/replenishment"
+          }
+        },
+        "fresh": {
+          "component": "content-blocks"
+        },
+        "h-attribution": {
+          "component": "content-blocks"
+        },
+        "h-notrec": {
+          "component": "content-blocks"
+        },
+        "not-recommended": {
+          "columnOrder": [
+            "text"
+          ],
+          "columns": {
+            "text": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Note",
+                "fa": "یادداشت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "text",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 700
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/replenishment-notes-other"
+          }
+        },
+        "note": {
+          "component": "content-blocks"
+        },
+        "recommendations": {
+          "columnOrder": [
+            "material",
+            "warehouse",
+            "usable",
+            "unreservedDemand",
+            "shortage",
+            "status",
+            "definitive",
+            "lastEvaluated",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "details",
+                  "label": {
+                    "en": "Details",
+                    "fa": "جزئیات"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/replenishment-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "definitive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Definitive",
+                "fa": "قطعی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "definitive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 100
+            },
+            "lastEvaluated": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Evaluated",
+                "fa": "بررسی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "lastEvaluated",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 160
+            },
+            "material": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Material",
+                "fa": "ماده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "material",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "shortage": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Shortage",
+                "fa": "کمبود"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "shortage",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "tones": {
+                "Closed": "success",
+                "Converted": "success",
+                "Dismissed": "neutral",
+                "Open": "warning",
+                "Superseded": "success"
+              },
+              "type": "badge",
+              "width": 120
+            },
+            "unreservedDemand": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unreserved demand",
+                "fa": "تقاضای رزروشده‌نشده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unreservedDemand",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 150
+            },
+            "usable": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Usable",
+                "fa": "قابل استفاده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "usable",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "warehouse": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Warehouse",
+                "fa": "انبار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "warehouse",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/replenishment-list?f.q={{params.q|url}}&f.status={{params.status|url}}&f.definitiveOnly={{params.definitiveOnly|url}}"
+          }
+        },
+        "run": {
+          "component": "action-button",
+          "label": {
+            "en": "Run the calculation",
+            "fa": "اجرای محاسبه"
+          }
+        },
+        "t-run": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Last run",
+            "fa": "آخرین اجرا"
+          }
+        },
+        "t-run-closed": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Closed",
+            "fa": "بسته‌شده"
+          }
+        },
+        "t-run-created": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          }
+        },
+        "t-run-evaluated": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Evaluated",
+            "fa": "بررسی‌شده"
+          }
+        },
+        "t-run-nd": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Not definitive",
+            "fa": "غیرقطعی"
+          }
+        },
+        "t-run-status": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Run status",
+            "fa": "وضعیت اجرا"
+          }
+        },
+        "t-run-updated": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Updated",
+            "fa": "به‌روز"
+          }
+        }
+      },
+      "permission": "ReplenishmentRecommendation.View",
+      "problems": {
+        "Instance \"t-run\": the record cannot be read here.": true,
+        "Instance \"t-run-closed\": the record cannot be read here.": true,
+        "Instance \"t-run-created\": the record cannot be read here.": true,
+        "Instance \"t-run-evaluated\": the record cannot be read here.": true,
+        "Instance \"t-run-nd\": the record cannot be read here.": true,
+        "Instance \"t-run-status\": the record cannot be read here.": true,
+        "Instance \"t-run-updated\": the record cannot be read here.": true
+      },
+      "route": "replenishment",
+      "title": {
+        "en": "Replenishment Recommendations",
+        "fa": "توصیه‌های تأمین"
+      }
+    },
+    "/p/replenishment-details": {
+      "key": "replenishment-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "record",
+        "actions",
+        "sources",
+        "sources.title",
+        "sources.grid",
+        "history",
+        "history.title",
+        "history.grid"
+      ],
+      "parts": {
+        "actions": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/pre-procurement-send-recommendation?recommendationId={{params.id}}",
+            "blocks[1].href": "/f/replenishment-dismiss?id={{params.id}}",
+            "blocks[2].href": "/f/replenishment-reopen?id={{params.id}}",
+            "blocks[3].href": "/p/replenishment"
+          }
+        },
+        "history": {
+          "columnOrder": [
+            "date",
+            "revision",
+            "action",
+            "status",
+            "shortage",
+            "usable",
+            "by",
+            "note"
+          ],
+          "columns": {
+            "action": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Action",
+                "fa": "اقدام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "action",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "by": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "by",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 160
+            },
+            "note": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Note",
+                "fa": "یادداشت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "note",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "revision": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Revision",
+                "fa": "بازنگری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "revision",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "shortage": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Shortage",
+                "fa": "کمبود"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "shortage",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "usable": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Usable",
+                "fa": "قابل استفاده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "usable",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "History",
+            "fa": "تاریخچه"
+          },
+          "links": {
+            "url": "/d/replenishment-history?f.id={{params.id|url}}"
+          }
+        },
+        "history.grid": {
+          "columnOrder": [
+            "date",
+            "revision",
+            "action",
+            "status",
+            "shortage",
+            "usable",
+            "by",
+            "note"
+          ],
+          "columns": {
+            "action": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Action",
+                "fa": "اقدام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "action",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "by": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "by",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 160
+            },
+            "note": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Note",
+                "fa": "یادداشت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "note",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "revision": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Revision",
+                "fa": "بازنگری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "revision",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "shortage": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Shortage",
+                "fa": "کمبود"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "shortage",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "usable": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Usable",
+                "fa": "قابل استفاده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "usable",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/replenishment-history?f.id={{params.id|url}}"
+          }
+        },
+        "history.title": {
+          "component": "content-blocks"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "material",
+            "warehouse",
+            "revision",
+            "status",
+            "definitive",
+            "firstDetected",
+            "lastEvaluated",
+            "usable",
+            "onHand",
+            "reserved",
+            "grossDemand",
+            "covered",
+            "shortage",
+            "blockingIssues",
+            "notices",
+            "lastRunStarted",
+            "lastRunCompleted",
+            "stockUpdated",
+            "demandChanged",
+            "dismissedAt",
+            "dismissedReason",
+            "closedReason"
+          ],
+          "fields": {
+            "blockingIssues": {
+              "key": "blockingIssues",
+              "label": {
+                "en": "Why not definitive",
+                "fa": "علت غیرقطعی بودن"
+              },
+              "wide": true
+            },
+            "closedReason": {
+              "key": "closedReason",
+              "label": {
+                "en": "Closed reason",
+                "fa": "دلیل بسته شدن"
+              },
+              "wide": true
+            },
+            "covered": {
+              "key": "covered",
+              "label": {
+                "en": "Covered by reservations",
+                "fa": "پوشش با رزرو"
+              },
+              "type": "number"
+            },
+            "definitive": {
+              "key": "definitive",
+              "label": {
+                "en": "Definitive",
+                "fa": "قطعی"
+              },
+              "type": "bool"
+            },
+            "demandChanged": {
+              "key": "demandChanged",
+              "label": {
+                "en": "Demand changed",
+                "fa": "تغییر تقاضا"
+              },
+              "type": "date"
+            },
+            "dismissedAt": {
+              "key": "dismissedAt",
+              "label": {
+                "en": "Dismissed at",
+                "fa": "زمان رد"
+              },
+              "type": "date"
+            },
+            "dismissedReason": {
+              "key": "dismissedReason",
+              "label": {
+                "en": "Dismissal reason",
+                "fa": "دلیل رد"
+              },
+              "wide": true
+            },
+            "firstDetected": {
+              "key": "firstDetected",
+              "label": {
+                "en": "First detected",
+                "fa": "اولین شناسایی"
+              },
+              "type": "date"
+            },
+            "grossDemand": {
+              "key": "grossDemand",
+              "label": {
+                "en": "Gross demand",
+                "fa": "تقاضای کل"
+              },
+              "type": "number"
+            },
+            "lastEvaluated": {
+              "key": "lastEvaluated",
+              "label": {
+                "en": "Evaluated",
+                "fa": "آخرین بررسی"
+              },
+              "type": "date"
+            },
+            "lastRunCompleted": {
+              "key": "lastRunCompleted",
+              "label": {
+                "en": "Calculated to",
+                "fa": "محاسبه تا"
+              },
+              "type": "date"
+            },
+            "lastRunStarted": {
+              "key": "lastRunStarted",
+              "label": {
+                "en": "Calculated from",
+                "fa": "محاسبه از"
+              },
+              "type": "date"
+            },
+            "material": {
+              "key": "material",
+              "label": {
+                "en": "Material",
+                "fa": "ماده"
+              },
+              "wide": true
+            },
+            "notices": {
+              "key": "notices",
+              "label": {
+                "en": "Notices",
+                "fa": "هشدارها"
+              },
+              "wide": true
+            },
+            "onHand": {
+              "key": "onHand",
+              "label": {
+                "en": "On hand",
+                "fa": "موجودی"
+              },
+              "type": "number"
+            },
+            "reserved": {
+              "key": "reserved",
+              "label": {
+                "en": "Reserved",
+                "fa": "رزرو"
+              },
+              "type": "number"
+            },
+            "revision": {
+              "key": "revision",
+              "label": {
+                "en": "Revision",
+                "fa": "بازنگری"
+              }
+            },
+            "shortage": {
+              "key": "shortage",
+              "label": {
+                "en": "Shortage",
+                "fa": "کمبود"
+              },
+              "type": "number"
+            },
+            "status": {
+              "key": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              }
+            },
+            "stockUpdated": {
+              "key": "stockUpdated",
+              "label": {
+                "en": "Stock updated",
+                "fa": "به‌روزرسانی موجودی"
+              },
+              "type": "date"
+            },
+            "usable": {
+              "key": "usable",
+              "label": {
+                "en": "Usable",
+                "fa": "قابل استفاده"
+              },
+              "type": "number"
+            },
+            "warehouse": {
+              "key": "warehouse",
+              "label": {
+                "en": "Warehouse",
+                "fa": "انبار"
+              }
+            }
+          }
+        },
+        "sources": {
+          "columnOrder": [
+            "sourceType",
+            "number",
+            "gross",
+            "covered",
+            "unreserved"
+          ],
+          "columns": {
+            "covered": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Covered",
+                "fa": "پوشش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "covered",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "gross": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Gross demand",
+                "fa": "تقاضای کل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "gross",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 130
+            },
+            "number": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Number",
+                "fa": "شماره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "number",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "sourceType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sourceType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "unreserved": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unreserved",
+                "fa": "رزروشده‌نشده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unreserved",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 130
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Sources of the demand",
+            "fa": "منابع تقاضا"
+          },
+          "links": {
+            "url": "/d/replenishment-sources?f.id={{params.id|url}}"
+          }
+        },
+        "sources.grid": {
+          "columnOrder": [
+            "sourceType",
+            "number",
+            "gross",
+            "covered",
+            "unreserved"
+          ],
+          "columns": {
+            "covered": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Covered",
+                "fa": "پوشش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "covered",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "gross": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Gross demand",
+                "fa": "تقاضای کل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "gross",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 130
+            },
+            "number": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Number",
+                "fa": "شماره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "number",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "sourceType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sourceType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "unreserved": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unreserved",
+                "fa": "رزروشده‌نشده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unreserved",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 130
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/replenishment-sources?f.id={{params.id|url}}"
+          }
+        },
+        "sources.title": {
+          "component": "content-blocks"
+        }
+      },
+      "permission": "ReplenishmentRecommendation.View",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "route": "replenishment-details",
+      "title": {
+        "en": "Replenishment recommendation",
+        "fa": "توصیه‌ی تأمین"
+      }
+    },
+    "redirect /replenishment": {
+      "declared": "/p/replenishment",
+      "definition": "replenishment",
+      "goesTo": "/p/replenishment",
+      "kind": "redirect",
+      "sample": "/replenishment"
+    },
+    "redirect /replenishment-details": {
+      "declared": "/p/replenishment-details",
+      "definition": "replenishment-details",
+      "goesTo": "/p/replenishment-details",
+      "kind": "redirect",
+      "sample": "/replenishment-details"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "replenishment-dismiss",
+      "replenishment-reopen",
+      "replenishment-run"
+    ],
+    "data-source": [
+      "replenishment-detail",
+      "replenishment-history",
+      "replenishment-last-run",
+      "replenishment-list",
+      "replenishment-notes-attribution",
+      "replenishment-notes-other",
+      "replenishment-sources"
+    ],
+    "form": [
+      "replenishment-dismiss",
+      "replenishment-reopen"
+    ],
+    "page": [
+      "replenishment"
+    ]
+  },
+  "group": "platform/replenishment",
+  "menus": {
+    "proc.wh.replenishment": {
+      "kind": "Link",
+      "order": 60,
+      "parent": "proc.sub.warehouse",
+      "rule": "Module:Inventory&Flag:Replenishment",
+      "titleKey": "Repl_Menu",
+      "url": "/p/replenishment"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/replenishment-dismiss": true,
+        "/a/replenishment-reopen": true,
+        "/a/replenishment-run": true,
+        "/d/replenishment-detail": true,
+        "/d/replenishment-history": true,
+        "/d/replenishment-last-run": true,
+        "/d/replenishment-list": true,
+        "/d/replenishment-notes-attribution": true,
+        "/d/replenishment-notes-other": true,
+        "/d/replenishment-sources": true,
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true,
+        "/p/replenishment": true,
+        "/p/replenishment-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/replenishment": {
+          "attribution": true,
+          "filters": true,
+          "fresh": true,
+          "h-attribution": true,
+          "h-notrec": true,
+          "not-recommended": true,
+          "note": true,
+          "recommendations": {
+            "details": true
+          },
+          "run": true,
+          "t-run": true,
+          "t-run-closed": true,
+          "t-run-created": true,
+          "t-run-evaluated": true,
+          "t-run-nd": true,
+          "t-run-status": true,
+          "t-run-updated": true
+        },
+        "/p/replenishment-details": {
+          "actions": true,
+          "history": true,
+          "history.grid": true,
+          "history.title": true,
+          "record": true,
+          "sources": true,
+          "sources.grid": true,
+          "sources.title": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/replenishment-dismiss": true,
+        "/a/replenishment-reopen": true,
+        "/a/replenishment-run": true,
+        "/d/replenishment-detail": true,
+        "/d/replenishment-history": true,
+        "/d/replenishment-last-run": true,
+        "/d/replenishment-list": true,
+        "/d/replenishment-notes-attribution": true,
+        "/d/replenishment-notes-other": true,
+        "/d/replenishment-sources": true,
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true,
+        "/p/replenishment": true,
+        "/p/replenishment-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/replenishment": {
+          "attribution": true,
+          "filters": true,
+          "fresh": true,
+          "h-attribution": true,
+          "h-notrec": true,
+          "not-recommended": true,
+          "note": true,
+          "recommendations": {
+            "details": true
+          },
+          "run": true,
+          "t-run": true,
+          "t-run-closed": true,
+          "t-run-created": true,
+          "t-run-evaluated": true,
+          "t-run-nd": true,
+          "t-run-status": true,
+          "t-run-updated": true
+        },
+        "/p/replenishment-details": {
+          "actions": true,
+          "history": true,
+          "history.grid": true,
+          "history.title": true,
+          "record": true,
+          "sources": true,
+          "sources.grid": true,
+          "sources.title": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/replenishment-dismiss": true,
+        "/f/replenishment-dismiss/{id}": true,
+        "/f/replenishment-reopen": true,
+        "/f/replenishment-reopen/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

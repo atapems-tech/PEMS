@@ -1,0 +1,705 @@
+{
+  "addresses": {
+    "/d/executive-dashboard-data": {
+      "key": "executive-dashboard-data",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Data",
+        "args": {
+          "projectId": "param:projectId"
+        },
+        "disposition": "inline",
+        "model": "ExecutiveDashboard"
+      },
+      "provider": "operation-file",
+      "serves": "provider"
+    },
+    "/p/executive-dashboard": {
+      "key": "executive-dashboard",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "executive"
+      ],
+      "parts": {
+        "executive": {
+          "component": "script-island",
+          "links": {
+            "links.Cmms": "/WorkOrder",
+            "links.Correspondence": "/Letter",
+            "links.EngInReview": "/EngineeringDocuments?status=Submitted%2CChecked",
+            "links.EngOverdue": "/EngineeringDocuments",
+            "links.EngRejected": "/EngineeringDocuments?status=Rejected",
+            "links.EngReturned": "/EngineeringDocuments?status=Rejected",
+            "links.Engineering": "/EngineeringDocuments",
+            "links.Procurement": "/MaterialRequisition",
+            "links.Reports": "/p/report-correspondence",
+            "links.Transmittals": "/Transmittal",
+            "links.Vdr": "/VDR",
+            "module": "/dist/dashboards/dashboards.js",
+            "styles[0]": "/dist/dashboards/dashboards.css",
+            "values.dataUrl": "/x/executive-dashboard-data"
+          }
+        }
+      },
+      "permission": "EngineeringDocuments.View",
+      "route": "executive-dashboard",
+      "title": {
+        "en": "Executive Dashboard",
+        "fa": "داشبورد مدیریتی"
+      }
+    },
+    "redirect /executive-dashboard": {
+      "declared": "/p/executive-dashboard",
+      "definition": "executive-dashboard",
+      "goesTo": "/p/executive-dashboard",
+      "kind": "redirect",
+      "sample": "/executive-dashboard"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "executive-dashboard-data"
+    ],
+    "page": [
+      "executive-dashboard"
+    ]
+  },
+  "group": "platform/executive",
+  "menus": {
+    "exec.dashboard": {
+      "kind": "Link",
+      "order": 15,
+      "rule": "Perm:EngineeringDocuments.View",
+      "titleKey": "Exec_NavTitle",
+      "url": "/p/executive-dashboard"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/executive-dashboard-data": true,
+        "/p/executive-dashboard": true
+      },
+      "menu": {
+        "exec.dashboard": true
+      },
+      "shows": {
+        "/p/executive-dashboard": {
+          "executive": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/d/executive-dashboard-data": true,
+        "/p/executive-dashboard": true
+      },
+      "menu": {
+        "exec.dashboard": true
+      },
+      "shows": {
+        "/p/executive-dashboard": {
+          "executive": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/d/executive-dashboard-data": true,
+        "/p/executive-dashboard": true
+      },
+      "menu": {
+        "exec.dashboard": true
+      },
+      "shows": {
+        "/p/executive-dashboard": {
+          "executive": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/executive-dashboard-data": true,
+        "/p/executive-dashboard": true
+      },
+      "menu": {
+        "exec.dashboard": true
+      },
+      "shows": {
+        "/p/executive-dashboard": {
+          "executive": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/executive-dashboard-data": true,
+        "/p/executive-dashboard": true
+      },
+      "menu": {
+        "exec.dashboard": true
+      },
+      "shows": {
+        "/p/executive-dashboard": {
+          "executive": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/executive-dashboard-data": true,
+        "/p/executive-dashboard": true
+      },
+      "menu": {
+        "exec.dashboard": true
+      },
+      "shows": {
+        "/p/executive-dashboard": {
+          "executive": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/d/executive-dashboard-data": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

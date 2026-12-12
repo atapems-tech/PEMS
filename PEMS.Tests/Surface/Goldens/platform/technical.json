@@ -1,0 +1,4391 @@
+{
+  "addresses": {
+    "/a/technical-query-confirm": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "technical-query-confirm",
+      "kind": "action",
+      "parameters": {
+        "action": "Confirm",
+        "args": {
+          "actorEmployeeId": "context:employeeId",
+          "actorRoles": "context:roles",
+          "ipAddress": "context:ip",
+          "technicalQueryId": "field:technicalQueryId",
+          "userAgent": "context:userAgent"
+        },
+        "model": "TechnicalQuery"
+      },
+      "redirect": "/TechnicalQuery/Details/{technicalQueryId}",
+      "success": {
+        "en": "The query was closed.",
+        "fa": "بسته شد."
+      }
+    },
+    "/a/technical-query-reopen": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "technical-query-reopen",
+      "kind": "action",
+      "parameters": {
+        "action": "Reopen",
+        "args": {
+          "actorEmployeeId": "context:employeeId",
+          "actorRoles": "context:roles",
+          "ipAddress": "context:ip",
+          "reason": "field:reason",
+          "technicalQueryId": "field:technicalQueryId",
+          "userAgent": "context:userAgent"
+        },
+        "model": "TechnicalQuery"
+      },
+      "redirect": "/TechnicalQuery/Details/{technicalQueryId}",
+      "success": {
+        "en": "The query was reopened and returned to the responsible discipline.",
+        "fa": "دوباره باز شد و به دیسیپلین مسئول برگشت."
+      }
+    },
+    "/a/technical-query-respond": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "technical-query-respond",
+      "kind": "action",
+      "parameters": {
+        "action": "Respond",
+        "args": {
+          "actorDisciplineId": "context:disciplineId",
+          "actorEmployeeId": "context:employeeId",
+          "ipAddress": "context:ip",
+          "responseText": "field:responseText",
+          "technicalQueryId": "field:technicalQueryId",
+          "userAgent": "context:userAgent"
+        },
+        "model": "TechnicalQuery"
+      },
+      "redirect": "/TechnicalQuery/Details/{technicalQueryId}",
+      "success": {
+        "en": "The response was recorded.",
+        "fa": "پاسخ ثبت شد."
+      }
+    },
+    "/f/technical-query-confirm": {
+      "fieldOrder": [
+        "technicalQueryId"
+      ],
+      "fields": {
+        "technicalQueryId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "TQ id",
+            "fa": "شناسه‌ی TQ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "technicalQueryId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "technical-query-confirm",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/technical-query-confirm",
+      "title": {
+        "en": "Confirm and close",
+        "fa": "تأیید و بستن"
+      }
+    },
+    "/f/technical-query-confirm/{id}": {
+      "fieldOrder": [
+        "technicalQueryId"
+      ],
+      "fields": {
+        "technicalQueryId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "TQ id",
+            "fa": "شناسه‌ی TQ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "technicalQueryId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "technical-query-confirm",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/technical-query-confirm",
+      "title": {
+        "en": "Confirm and close",
+        "fa": "تأیید و بستن"
+      }
+    },
+    "/f/technical-query-reopen": {
+      "fieldOrder": [
+        "technicalQueryId",
+        "reason"
+      ],
+      "fields": {
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "technicalQueryId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "TQ id",
+            "fa": "شناسه‌ی TQ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "technicalQueryId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "technical-query-reopen",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/technical-query-reopen",
+      "title": {
+        "en": "Reopen",
+        "fa": "بازگشایی"
+      }
+    },
+    "/f/technical-query-reopen/{id}": {
+      "fieldOrder": [
+        "technicalQueryId",
+        "reason"
+      ],
+      "fields": {
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "technicalQueryId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "TQ id",
+            "fa": "شناسه‌ی TQ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "technicalQueryId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "technical-query-reopen",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/technical-query-reopen",
+      "title": {
+        "en": "Reopen",
+        "fa": "بازگشایی"
+      }
+    },
+    "/f/technical-query-respond": {
+      "fieldOrder": [
+        "technicalQueryId",
+        "responseText"
+      ],
+      "fields": {
+        "responseText": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Response",
+            "fa": "متن پاسخ"
+          },
+          "labelHidden": false,
+          "maxLength": 4000,
+          "multiple": false,
+          "name": "responseText",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "technicalQueryId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "TQ id",
+            "fa": "شناسه‌ی TQ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "technicalQueryId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "technical-query-respond",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/technical-query-respond",
+      "title": {
+        "en": "Respond",
+        "fa": "پاسخ"
+      }
+    },
+    "/f/technical-query-respond/{id}": {
+      "fieldOrder": [
+        "technicalQueryId",
+        "responseText"
+      ],
+      "fields": {
+        "responseText": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Response",
+            "fa": "متن پاسخ"
+          },
+          "labelHidden": false,
+          "maxLength": 4000,
+          "multiple": false,
+          "name": "responseText",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "technicalQueryId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "TQ id",
+            "fa": "شناسه‌ی TQ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "technicalQueryId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "technical-query-respond",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/technical-query-respond",
+      "title": {
+        "en": "Respond",
+        "fa": "پاسخ"
+      }
+    },
+    "/p/technical-queries": {
+      "key": "technical-queries",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "filters",
+        "new",
+        "k-total",
+        "k-open",
+        "k-overdue",
+        "queries"
+      ],
+      "parts": {
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "queryType",
+            "status",
+            "projectId"
+          ],
+          "fields": {
+            "projectId": {
+              "kind": "select",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "name": "projectId",
+              "options": [],
+              "value": "{{params.projectId}}"
+            },
+            "queryType": {
+              "kind": "select",
+              "label": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "name": "queryType",
+              "options": [
+                {
+                  "label": {
+                    "en": "TQ",
+                    "fa": "TQ"
+                  },
+                  "value": "TQ"
+                },
+                {
+                  "label": {
+                    "en": "TSR",
+                    "fa": "TSR"
+                  },
+                  "value": "TSR"
+                },
+                {
+                  "label": {
+                    "en": "RFI",
+                    "fa": "RFI"
+                  },
+                  "value": "RFI"
+                }
+              ],
+              "value": "{{params.queryType}}"
+            },
+            "status": {
+              "kind": "select",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "name": "status",
+              "options": [
+                {
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز"
+                  },
+                  "value": "Open"
+                },
+                {
+                  "label": {
+                    "en": "PendingConfirmation",
+                    "fa": "در انتظار تأیید"
+                  },
+                  "value": "PendingConfirmation"
+                },
+                {
+                  "label": {
+                    "en": "Reopened",
+                    "fa": "بازگشایی‌شده"
+                  },
+                  "value": "Reopened"
+                },
+                {
+                  "label": {
+                    "en": "Closed",
+                    "fa": "بسته"
+                  },
+                  "value": "Closed"
+                }
+              ],
+              "value": "{{params.status}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/technical-queries"
+          }
+        },
+        "k-open": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Open",
+            "fa": "باز"
+          }
+        },
+        "k-overdue": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Overdue",
+            "fa": "دیرکرد"
+          }
+        },
+        "k-total": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Total",
+            "fa": "کل"
+          }
+        },
+        "new": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/tq-raise"
+          }
+        },
+        "queries": {
+          "columnOrder": [
+            "queryNumber",
+            "queryType",
+            "subject",
+            "discipline",
+            "priority",
+            "requiredResponseDate",
+            "status",
+            "isOverdue",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/technical-query-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "discipline": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "discipline",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "isOverdue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Overdue",
+                "fa": "دیرکرد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isOverdue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
+            },
+            "priority": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Priority",
+                "fa": "اولویت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "priority",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "queryNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Number",
+                "fa": "شماره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "queryNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "queryType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "queryType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 80
+            },
+            "requiredResponseDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Required by",
+                "fa": "مهلت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "requiredResponseDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "subject": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Subject",
+                "fa": "موضوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "subject",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/tq-list?f.queryType={{params.queryType|url}}&f.status={{params.status|url}}&f.projectId={{params.projectId|url}}"
+          }
+        }
+      },
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true,
+        "Instance \"k-open\": the record cannot be read here.": true,
+        "Instance \"k-overdue\": the record cannot be read here.": true,
+        "Instance \"k-total\": the record cannot be read here.": true
+      },
+      "route": "technical-queries",
+      "title": {
+        "en": "TQ / TSR / RFI",
+        "fa": "TQ / TSR / RFI"
+      }
+    },
+    "/p/technical-query-details": {
+      "key": "technical-query-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "record",
+        "actions",
+        "attachments",
+        "attachments.title",
+        "attachments.grid"
+      ],
+      "parts": {
+        "actions": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/technical-query-respond?technicalQueryId={{params.id}}",
+            "blocks[1].href": "/f/technical-query-confirm?technicalQueryId={{params.id}}",
+            "blocks[2].href": "/f/technical-query-reopen?technicalQueryId={{params.id}}",
+            "blocks[3].href": "/f/tq-upload-attachment?technicalQueryId={{params.id}}",
+            "blocks[4].href": "/p/technical-queries"
+          }
+        },
+        "attachments": {
+          "columnOrder": [
+            "fileName",
+            "fileSize",
+            "uploadDate",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "download",
+                  "label": {
+                    "en": "Download",
+                    "fa": "دریافت"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/Files/Download/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "fileName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "File",
+                "fa": "فایل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fileName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "fileSize": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Size",
+                "fa": "اندازه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fileSize",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "uploadDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Uploaded",
+                "fa": "بارگذاری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "uploadDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 140
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Attachments",
+            "fa": "پیوست‌ها"
+          },
+          "links": {
+            "url": "/d/tq-attachments?f.id={{params.id|url}}"
+          }
+        },
+        "attachments.grid": {
+          "columnOrder": [
+            "fileName",
+            "fileSize",
+            "uploadDate",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "download",
+                  "label": {
+                    "en": "Download",
+                    "fa": "دریافت"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/Files/Download/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "fileName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "File",
+                "fa": "فایل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fileName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "fileSize": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Size",
+                "fa": "اندازه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fileSize",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "uploadDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Uploaded",
+                "fa": "بارگذاری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "uploadDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/tq-attachments?f.id={{params.id|url}}"
+          }
+        },
+        "attachments.title": {
+          "component": "content-blocks"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "queryNumber",
+            "queryType",
+            "status",
+            "workflowStage",
+            "subject",
+            "description",
+            "project",
+            "discipline",
+            "relatedDocument",
+            "relatedEquipment",
+            "priority",
+            "raisedDate",
+            "requiredResponseDate",
+            "isOverdue",
+            "responseText",
+            "respondedDate"
+          ],
+          "fields": {
+            "description": {
+              "key": "description",
+              "label": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "wide": true
+            },
+            "discipline": {
+              "key": "discipline",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              }
+            },
+            "isOverdue": {
+              "key": "isOverdue",
+              "label": {
+                "en": "Overdue",
+                "fa": "دیرکرد"
+              }
+            },
+            "priority": {
+              "key": "priority",
+              "label": {
+                "en": "Priority",
+                "fa": "اولویت"
+              }
+            },
+            "project": {
+              "key": "project",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              }
+            },
+            "queryNumber": {
+              "key": "queryNumber",
+              "label": {
+                "en": "Number",
+                "fa": "شماره"
+              }
+            },
+            "queryType": {
+              "key": "queryType",
+              "label": {
+                "en": "Type",
+                "fa": "نوع"
+              }
+            },
+            "raisedDate": {
+              "key": "raisedDate",
+              "label": {
+                "en": "Raised",
+                "fa": "ثبت"
+              },
+              "type": "date"
+            },
+            "relatedDocument": {
+              "key": "relatedDocument",
+              "label": {
+                "en": "Related document",
+                "fa": "سند مرتبط"
+              }
+            },
+            "relatedEquipment": {
+              "key": "relatedEquipment",
+              "label": {
+                "en": "Related equipment",
+                "fa": "تجهیز مرتبط"
+              }
+            },
+            "requiredResponseDate": {
+              "key": "requiredResponseDate",
+              "label": {
+                "en": "Required by",
+                "fa": "مهلت"
+              },
+              "type": "date"
+            },
+            "respondedDate": {
+              "key": "respondedDate",
+              "label": {
+                "en": "Responded",
+                "fa": "تاریخ پاسخ"
+              },
+              "type": "date"
+            },
+            "responseText": {
+              "key": "responseText",
+              "label": {
+                "en": "Response",
+                "fa": "پاسخ"
+              },
+              "wide": true
+            },
+            "status": {
+              "key": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              }
+            },
+            "subject": {
+              "key": "subject",
+              "label": {
+                "en": "Subject",
+                "fa": "موضوع"
+              },
+              "wide": true
+            },
+            "workflowStage": {
+              "key": "workflowStage",
+              "label": {
+                "en": "Workflow stage",
+                "fa": "مرحله‌ی گردش کار"
+              }
+            }
+          }
+        }
+      },
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "route": "technical-query-details",
+      "title": {
+        "en": "TQ / TSR / RFI",
+        "fa": "TQ / TSR / RFI"
+      }
+    },
+    "redirect /technical-queries": {
+      "declared": "/p/technical-queries",
+      "definition": "technical-queries",
+      "goesTo": "/p/technical-queries",
+      "kind": "redirect",
+      "sample": "/technical-queries"
+    },
+    "redirect /technical-query-details": {
+      "declared": "/p/technical-query-details",
+      "definition": "technical-query-details",
+      "goesTo": "/p/technical-query-details",
+      "kind": "redirect",
+      "sample": "/technical-query-details"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "technical-query-confirm",
+      "technical-query-reopen",
+      "technical-query-respond"
+    ],
+    "form": [
+      "technical-query-confirm",
+      "technical-query-reopen",
+      "technical-query-respond"
+    ],
+    "page": [
+      "technical-queries",
+      "technical-query-details"
+    ]
+  },
+  "group": "platform/technical",
+  "menus": {
+    "corr.tq": {
+      "kind": "Link",
+      "order": 40,
+      "parent": "sec.correspondence",
+      "rule": "Always",
+      "titleKey": "TQ / TSR / RFI",
+      "url": "/p/technical-queries"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {
+        "corr.tq": true
+      },
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {
+        "corr.tq": true
+      },
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {
+        "corr.tq": true
+      },
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {
+        "corr.tq": true
+      },
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {
+        "corr.tq": true
+      },
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/technical-query-confirm": true,
+        "/a/technical-query-reopen": true,
+        "/a/technical-query-respond": true,
+        "/f/technical-query-confirm": true,
+        "/f/technical-query-confirm/{id}": true,
+        "/f/technical-query-reopen": true,
+        "/f/technical-query-reopen/{id}": true,
+        "/f/technical-query-respond": true,
+        "/f/technical-query-respond/{id}": true,
+        "/p/technical-queries": true,
+        "/p/technical-query-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/technical-queries": {
+          "filters": true,
+          "k-open": true,
+          "k-overdue": true,
+          "k-total": true,
+          "new": true,
+          "queries": {
+            "open": true
+          }
+        },
+        "/p/technical-query-details": {
+          "actions": true,
+          "attachments": {
+            "download": true
+          },
+          "attachments.grid": {
+            "download": true
+          },
+          "attachments.title": true,
+          "record": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

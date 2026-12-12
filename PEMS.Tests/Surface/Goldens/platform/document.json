@@ -1,0 +1,5017 @@
+{
+  "addresses": {
+    "/a/document-approve": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "document-approve",
+      "kind": "action",
+      "parameters": {
+        "action": "Approve",
+        "args": {
+          "actionByEmployeeId": "context:employeeId",
+          "actorRoles": "context:roles",
+          "comment": "field:comment",
+          "documentId": "field:id",
+          "ipAddress": "context:ip",
+          "userAgent": "context:userAgent"
+        },
+        "guard": {
+          "action": "Approve",
+          "mode": "sod",
+          "resource": "EngineeringDocuments",
+          "resourceId": "field:id"
+        },
+        "model": "DocumentWorkflow"
+      },
+      "redirect": "/p/document-workflow",
+      "success": {
+        "en": "Document approved.",
+        "fa": "مدرک تأیید شد."
+      }
+    },
+    "/a/document-check": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "document-check",
+      "kind": "action",
+      "parameters": {
+        "action": "Check",
+        "args": {
+          "actionByEmployeeId": "context:employeeId",
+          "actorRoles": "context:roles",
+          "comment": "field:comment",
+          "documentId": "field:id",
+          "ipAddress": "context:ip",
+          "userAgent": "context:userAgent"
+        },
+        "model": "DocumentWorkflow"
+      },
+      "redirect": "/p/document-workflow",
+      "success": {
+        "en": "Document checked - ready for approval.",
+        "fa": "مدرک بررسی شد؛ آماده‌ی تأیید."
+      }
+    },
+    "/a/document-reject": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "document-reject",
+      "kind": "action",
+      "parameters": {
+        "action": "Reject",
+        "args": {
+          "actionByEmployeeId": "context:employeeId",
+          "actorRoles": "context:roles",
+          "comment": "field:comment",
+          "documentId": "field:id",
+          "ipAddress": "context:ip",
+          "userAgent": "context:userAgent"
+        },
+        "model": "DocumentWorkflow"
+      },
+      "redirect": "/p/document-workflow",
+      "success": {
+        "en": "Document rejected.",
+        "fa": "مدرک رد شد."
+      }
+    },
+    "/a/document-upload": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "document-upload",
+      "kind": "action",
+      "parameters": {
+        "action": "Upload",
+        "args": {
+          "employeeId": "context:employeeId",
+          "files": "file:files",
+          "projectId": "field:projectId",
+          "userRoles": "context:roles"
+        },
+        "model": "DocumentUpload",
+        "upload": {
+          "maxFileMb": 50,
+          "profile": "attachment"
+        }
+      },
+      "redirect": "/p/intake",
+      "success": {
+        "en": "Uploaded.",
+        "fa": "بارگذاری شد."
+      }
+    },
+    "/d/document-history": {
+      "key": "document-history",
+      "kind": "data-source",
+      "parameters": {
+        "action": "History",
+        "model": "DocumentWorkflowPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/document-open": {
+      "key": "document-open",
+      "kind": "data-source",
+      "parameters": {
+        "action": "OpenDocument",
+        "args": {
+          "id": "param:id"
+        },
+        "disposition": "inline",
+        "model": "Shell"
+      },
+      "provider": "operation-file",
+      "serves": "provider"
+    },
+    "/d/document-pending": {
+      "key": "document-pending",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Pending",
+        "args": {
+          "status": "param:status"
+        },
+        "model": "DocumentWorkflowPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/document-register-disciplines": {
+      "key": "document-register-disciplines",
+      "kind": "data-source",
+      "parameters": {
+        "action": "RegisterDisciplines",
+        "model": "DocumentPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/document-register-export": {
+      "key": "document-register-export",
+      "kind": "data-source",
+      "parameters": {
+        "action": "RegisterExport",
+        "args": {
+          "disciplines": "param:disciplines",
+          "project": "param:project",
+          "q": "param:q",
+          "status": "param:status"
+        },
+        "disposition": "attachment",
+        "model": "DocumentPage"
+      },
+      "provider": "operation-file",
+      "serves": "provider"
+    },
+    "/d/document-register-export-selected": {
+      "key": "document-register-export-selected",
+      "kind": "data-source",
+      "parameters": {
+        "action": "RegisterExportSelected",
+        "args": {
+          "ids": "param:ids"
+        },
+        "disposition": "attachment",
+        "model": "DocumentPage"
+      },
+      "provider": "operation-file",
+      "serves": "provider"
+    },
+    "/d/document-register-list": {
+      "key": "document-register-list",
+      "kind": "data-source",
+      "parameters": {
+        "action": "RegisterList",
+        "args": {
+          "disciplines": "param:disciplines",
+          "project": "param:project",
+          "q": "param:q",
+          "status": "param:status"
+        },
+        "model": "DocumentPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/document-register-projects": {
+      "key": "document-register-projects",
+      "kind": "data-source",
+      "parameters": {
+        "action": "RegisterProjects",
+        "model": "DocumentPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/document-register-statuses": {
+      "key": "document-register-statuses",
+      "kind": "data-source",
+      "parameters": {
+        "action": "RegisterStatuses",
+        "model": "DocumentPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/document-revisions": {
+      "key": "document-revisions",
+      "kind": "data-source",
+      "parameters": {
+        "action": "List",
+        "args": {
+          "documentId": "param:documentId"
+        },
+        "model": "DocumentRevisionPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/document-revisions-documents-filter": {
+      "key": "document-revisions-documents-filter",
+      "kind": "data-source",
+      "parameters": {
+        "action": "DocumentChoices",
+        "model": "DocumentRevisionPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/document-upload": {
+      "fieldOrder": [
+        "projectId",
+        "files"
+      ],
+      "fields": {
+        "files": {
+          "accept": ".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.bmp,.tif,.tiff",
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "Supported: PDF, Word (.docx), Excel (.xlsx), images/scans (OCR). Every file enters the AI intake queue first; the AI classifies it and routes it or leaves it for your review.",
+            "fa": "قالب‌های پشتیبانی‌شده: PDF، Word (.docx)، Excel (.xlsx)، تصویر/اسکن (OCR). هر فایل ابتدا وارد صف ورودی هوشمند می‌شود؛ هوش مصنوعی آن را طبقه‌بندی و مسیریابی می‌کند یا برای بازبینی شما نگه می‌دارد."
+          },
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "Files",
+            "fa": "فایل‌ها"
+          },
+          "labelHidden": false,
+          "multiple": true,
+          "name": "files",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "projectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "projectId",
+          "optionsFrom": "report-projects",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "document-upload",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/document-upload",
+      "title": {
+        "en": "Upload to the AI intake queue",
+        "fa": "بارگذاری در صف ورودی هوشمند"
+      }
+    },
+    "/f/document-upload/{id}": {
+      "fieldOrder": [
+        "projectId",
+        "files"
+      ],
+      "fields": {
+        "files": {
+          "accept": ".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.bmp,.tif,.tiff",
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "Supported: PDF, Word (.docx), Excel (.xlsx), images/scans (OCR). Every file enters the AI intake queue first; the AI classifies it and routes it or leaves it for your review.",
+            "fa": "قالب‌های پشتیبانی‌شده: PDF، Word (.docx)، Excel (.xlsx)، تصویر/اسکن (OCR). هر فایل ابتدا وارد صف ورودی هوشمند می‌شود؛ هوش مصنوعی آن را طبقه‌بندی و مسیریابی می‌کند یا برای بازبینی شما نگه می‌دارد."
+          },
+          "hidden": false,
+          "kind": "file",
+          "label": {
+            "en": "Files",
+            "fa": "فایل‌ها"
+          },
+          "labelHidden": false,
+          "multiple": true,
+          "name": "files",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "projectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "projectId",
+          "optionsFrom": "report-projects",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "document-upload",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/document-upload",
+      "title": {
+        "en": "Upload to the AI intake queue",
+        "fa": "بارگذاری در صف ورودی هوشمند"
+      }
+    },
+    "/p/document-register": {
+      "key": "document-register",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "nav",
+        "document-register-filters",
+        "exports",
+        "list",
+        "list.grid"
+      ],
+      "parts": {
+        "document-register-filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "q",
+            "project",
+            "disciplines",
+            "status"
+          ],
+          "fields": {
+            "disciplines": {
+              "kind": "select",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "name": "disciplines",
+              "value": "{{params.disciplines}}"
+            },
+            "project": {
+              "kind": "select",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "name": "project",
+              "value": "{{params.project}}"
+            },
+            "q": {
+              "kind": "text",
+              "label": {
+                "en": "Search",
+                "fa": "جستجو"
+              },
+              "name": "q",
+              "value": "{{params.q}}"
+            },
+            "status": {
+              "kind": "select",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "name": "status",
+              "value": "{{params.status}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/document-register"
+          }
+        },
+        "exports": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/x/document-register-export?project={{params.project|url}}&disciplines={{params.disciplines|url}}&status={{params.status|url}}&q={{params.q|url}}"
+          }
+        },
+        "list": {
+          "columnOrder": [
+            "documentNo",
+            "title",
+            "documentType",
+            "area",
+            "discipline",
+            "project",
+            "revision",
+            "status",
+            "frozen",
+            "commentStatus",
+            "delayDays",
+            "created",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/eng-doc-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 100
+            },
+            "area": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Area",
+                "fa": "ناحیه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "area",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "commentStatus": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Comment status",
+                "fa": "وضعیت نظر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "commentStatus",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "created": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Created",
+                "fa": "ایجاد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "created",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "delayDays": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Delay Days",
+                "fa": "روز تأخیر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "delayDays",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "discipline": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "discipline",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "documentNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document No",
+                "fa": "شماره مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "href": "/p/eng-doc-details?id={id}",
+              "inlineActions": 1,
+              "key": "documentNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "documentType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "frozen": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Frozen",
+                "fa": "منجمد"
+              },
+              "hidden": true,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "frozen",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 80
+            },
+            "project": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "project",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "revision": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Rev",
+                "fa": "ویرایش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "revision",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 80
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            }
+          },
+          "component": "def:entity-list",
+          "links": {
+            "bulkActions[export-selected].formUrl": "/x/document-register-export-selected",
+            "url": "/d/document-register-list?f.project={{params.project|url}}&f.disciplines={{params.disciplines|url}}&f.status={{params.status|url}}&f.q={{params.q|url}}"
+          }
+        },
+        "list.grid": {
+          "columnOrder": [
+            "documentNo",
+            "title",
+            "documentType",
+            "area",
+            "discipline",
+            "project",
+            "revision",
+            "status",
+            "frozen",
+            "commentStatus",
+            "delayDays",
+            "created",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/eng-doc-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 100
+            },
+            "area": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Area",
+                "fa": "ناحیه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "area",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "commentStatus": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Comment status",
+                "fa": "وضعیت نظر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "commentStatus",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "created": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Created",
+                "fa": "ایجاد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "created",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "delayDays": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Delay Days",
+                "fa": "روز تأخیر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "delayDays",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "discipline": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "discipline",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "documentNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document No",
+                "fa": "شماره مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "href": "/p/eng-doc-details?id={id}",
+              "inlineActions": 1,
+              "key": "documentNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "documentType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "frozen": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Frozen",
+                "fa": "منجمد"
+              },
+              "hidden": true,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "frozen",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 80
+            },
+            "project": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "project",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "revision": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Rev",
+                "fa": "ویرایش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "revision",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 80
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "bulkActions[export-selected].formUrl": "/x/document-register-export-selected",
+            "url": "/d/document-register-list?f.project={{params.project|url}}&f.disciplines={{params.disciplines|url}}&f.status={{params.status|url}}&f.q={{params.q|url}}"
+          }
+        },
+        "nav": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/document-register",
+            "blocks[1].href": "/p/vdr",
+            "blocks[2].href": "/p/transmittals",
+            "blocks[3].href": "/p/eng-docs"
+          }
+        }
+      },
+      "permission": "DocumentRegister.View",
+      "problems": {
+        "Instance \"document-register-filters\": the filter choices cannot be read here.": true
+      },
+      "route": "document-register",
+      "title": {
+        "en": "Document register",
+        "fa": "ثبت مدارک"
+      }
+    },
+    "/p/document-revisions": {
+      "key": "document-revisions",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "filters",
+        "revisions"
+      ],
+      "parts": {
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "documentId"
+          ],
+          "fields": {
+            "documentId": {
+              "kind": "select",
+              "label": {
+                "en": "Document",
+                "fa": "مدرک"
+              },
+              "name": "documentId",
+              "options": [],
+              "value": "{{params.documentId}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/document-revisions"
+          }
+        },
+        "revisions": {
+          "columnOrder": [
+            "documentNo",
+            "revisionNo",
+            "previousRevisionNo",
+            "status",
+            "issuePurpose",
+            "revisionDate",
+            "preparedBy",
+            "checkedBy",
+            "approvedBy",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open the document",
+                    "fa": "باز کردن مدرک"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/EngineeringDocuments/Details/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 150
+            },
+            "approvedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Approved by",
+                "fa": "تأییدکننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "approvedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "checkedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Checked by",
+                "fa": "بررسی‌کننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "checkedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "documentNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document",
+                "fa": "مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "issuePurpose": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Issue purpose",
+                "fa": "هدف صدور"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "issuePurpose",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "preparedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Prepared by",
+                "fa": "تهیه‌کننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "preparedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "previousRevisionNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Previous",
+                "fa": "قبلی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "previousRevisionNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 90
+            },
+            "revisionDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "revisionDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "revisionNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Revision",
+                "fa": "Revision"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "revisionNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 90
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/document-revisions?f.documentId={{params.documentId|url}}"
+          }
+        }
+      },
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true
+      },
+      "route": "document-revisions",
+      "title": {
+        "en": "Document Revision",
+        "fa": "Revision مدارک"
+      }
+    },
+    "/p/document-workflow": {
+      "key": "document-workflow",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "filters",
+        "queue-heading",
+        "pending",
+        "history-heading",
+        "history"
+      ],
+      "parts": {
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "status"
+          ],
+          "fields": {
+            "status": {
+              "kind": "select",
+              "label": {
+                "en": "Status (empty = waiting)",
+                "fa": "وضعیت (خالی = در انتظار)"
+              },
+              "name": "status",
+              "options": [
+                {
+                  "label": {
+                    "en": "Submitted",
+                    "fa": "ارسال‌شده"
+                  },
+                  "value": "Submitted"
+                },
+                {
+                  "label": {
+                    "en": "Checked",
+                    "fa": "بررسی‌شده"
+                  },
+                  "value": "Checked"
+                },
+                {
+                  "label": {
+                    "en": "Approved",
+                    "fa": "تأییدشده"
+                  },
+                  "value": "Approved"
+                },
+                {
+                  "label": {
+                    "en": "Rejected",
+                    "fa": "ردشده"
+                  },
+                  "value": "Rejected"
+                },
+                {
+                  "label": {
+                    "en": "Issued",
+                    "fa": "صادرشده"
+                  },
+                  "value": "Issued"
+                }
+              ],
+              "value": "{{params.status}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/document-workflow"
+          }
+        },
+        "history": {
+          "columnOrder": [
+            "documentNo",
+            "fromStatus",
+            "toStatus",
+            "actionType",
+            "actionBy",
+            "comment",
+            "actionDate"
+          ],
+          "columns": {
+            "actionBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "actionBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "actionDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "actionDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 150
+            },
+            "actionType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Action",
+                "fa": "اقدام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "actionType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "comment": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Comment",
+                "fa": "توضیح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "comment",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "documentNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document",
+                "fa": "مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "fromStatus": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "From",
+                "fa": "از"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fromStatus",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "toStatus": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "To",
+                "fa": "به"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "toStatus",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/document-history"
+          }
+        },
+        "history-heading": {
+          "component": "content-blocks"
+        },
+        "pending": {
+          "columnOrder": [
+            "documentNo",
+            "title",
+            "project",
+            "discipline",
+            "revisionNo",
+            "status",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/EngineeringDocuments/Details/{id}",
+                  "values": {}
+                },
+                {
+                  "key": "check",
+                  "label": {
+                    "en": "Check",
+                    "fa": "بررسی"
+                  },
+                  "method": "post",
+                  "showWhen": "row.status == 'Submitted'",
+                  "tone": "primary",
+                  "url": "/a/document-check",
+                  "values": {}
+                },
+                {
+                  "key": "approve",
+                  "label": {
+                    "en": "Approve",
+                    "fa": "تأیید"
+                  },
+                  "method": "post",
+                  "showWhen": "row.status == 'Checked'",
+                  "tone": "success",
+                  "url": "/a/document-approve",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Reject this document?",
+                    "fa": "این مدرک رد شود؟"
+                  },
+                  "key": "reject",
+                  "label": {
+                    "en": "Reject",
+                    "fa": "رد"
+                  },
+                  "method": "post",
+                  "showWhen": "row.status == 'Submitted' || row.status == 'Checked'",
+                  "tone": "danger",
+                  "url": "/a/document-reject",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 330
+            },
+            "discipline": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "discipline",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "documentNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document",
+                "fa": "مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "project": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "project",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "revisionNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Revision",
+                "fa": "Revision"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "revisionNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 90
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/document-pending?f.status={{params.status|url}}"
+          }
+        },
+        "queue-heading": {
+          "component": "content-blocks"
+        }
+      },
+      "route": "document-workflow",
+      "title": {
+        "en": "Document Workflow",
+        "fa": "گردش‌کار مدارک"
+      }
+    },
+    "redirect /DocumentUpload": {
+      "declared": "/f/document-upload",
+      "definition": "legacy-redirects",
+      "goesTo": "/f/document-upload",
+      "kind": "redirect",
+      "sample": "/DocumentUpload"
+    },
+    "redirect /DocumentUpload/Index": {
+      "declared": "/f/document-upload",
+      "definition": "legacy-redirects",
+      "goesTo": "/f/document-upload",
+      "kind": "redirect",
+      "sample": "/DocumentUpload/Index"
+    },
+    "redirect /document-register": {
+      "declared": "/p/document-register",
+      "definition": "document-register",
+      "goesTo": "/p/document-register",
+      "kind": "redirect",
+      "sample": "/document-register"
+    },
+    "redirect /document-revisions": {
+      "declared": "/p/document-revisions",
+      "definition": "document-revisions",
+      "goesTo": "/p/document-revisions",
+      "kind": "redirect",
+      "sample": "/document-revisions"
+    },
+    "redirect /document-workflow": {
+      "declared": "/p/document-workflow",
+      "definition": "document-workflow",
+      "goesTo": "/p/document-workflow",
+      "kind": "redirect",
+      "sample": "/document-workflow"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "document-approve",
+      "document-check",
+      "document-reject",
+      "document-upload"
+    ],
+    "data-source": [
+      "document-history",
+      "document-open",
+      "document-pending",
+      "document-register-disciplines",
+      "document-register-export",
+      "document-register-export-selected",
+      "document-register-list",
+      "document-register-projects",
+      "document-register-statuses",
+      "document-revisions",
+      "document-revisions-documents-filter"
+    ],
+    "form": [
+      "document-upload"
+    ],
+    "page": [
+      "document-register",
+      "document-revisions",
+      "document-workflow"
+    ],
+    "permission-set": [
+      "document-client-response-access"
+    ]
+  },
+  "group": "platform/document",
+  "menus": {
+    "eng.docworkflow": {
+      "kind": "Link",
+      "order": 60,
+      "parent": "sec.eng",
+      "rule": "Always",
+      "titleKey": "Document Workflow",
+      "url": "/p/document-workflow"
+    },
+    "eng.register": {
+      "kind": "Link",
+      "order": 40,
+      "parent": "sec.eng",
+      "rule": "Always",
+      "titleKey": "DocumentRegister",
+      "url": "/p/document-register"
+    },
+    "eng.revisions": {
+      "kind": "Link",
+      "order": 50,
+      "parent": "sec.eng",
+      "rule": "Always",
+      "titleKey": "Document Revision",
+      "url": "/p/document-revisions"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {
+        "eng.docworkflow": true,
+        "eng.register": true,
+        "eng.revisions": true
+      },
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {
+        "eng.docworkflow": true,
+        "eng.register": true,
+        "eng.revisions": true
+      },
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/document-approve": true,
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {
+        "eng.docworkflow": true,
+        "eng.register": true,
+        "eng.revisions": true
+      },
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/document-approve": true,
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {
+        "eng.docworkflow": true,
+        "eng.register": true,
+        "eng.revisions": true
+      },
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/document-approve": true,
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-disciplines": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-register-list": true,
+        "/d/document-register-projects": true,
+        "/d/document-register-statuses": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-register": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {
+        "eng.docworkflow": true,
+        "eng.register": true,
+        "eng.revisions": true
+      },
+      "shows": {
+        "/p/document-register": {
+          "document-register-filters": true,
+          "exports": true,
+          "list": {
+            "open": true
+          },
+          "list.grid": {
+            "open": true
+          },
+          "nav": true
+        },
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {
+        "eng.docworkflow": true,
+        "eng.register": true,
+        "eng.revisions": true
+      },
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/document-check": true,
+        "/a/document-reject": true,
+        "/a/document-upload": true,
+        "/d/document-history": true,
+        "/d/document-open": true,
+        "/d/document-pending": true,
+        "/d/document-register-export": true,
+        "/d/document-register-export-selected": true,
+        "/d/document-revisions": true,
+        "/d/document-revisions-documents-filter": true,
+        "/f/document-upload": true,
+        "/f/document-upload/{id}": true,
+        "/p/document-revisions": true,
+        "/p/document-workflow": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/document-revisions": {
+          "filters": true,
+          "revisions": {
+            "open": true
+          }
+        },
+        "/p/document-workflow": {
+          "filters": true,
+          "history": true,
+          "history-heading": true,
+          "pending": {
+            "approve": true,
+            "check": true,
+            "open": true,
+            "reject": true
+          },
+          "queue-heading": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

@@ -1,0 +1,4581 @@
+{
+  "addresses": {
+    "/a/mdb-add-document": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "mdb-add-document",
+      "kind": "action",
+      "parameters": {
+        "action": "AddDocument",
+        "args": {
+          "documentId": "field:documentId",
+          "dvdVolumeNo": "field:dvdVolumeNo",
+          "isNotApplicable": "field:isNotApplicable",
+          "mdbId": "field:mdbId",
+          "notes": "field:notes",
+          "part": "field:part",
+          "title": "field:title"
+        },
+        "model": "Mdb"
+      },
+      "redirect": "/p/mdb-details?id={mdbId}",
+      "success": {
+        "en": "Document added to MDB",
+        "fa": "مدرک به MDB افزوده شد."
+      }
+    },
+    "/a/mdb-create": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "mdb-create",
+      "kind": "action",
+      "parameters": {
+        "action": "Create",
+        "args": {
+          "equipmentId": "field:equipmentId",
+          "plannedFinalIssueDate": "field:plannedFinalIssueDate",
+          "poId": "field:poId",
+          "projectId": "field:projectId",
+          "vendorId": "field:vendorId"
+        },
+        "model": "Mdb"
+      },
+      "redirect": "/p/mdb-details?id={result}",
+      "success": {
+        "en": "MDB created successfully",
+        "fa": "MDB با موفقیت ایجاد شد."
+      }
+    },
+    "/a/mdb-final-issued": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "mdb-final-issued",
+      "kind": "action",
+      "parameters": {
+        "action": "MarkFinalIssued",
+        "args": {
+          "mdbId": "field:id"
+        },
+        "model": "Mdb"
+      },
+      "redirect": "/p/mdb-details?id={id}",
+      "success": {
+        "en": "MDB marked as Final Issued",
+        "fa": "MDB به‌صورت صدور نهایی ثبت شد."
+      }
+    },
+    "/a/mdb-hard-copy-shipped": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "mdb-hard-copy-shipped",
+      "kind": "action",
+      "parameters": {
+        "action": "MarkHardCopyShipped",
+        "args": {
+          "hardCopyCount": "field:hardCopyCount",
+          "mdbId": "field:mdbId"
+        },
+        "model": "Mdb"
+      },
+      "redirect": "/p/mdb-details?id={mdbId}",
+      "success": {
+        "en": "Hard copy shipment recorded",
+        "fa": "ارسال نسخه‌ی چاپی ثبت شد."
+      }
+    },
+    "/a/mdb-index-submitted": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "mdb-index-submitted",
+      "kind": "action",
+      "parameters": {
+        "action": "MarkIndexSubmitted",
+        "args": {
+          "mdbId": "field:id"
+        },
+        "model": "Mdb"
+      },
+      "redirect": "/p/mdb-details?id={id}",
+      "success": {
+        "en": "Index of Contents marked as submitted",
+        "fa": "فهرست محتوا ارسال‌شده ثبت شد."
+      }
+    },
+    "/a/mdb-remove-document": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "mdb-remove-document",
+      "kind": "action",
+      "parameters": {
+        "action": "RemoveDocument",
+        "args": {
+          "mdbDocumentId": "field:id"
+        },
+        "model": "Mdb"
+      },
+      "redirect": "/p/mdb",
+      "success": {
+        "en": "Document removed from the MDB.",
+        "fa": "مدرک از MDB حذف شد."
+      }
+    },
+    "/a/mdb-soft-copy-delivered": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "mdb-soft-copy-delivered",
+      "kind": "action",
+      "parameters": {
+        "action": "MarkSoftCopyDelivered",
+        "args": {
+          "mdbId": "field:id"
+        },
+        "model": "Mdb"
+      },
+      "redirect": "/p/mdb-details?id={id}",
+      "success": {
+        "en": "Soft copy delivery recorded",
+        "fa": "تحویل نسخه‌ی الکترونیکی ثبت شد."
+      }
+    },
+    "/d/mdb-document-options-opts": {
+      "key": "mdb-document-options-opts",
+      "kind": "data-source",
+      "parameters": {
+        "action": "MdbDocumentOptions",
+        "args": {
+          "id": "param:id"
+        },
+        "label": "label",
+        "model": "DocumentPage",
+        "value": "value"
+      },
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/mdb-equipment-options": {
+      "key": "mdb-equipment-options",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Equipment",
+        "label": "label",
+        "model": "MdbOptions",
+        "value": "value"
+      },
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/mdb-head": {
+      "key": "mdb-head",
+      "kind": "data-source",
+      "parameters": {
+        "action": "MdbHead",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "DocumentPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/mdb-list": {
+      "key": "mdb-list",
+      "kind": "data-source",
+      "parameters": {
+        "action": "MdbList",
+        "args": {
+          "projectId": "param:projectId",
+          "vendorId": "param:vendorId"
+        },
+        "model": "DocumentPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/mdb-part-a": {
+      "key": "mdb-part-a",
+      "kind": "data-source",
+      "parameters": {
+        "action": "MdbDocuments",
+        "args": {
+          "id": "param:id",
+          "part": "literal:A"
+        },
+        "model": "DocumentPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/mdb-part-b": {
+      "key": "mdb-part-b",
+      "kind": "data-source",
+      "parameters": {
+        "action": "MdbDocuments",
+        "args": {
+          "id": "param:id",
+          "part": "literal:B"
+        },
+        "model": "DocumentPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/mdb-part-c": {
+      "key": "mdb-part-c",
+      "kind": "data-source",
+      "parameters": {
+        "action": "MdbDocuments",
+        "args": {
+          "id": "param:id",
+          "part": "literal:C"
+        },
+        "model": "DocumentPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/mdb-po-options": {
+      "key": "mdb-po-options",
+      "kind": "data-source",
+      "parameters": {
+        "action": "PurchaseOrders",
+        "label": "label",
+        "model": "MdbOptions",
+        "value": "value"
+      },
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/mdb-projects": {
+      "key": "mdb-projects",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Project",
+        "fields": [
+          "ProjectName"
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "permission": "MDB.View",
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/mdb-vendor-options": {
+      "key": "mdb-vendor-options",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Vendors",
+        "label": "label",
+        "model": "MdbOptions",
+        "value": "value"
+      },
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/mdb-vendors": {
+      "key": "mdb-vendors",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "Vendor",
+        "fields": [
+          "Name"
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "permission": "MDB.View",
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/mdb-add-document": {
+      "fieldOrder": [
+        "mdbId",
+        "part",
+        "documentId",
+        "title",
+        "dvdVolumeNo",
+        "isNotApplicable",
+        "notes"
+      ],
+      "fields": {
+        "documentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Link an existing document (optional)",
+            "fa": "پیوند به مدرک موجود (اختیاری)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "documentId",
+          "optionsArgs": {
+            "id": "mdbId"
+          },
+          "optionsFrom": "mdb-document-options-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "dvdVolumeNo": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "DVD volume no.",
+            "fa": "شماره جلد DVD"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "dvdVolumeNo",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "isNotApplicable": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "checkbox",
+          "label": {
+            "en": "Not applicable",
+            "fa": "قابل اجرا نیست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "isNotApplicable",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mdbId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Data book",
+            "fa": "کتاب اطلاعات"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "mdbId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "notes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Notes",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "notes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "part": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Part",
+            "fa": "بخش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "part",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "title": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Title (if no document is linked)",
+            "fa": "عنوان (اگر مدرکی وصل نمی‌شود)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "title",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mdb-add-document",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/mdb-add-document",
+      "title": {
+        "en": "Add a document",
+        "fa": "افزودن مدرک"
+      }
+    },
+    "/f/mdb-add-document/{id}": {
+      "fieldOrder": [
+        "mdbId",
+        "part",
+        "documentId",
+        "title",
+        "dvdVolumeNo",
+        "isNotApplicable",
+        "notes"
+      ],
+      "fields": {
+        "documentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Link an existing document (optional)",
+            "fa": "پیوند به مدرک موجود (اختیاری)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "documentId",
+          "optionsArgs": {
+            "id": "mdbId"
+          },
+          "optionsFrom": "mdb-document-options-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "dvdVolumeNo": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "DVD volume no.",
+            "fa": "شماره جلد DVD"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "dvdVolumeNo",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "isNotApplicable": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "checkbox",
+          "label": {
+            "en": "Not applicable",
+            "fa": "قابل اجرا نیست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "isNotApplicable",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mdbId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Data book",
+            "fa": "کتاب اطلاعات"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "mdbId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "notes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Notes",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "notes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "part": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "text",
+          "label": {
+            "en": "Part",
+            "fa": "بخش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "part",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "title": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Title (if no document is linked)",
+            "fa": "عنوان (اگر مدرکی وصل نمی‌شود)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "title",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mdb-add-document",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/mdb-add-document",
+      "title": {
+        "en": "Add a document",
+        "fa": "افزودن مدرک"
+      }
+    },
+    "/f/mdb-create": {
+      "fieldOrder": [
+        "projectId",
+        "equipmentId",
+        "vendorId",
+        "poId",
+        "plannedFinalIssueDate"
+      ],
+      "fields": {
+        "equipmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Equipment",
+            "fa": "تجهیز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentId",
+          "optionsFrom": "mdb-equipment-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "plannedFinalIssueDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Planned final issue date (the index of contents is due before)",
+            "fa": "تاریخ برنامه‌ریزی‌شده‌ی صدور نهایی (فهرست محتوا پیش از آن)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "plannedFinalIssueDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "poId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Purchase Order (optional)",
+            "fa": "سفارش خرید (اختیاری)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "poId",
+          "optionsFrom": "mdb-po-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "projectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "projectId",
+          "optionsFrom": "report-projects",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "vendorId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Vendor",
+            "fa": "وندور"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "vendorId",
+          "optionsFrom": "mdb-vendor-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mdb-create",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/mdb-create",
+      "title": {
+        "en": "New MDB",
+        "fa": "MDB جدید"
+      }
+    },
+    "/f/mdb-create/{id}": {
+      "fieldOrder": [
+        "projectId",
+        "equipmentId",
+        "vendorId",
+        "poId",
+        "plannedFinalIssueDate"
+      ],
+      "fields": {
+        "equipmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Equipment",
+            "fa": "تجهیز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentId",
+          "optionsFrom": "mdb-equipment-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "plannedFinalIssueDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Planned final issue date (the index of contents is due before)",
+            "fa": "تاریخ برنامه‌ریزی‌شده‌ی صدور نهایی (فهرست محتوا پیش از آن)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "plannedFinalIssueDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "poId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Purchase Order (optional)",
+            "fa": "سفارش خرید (اختیاری)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "poId",
+          "optionsFrom": "mdb-po-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "projectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "projectId",
+          "optionsFrom": "report-projects",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "vendorId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Vendor",
+            "fa": "وندور"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "vendorId",
+          "optionsFrom": "mdb-vendor-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mdb-create",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/mdb-create",
+      "title": {
+        "en": "New MDB",
+        "fa": "MDB جدید"
+      }
+    },
+    "/f/mdb-hard-copy-shipped": {
+      "fieldOrder": [
+        "mdbId",
+        "hardCopyCount"
+      ],
+      "fields": {
+        "hardCopyCount": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Number of volumes",
+            "fa": "تعداد جلد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "hardCopyCount",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mdbId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Data book",
+            "fa": "کتاب اطلاعات"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "mdbId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mdb-hard-copy-shipped",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/mdb-hard-copy-shipped",
+      "title": {
+        "en": "Mark hard copy shipped",
+        "fa": "ثبت ارسال نسخه کاغذی"
+      }
+    },
+    "/f/mdb-hard-copy-shipped/{id}": {
+      "fieldOrder": [
+        "mdbId",
+        "hardCopyCount"
+      ],
+      "fields": {
+        "hardCopyCount": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Number of volumes",
+            "fa": "تعداد جلد"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "hardCopyCount",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "mdbId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Data book",
+            "fa": "کتاب اطلاعات"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "mdbId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "mdb-hard-copy-shipped",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/mdb-hard-copy-shipped",
+      "title": {
+        "en": "Mark hard copy shipped",
+        "fa": "ثبت ارسال نسخه کاغذی"
+      }
+    },
+    "/p/mdb": {
+      "key": "mdb",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "mdb-filters",
+        "list",
+        "list.new",
+        "list.grid"
+      ],
+      "parts": {
+        "list": {
+          "columnOrder": [
+            "equipment",
+            "vendor",
+            "po",
+            "project",
+            "plannedIssue",
+            "indexDue",
+            "indexOverdue",
+            "status",
+            "hardCopy",
+            "softCopy",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/mdb-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 100
+            },
+            "equipment": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "href": "/p/mdb-details?id={id}",
+              "inlineActions": 1,
+              "key": "equipment",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "hardCopy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Hard copy",
+                "fa": "نسخه‌ی کاغذی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "hardCopy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "badge",
+              "width": 100
+            },
+            "indexDue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Index due",
+                "fa": "سررسید اندیس"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "indexDue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 150
+            },
+            "indexOverdue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Index overdue",
+                "fa": "اندیس عقب‌افتاده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "indexOverdue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 110
+            },
+            "plannedIssue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Planned final issue",
+                "fa": "صدور برنامه‌ریزی‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "plannedIssue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 140
+            },
+            "po": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "PO",
+                "fa": "سفارش خرید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "po",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "project": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "project",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "softCopy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Soft copy",
+                "fa": "نسخه‌ی نرم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "softCopy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "badge",
+              "width": 100
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "vendor": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vendor",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "def:entity-list",
+          "links": {
+            "newUrl": "/f/mdb-create",
+            "url": "/d/mdb-list?f.projectId={{params.projectId|url}}&f.vendorId={{params.vendorId|url}}"
+          }
+        },
+        "list.grid": {
+          "columnOrder": [
+            "equipment",
+            "vendor",
+            "po",
+            "project",
+            "plannedIssue",
+            "indexDue",
+            "indexOverdue",
+            "status",
+            "hardCopy",
+            "softCopy",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/mdb-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 100
+            },
+            "equipment": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "href": "/p/mdb-details?id={id}",
+              "inlineActions": 1,
+              "key": "equipment",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "hardCopy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Hard copy",
+                "fa": "نسخه‌ی کاغذی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "hardCopy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "badge",
+              "width": 100
+            },
+            "indexDue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Index due",
+                "fa": "سررسید اندیس"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "indexDue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 150
+            },
+            "indexOverdue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Index overdue",
+                "fa": "اندیس عقب‌افتاده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "indexOverdue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 110
+            },
+            "plannedIssue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Planned final issue",
+                "fa": "صدور برنامه‌ریزی‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "plannedIssue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 140
+            },
+            "po": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "PO",
+                "fa": "سفارش خرید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "po",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "project": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "project",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "softCopy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Soft copy",
+                "fa": "نسخه‌ی نرم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "softCopy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "badge",
+              "width": 100
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "vendor": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vendor",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/mdb-list?f.projectId={{params.projectId|url}}&f.vendorId={{params.vendorId|url}}"
+          }
+        },
+        "list.new": {
+          "component": "button",
+          "label": {
+            "en": "New data book",
+            "fa": "کتاب اطلاعات جدید"
+          },
+          "links": {
+            "href": "/f/mdb-create"
+          }
+        },
+        "mdb-filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "projectId",
+            "vendorId"
+          ],
+          "fields": {
+            "projectId": {
+              "kind": "select",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "name": "projectId",
+              "value": "{{params.projectId}}"
+            },
+            "vendorId": {
+              "kind": "select",
+              "label": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "name": "vendorId",
+              "value": "{{params.vendorId}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/mdb"
+          }
+        }
+      },
+      "permission": "MDB.View",
+      "problems": {
+        "Instance \"mdb-filters\": the filter choices cannot be read here.": true
+      },
+      "route": "mdb",
+      "title": {
+        "en": "Manufacturer data books (MDB)",
+        "fa": "کتاب‌های اطلاعات سازنده (MDB)"
+      }
+    },
+    "/p/mdb-details": {
+      "key": "mdb-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "head",
+        "actions",
+        "h-a",
+        "part-a",
+        "part-a.grid",
+        "add-a",
+        "h-b",
+        "part-b",
+        "part-b.grid",
+        "add-b",
+        "h-c",
+        "part-c",
+        "part-c.grid",
+        "add-c"
+      ],
+      "parts": {
+        "actions": {
+          "columnOrder": [
+            "status",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "index-submitted",
+                  "label": {
+                    "en": "Index submitted",
+                    "fa": "ثبت اندیس"
+                  },
+                  "method": "post",
+                  "showWhen": "row.canIndex == true",
+                  "tone": "secondary",
+                  "url": "/a/mdb-index-submitted",
+                  "values": {}
+                },
+                {
+                  "key": "final-issued",
+                  "label": {
+                    "en": "Final issued",
+                    "fa": "صدور نهایی"
+                  },
+                  "method": "post",
+                  "showWhen": "row.canFinal == true",
+                  "tone": "secondary",
+                  "url": "/a/mdb-final-issued",
+                  "values": {}
+                },
+                {
+                  "key": "hard-copy-shipped",
+                  "label": {
+                    "en": "Hard copy shipped",
+                    "fa": "نسخه‌ی کاغذی ارسال شد"
+                  },
+                  "method": "get",
+                  "showWhen": "row.canHardCopy == true",
+                  "tone": "secondary",
+                  "url": "/f/mdb-hard-copy-shipped?mdbId={id}",
+                  "values": {}
+                },
+                {
+                  "key": "soft-copy-delivered",
+                  "label": {
+                    "en": "Soft copy delivered",
+                    "fa": "نسخه‌ی نرم تحویل شد"
+                  },
+                  "method": "post",
+                  "showWhen": "row.canSoftCopy == true",
+                  "tone": "secondary",
+                  "url": "/a/mdb-soft-copy-delivered",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 900
+            },
+            "status": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 120
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/mdb-head?f.id={{params.id|url}}"
+          }
+        },
+        "add-a": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=A"
+          }
+        },
+        "add-b": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=B"
+          }
+        },
+        "add-c": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=C"
+          }
+        },
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/p/mdb"
+          }
+        },
+        "h-a": {
+          "component": "content-blocks"
+        },
+        "h-b": {
+          "component": "content-blocks"
+        },
+        "h-c": {
+          "component": "content-blocks"
+        },
+        "head": {
+          "component": "record-view",
+          "fieldOrder": [
+            "equipment",
+            "vendor",
+            "project",
+            "po",
+            "status",
+            "plannedIssue",
+            "indexDue",
+            "indexOverdue",
+            "indexSubmitted",
+            "hardCopy",
+            "softCopy"
+          ],
+          "fields": {
+            "equipment": {
+              "key": "equipment",
+              "label": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              }
+            },
+            "hardCopy": {
+              "key": "hardCopy",
+              "label": {
+                "en": "Hard copy",
+                "fa": "نسخه کاغذی"
+              }
+            },
+            "indexDue": {
+              "key": "indexDue",
+              "label": {
+                "en": "Index of contents due",
+                "fa": "سررسید فهرست مطالب"
+              },
+              "type": "date"
+            },
+            "indexOverdue": {
+              "key": "indexOverdue",
+              "label": {
+                "en": "Index overdue",
+                "fa": "فهرست مطالب دیرکرد دارد"
+              },
+              "type": "bool"
+            },
+            "indexSubmitted": {
+              "key": "indexSubmitted",
+              "label": {
+                "en": "Index submitted",
+                "fa": "فهرست مطالب تحویل شد"
+              },
+              "type": "date"
+            },
+            "plannedIssue": {
+              "key": "plannedIssue",
+              "label": {
+                "en": "Planned final issue",
+                "fa": "صدور نهایی برنامه‌ریزی‌شده"
+              },
+              "type": "date"
+            },
+            "po": {
+              "key": "po",
+              "label": {
+                "en": "PO",
+                "fa": "سفارش خرید"
+              }
+            },
+            "project": {
+              "key": "project",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              }
+            },
+            "softCopy": {
+              "key": "softCopy",
+              "label": {
+                "en": "Soft copy",
+                "fa": "نسخه الکترونیک"
+              }
+            },
+            "status": {
+              "key": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              }
+            },
+            "vendor": {
+              "key": "vendor",
+              "label": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              }
+            }
+          }
+        },
+        "part-a": {
+          "columnOrder": [
+            "documentNo",
+            "title",
+            "dvdVolume",
+            "notApplicable",
+            "notes",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "remove",
+                  "label": {
+                    "en": "Remove",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "tone": "danger",
+                  "url": "/a/mdb-remove-document",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "documentNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document No",
+                "fa": "شماره مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "dvdVolume": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "DVD volume",
+                "fa": "حجم DVD"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "dvdVolume",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "notApplicable": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Not applicable",
+                "fa": "نامرتبط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "notApplicable",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "notes": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Notes",
+                "fa": "یادداشت‌ها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "notes",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 280
+            }
+          },
+          "component": "def:related-table",
+          "links": {
+            "url": "/d/mdb-part-a?f.id={{params.id|url}}"
+          }
+        },
+        "part-a.grid": {
+          "columnOrder": [
+            "documentNo",
+            "title",
+            "dvdVolume",
+            "notApplicable",
+            "notes",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "remove",
+                  "label": {
+                    "en": "Remove",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "tone": "danger",
+                  "url": "/a/mdb-remove-document",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "documentNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document No",
+                "fa": "شماره مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "dvdVolume": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "DVD volume",
+                "fa": "حجم DVD"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "dvdVolume",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "notApplicable": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Not applicable",
+                "fa": "نامرتبط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "notApplicable",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "notes": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Notes",
+                "fa": "یادداشت‌ها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "notes",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 280
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/mdb-part-a?f.id={{params.id|url}}"
+          }
+        },
+        "part-b": {
+          "columnOrder": [
+            "documentNo",
+            "title",
+            "dvdVolume",
+            "notApplicable",
+            "notes",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "remove",
+                  "label": {
+                    "en": "Remove",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "tone": "danger",
+                  "url": "/a/mdb-remove-document",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "documentNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document No",
+                "fa": "شماره مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "dvdVolume": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "DVD volume",
+                "fa": "حجم DVD"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "dvdVolume",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "notApplicable": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Not applicable",
+                "fa": "نامرتبط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "notApplicable",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "notes": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Notes",
+                "fa": "یادداشت‌ها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "notes",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 280
+            }
+          },
+          "component": "def:related-table",
+          "links": {
+            "url": "/d/mdb-part-b?f.id={{params.id|url}}"
+          }
+        },
+        "part-b.grid": {
+          "columnOrder": [
+            "documentNo",
+            "title",
+            "dvdVolume",
+            "notApplicable",
+            "notes",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "remove",
+                  "label": {
+                    "en": "Remove",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "tone": "danger",
+                  "url": "/a/mdb-remove-document",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "documentNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document No",
+                "fa": "شماره مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "dvdVolume": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "DVD volume",
+                "fa": "حجم DVD"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "dvdVolume",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "notApplicable": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Not applicable",
+                "fa": "نامرتبط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "notApplicable",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "notes": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Notes",
+                "fa": "یادداشت‌ها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "notes",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 280
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/mdb-part-b?f.id={{params.id|url}}"
+          }
+        },
+        "part-c": {
+          "columnOrder": [
+            "documentNo",
+            "title",
+            "dvdVolume",
+            "notApplicable",
+            "notes",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "remove",
+                  "label": {
+                    "en": "Remove",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "tone": "danger",
+                  "url": "/a/mdb-remove-document",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "documentNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document No",
+                "fa": "شماره مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "dvdVolume": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "DVD volume",
+                "fa": "حجم DVD"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "dvdVolume",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "notApplicable": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Not applicable",
+                "fa": "نامرتبط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "notApplicable",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "notes": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Notes",
+                "fa": "یادداشت‌ها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "notes",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 280
+            }
+          },
+          "component": "def:related-table",
+          "links": {
+            "url": "/d/mdb-part-c?f.id={{params.id|url}}"
+          }
+        },
+        "part-c.grid": {
+          "columnOrder": [
+            "documentNo",
+            "title",
+            "dvdVolume",
+            "notApplicable",
+            "notes",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "remove",
+                  "label": {
+                    "en": "Remove",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "tone": "danger",
+                  "url": "/a/mdb-remove-document",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "documentNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document No",
+                "fa": "شماره مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "dvdVolume": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "DVD volume",
+                "fa": "حجم DVD"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "dvdVolume",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "notApplicable": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Not applicable",
+                "fa": "نامرتبط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "notApplicable",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "notes": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Notes",
+                "fa": "یادداشت‌ها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "notes",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 280
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/mdb-part-c?f.id={{params.id|url}}"
+          }
+        }
+      },
+      "permission": "MDB.View",
+      "problems": {
+        "Instance \"head\": the record cannot be read here.": true
+      },
+      "route": "mdb-details",
+      "title": {
+        "en": "Manufacturer data book",
+        "fa": "کتاب اطلاعات سازنده"
+      }
+    },
+    "redirect /mdb": {
+      "declared": "/p/mdb",
+      "definition": "mdb",
+      "goesTo": "/p/mdb",
+      "kind": "redirect",
+      "sample": "/mdb"
+    },
+    "redirect /mdb-details": {
+      "declared": "/p/mdb-details",
+      "definition": "mdb-details",
+      "goesTo": "/p/mdb-details",
+      "kind": "redirect",
+      "sample": "/mdb-details"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "mdb-add-document",
+      "mdb-create",
+      "mdb-final-issued",
+      "mdb-hard-copy-shipped",
+      "mdb-index-submitted",
+      "mdb-remove-document",
+      "mdb-soft-copy-delivered"
+    ],
+    "data-source": [
+      "mdb-document-options-opts",
+      "mdb-equipment-options",
+      "mdb-head",
+      "mdb-list",
+      "mdb-part-a",
+      "mdb-part-b",
+      "mdb-part-c",
+      "mdb-po-options",
+      "mdb-projects",
+      "mdb-vendor-options",
+      "mdb-vendors"
+    ],
+    "form": [
+      "mdb-add-document",
+      "mdb-create",
+      "mdb-hard-copy-shipped"
+    ],
+    "page": [
+      "mdb"
+    ]
+  },
+  "group": "platform/mdb",
+  "menus": {
+    "eng.mdb": {
+      "kind": "Link",
+      "order": 90,
+      "parent": "sec.eng",
+      "rule": "Always",
+      "titleKey": "MDB",
+      "url": "/p/mdb"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {
+        "eng.mdb": true
+      },
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {
+        "eng.mdb": true
+      },
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {
+        "eng.mdb": true
+      },
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {
+        "eng.mdb": true
+      },
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-document-options-opts": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-head": true,
+        "/d/mdb-list": true,
+        "/d/mdb-part-a": true,
+        "/d/mdb-part-b": true,
+        "/d/mdb-part-c": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-projects": true,
+        "/d/mdb-vendor-options": true,
+        "/d/mdb-vendors": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true,
+        "/p/mdb": true,
+        "/p/mdb-details": true
+      },
+      "menu": {
+        "eng.mdb": true
+      },
+      "shows": {
+        "/p/mdb": {
+          "list": {
+            "open": true
+          },
+          "list.grid": {
+            "open": true
+          },
+          "list.new": true,
+          "mdb-filters": true
+        },
+        "/p/mdb-details": {
+          "actions": {
+            "final-issued": true,
+            "hard-copy-shipped": true,
+            "index-submitted": true,
+            "soft-copy-delivered": true
+          },
+          "add-a": true,
+          "add-b": true,
+          "add-c": true,
+          "back": true,
+          "h-a": true,
+          "h-b": true,
+          "h-c": true,
+          "head": true,
+          "part-a": {
+            "remove": true
+          },
+          "part-a.grid": {
+            "remove": true
+          },
+          "part-b": {
+            "remove": true
+          },
+          "part-b.grid": {
+            "remove": true
+          },
+          "part-c": {
+            "remove": true
+          },
+          "part-c.grid": {
+            "remove": true
+          }
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {
+        "eng.mdb": true
+      },
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/mdb-add-document": true,
+        "/a/mdb-create": true,
+        "/a/mdb-final-issued": true,
+        "/a/mdb-hard-copy-shipped": true,
+        "/a/mdb-index-submitted": true,
+        "/a/mdb-remove-document": true,
+        "/a/mdb-soft-copy-delivered": true,
+        "/d/mdb-equipment-options": true,
+        "/d/mdb-po-options": true,
+        "/d/mdb-vendor-options": true,
+        "/f/mdb-add-document": true,
+        "/f/mdb-add-document/{id}": true,
+        "/f/mdb-create": true,
+        "/f/mdb-create/{id}": true,
+        "/f/mdb-hard-copy-shipped": true,
+        "/f/mdb-hard-copy-shipped/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

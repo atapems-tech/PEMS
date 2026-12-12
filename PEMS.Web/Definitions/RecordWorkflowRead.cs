@@ -23,8 +23,11 @@ namespace PEMS.Web.Definitions;
 /// Without <c>f.part</c> all rows come. The user needs the read right of the record type and must see the row (row access, SCRUM-1005). A record without a workflow gives no rows.
 /// No module key is in the code: the module comes from the workflow definition the data source names. The engine checks an action again when it runs (<c>workflow.execute</c>).
 /// </summary>
-public sealed class RecordWorkflowProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class RecordWorkflowProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
 {
+    /// <summary>SCRUM-1283: the read of the record type, as the run checks it once a record is named.</summary>
+    public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);
+
     public string Key => "record-workflow";
     public IReadOnlyCollection<string>? AllowedRoles => null;
 
@@ -57,8 +60,9 @@ public sealed class RecordWorkflowProvider(IServiceScopeFactory scopes) : IGridD
         if (part is not null && !Parts.Contains(part)) throw new GridQueryException("part is instance, stages, actions or history.");
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        var type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(request.Parameters.GetValueOrDefault("recordType"), ct) ?? throw new GridQueryException("unknown record type");
-        if (!await RecordAccess.CanReadAsync(services, type, request.Roles, ct)) throw new UnauthorizedAccessException();
+        var (gated, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);   // SCRUM-1283: the gate MayAsync asks
+        var type = gated ?? throw new GridQueryException("unknown record type");
+        if (!may) throw new UnauthorizedAccessException();
         var db = services.GetRequiredService<PEMSDbContext>();
         if (await RecordFields.RowAsync(db, type, id, ct) is null || !await RecordRowAccess.CanSeeAsync(db, type, id, request.Roles, request.UserName, ct)) return ([], 0);
         var workflow = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("workflow", request.Parameters.GetValueOrDefault("workflow") ?? "", "core", ct);

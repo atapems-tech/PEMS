@@ -1,0 +1,4373 @@
+{
+  "addresses": {
+    "/a/criticality-assessment-add-evidence": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "criticality-assessment-add-evidence",
+      "kind": "action",
+      "parameters": {
+        "action": "AddEvidence",
+        "args": {
+          "description": "field:description",
+          "id": "field:id",
+          "reference": "field:reference",
+          "sourceIdentifier": "field:sourceIdentifier",
+          "sourceType": "field:sourceType"
+        },
+        "model": "CriticalityAssessment"
+      },
+      "redirect": "/p/criticality-assessment-details?id={id}",
+      "success": {
+        "en": "Evidence added.",
+        "fa": "شاهد اضافه شد."
+      }
+    },
+    "/a/criticality-assessment-approve": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "criticality-assessment-approve",
+      "kind": "action",
+      "parameters": {
+        "action": "Approve",
+        "args": {
+          "id": "field:id"
+        },
+        "model": "CriticalityAssessment"
+      },
+      "redirect": "/p/criticality-assessment-details?id={id}",
+      "success": {
+        "en": "The assessment was approved and published to EquipmentCriticality.",
+        "fa": "ارزیابی تایید و در EquipmentCriticality منتشر شد."
+      }
+    },
+    "/a/criticality-assessment-create": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "criticality-assessment-create",
+      "kind": "action",
+      "parameters": {
+        "action": "CreateDraft",
+        "args": {
+          "equipmentId": "field:equipmentId",
+          "rationale": "field:rationale"
+        },
+        "model": "CriticalityAssessment"
+      },
+      "redirect": "/p/criticality-assessment-details?id={result}",
+      "success": {
+        "en": "The draft was created; open it from the queue.",
+        "fa": "پیش‌نویس ساخته شد؛ آن را از صف باز کنید."
+      }
+    },
+    "/a/criticality-assessment-reject": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "criticality-assessment-reject",
+      "kind": "action",
+      "parameters": {
+        "action": "Reject",
+        "args": {
+          "id": "field:id"
+        },
+        "model": "CriticalityAssessment"
+      },
+      "redirect": "/p/criticality-assessment-details?id={id}",
+      "success": {
+        "en": "Returned to DRAFT.",
+        "fa": "به DRAFT بازگشت داده شد."
+      }
+    },
+    "/a/criticality-assessment-set-scores": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "criticality-assessment-set-scores",
+      "kind": "action",
+      "parameters": {
+        "action": "SetScores",
+        "args": {
+          "environmentScore": "field:environmentScore",
+          "id": "field:id",
+          "productionScore": "field:productionScore",
+          "rationale": "field:rationale",
+          "safetyScore": "field:safetyScore"
+        },
+        "model": "CriticalityAssessment"
+      },
+      "redirect": "/p/criticality-assessment-details?id={id}",
+      "success": {
+        "en": "Scores saved.",
+        "fa": "امتیازها ثبت شد."
+      }
+    },
+    "/a/criticality-assessment-submit": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "criticality-assessment-submit",
+      "kind": "action",
+      "parameters": {
+        "action": "SubmitForReview",
+        "args": {
+          "id": "field:id"
+        },
+        "model": "CriticalityAssessment"
+      },
+      "redirect": "/p/criticality-assessment-details?id={id}",
+      "success": {
+        "en": "Submitted for review.",
+        "fa": "برای بازبینی ارسال شد."
+      }
+    },
+    "/d/criticality-assessment-dashboard": {
+      "key": "criticality-assessment-dashboard",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Dashboard",
+        "model": "CriticalityAssessment"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/criticality-assessment-evidence": {
+      "key": "criticality-assessment-evidence",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "CriticalityAssessmentEvidence",
+        "fields": [
+          "CriticalityAssessmentId",
+          "SourceType",
+          "SourceIdentifier",
+          "Reference",
+          "Description",
+          "CreatedBy",
+          "CreatedDate"
+        ],
+        "search": [
+          "SourceType",
+          "SourceIdentifier",
+          "Reference",
+          "Description"
+        ],
+        "sort": [
+          "CreatedDate"
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/criticality-assessment-head": {
+      "key": "criticality-assessment-head",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Head",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "CriticalityAssessment"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/criticality-assessment-history": {
+      "key": "criticality-assessment-history",
+      "kind": "data-source",
+      "parameters": {
+        "action": "History",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "CriticalityAssessment"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/criticality-assessment-queue": {
+      "key": "criticality-assessment-queue",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Queue",
+        "args": {
+          "status": "param:status"
+        },
+        "model": "CriticalityAssessment"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/criticality-assessment-add-evidence": {
+      "fieldOrder": [
+        "id",
+        "sourceType",
+        "sourceIdentifier",
+        "reference",
+        "description"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Assessment id",
+            "fa": "شناسه‌ی ارزیابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reference": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reference",
+            "fa": "مرجع"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "reference",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "sourceIdentifier": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Source identifier",
+            "fa": "شناسه‌ی منبع"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "sourceIdentifier",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "sourceType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Source type",
+            "fa": "نوع منبع"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "sourceType",
+          "options": [
+            {
+              "label": {
+                "en": "Equipment record",
+                "fa": "رکورد تجهیز"
+              },
+              "value": "Equipment"
+            },
+            {
+              "label": {
+                "en": "Equipment class",
+                "fa": "کلاس تجهیز"
+              },
+              "value": "EquipmentClass"
+            },
+            {
+              "label": {
+                "en": "Document",
+                "fa": "سند"
+              },
+              "value": "Document"
+            },
+            {
+              "label": {
+                "en": "Other",
+                "fa": "سایر"
+              },
+              "value": "Other"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "criticality-assessment-add-evidence",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/criticality-assessment-add-evidence",
+      "title": {
+        "en": "Add evidence",
+        "fa": "افزودن شاهد"
+      }
+    },
+    "/f/criticality-assessment-add-evidence/{id}": {
+      "fieldOrder": [
+        "id",
+        "sourceType",
+        "sourceIdentifier",
+        "reference",
+        "description"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Assessment id",
+            "fa": "شناسه‌ی ارزیابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reference": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reference",
+            "fa": "مرجع"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "reference",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "sourceIdentifier": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Source identifier",
+            "fa": "شناسه‌ی منبع"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "sourceIdentifier",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "sourceType": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Source type",
+            "fa": "نوع منبع"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "sourceType",
+          "options": [
+            {
+              "label": {
+                "en": "Equipment record",
+                "fa": "رکورد تجهیز"
+              },
+              "value": "Equipment"
+            },
+            {
+              "label": {
+                "en": "Equipment class",
+                "fa": "کلاس تجهیز"
+              },
+              "value": "EquipmentClass"
+            },
+            {
+              "label": {
+                "en": "Document",
+                "fa": "سند"
+              },
+              "value": "Document"
+            },
+            {
+              "label": {
+                "en": "Other",
+                "fa": "سایر"
+              },
+              "value": "Other"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "criticality-assessment-add-evidence",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/criticality-assessment-add-evidence",
+      "title": {
+        "en": "Add evidence",
+        "fa": "افزودن شاهد"
+      }
+    },
+    "/f/criticality-assessment-approve": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Assessment id",
+            "fa": "شناسه‌ی ارزیابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "criticality-assessment-approve",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/criticality-assessment-approve",
+      "title": {
+        "en": "Approve and publish (writes the result to EquipmentCriticality)",
+        "fa": "تأیید و انتشار (نتیجه در EquipmentCriticality نوشته می‌شود)"
+      }
+    },
+    "/f/criticality-assessment-approve/{id}": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Assessment id",
+            "fa": "شناسه‌ی ارزیابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "criticality-assessment-approve",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/criticality-assessment-approve",
+      "title": {
+        "en": "Approve and publish (writes the result to EquipmentCriticality)",
+        "fa": "تأیید و انتشار (نتیجه در EquipmentCriticality نوشته می‌شود)"
+      }
+    },
+    "/f/criticality-assessment-create": {
+      "fieldOrder": [
+        "equipmentId",
+        "rationale"
+      ],
+      "fields": {
+        "equipmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Equipment",
+            "fa": "تجهیز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentId",
+          "optionsFrom": "equipment-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rationale": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Rationale (optional)",
+            "fa": "توجیه (اختیاری)"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "rationale",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "criticality-assessment-create",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/criticality-assessment-create",
+      "title": {
+        "en": "New criticality assessment",
+        "fa": "ارزیابی بحرانی‌بودن جدید"
+      }
+    },
+    "/f/criticality-assessment-create/{id}": {
+      "fieldOrder": [
+        "equipmentId",
+        "rationale"
+      ],
+      "fields": {
+        "equipmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Equipment",
+            "fa": "تجهیز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentId",
+          "optionsFrom": "equipment-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rationale": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Rationale (optional)",
+            "fa": "توجیه (اختیاری)"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "rationale",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "criticality-assessment-create",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/criticality-assessment-create",
+      "title": {
+        "en": "New criticality assessment",
+        "fa": "ارزیابی بحرانی‌بودن جدید"
+      }
+    },
+    "/f/criticality-assessment-reject": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Assessment id",
+            "fa": "شناسه‌ی ارزیابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "criticality-assessment-reject",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/criticality-assessment-reject",
+      "title": {
+        "en": "Reject to draft",
+        "fa": "بازگشت به پیش‌نویس"
+      }
+    },
+    "/f/criticality-assessment-reject/{id}": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Assessment id",
+            "fa": "شناسه‌ی ارزیابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "criticality-assessment-reject",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/criticality-assessment-reject",
+      "title": {
+        "en": "Reject to draft",
+        "fa": "بازگشت به پیش‌نویس"
+      }
+    },
+    "/f/criticality-assessment-set-scores": {
+      "fieldOrder": [
+        "id",
+        "safetyScore",
+        "productionScore",
+        "environmentScore",
+        "rationale"
+      ],
+      "fields": {
+        "environmentScore": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Environment",
+            "fa": "محیط‌زیست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "environmentScore",
+          "options": [
+            {
+              "label": {
+                "en": "1 - Negligible",
+                "fa": "۱ - ناچیز"
+              },
+              "value": "1"
+            },
+            {
+              "label": {
+                "en": "2 - Minor",
+                "fa": "۲ - جزئی"
+              },
+              "value": "2"
+            },
+            {
+              "label": {
+                "en": "3 - Moderate",
+                "fa": "۳ - متوسط"
+              },
+              "value": "3"
+            },
+            {
+              "label": {
+                "en": "4 - Major",
+                "fa": "۴ - عمده"
+              },
+              "value": "4"
+            },
+            {
+              "label": {
+                "en": "5 - Severe",
+                "fa": "۵ - شدید"
+              },
+              "value": "5"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Assessment id",
+            "fa": "شناسه‌ی ارزیابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "productionScore": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Production / availability",
+            "fa": "تولید / دسترس‌پذیری"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "productionScore",
+          "options": [
+            {
+              "label": {
+                "en": "1 - Negligible",
+                "fa": "۱ - ناچیز"
+              },
+              "value": "1"
+            },
+            {
+              "label": {
+                "en": "2 - Minor",
+                "fa": "۲ - جزئی"
+              },
+              "value": "2"
+            },
+            {
+              "label": {
+                "en": "3 - Moderate",
+                "fa": "۳ - متوسط"
+              },
+              "value": "3"
+            },
+            {
+              "label": {
+                "en": "4 - Major",
+                "fa": "۴ - عمده"
+              },
+              "value": "4"
+            },
+            {
+              "label": {
+                "en": "5 - Severe",
+                "fa": "۵ - شدید"
+              },
+              "value": "5"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rationale": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Rationale",
+            "fa": "توجیه"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "rationale",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "safetyScore": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Safety (1 negligible to 5 severe)",
+            "fa": "ایمنی (۱ ناچیز تا ۵ شدید)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "safetyScore",
+          "options": [
+            {
+              "label": {
+                "en": "1 - Negligible",
+                "fa": "۱ - ناچیز"
+              },
+              "value": "1"
+            },
+            {
+              "label": {
+                "en": "2 - Minor",
+                "fa": "۲ - جزئی"
+              },
+              "value": "2"
+            },
+            {
+              "label": {
+                "en": "3 - Moderate",
+                "fa": "۳ - متوسط"
+              },
+              "value": "3"
+            },
+            {
+              "label": {
+                "en": "4 - Major",
+                "fa": "۴ - عمده"
+              },
+              "value": "4"
+            },
+            {
+              "label": {
+                "en": "5 - Severe",
+                "fa": "۵ - شدید"
+              },
+              "value": "5"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "criticality-assessment-set-scores",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/criticality-assessment-set-scores",
+      "title": {
+        "en": "Set dimension scores",
+        "fa": "ثبت امتیازها"
+      }
+    },
+    "/f/criticality-assessment-set-scores/{id}": {
+      "fieldOrder": [
+        "id",
+        "safetyScore",
+        "productionScore",
+        "environmentScore",
+        "rationale"
+      ],
+      "fields": {
+        "environmentScore": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Environment",
+            "fa": "محیط‌زیست"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "environmentScore",
+          "options": [
+            {
+              "label": {
+                "en": "1 - Negligible",
+                "fa": "۱ - ناچیز"
+              },
+              "value": "1"
+            },
+            {
+              "label": {
+                "en": "2 - Minor",
+                "fa": "۲ - جزئی"
+              },
+              "value": "2"
+            },
+            {
+              "label": {
+                "en": "3 - Moderate",
+                "fa": "۳ - متوسط"
+              },
+              "value": "3"
+            },
+            {
+              "label": {
+                "en": "4 - Major",
+                "fa": "۴ - عمده"
+              },
+              "value": "4"
+            },
+            {
+              "label": {
+                "en": "5 - Severe",
+                "fa": "۵ - شدید"
+              },
+              "value": "5"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Assessment id",
+            "fa": "شناسه‌ی ارزیابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "productionScore": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Production / availability",
+            "fa": "تولید / دسترس‌پذیری"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "productionScore",
+          "options": [
+            {
+              "label": {
+                "en": "1 - Negligible",
+                "fa": "۱ - ناچیز"
+              },
+              "value": "1"
+            },
+            {
+              "label": {
+                "en": "2 - Minor",
+                "fa": "۲ - جزئی"
+              },
+              "value": "2"
+            },
+            {
+              "label": {
+                "en": "3 - Moderate",
+                "fa": "۳ - متوسط"
+              },
+              "value": "3"
+            },
+            {
+              "label": {
+                "en": "4 - Major",
+                "fa": "۴ - عمده"
+              },
+              "value": "4"
+            },
+            {
+              "label": {
+                "en": "5 - Severe",
+                "fa": "۵ - شدید"
+              },
+              "value": "5"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "rationale": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Rationale",
+            "fa": "توجیه"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "rationale",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "safetyScore": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Safety (1 negligible to 5 severe)",
+            "fa": "ایمنی (۱ ناچیز تا ۵ شدید)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "safetyScore",
+          "options": [
+            {
+              "label": {
+                "en": "1 - Negligible",
+                "fa": "۱ - ناچیز"
+              },
+              "value": "1"
+            },
+            {
+              "label": {
+                "en": "2 - Minor",
+                "fa": "۲ - جزئی"
+              },
+              "value": "2"
+            },
+            {
+              "label": {
+                "en": "3 - Moderate",
+                "fa": "۳ - متوسط"
+              },
+              "value": "3"
+            },
+            {
+              "label": {
+                "en": "4 - Major",
+                "fa": "۴ - عمده"
+              },
+              "value": "4"
+            },
+            {
+              "label": {
+                "en": "5 - Severe",
+                "fa": "۵ - شدید"
+              },
+              "value": "5"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "criticality-assessment-set-scores",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/criticality-assessment-set-scores",
+      "title": {
+        "en": "Set dimension scores",
+        "fa": "ثبت امتیازها"
+      }
+    },
+    "/f/criticality-assessment-submit": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Assessment id",
+            "fa": "شناسه‌ی ارزیابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "criticality-assessment-submit",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/criticality-assessment-submit",
+      "title": {
+        "en": "Submit for review",
+        "fa": "ارسال برای بازبینی"
+      }
+    },
+    "/f/criticality-assessment-submit/{id}": {
+      "fieldOrder": [
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Assessment id",
+            "fa": "شناسه‌ی ارزیابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "criticality-assessment-submit",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/criticality-assessment-submit",
+      "title": {
+        "en": "Submit for review",
+        "fa": "ارسال برای بازبینی"
+      }
+    },
+    "/p/criticality-assessment-dashboard": {
+      "key": "criticality-assessment-dashboard",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "links",
+        "counts"
+      ],
+      "parts": {
+        "counts": {
+          "columnOrder": [
+            "totalActiveEquipment",
+            "assessed",
+            "unassessed",
+            "approved",
+            "underReview",
+            "draft",
+            "superseded",
+            "publishedA",
+            "publishedB",
+            "publishedC",
+            "publishedOther",
+            "frameworkVersion"
+          ],
+          "columns": {
+            "approved": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Approved",
+                "fa": "تأییدشده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "approved",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "assessed": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Assessed",
+                "fa": "ارزیابی‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "assessed",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "draft": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Draft",
+                "fa": "پیش‌نویس"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "draft",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "frameworkVersion": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Framework",
+                "fa": "چارچوب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "frameworkVersion",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "publishedA": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Published A",
+                "fa": "منتشرشده A"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "publishedA",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "publishedB": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Published B",
+                "fa": "منتشرشده B"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "publishedB",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "publishedC": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Published C",
+                "fa": "منتشرشده C"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "publishedC",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "publishedOther": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Published other",
+                "fa": "منتشرشده سایر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "publishedOther",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 130
+            },
+            "superseded": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Superseded",
+                "fa": "جایگزین‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "superseded",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "totalActiveEquipment": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active equipment",
+                "fa": "تجهیز فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "totalActiveEquipment",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 130
+            },
+            "unassessed": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Unassessed",
+                "fa": "ارزیابی‌نشده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unassessed",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "underReview": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Under review",
+                "fa": "در بازبینی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "underReview",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/criticality-assessment-dashboard"
+          }
+        },
+        "links": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/criticality-assessments",
+            "blocks[1].href": "/f/criticality-assessment-create"
+          }
+        }
+      },
+      "permission": "CriticalityAssessment.View",
+      "route": "criticality-assessment-dashboard",
+      "title": {
+        "en": "Criticality assessment dashboard",
+        "fa": "داشبورد ارزیابی بحرانی‌بودن"
+      }
+    },
+    "/p/criticality-assessment-details": {
+      "key": "criticality-assessment-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "record",
+        "actions",
+        "scores",
+        "evidence",
+        "evidence.title",
+        "evidence.grid",
+        "history",
+        "history.title",
+        "history.grid"
+      ],
+      "parts": {
+        "actions": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/criticality-assessment-set-scores?id={{params.id}}",
+            "blocks[1].href": "/f/criticality-assessment-add-evidence?id={{params.id}}",
+            "blocks[2].href": "/f/criticality-assessment-submit?id={{params.id}}",
+            "blocks[3].href": "/f/criticality-assessment-approve?id={{params.id}}",
+            "blocks[4].href": "/f/criticality-assessment-reject?id={{params.id}}",
+            "blocks[5].href": "/p/criticality-assessments"
+          }
+        },
+        "evidence": {
+          "columnOrder": [
+            "sourceType",
+            "sourceIdentifier",
+            "reference",
+            "description",
+            "createdBy",
+            "createdDate"
+          ],
+          "columns": {
+            "createdBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "createdBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "createdDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "createdDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "reference": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reference",
+                "fa": "مرجع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reference",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "sourceIdentifier": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Identifier",
+                "fa": "شناسه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sourceIdentifier",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "sourceType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Source type",
+                "fa": "نوع منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sourceType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Evidence",
+            "fa": "شواهد"
+          },
+          "links": {
+            "url": "/d/criticality-assessment-evidence?f.criticalityAssessmentId=eq:{{params.id|url}}"
+          }
+        },
+        "evidence.grid": {
+          "columnOrder": [
+            "sourceType",
+            "sourceIdentifier",
+            "reference",
+            "description",
+            "createdBy",
+            "createdDate"
+          ],
+          "columns": {
+            "createdBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "createdBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "createdDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "createdDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "reference": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reference",
+                "fa": "مرجع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reference",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "sourceIdentifier": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Identifier",
+                "fa": "شناسه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sourceIdentifier",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "sourceType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Source type",
+                "fa": "نوع منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sourceType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/criticality-assessment-evidence?f.criticalityAssessmentId=eq:{{params.id|url}}"
+          }
+        },
+        "evidence.title": {
+          "component": "content-blocks"
+        },
+        "history": {
+          "columnOrder": [
+            "status",
+            "proposedClass",
+            "preparedBy",
+            "approvedBy",
+            "createdDate",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/criticality-assessment-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 100
+            },
+            "approvedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Approved by",
+                "fa": "تأییدکننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "approvedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "createdDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Created",
+                "fa": "ایجاد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "createdDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "preparedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Prepared by",
+                "fa": "تهیه‌کننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "preparedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "proposedClass": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Proposed",
+                "fa": "پیشنهادی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "proposedClass",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "History (earlier versions are never deleted, only superseded)",
+            "fa": "تاریخچه (نسخه‌های قبلی حذف نمی‌شوند)"
+          },
+          "links": {
+            "url": "/d/criticality-assessment-history?f.id={{params.id|url}}"
+          }
+        },
+        "history.grid": {
+          "columnOrder": [
+            "status",
+            "proposedClass",
+            "preparedBy",
+            "approvedBy",
+            "createdDate",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/criticality-assessment-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 100
+            },
+            "approvedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Approved by",
+                "fa": "تأییدکننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "approvedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "createdDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Created",
+                "fa": "ایجاد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "createdDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "preparedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Prepared by",
+                "fa": "تهیه‌کننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "preparedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "proposedClass": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Proposed",
+                "fa": "پیشنهادی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "proposedClass",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/criticality-assessment-history?f.id={{params.id|url}}"
+          }
+        },
+        "history.title": {
+          "component": "content-blocks"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "equipmentTag",
+            "equipmentClass",
+            "status",
+            "frameworkVersion",
+            "assessmentDate",
+            "preparedBy",
+            "reviewedBy",
+            "approvedBy",
+            "approvedAt",
+            "reasonForChange"
+          ],
+          "fields": {
+            "approvedAt": {
+              "key": "approvedAt",
+              "label": {
+                "en": "Approved at",
+                "fa": "تاریخ تأیید"
+              },
+              "type": "date"
+            },
+            "approvedBy": {
+              "key": "approvedBy",
+              "label": {
+                "en": "Approved by",
+                "fa": "تأییدکننده"
+              }
+            },
+            "assessmentDate": {
+              "key": "assessmentDate",
+              "label": {
+                "en": "Assessment date",
+                "fa": "تاریخ ارزیابی"
+              },
+              "type": "date"
+            },
+            "equipmentClass": {
+              "key": "equipmentClass",
+              "label": {
+                "en": "Class",
+                "fa": "کلاس"
+              }
+            },
+            "equipmentTag": {
+              "key": "equipmentTag",
+              "label": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              }
+            },
+            "frameworkVersion": {
+              "key": "frameworkVersion",
+              "label": {
+                "en": "Framework",
+                "fa": "چارچوب"
+              }
+            },
+            "preparedBy": {
+              "key": "preparedBy",
+              "label": {
+                "en": "Prepared by",
+                "fa": "تهیه‌کننده"
+              }
+            },
+            "reasonForChange": {
+              "key": "reasonForChange",
+              "label": {
+                "en": "Reason for change",
+                "fa": "دلیل تغییر"
+              },
+              "wide": true
+            },
+            "reviewedBy": {
+              "key": "reviewedBy",
+              "label": {
+                "en": "Reviewed by",
+                "fa": "بازبین"
+              }
+            },
+            "status": {
+              "key": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              }
+            }
+          }
+        },
+        "scores": {
+          "component": "record-view",
+          "fieldOrder": [
+            "safetyScore",
+            "productionScore",
+            "environmentScore",
+            "calculatedMaxScore",
+            "proposedClass",
+            "rationale"
+          ],
+          "fields": {
+            "calculatedMaxScore": {
+              "key": "calculatedMaxScore",
+              "label": {
+                "en": "Calculated (max) score",
+                "fa": "امتیاز محاسبه‌شده (بیشینه)"
+              }
+            },
+            "environmentScore": {
+              "key": "environmentScore",
+              "label": {
+                "en": "Environment",
+                "fa": "محیط‌زیست"
+              }
+            },
+            "productionScore": {
+              "key": "productionScore",
+              "label": {
+                "en": "Production / availability",
+                "fa": "تولید / دسترس‌پذیری"
+              }
+            },
+            "proposedClass": {
+              "key": "proposedClass",
+              "label": {
+                "en": "Proposed criticality class",
+                "fa": "کلاس بحرانی‌بودن پیشنهادی"
+              }
+            },
+            "rationale": {
+              "key": "rationale",
+              "label": {
+                "en": "Rationale",
+                "fa": "توجیه"
+              },
+              "wide": true
+            },
+            "safetyScore": {
+              "key": "safetyScore",
+              "label": {
+                "en": "Safety",
+                "fa": "ایمنی"
+              }
+            }
+          }
+        }
+      },
+      "permission": "CriticalityAssessment.View",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true,
+        "Instance \"scores\": the record cannot be read here.": true
+      },
+      "route": "criticality-assessment-details",
+      "title": {
+        "en": "Criticality assessment",
+        "fa": "ارزیابی بحرانی‌بودن"
+      }
+    },
+    "/p/criticality-assessments": {
+      "key": "criticality-assessments",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "filters",
+        "links",
+        "queue"
+      ],
+      "parts": {
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "status",
+            "equipmentClass"
+          ],
+          "fields": {
+            "equipmentClass": {
+              "kind": "select",
+              "label": {
+                "en": "Equipment class",
+                "fa": "کلاس تجهیز"
+              },
+              "name": "equipmentClass",
+              "value": "{{params.equipmentClass}}"
+            },
+            "status": {
+              "kind": "select",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "name": "status",
+              "options": [
+                {
+                  "label": {
+                    "en": "Draft",
+                    "fa": "پیش‌نویس"
+                  },
+                  "value": "DRAFT"
+                },
+                {
+                  "label": {
+                    "en": "Under review",
+                    "fa": "در حال بازبینی"
+                  },
+                  "value": "UNDER_REVIEW"
+                },
+                {
+                  "label": {
+                    "en": "Approved",
+                    "fa": "تأییدشده"
+                  },
+                  "value": "APPROVED"
+                },
+                {
+                  "label": {
+                    "en": "Superseded",
+                    "fa": "جایگزین‌شده"
+                  },
+                  "value": "SUPERSEDED"
+                }
+              ],
+              "value": "{{params.status}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/criticality-assessments"
+          }
+        },
+        "links": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/criticality-assessment-create",
+            "blocks[1].href": "/p/criticality-assessment-dashboard"
+          }
+        },
+        "queue": {
+          "columnOrder": [
+            "equipmentTag",
+            "equipmentClass",
+            "frameworkVersion",
+            "status",
+            "proposedClass",
+            "preparedBy",
+            "approvedBy",
+            "createdDate",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/criticality-assessment-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 100
+            },
+            "approvedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Approved by",
+                "fa": "تأییدکننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "approvedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "createdDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Created",
+                "fa": "ایجاد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "createdDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "equipmentClass": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Class",
+                "fa": "کلاس"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentClass",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "equipmentTag": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentTag",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "frameworkVersion": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Framework",
+                "fa": "چارچوب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "frameworkVersion",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "preparedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Prepared by",
+                "fa": "تهیه‌کننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "preparedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 150
+            },
+            "proposedClass": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Proposed class",
+                "fa": "کلاس پیشنهادی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "proposedClass",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/criticality-assessment-queue?f.status={{params.status|url}}&f.equipmentClass={{params.equipmentClass|url}}"
+          }
+        }
+      },
+      "permission": "CriticalityAssessment.View",
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true
+      },
+      "route": "criticality-assessments",
+      "title": {
+        "en": "Criticality assessment queue",
+        "fa": "صف ارزیابی بحرانی‌بودن"
+      }
+    },
+    "redirect /CriticalityAssessment/Dashboard": {
+      "declared": "/p/criticality-assessment-dashboard",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/criticality-assessment-dashboard",
+      "kind": "redirect",
+      "sample": "/CriticalityAssessment/Dashboard"
+    },
+    "redirect /criticality-assessment-dashboard": {
+      "declared": "/p/criticality-assessment-dashboard",
+      "definition": "criticality-assessment-dashboard",
+      "goesTo": "/p/criticality-assessment-dashboard",
+      "kind": "redirect",
+      "sample": "/criticality-assessment-dashboard"
+    },
+    "redirect /criticality-assessment-details": {
+      "declared": "/p/criticality-assessment-details",
+      "definition": "criticality-assessment-details",
+      "goesTo": "/p/criticality-assessment-details",
+      "kind": "redirect",
+      "sample": "/criticality-assessment-details"
+    },
+    "redirect /criticality-assessments": {
+      "declared": "/p/criticality-assessments",
+      "definition": "criticality-assessments",
+      "goesTo": "/p/criticality-assessments",
+      "kind": "redirect",
+      "sample": "/criticality-assessments"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "criticality-assessment-add-evidence",
+      "criticality-assessment-approve",
+      "criticality-assessment-create",
+      "criticality-assessment-reject",
+      "criticality-assessment-set-scores",
+      "criticality-assessment-submit"
+    ],
+    "data-source": [
+      "criticality-assessment-dashboard",
+      "criticality-assessment-evidence",
+      "criticality-assessment-head",
+      "criticality-assessment-history",
+      "criticality-assessment-queue"
+    ],
+    "form": [
+      "criticality-assessment-add-evidence",
+      "criticality-assessment-approve",
+      "criticality-assessment-create",
+      "criticality-assessment-reject",
+      "criticality-assessment-set-scores",
+      "criticality-assessment-submit"
+    ],
+    "page": [
+      "criticality-assessment-dashboard",
+      "criticality-assessment-details",
+      "criticality-assessments"
+    ]
+  },
+  "group": "platform/criticality",
+  "menus": {
+    "cmms.assessment": {
+      "kind": "Link",
+      "order": 180,
+      "parent": "sec.cmms",
+      "rule": "CmmsItem:CriticalityAssessment",
+      "titleKey": "Criticality Assessment",
+      "url": "/p/criticality-assessment-dashboard"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/criticality-assessment-add-evidence": true,
+        "/a/criticality-assessment-approve": true,
+        "/a/criticality-assessment-create": true,
+        "/a/criticality-assessment-reject": true,
+        "/a/criticality-assessment-set-scores": true,
+        "/a/criticality-assessment-submit": true,
+        "/d/criticality-assessment-dashboard": true,
+        "/d/criticality-assessment-evidence": true,
+        "/d/criticality-assessment-head": true,
+        "/d/criticality-assessment-history": true,
+        "/d/criticality-assessment-queue": true,
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true,
+        "/p/criticality-assessment-dashboard": true,
+        "/p/criticality-assessment-details": true,
+        "/p/criticality-assessments": true
+      },
+      "menu": {
+        "cmms.assessment": true
+      },
+      "shows": {
+        "/p/criticality-assessment-dashboard": {
+          "counts": true,
+          "links": true
+        },
+        "/p/criticality-assessment-details": {
+          "actions": true,
+          "evidence": true,
+          "evidence.grid": true,
+          "evidence.title": true,
+          "history": {
+            "open": true
+          },
+          "history.grid": {
+            "open": true
+          },
+          "history.title": true,
+          "record": true,
+          "scores": true
+        },
+        "/p/criticality-assessments": {
+          "filters": true,
+          "links": true,
+          "queue": {
+            "open": true
+          }
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/criticality-assessment-add-evidence": true,
+        "/a/criticality-assessment-approve": true,
+        "/a/criticality-assessment-create": true,
+        "/a/criticality-assessment-reject": true,
+        "/a/criticality-assessment-set-scores": true,
+        "/a/criticality-assessment-submit": true,
+        "/d/criticality-assessment-dashboard": true,
+        "/d/criticality-assessment-evidence": true,
+        "/d/criticality-assessment-head": true,
+        "/d/criticality-assessment-history": true,
+        "/d/criticality-assessment-queue": true,
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true,
+        "/p/criticality-assessment-dashboard": true,
+        "/p/criticality-assessment-details": true,
+        "/p/criticality-assessments": true
+      },
+      "menu": {
+        "cmms.assessment": true
+      },
+      "shows": {
+        "/p/criticality-assessment-dashboard": {
+          "counts": true,
+          "links": true
+        },
+        "/p/criticality-assessment-details": {
+          "actions": true,
+          "evidence": true,
+          "evidence.grid": true,
+          "evidence.title": true,
+          "history": {
+            "open": true
+          },
+          "history.grid": {
+            "open": true
+          },
+          "history.title": true,
+          "record": true,
+          "scores": true
+        },
+        "/p/criticality-assessments": {
+          "filters": true,
+          "links": true,
+          "queue": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/criticality-assessment-add-evidence": true,
+        "/a/criticality-assessment-create": true,
+        "/a/criticality-assessment-set-scores": true,
+        "/a/criticality-assessment-submit": true,
+        "/d/criticality-assessment-dashboard": true,
+        "/d/criticality-assessment-evidence": true,
+        "/d/criticality-assessment-head": true,
+        "/d/criticality-assessment-history": true,
+        "/d/criticality-assessment-queue": true,
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true,
+        "/p/criticality-assessment-dashboard": true,
+        "/p/criticality-assessment-details": true,
+        "/p/criticality-assessments": true
+      },
+      "menu": {
+        "cmms.assessment": true
+      },
+      "shows": {
+        "/p/criticality-assessment-dashboard": {
+          "counts": true,
+          "links": true
+        },
+        "/p/criticality-assessment-details": {
+          "actions": true,
+          "evidence": true,
+          "evidence.grid": true,
+          "evidence.title": true,
+          "history": {
+            "open": true
+          },
+          "history.grid": {
+            "open": true
+          },
+          "history.title": true,
+          "record": true,
+          "scores": true
+        },
+        "/p/criticality-assessments": {
+          "filters": true,
+          "links": true,
+          "queue": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/criticality-assessment-add-evidence": true,
+        "/a/criticality-assessment-approve": true,
+        "/a/criticality-assessment-create": true,
+        "/a/criticality-assessment-reject": true,
+        "/a/criticality-assessment-set-scores": true,
+        "/a/criticality-assessment-submit": true,
+        "/d/criticality-assessment-dashboard": true,
+        "/d/criticality-assessment-evidence": true,
+        "/d/criticality-assessment-head": true,
+        "/d/criticality-assessment-history": true,
+        "/d/criticality-assessment-queue": true,
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true,
+        "/p/criticality-assessment-dashboard": true,
+        "/p/criticality-assessment-details": true,
+        "/p/criticality-assessments": true
+      },
+      "menu": {
+        "cmms.assessment": true
+      },
+      "shows": {
+        "/p/criticality-assessment-dashboard": {
+          "counts": true,
+          "links": true
+        },
+        "/p/criticality-assessment-details": {
+          "actions": true,
+          "evidence": true,
+          "evidence.grid": true,
+          "evidence.title": true,
+          "history": {
+            "open": true
+          },
+          "history.grid": {
+            "open": true
+          },
+          "history.title": true,
+          "record": true,
+          "scores": true
+        },
+        "/p/criticality-assessments": {
+          "filters": true,
+          "links": true,
+          "queue": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/criticality-assessment-dashboard": true,
+        "/d/criticality-assessment-evidence": true,
+        "/d/criticality-assessment-head": true,
+        "/d/criticality-assessment-history": true,
+        "/d/criticality-assessment-queue": true,
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true,
+        "/p/criticality-assessment-dashboard": true,
+        "/p/criticality-assessment-details": true,
+        "/p/criticality-assessments": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/criticality-assessment-dashboard": {
+          "counts": true,
+          "links": true
+        },
+        "/p/criticality-assessment-details": {
+          "actions": true,
+          "evidence": true,
+          "evidence.grid": true,
+          "evidence.title": true,
+          "history": {
+            "open": true
+          },
+          "history.grid": {
+            "open": true
+          },
+          "history.title": true,
+          "record": true,
+          "scores": true
+        },
+        "/p/criticality-assessments": {
+          "filters": true,
+          "links": true,
+          "queue": {
+            "open": true
+          }
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/criticality-assessment-add-evidence": true,
+        "/f/criticality-assessment-add-evidence/{id}": true,
+        "/f/criticality-assessment-approve": true,
+        "/f/criticality-assessment-approve/{id}": true,
+        "/f/criticality-assessment-create": true,
+        "/f/criticality-assessment-create/{id}": true,
+        "/f/criticality-assessment-reject": true,
+        "/f/criticality-assessment-reject/{id}": true,
+        "/f/criticality-assessment-set-scores": true,
+        "/f/criticality-assessment-set-scores/{id}": true,
+        "/f/criticality-assessment-submit": true,
+        "/f/criticality-assessment-submit/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

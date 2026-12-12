@@ -1,0 +1,1218 @@
+{
+  "addresses": {
+    "/a/notification-dismiss": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "notification-dismiss",
+      "kind": "action",
+      "parameters": {
+        "action": "Dismiss",
+        "args": {
+          "id": "field:id",
+          "userName": "context:userName"
+        },
+        "model": "Notification"
+      },
+      "redirect": "/p/notifications",
+      "success": {
+        "en": "Notification dismissed.",
+        "fa": "اعلان رد شد."
+      }
+    },
+    "/a/notification-dismiss-all": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "notification-dismiss-all",
+      "kind": "action",
+      "parameters": {
+        "action": "DismissAll",
+        "args": {
+          "userName": "context:userName"
+        },
+        "model": "Notification"
+      },
+      "redirect": "/p/notifications",
+      "success": {
+        "en": "All notifications dismissed.",
+        "fa": "همه اعلان‌ها رد شدند."
+      }
+    },
+    "/a/notification-mark-all-read": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "notification-mark-all-read",
+      "kind": "action",
+      "parameters": {
+        "action": "MarkAllRead",
+        "args": {
+          "userName": "context:userName"
+        },
+        "model": "Notification"
+      },
+      "redirect": "/p/notifications",
+      "success": {
+        "en": "All marked as read.",
+        "fa": "همه خوانده‌شده شدند."
+      }
+    },
+    "/a/notification-mark-read": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "notification-mark-read",
+      "kind": "action",
+      "parameters": {
+        "action": "MarkRead",
+        "args": {
+          "id": "field:id",
+          "userName": "context:userName"
+        },
+        "model": "Notification"
+      },
+      "redirect": "/p/notifications",
+      "success": {
+        "en": "Marked as read.",
+        "fa": "به‌عنوان خوانده‌شده علامت خورد."
+      }
+    },
+    "/d/notification-dropdown": {
+      "key": "notification-dropdown",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Recent",
+        "args": {
+          "userName": "context:userName"
+        },
+        "disposition": "inline",
+        "model": "Notification"
+      },
+      "provider": "operation-file",
+      "serves": "provider"
+    },
+    "/d/notification-open": {
+      "key": "notification-open",
+      "kind": "data-source",
+      "parameters": {
+        "action": "OpenNotification",
+        "args": {
+          "id": "param:id"
+        },
+        "disposition": "inline",
+        "model": "Shell"
+      },
+      "provider": "operation-file",
+      "serves": "provider"
+    },
+    "/d/notification-unread-count": {
+      "key": "notification-unread-count",
+      "kind": "data-source",
+      "parameters": {
+        "action": "UnreadCount",
+        "args": {
+          "userName": "context:userName"
+        },
+        "disposition": "inline",
+        "model": "Notification"
+      },
+      "provider": "operation-file",
+      "serves": "provider"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "notification-dismiss",
+      "notification-dismiss-all",
+      "notification-mark-all-read",
+      "notification-mark-read"
+    ],
+    "data-source": [
+      "notification-dropdown",
+      "notification-open",
+      "notification-unread-count"
+    ]
+  },
+  "group": "platform/notification",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/notification-dismiss": true,
+        "/a/notification-dismiss-all": true,
+        "/a/notification-mark-all-read": true,
+        "/a/notification-mark-read": true,
+        "/d/notification-dropdown": true,
+        "/d/notification-open": true,
+        "/d/notification-unread-count": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

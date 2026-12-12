@@ -1,0 +1,3653 @@
+{
+  "addresses": {
+    "/a/transmittal-acknowledge": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "transmittal-acknowledge",
+      "kind": "action",
+      "parameters": {
+        "action": "Acknowledge",
+        "args": {
+          "actorEmployeeId": "context:employeeId",
+          "note": "field:note",
+          "transmittalRecipientId": "field:recipientId"
+        },
+        "model": "Transmittal"
+      },
+      "redirect": "/p/transmittal-details?id={id}",
+      "success": {
+        "en": "Acknowledgement recorded",
+        "fa": "تأیید دریافت ثبت شد."
+      }
+    },
+    "/a/transmittal-cancel": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "transmittal-cancel",
+      "kind": "action",
+      "parameters": {
+        "action": "Cancel",
+        "args": {
+          "actorEmployeeId": "context:employeeId",
+          "id": "field:id",
+          "reason": "field:reason"
+        },
+        "model": "Transmittal"
+      },
+      "redirect": "/p/transmittal-details?id={id}",
+      "success": {
+        "en": "Transmittal cancelled",
+        "fa": "ترانسمیتال لغو شد."
+      }
+    },
+    "/a/transmittal-create": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "transmittal-create",
+      "kind": "action",
+      "parameters": {
+        "action": "TransmittalCreate",
+        "args": {
+          "description": "field:description",
+          "documentIds": "field:documentIds",
+          "from": "field:from",
+          "projectId": "field:projectId",
+          "purpose": "field:purpose",
+          "recipients": "field:recipients",
+          "responseRequired": "field:responseRequired",
+          "to": "field:to",
+          "transmittalNo": "field:transmittalNo"
+        },
+        "model": "DocumentPage"
+      },
+      "redirect": "/p/transmittal-details?id={result}",
+      "success": {
+        "en": "Transmittal created successfully",
+        "fa": "ترنسمیتال ایجاد شد."
+      }
+    },
+    "/a/transmittal-mark-sent": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "transmittal-mark-sent",
+      "kind": "action",
+      "parameters": {
+        "action": "MarkSent",
+        "args": {
+          "id": "field:id",
+          "responseDueWorkingDays": "field:responseDueWorkingDays"
+        },
+        "model": "Transmittal"
+      },
+      "redirect": "/p/transmittal-details?id={id}",
+      "success": {
+        "en": "Transmittal marked as Sent",
+        "fa": "ترانسمیتال به‌صورت ارسال‌شده ثبت شد."
+      }
+    },
+    "/a/transmittal-record-response": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "transmittal-record-response",
+      "kind": "action",
+      "parameters": {
+        "action": "RecordResponse",
+        "args": {
+          "id": "field:id",
+          "responseNote": "field:responseNote"
+        },
+        "model": "Transmittal"
+      },
+      "redirect": "/p/transmittal-details?id={id}",
+      "success": {
+        "en": "Response recorded",
+        "fa": "پاسخ ثبت شد."
+      }
+    },
+    "/a/transmittal-reissue": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "transmittal-reissue",
+      "kind": "action",
+      "parameters": {
+        "action": "Reissue",
+        "args": {
+          "actorEmployeeId": "context:employeeId",
+          "id": "field:id"
+        },
+        "model": "Transmittal"
+      },
+      "redirect": "/p/transmittal-details?id={result}",
+      "success": {
+        "en": "Draft created from cancelled transmittal - update transmittal number and re-send.",
+        "fa": "پیش‌نویس جدید از ترانسمیتال لغوشده ساخته شد؛ شماره را اصلاح و دوباره ارسال کنید."
+      }
+    },
+    "/d/transmittal-documents-opts": {
+      "key": "transmittal-documents-opts",
+      "kind": "data-source",
+      "parameters": {
+        "action": "TransmittalDocuments",
+        "label": "label",
+        "model": "DocumentPage",
+        "value": "value"
+      },
+      "provider": "operation-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/transmittal-head": {
+      "key": "transmittal-head",
+      "kind": "data-source",
+      "parameters": {
+        "action": "TransmittalHead",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "DocumentPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/transmittal-items": {
+      "key": "transmittal-items",
+      "kind": "data-source",
+      "parameters": {
+        "action": "TransmittalItems",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "DocumentPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/transmittal-list": {
+      "key": "transmittal-list",
+      "kind": "data-source",
+      "parameters": {
+        "action": "TransmittalList",
+        "model": "DocumentPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/transmittal-projects-opts": {
+      "key": "transmittal-projects-opts",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "Project",
+        "label": "ProjectName",
+        "value": "ProjectId"
+      },
+      "permission": "Transmittal.Create",
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/transmittal-recipients": {
+      "key": "transmittal-recipients",
+      "kind": "data-source",
+      "parameters": {
+        "action": "TransmittalRecipients",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "DocumentPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/transmittal-acknowledge": {
+      "fieldOrder": [
+        "id",
+        "recipientId",
+        "note"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Transmittal",
+            "fa": "ترنسمیتال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "note": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Note",
+            "fa": "یادداشت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "note",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "recipientId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Recipient",
+            "fa": "گیرنده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "recipientId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "transmittal-acknowledge",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/transmittal-acknowledge",
+      "title": {
+        "en": "Record the acknowledgement",
+        "fa": "ثبت تأیید دریافت"
+      }
+    },
+    "/f/transmittal-acknowledge/{id}": {
+      "fieldOrder": [
+        "id",
+        "recipientId",
+        "note"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Transmittal",
+            "fa": "ترنسمیتال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "note": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Note",
+            "fa": "یادداشت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "note",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "recipientId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Recipient",
+            "fa": "گیرنده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "recipientId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "transmittal-acknowledge",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/transmittal-acknowledge",
+      "title": {
+        "en": "Record the acknowledgement",
+        "fa": "ثبت تأیید دریافت"
+      }
+    },
+    "/f/transmittal-cancel": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Transmittal",
+            "fa": "ترنسمیتال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "transmittal-cancel",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/transmittal-cancel",
+      "title": {
+        "en": "Cancel the transmittal",
+        "fa": "لغو ترنسمیتال"
+      }
+    },
+    "/f/transmittal-cancel/{id}": {
+      "fieldOrder": [
+        "id",
+        "reason"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Transmittal",
+            "fa": "ترنسمیتال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "reason": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "reason",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "transmittal-cancel",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/transmittal-cancel",
+      "title": {
+        "en": "Cancel the transmittal",
+        "fa": "لغو ترنسمیتال"
+      }
+    },
+    "/f/transmittal-create": {
+      "fieldOrder": [
+        "transmittalNo",
+        "projectId",
+        "from",
+        "to",
+        "purpose",
+        "responseRequired",
+        "description",
+        "recipients",
+        "documentIds"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "documentIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Documents to include",
+            "fa": "مدارک برای درج"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "documentIds",
+          "optionsFrom": "transmittal-documents-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "from": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "From",
+            "fa": "از"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "from",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "projectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "projectId",
+          "optionsFrom": "transmittal-projects-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "purpose": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "For Information",
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Purpose",
+            "fa": "هدف"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "purpose",
+          "options": [
+            {
+              "label": {
+                "en": "IFA - Issued for Approval",
+                "fa": "IFA - صدور برای تأیید"
+              },
+              "value": "IFA"
+            },
+            {
+              "label": {
+                "en": "IFR - Issue for Review and Comments",
+                "fa": "IFR - صدور برای بازبینی و نظر"
+              },
+              "value": "IFR"
+            },
+            {
+              "label": {
+                "en": "IFI - Issue for Information",
+                "fa": "IFI - صدور برای اطلاع"
+              },
+              "value": "IFI"
+            },
+            {
+              "label": {
+                "en": "FI - Final Issue (without comments)",
+                "fa": "FI - صدور نهایی (بدون نظر)"
+              },
+              "value": "FI"
+            },
+            {
+              "label": {
+                "en": "For Approval (legacy)",
+                "fa": "برای تأیید (قدیمی)"
+              },
+              "value": "For Approval"
+            },
+            {
+              "label": {
+                "en": "For Construction (legacy)",
+                "fa": "برای ساخت (قدیمی)"
+              },
+              "value": "For Construction"
+            },
+            {
+              "label": {
+                "en": "For Information (legacy)",
+                "fa": "برای اطلاع (قدیمی)"
+              },
+              "value": "For Information"
+            },
+            {
+              "label": {
+                "en": "For Review (legacy)",
+                "fa": "برای بازبینی (قدیمی)"
+              },
+              "value": "For Review"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "recipients": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "Type is External, Internal, Vendor or Client.",
+            "fa": "نوع: External، Internal، Vendor یا Client."
+          },
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Recipients (one per line: name | type | organization | yes when a response is required)",
+            "fa": "گیرندگان (هر خط یکی: نام | نوع | سازمان | yes اگر پاسخ لازم است)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "recipients",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "responseRequired": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "checkbox",
+          "label": {
+            "en": "Response required",
+            "fa": "نیاز به پاسخ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "responseRequired",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "to": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "To (or add recipients below)",
+            "fa": "به (یا گیرندگان را در پایین بنویسید)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "to",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "transmittalNo": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Transmittal code",
+            "fa": "کد ترنسمیتال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "transmittalNo",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "transmittal-create",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/transmittal-create",
+      "title": {
+        "en": "New transmittal",
+        "fa": "ترنسمیتال جدید"
+      }
+    },
+    "/f/transmittal-create/{id}": {
+      "fieldOrder": [
+        "transmittalNo",
+        "projectId",
+        "from",
+        "to",
+        "purpose",
+        "responseRequired",
+        "description",
+        "recipients",
+        "documentIds"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "documentIds": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "multiSelect",
+          "label": {
+            "en": "Documents to include",
+            "fa": "مدارک برای درج"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "documentIds",
+          "optionsFrom": "transmittal-documents-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "from": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "From",
+            "fa": "از"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "from",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "projectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "projectId",
+          "optionsFrom": "transmittal-projects-opts",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "purpose": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "For Information",
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Purpose",
+            "fa": "هدف"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "purpose",
+          "options": [
+            {
+              "label": {
+                "en": "IFA - Issued for Approval",
+                "fa": "IFA - صدور برای تأیید"
+              },
+              "value": "IFA"
+            },
+            {
+              "label": {
+                "en": "IFR - Issue for Review and Comments",
+                "fa": "IFR - صدور برای بازبینی و نظر"
+              },
+              "value": "IFR"
+            },
+            {
+              "label": {
+                "en": "IFI - Issue for Information",
+                "fa": "IFI - صدور برای اطلاع"
+              },
+              "value": "IFI"
+            },
+            {
+              "label": {
+                "en": "FI - Final Issue (without comments)",
+                "fa": "FI - صدور نهایی (بدون نظر)"
+              },
+              "value": "FI"
+            },
+            {
+              "label": {
+                "en": "For Approval (legacy)",
+                "fa": "برای تأیید (قدیمی)"
+              },
+              "value": "For Approval"
+            },
+            {
+              "label": {
+                "en": "For Construction (legacy)",
+                "fa": "برای ساخت (قدیمی)"
+              },
+              "value": "For Construction"
+            },
+            {
+              "label": {
+                "en": "For Information (legacy)",
+                "fa": "برای اطلاع (قدیمی)"
+              },
+              "value": "For Information"
+            },
+            {
+              "label": {
+                "en": "For Review (legacy)",
+                "fa": "برای بازبینی (قدیمی)"
+              },
+              "value": "For Review"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "recipients": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "Type is External, Internal, Vendor or Client.",
+            "fa": "نوع: External، Internal، Vendor یا Client."
+          },
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Recipients (one per line: name | type | organization | yes when a response is required)",
+            "fa": "گیرندگان (هر خط یکی: نام | نوع | سازمان | yes اگر پاسخ لازم است)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "recipients",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "responseRequired": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "checkbox",
+          "label": {
+            "en": "Response required",
+            "fa": "نیاز به پاسخ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "responseRequired",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "to": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "To (or add recipients below)",
+            "fa": "به (یا گیرندگان را در پایین بنویسید)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "to",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "transmittalNo": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Transmittal code",
+            "fa": "کد ترنسمیتال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "transmittalNo",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "transmittal-create",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/transmittal-create",
+      "title": {
+        "en": "New transmittal",
+        "fa": "ترنسمیتال جدید"
+      }
+    },
+    "/f/transmittal-mark-sent": {
+      "fieldOrder": [
+        "id",
+        "responseDueWorkingDays"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Transmittal",
+            "fa": "ترنسمیتال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "responseDueWorkingDays": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "10",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Response due (working days)",
+            "fa": "مهلت پاسخ (روز کاری)"
+          },
+          "labelHidden": false,
+          "min": 1,
+          "multiple": false,
+          "name": "responseDueWorkingDays",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "transmittal-mark-sent",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/transmittal-mark-sent",
+      "title": {
+        "en": "Mark as sent",
+        "fa": "ثبت ارسال"
+      }
+    },
+    "/f/transmittal-mark-sent/{id}": {
+      "fieldOrder": [
+        "id",
+        "responseDueWorkingDays"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Transmittal",
+            "fa": "ترنسمیتال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "responseDueWorkingDays": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "10",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Response due (working days)",
+            "fa": "مهلت پاسخ (روز کاری)"
+          },
+          "labelHidden": false,
+          "min": 1,
+          "multiple": false,
+          "name": "responseDueWorkingDays",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "transmittal-mark-sent",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/transmittal-mark-sent",
+      "title": {
+        "en": "Mark as sent",
+        "fa": "ثبت ارسال"
+      }
+    },
+    "/f/transmittal-record-response": {
+      "fieldOrder": [
+        "id",
+        "responseNote"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Transmittal",
+            "fa": "ترنسمیتال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "responseNote": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Note",
+            "fa": "یادداشت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "responseNote",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "transmittal-record-response",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/transmittal-record-response",
+      "title": {
+        "en": "Record the response",
+        "fa": "ثبت پاسخ"
+      }
+    },
+    "/f/transmittal-record-response/{id}": {
+      "fieldOrder": [
+        "id",
+        "responseNote"
+      ],
+      "fields": {
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": true,
+          "kind": "number",
+          "label": {
+            "en": "Transmittal",
+            "fa": "ترنسمیتال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "responseNote": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Note",
+            "fa": "یادداشت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "responseNote",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "transmittal-record-response",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/transmittal-record-response",
+      "title": {
+        "en": "Record the response",
+        "fa": "ثبت پاسخ"
+      }
+    },
+    "/p/transmittal-details": {
+      "key": "transmittal-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "hero",
+        "back",
+        "actions",
+        "head",
+        "h-recipients",
+        "recipients",
+        "recipients.grid",
+        "h-items",
+        "items",
+        "items.grid"
+      ],
+      "parts": {
+        "actions": {
+          "columnOrder": [
+            "status",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "mark-sent",
+                  "label": {
+                    "en": "Mark as sent",
+                    "fa": "علامت ارسال"
+                  },
+                  "method": "get",
+                  "showWhen": "row.canSend == true",
+                  "tone": "secondary",
+                  "url": "/f/transmittal-mark-sent?id={id}",
+                  "values": {}
+                },
+                {
+                  "key": "cancel",
+                  "label": {
+                    "en": "Cancel",
+                    "fa": "لغو"
+                  },
+                  "method": "get",
+                  "showWhen": "row.canCancel == true",
+                  "tone": "danger",
+                  "url": "/f/transmittal-cancel?id={id}",
+                  "values": {}
+                },
+                {
+                  "key": "record-response",
+                  "label": {
+                    "en": "Record the response",
+                    "fa": "ثبت پاسخ"
+                  },
+                  "method": "get",
+                  "showWhen": "row.canRecordResponse == true",
+                  "tone": "secondary",
+                  "url": "/f/transmittal-record-response?id={id}",
+                  "values": {}
+                },
+                {
+                  "key": "reissue",
+                  "label": {
+                    "en": "Reissue",
+                    "fa": "صدور مجدد"
+                  },
+                  "method": "post",
+                  "showWhen": "row.canReissue == true",
+                  "tone": "secondary",
+                  "url": "/a/transmittal-reissue",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 900
+            },
+            "status": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": true,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 120
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/transmittal-head?f.id={{params.id|url}}"
+          }
+        },
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/p/transmittals"
+          }
+        },
+        "h-items": {
+          "component": "content-blocks"
+        },
+        "h-recipients": {
+          "component": "content-blocks"
+        },
+        "head": {
+          "component": "record-view",
+          "fieldOrder": [
+            "project",
+            "from",
+            "to",
+            "purpose",
+            "created",
+            "sent",
+            "description",
+            "reissuedFrom",
+            "supersededBy",
+            "cancelled",
+            "responseDue",
+            "responseOverdue",
+            "responseReceived",
+            "responseNote"
+          ],
+          "fields": {
+            "cancelled": {
+              "key": "cancelled",
+              "label": {
+                "en": "Cancelled",
+                "fa": "لغو"
+              },
+              "wide": true
+            },
+            "created": {
+              "key": "created",
+              "label": {
+                "en": "Created",
+                "fa": "ایجاد"
+              },
+              "type": "date"
+            },
+            "description": {
+              "key": "description",
+              "label": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "wide": true
+            },
+            "from": {
+              "key": "from",
+              "label": {
+                "en": "From",
+                "fa": "از"
+              }
+            },
+            "project": {
+              "key": "project",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              }
+            },
+            "purpose": {
+              "key": "purpose",
+              "label": {
+                "en": "Purpose",
+                "fa": "هدف"
+              }
+            },
+            "reissuedFrom": {
+              "hrefTemplate": "/p/transmittal-details?id={{supersedesId}}",
+              "key": "reissuedFrom",
+              "label": {
+                "en": "Reissued from",
+                "fa": "صدور مجدد از"
+              }
+            },
+            "responseDue": {
+              "key": "responseDue",
+              "label": {
+                "en": "Response due",
+                "fa": "سررسید پاسخ"
+              },
+              "type": "date"
+            },
+            "responseNote": {
+              "key": "responseNote",
+              "label": {
+                "en": "Response note",
+                "fa": "یادداشت پاسخ"
+              },
+              "wide": true
+            },
+            "responseOverdue": {
+              "key": "responseOverdue",
+              "label": {
+                "en": "Response overdue",
+                "fa": "پاسخ دیرکرد دارد"
+              },
+              "type": "bool"
+            },
+            "responseReceived": {
+              "key": "responseReceived",
+              "label": {
+                "en": "Response received",
+                "fa": "دریافت پاسخ"
+              },
+              "type": "date"
+            },
+            "sent": {
+              "key": "sent",
+              "label": {
+                "en": "Sent",
+                "fa": "ارسال"
+              },
+              "type": "date"
+            },
+            "supersededBy": {
+              "hrefTemplate": "/p/transmittal-details?id={{supersededById}}",
+              "key": "supersededBy",
+              "label": {
+                "en": "Superseded by",
+                "fa": "جایگزین‌شده با"
+              }
+            },
+            "to": {
+              "key": "to",
+              "label": {
+                "en": "To",
+                "fa": "به"
+              }
+            }
+          }
+        },
+        "hero": {
+          "component": "record-view",
+          "fieldOrder": [],
+          "fields": {}
+        },
+        "items": {
+          "columnOrder": [
+            "documentNo",
+            "title",
+            "revision",
+            "file",
+            "remarks"
+          ],
+          "columns": {
+            "documentNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document No",
+                "fa": "شماره مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "file": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "File",
+                "fa": "فایل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "file",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "remarks": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Remarks",
+                "fa": "ملاحظات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "remarks",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "revision": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Revision",
+                "fa": "ویرایش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "revision",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 90
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            }
+          },
+          "component": "def:related-table",
+          "links": {
+            "url": "/d/transmittal-items?f.id={{params.id|url}}"
+          }
+        },
+        "items.grid": {
+          "columnOrder": [
+            "documentNo",
+            "title",
+            "revision",
+            "file",
+            "remarks"
+          ],
+          "columns": {
+            "documentNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document No",
+                "fa": "شماره مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "file": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "File",
+                "fa": "فایل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "file",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "remarks": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Remarks",
+                "fa": "ملاحظات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "remarks",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "revision": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Revision",
+                "fa": "ویرایش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "revision",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 90
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/transmittal-items?f.id={{params.id|url}}"
+          }
+        },
+        "recipients": {
+          "columnOrder": [
+            "name",
+            "type",
+            "organization",
+            "responseRequired",
+            "acknowledgement",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "acknowledge",
+                  "label": {
+                    "en": "Acknowledge",
+                    "fa": "تأیید دریافت"
+                  },
+                  "method": "get",
+                  "showWhen": "row.canAcknowledge == true",
+                  "tone": "secondary",
+                  "url": "/f/transmittal-acknowledge?id={{params.id}}&recipientId={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 180
+            },
+            "acknowledgement": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Acknowledgement",
+                "fa": "تأیید دریافت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "acknowledgement",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 280
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "organization": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Organization",
+                "fa": "سازمان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "organization",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "responseRequired": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Response required",
+                "fa": "نیازمند پاسخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "responseRequired",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "type": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            }
+          },
+          "component": "def:related-table",
+          "links": {
+            "url": "/d/transmittal-recipients?f.id={{params.id|url}}"
+          }
+        },
+        "recipients.grid": {
+          "columnOrder": [
+            "name",
+            "type",
+            "organization",
+            "responseRequired",
+            "acknowledgement",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "acknowledge",
+                  "label": {
+                    "en": "Acknowledge",
+                    "fa": "تأیید دریافت"
+                  },
+                  "method": "get",
+                  "showWhen": "row.canAcknowledge == true",
+                  "tone": "secondary",
+                  "url": "/f/transmittal-acknowledge?id={{params.id}}&recipientId={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 180
+            },
+            "acknowledgement": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Acknowledgement",
+                "fa": "تأیید دریافت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "acknowledgement",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 280
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "organization": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Organization",
+                "fa": "سازمان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "organization",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "responseRequired": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Response required",
+                "fa": "نیازمند پاسخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "responseRequired",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "type": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/transmittal-recipients?f.id={{params.id|url}}"
+          }
+        }
+      },
+      "permission": "Transmittal.View",
+      "problems": {
+        "Instance \"head\": the record cannot be read here.": true,
+        "Instance \"hero\": the record cannot be read here.": true
+      },
+      "route": "transmittal-details",
+      "title": {
+        "en": "Transmittal",
+        "fa": "ترنسمیتال"
+      }
+    },
+    "redirect /transmittal-details": {
+      "declared": "/p/transmittal-details",
+      "definition": "transmittal-details",
+      "goesTo": "/p/transmittal-details",
+      "kind": "redirect",
+      "sample": "/transmittal-details"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "transmittal-acknowledge",
+      "transmittal-cancel",
+      "transmittal-create",
+      "transmittal-mark-sent",
+      "transmittal-record-response",
+      "transmittal-reissue"
+    ],
+    "data-source": [
+      "transmittal-documents-opts",
+      "transmittal-head",
+      "transmittal-items",
+      "transmittal-list",
+      "transmittal-projects-opts",
+      "transmittal-recipients"
+    ],
+    "form": [
+      "transmittal-acknowledge",
+      "transmittal-cancel",
+      "transmittal-create",
+      "transmittal-mark-sent",
+      "transmittal-record-response"
+    ],
+    "page": [
+      "transmittal-details"
+    ]
+  },
+  "group": "platform/transmittal",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/transmittal-create": true,
+        "/a/transmittal-reissue": true,
+        "/d/transmittal-documents-opts": true,
+        "/d/transmittal-head": true,
+        "/d/transmittal-items": true,
+        "/d/transmittal-list": true,
+        "/d/transmittal-projects-opts": true,
+        "/d/transmittal-recipients": true,
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true,
+        "/p/transmittal-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/transmittal-details": {
+          "actions": {
+            "cancel": true,
+            "mark-sent": true,
+            "record-response": true,
+            "reissue": true
+          },
+          "back": true,
+          "h-items": true,
+          "h-recipients": true,
+          "head": true,
+          "hero": true,
+          "items": true,
+          "items.grid": true,
+          "recipients": {
+            "acknowledge": true
+          },
+          "recipients.grid": {
+            "acknowledge": true
+          }
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/a/transmittal-acknowledge": true,
+        "/a/transmittal-cancel": true,
+        "/a/transmittal-create": true,
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-record-response": true,
+        "/a/transmittal-reissue": true,
+        "/d/transmittal-documents-opts": true,
+        "/d/transmittal-head": true,
+        "/d/transmittal-items": true,
+        "/d/transmittal-list": true,
+        "/d/transmittal-projects-opts": true,
+        "/d/transmittal-recipients": true,
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true,
+        "/p/transmittal-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/transmittal-details": {
+          "actions": {
+            "cancel": true,
+            "mark-sent": true,
+            "record-response": true,
+            "reissue": true
+          },
+          "back": true,
+          "h-items": true,
+          "h-recipients": true,
+          "head": true,
+          "hero": true,
+          "items": true,
+          "items.grid": true,
+          "recipients": {
+            "acknowledge": true
+          },
+          "recipients.grid": {
+            "acknowledge": true
+          }
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/transmittal-acknowledge": true,
+        "/a/transmittal-cancel": true,
+        "/a/transmittal-create": true,
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-record-response": true,
+        "/a/transmittal-reissue": true,
+        "/d/transmittal-documents-opts": true,
+        "/d/transmittal-head": true,
+        "/d/transmittal-items": true,
+        "/d/transmittal-list": true,
+        "/d/transmittal-projects-opts": true,
+        "/d/transmittal-recipients": true,
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true,
+        "/p/transmittal-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/transmittal-details": {
+          "actions": {
+            "cancel": true,
+            "mark-sent": true,
+            "record-response": true,
+            "reissue": true
+          },
+          "back": true,
+          "h-items": true,
+          "h-recipients": true,
+          "head": true,
+          "hero": true,
+          "items": true,
+          "items.grid": true,
+          "recipients": {
+            "acknowledge": true
+          },
+          "recipients.grid": {
+            "acknowledge": true
+          }
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/transmittal-acknowledge": true,
+        "/a/transmittal-create": true,
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-record-response": true,
+        "/a/transmittal-reissue": true,
+        "/d/transmittal-documents-opts": true,
+        "/d/transmittal-head": true,
+        "/d/transmittal-items": true,
+        "/d/transmittal-list": true,
+        "/d/transmittal-projects-opts": true,
+        "/d/transmittal-recipients": true,
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true,
+        "/p/transmittal-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/transmittal-details": {
+          "actions": {
+            "cancel": true,
+            "mark-sent": true,
+            "record-response": true,
+            "reissue": true
+          },
+          "back": true,
+          "h-items": true,
+          "h-recipients": true,
+          "head": true,
+          "hero": true,
+          "items": true,
+          "items.grid": true,
+          "recipients": {
+            "acknowledge": true
+          },
+          "recipients.grid": {
+            "acknowledge": true
+          }
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/transmittal-acknowledge": true,
+        "/a/transmittal-cancel": true,
+        "/a/transmittal-create": true,
+        "/a/transmittal-mark-sent": true,
+        "/a/transmittal-record-response": true,
+        "/a/transmittal-reissue": true,
+        "/d/transmittal-documents-opts": true,
+        "/d/transmittal-head": true,
+        "/d/transmittal-items": true,
+        "/d/transmittal-list": true,
+        "/d/transmittal-projects-opts": true,
+        "/d/transmittal-recipients": true,
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true,
+        "/p/transmittal-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/transmittal-details": {
+          "actions": {
+            "cancel": true,
+            "mark-sent": true,
+            "record-response": true,
+            "reissue": true
+          },
+          "back": true,
+          "h-items": true,
+          "h-recipients": true,
+          "head": true,
+          "hero": true,
+          "items": true,
+          "items.grid": true,
+          "recipients": {
+            "acknowledge": true
+          },
+          "recipients.grid": {
+            "acknowledge": true
+          }
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/transmittal-head": true,
+        "/d/transmittal-items": true,
+        "/d/transmittal-list": true,
+        "/d/transmittal-recipients": true,
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true,
+        "/p/transmittal-details": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/transmittal-details": {
+          "actions": {
+            "cancel": true,
+            "mark-sent": true,
+            "record-response": true,
+            "reissue": true
+          },
+          "back": true,
+          "h-items": true,
+          "h-recipients": true,
+          "head": true,
+          "hero": true,
+          "items": true,
+          "items.grid": true,
+          "recipients": {
+            "acknowledge": true
+          },
+          "recipients.grid": {
+            "acknowledge": true
+          }
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/transmittal-acknowledge": true,
+        "/f/transmittal-acknowledge/{id}": true,
+        "/f/transmittal-cancel": true,
+        "/f/transmittal-cancel/{id}": true,
+        "/f/transmittal-create": true,
+        "/f/transmittal-create/{id}": true,
+        "/f/transmittal-mark-sent": true,
+        "/f/transmittal-mark-sent/{id}": true,
+        "/f/transmittal-record-response": true,
+        "/f/transmittal-record-response/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

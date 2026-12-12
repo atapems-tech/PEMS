@@ -1,0 +1,3965 @@
+{
+  "addresses": {
+    "/a/job-plan-add-material": {
+      "handler": "entity.create",
+      "handlerGate": true,
+      "key": "job-plan-add-material",
+      "kind": "action",
+      "parameters": {
+        "deny": [
+          {
+            "message": {
+              "en": "The quantity must be greater than zero.",
+              "fa": "مقدار باید بزرگ‌تر از صفر باشد."
+            },
+            "when": "number(values.requiredQuantity) != null and number(values.requiredQuantity) <= 0"
+          }
+        ],
+        "entity": "JobPlanRequiredMaterial",
+        "map": {
+          "jobPlanId": "JobPlanId",
+          "materialItemId": "MaterialItemId",
+          "requiredQuantity": "RequiredQuantity"
+        },
+        "required": [
+          "JobPlanId",
+          "MaterialItemId",
+          "RequiredQuantity"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "JobPlanId",
+              "MaterialItemId"
+            ],
+            "message": {
+              "en": "This material is already added.",
+              "fa": "این متریال قبلاً اضافه شده است."
+            }
+          }
+        ]
+      },
+      "redirect": "/JobPlan/Details/{jobPlanId}",
+      "success": {
+        "en": "The material was added.",
+        "fa": "ماده افزوده شد."
+      }
+    },
+    "/a/job-plan-add-skill": {
+      "handler": "entity.create",
+      "handlerGate": true,
+      "key": "job-plan-add-skill",
+      "kind": "action",
+      "parameters": {
+        "entity": "JobPlanRequiredSkill",
+        "map": {
+          "jobPlanId": "JobPlanId",
+          "minimumProficiencyLevel": "MinimumProficiencyLevel",
+          "plannedHours": "PlannedHours",
+          "skillId": "SkillId"
+        },
+        "required": [
+          "JobPlanId",
+          "SkillId"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "JobPlanId",
+              "SkillId"
+            ],
+            "message": {
+              "en": "This skill is already added.",
+              "fa": "این مهارت قبلاً اضافه شده است."
+            }
+          }
+        ]
+      },
+      "redirect": "/JobPlan/Details/{jobPlanId}",
+      "success": {
+        "en": "The skill was added.",
+        "fa": "مهارت افزوده شد."
+      }
+    },
+    "/a/job-plan-add-task": {
+      "handler": "entity.create",
+      "handlerGate": true,
+      "key": "job-plan-add-task",
+      "kind": "action",
+      "parameters": {
+        "entity": "MaintenanceTask",
+        "map": {
+          "description": "Description",
+          "estimatedDurationMinutes": "EstimatedDurationMinutes",
+          "jobPlanId": "JobPlanId",
+          "taskNumber": "TaskNumber",
+          "title": "Title"
+        },
+        "required": [
+          "JobPlanId",
+          "TaskNumber",
+          "Title"
+        ],
+        "unique": [
+          {
+            "fields": [
+              "JobPlanId",
+              "TaskNumber"
+            ],
+            "message": {
+              "en": "This task number is already used in this job plan.",
+              "fa": "این شماره‌ی مرحله در این طرح کار قبلاً استفاده شده است."
+            },
+            "where": {
+              "IsActive": true
+            }
+          }
+        ]
+      },
+      "redirect": "/JobPlan/Details/{jobPlanId}",
+      "success": {
+        "en": "The task was added.",
+        "fa": "مرحله افزوده شد."
+      }
+    },
+    "/a/job-plan-create": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "job-plan-create",
+      "kind": "action",
+      "parameters": {
+        "action": "Create",
+        "args": {
+          "currentUserName": "context:userName",
+          "equipmentClassId": "field:equipmentClassId",
+          "estimatedDurationHours": "field:estimatedDurationHours",
+          "lotoRequired": "field:lotoRequired",
+          "permitRequired": "field:permitRequired",
+          "safetyRequirements": "field:safetyRequirements",
+          "scope": "field:scope",
+          "title": "field:title"
+        },
+        "model": "JobPlan"
+      },
+      "redirect": "/p/job-plans",
+      "success": {
+        "en": "The job plan was created.",
+        "fa": "Job Plan ساخته شد."
+      }
+    },
+    "/a/job-plan-edit": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "job-plan-edit",
+      "kind": "action",
+      "parameters": {
+        "action": "Update",
+        "args": {
+          "currentUserName": "context:userName",
+          "equipmentClassId": "field:equipmentClassId",
+          "estimatedDurationHours": "field:estimatedDurationHours",
+          "jobPlanId": "field:jobPlanId",
+          "lotoRequired": "field:lotoRequired",
+          "permitRequired": "field:permitRequired",
+          "safetyRequirements": "field:safetyRequirements",
+          "scope": "field:scope",
+          "title": "field:title"
+        },
+        "model": "JobPlan"
+      },
+      "redirect": "/JobPlan/Details/{jobPlanId}",
+      "success": {
+        "en": "The job plan was updated.",
+        "fa": "Job Plan ویرایش شد."
+      }
+    },
+    "/a/job-plan-remove-material": {
+      "handler": "entity.delete",
+      "handlerGate": true,
+      "key": "job-plan-remove-material",
+      "kind": "action",
+      "parameters": {
+        "entity": "JobPlanRequiredMaterial"
+      },
+      "success": {
+        "en": "The material was removed.",
+        "fa": "ماده حذف شد."
+      }
+    },
+    "/a/job-plan-remove-skill": {
+      "handler": "entity.delete",
+      "handlerGate": true,
+      "key": "job-plan-remove-skill",
+      "kind": "action",
+      "parameters": {
+        "entity": "JobPlanRequiredSkill"
+      },
+      "success": {
+        "en": "The skill was removed.",
+        "fa": "مهارت حذف شد."
+      }
+    },
+    "/a/job-plan-remove-task": {
+      "handler": "entity.delete",
+      "handlerGate": true,
+      "key": "job-plan-remove-task",
+      "kind": "action",
+      "parameters": {
+        "deactivate": "IsActive",
+        "entity": "MaintenanceTask"
+      },
+      "success": {
+        "en": "The task was removed.",
+        "fa": "مرحله حذف شد."
+      }
+    },
+    "/d/job-plan-equipment-classes": {
+      "key": "job-plan-equipment-classes",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "EquipmentClass",
+        "label": "{Code} {Name}",
+        "orderBy": "Name",
+        "value": "EquipmentClassId"
+      },
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/job-plan-head": {
+      "key": "job-plan-head",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "JobPlan",
+        "fields": [
+          "JobPlanNumber",
+          "Title",
+          "Scope",
+          "EstimatedDurationHours",
+          "SafetyRequirements",
+          "EquipmentClassId",
+          "PermitRequired",
+          "LOTORequired",
+          "IsActive"
+        ],
+        "lookups": [
+          {
+            "entity": "EquipmentClass",
+            "foreignKey": "EquipmentClassId",
+            "label": "Name",
+            "name": "equipmentClass"
+          }
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/job-plan-list": {
+      "key": "job-plan-list",
+      "kind": "data-source",
+      "parameters": {
+        "counts": [
+          {
+            "entity": "MaintenanceTask",
+            "foreignKey": "JobPlanId",
+            "name": "taskCount",
+            "where": {
+              "IsActive": true
+            }
+          },
+          {
+            "entity": "MaintenancePlan",
+            "foreignKey": "JobPlanId",
+            "name": "planUsageCount",
+            "where": {
+              "IsActive": true
+            }
+          }
+        ],
+        "entity": "JobPlan",
+        "fields": [
+          "JobPlanNumber",
+          "Title",
+          "EquipmentClassId",
+          "EstimatedDurationHours",
+          "PermitRequired",
+          "LOTORequired",
+          "IsActive"
+        ],
+        "lookups": [
+          {
+            "entity": "EquipmentClass",
+            "foreignKey": "EquipmentClassId",
+            "label": "Name",
+            "name": "equipmentClass"
+          }
+        ],
+        "sort": [
+          "JobPlanNumber"
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/job-plan-materials": {
+      "key": "job-plan-materials",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "MaterialItem",
+        "label": "{MaterialCode} {Description}",
+        "orderBy": "MaterialCode",
+        "value": "MaterialItemId",
+        "where": {
+          "IsStockItem": true
+        }
+      },
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/job-plan-required-materials": {
+      "key": "job-plan-required-materials",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "JobPlanRequiredMaterial",
+        "fields": [
+          "JobPlanId",
+          "MaterialItemId",
+          "RequiredQuantity"
+        ],
+        "lookups": [
+          {
+            "entity": "MaterialItem",
+            "foreignKey": "MaterialItemId",
+            "label": "MaterialCode",
+            "name": "materialCode"
+          },
+          {
+            "entity": "MaterialItem",
+            "foreignKey": "MaterialItemId",
+            "label": "Description",
+            "name": "description"
+          }
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/job-plan-required-skills": {
+      "key": "job-plan-required-skills",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "JobPlanRequiredSkill",
+        "fields": [
+          "JobPlanId",
+          "SkillId",
+          "MinimumProficiencyLevel",
+          "PlannedHours"
+        ],
+        "lookups": [
+          {
+            "entity": "Skill",
+            "foreignKey": "SkillId",
+            "label": "Name",
+            "name": "skill"
+          }
+        ]
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/job-plan-skills": {
+      "key": "job-plan-skills",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "Skill",
+        "label": "Name",
+        "value": "SkillId"
+      },
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/job-plan-tasks": {
+      "key": "job-plan-tasks",
+      "kind": "data-source",
+      "parameters": {
+        "entity": "MaintenanceTask",
+        "fields": [
+          "JobPlanId",
+          "TaskNumber",
+          "Title",
+          "Description",
+          "EstimatedDurationMinutes"
+        ],
+        "sort": [
+          "TaskNumber"
+        ],
+        "where": {
+          "IsActive": true
+        }
+      },
+      "provider": "entity",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/job-plan": {
+      "fieldOrder": [
+        "title",
+        "scope",
+        "estimatedDurationHours",
+        "safetyRequirements",
+        "equipmentClassId",
+        "permitRequired",
+        "lotoRequired"
+      ],
+      "fields": {
+        "equipmentClassId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Equipment class",
+            "fa": "کلاس تجهیز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentClassId",
+          "optionsFrom": "job-plan-equipment-classes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "estimatedDurationHours": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Estimated hours",
+            "fa": "ساعت تخمینی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "estimatedDurationHours",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "lotoRequired": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "checkbox",
+          "label": {
+            "en": "LOTO required",
+            "fa": "نیازمند LOTO"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "lotoRequired",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitRequired": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "checkbox",
+          "label": {
+            "en": "Permit required",
+            "fa": "نیازمند مجوز کار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitRequired",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "safetyRequirements": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Safety requirements",
+            "fa": "الزامات ایمنی"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "safetyRequirements",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "scope": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Scope",
+            "fa": "محدوده"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "scope",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "title": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "title",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "job-plan",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/job-plan-create",
+      "title": {
+        "en": "New job plan",
+        "fa": "طرح کار جدید"
+      }
+    },
+    "/f/job-plan-add-material": {
+      "fieldOrder": [
+        "jobPlanId",
+        "materialItemId",
+        "requiredQuantity"
+      ],
+      "fields": {
+        "jobPlanId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Job plan id",
+            "fa": "شناسه‌ی طرح کار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "jobPlanId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "materialItemId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Material",
+            "fa": "ماده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "materialItemId",
+          "optionsFrom": "job-plan-materials",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "requiredQuantity": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Quantity",
+            "fa": "مقدار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "requiredQuantity",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "job-plan-add-material",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/job-plan-add-material",
+      "title": {
+        "en": "Add a required material",
+        "fa": "افزودن ماده‌ی لازم"
+      }
+    },
+    "/f/job-plan-add-material/{id}": {
+      "fieldOrder": [
+        "jobPlanId",
+        "materialItemId",
+        "requiredQuantity"
+      ],
+      "fields": {
+        "jobPlanId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Job plan id",
+            "fa": "شناسه‌ی طرح کار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "jobPlanId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "materialItemId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Material",
+            "fa": "ماده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "materialItemId",
+          "optionsFrom": "job-plan-materials",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "requiredQuantity": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Quantity",
+            "fa": "مقدار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "requiredQuantity",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "job-plan-add-material",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/job-plan-add-material",
+      "title": {
+        "en": "Add a required material",
+        "fa": "افزودن ماده‌ی لازم"
+      }
+    },
+    "/f/job-plan-add-skill": {
+      "fieldOrder": [
+        "jobPlanId",
+        "skillId",
+        "minimumProficiencyLevel",
+        "plannedHours"
+      ],
+      "fields": {
+        "jobPlanId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Job plan id",
+            "fa": "شناسه‌ی طرح کار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "jobPlanId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "minimumProficiencyLevel": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Minimum proficiency",
+            "fa": "حداقل تسلط"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "minimumProficiencyLevel",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "plannedHours": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Planned hours",
+            "fa": "ساعت برنامه‌ریزی‌شده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "plannedHours",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "skillId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Skill",
+            "fa": "مهارت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "skillId",
+          "optionsFrom": "job-plan-skills",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "job-plan-add-skill",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/job-plan-add-skill",
+      "title": {
+        "en": "Add a required skill",
+        "fa": "افزودن مهارت لازم"
+      }
+    },
+    "/f/job-plan-add-skill/{id}": {
+      "fieldOrder": [
+        "jobPlanId",
+        "skillId",
+        "minimumProficiencyLevel",
+        "plannedHours"
+      ],
+      "fields": {
+        "jobPlanId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Job plan id",
+            "fa": "شناسه‌ی طرح کار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "jobPlanId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "minimumProficiencyLevel": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Minimum proficiency",
+            "fa": "حداقل تسلط"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "minimumProficiencyLevel",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "plannedHours": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Planned hours",
+            "fa": "ساعت برنامه‌ریزی‌شده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "plannedHours",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "skillId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Skill",
+            "fa": "مهارت"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "skillId",
+          "optionsFrom": "job-plan-skills",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "job-plan-add-skill",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/job-plan-add-skill",
+      "title": {
+        "en": "Add a required skill",
+        "fa": "افزودن مهارت لازم"
+      }
+    },
+    "/f/job-plan-add-task": {
+      "fieldOrder": [
+        "jobPlanId",
+        "taskNumber",
+        "title",
+        "description",
+        "estimatedDurationMinutes"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "estimatedDurationMinutes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Minutes",
+            "fa": "دقیقه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "estimatedDurationMinutes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "jobPlanId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Job plan id",
+            "fa": "شناسه‌ی طرح کار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "jobPlanId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "taskNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Task number",
+            "fa": "شماره‌ی مرحله"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "taskNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "title": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "title",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "job-plan-add-task",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/job-plan-add-task",
+      "title": {
+        "en": "Add a task",
+        "fa": "افزودن مرحله"
+      }
+    },
+    "/f/job-plan-add-task/{id}": {
+      "fieldOrder": [
+        "jobPlanId",
+        "taskNumber",
+        "title",
+        "description",
+        "estimatedDurationMinutes"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "estimatedDurationMinutes": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Minutes",
+            "fa": "دقیقه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "estimatedDurationMinutes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "jobPlanId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Job plan id",
+            "fa": "شناسه‌ی طرح کار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "jobPlanId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "taskNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Task number",
+            "fa": "شماره‌ی مرحله"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "taskNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "title": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "title",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "job-plan-add-task",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/job-plan-add-task",
+      "title": {
+        "en": "Add a task",
+        "fa": "افزودن مرحله"
+      }
+    },
+    "/f/job-plan/{id}": {
+      "fieldOrder": [
+        "jobPlanId",
+        "title",
+        "scope",
+        "estimatedDurationHours",
+        "safetyRequirements",
+        "equipmentClassId",
+        "permitRequired",
+        "lotoRequired"
+      ],
+      "fields": {
+        "equipmentClassId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Equipment class",
+            "fa": "کلاس تجهیز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "equipmentClassId",
+          "optionsFrom": "job-plan-equipment-classes",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "estimatedDurationHours": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Estimated hours",
+            "fa": "ساعت تخمینی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "estimatedDurationHours",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "jobPlanId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Job plan id",
+            "fa": "شناسه‌ی طرح کار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "jobPlanId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "lotoRequired": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "checkbox",
+          "label": {
+            "en": "LOTO required",
+            "fa": "نیازمند LOTO"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "lotoRequired",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "permitRequired": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "checkbox",
+          "label": {
+            "en": "Permit required",
+            "fa": "نیازمند مجوز کار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "permitRequired",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "safetyRequirements": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Safety requirements",
+            "fa": "الزامات ایمنی"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "safetyRequirements",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "scope": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Scope",
+            "fa": "محدوده"
+          },
+          "labelHidden": false,
+          "maxLength": 2000,
+          "multiple": false,
+          "name": "scope",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "title": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "title",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "job-plan",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/job-plan-edit",
+      "title": {
+        "en": "Edit the job plan",
+        "fa": "ویرایش طرح کار"
+      }
+    },
+    "/p/job-plan-details": {
+      "key": "job-plan-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "record",
+        "actions",
+        "tasks",
+        "tasks.title",
+        "tasks.grid",
+        "skills",
+        "skills.title",
+        "skills.grid",
+        "materials",
+        "materials.title",
+        "materials.grid"
+      ],
+      "parts": {
+        "actions": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/job-plan?formMode=edit&jobPlanId={{params.id}}",
+            "blocks[1].href": "/f/job-plan-add-task?jobPlanId={{params.id}}",
+            "blocks[2].href": "/f/job-plan-add-skill?jobPlanId={{params.id}}",
+            "blocks[3].href": "/f/job-plan-add-material?jobPlanId={{params.id}}",
+            "blocks[4].href": "/p/job-plans"
+          }
+        },
+        "materials": {
+          "columnOrder": [
+            "materialCode",
+            "description",
+            "requiredQuantity",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "confirm": {
+                    "en": "Remove this material?",
+                    "fa": "این متریال حذف شود؟"
+                  },
+                  "key": "remove",
+                  "label": {
+                    "en": "Remove",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "tone": "danger",
+                  "url": "/a/job-plan-remove-material",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "materialCode": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Material",
+                "fa": "ماده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "materialCode",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "requiredQuantity": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Quantity",
+                "fa": "مقدار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "requiredQuantity",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Required materials",
+            "fa": "مواد لازم"
+          },
+          "links": {
+            "url": "/d/job-plan-required-materials?f.jobPlanId=eq:{{params.id|url}}"
+          }
+        },
+        "materials.grid": {
+          "columnOrder": [
+            "materialCode",
+            "description",
+            "requiredQuantity",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "confirm": {
+                    "en": "Remove this material?",
+                    "fa": "این متریال حذف شود؟"
+                  },
+                  "key": "remove",
+                  "label": {
+                    "en": "Remove",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "tone": "danger",
+                  "url": "/a/job-plan-remove-material",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "materialCode": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Material",
+                "fa": "ماده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "materialCode",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "requiredQuantity": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Quantity",
+                "fa": "مقدار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "requiredQuantity",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/job-plan-required-materials?f.jobPlanId=eq:{{params.id|url}}"
+          }
+        },
+        "materials.title": {
+          "component": "content-blocks"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "jobPlanNumber",
+            "title",
+            "scope",
+            "estimatedDurationHours",
+            "safetyRequirements",
+            "equipmentClass",
+            "permitRequired",
+            "lOTORequired",
+            "isActive"
+          ],
+          "fields": {
+            "equipmentClass": {
+              "key": "equipmentClass",
+              "label": {
+                "en": "Equipment class",
+                "fa": "کلاس تجهیز"
+              }
+            },
+            "estimatedDurationHours": {
+              "key": "estimatedDurationHours",
+              "label": {
+                "en": "Estimated hours",
+                "fa": "ساعت تخمینی"
+              }
+            },
+            "isActive": {
+              "key": "isActive",
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              }
+            },
+            "jobPlanNumber": {
+              "key": "jobPlanNumber",
+              "label": {
+                "en": "Number",
+                "fa": "شماره"
+              }
+            },
+            "lOTORequired": {
+              "key": "lOTORequired",
+              "label": {
+                "en": "LOTO required",
+                "fa": "نیازمند LOTO"
+              }
+            },
+            "permitRequired": {
+              "key": "permitRequired",
+              "label": {
+                "en": "Permit required",
+                "fa": "نیازمند مجوز"
+              }
+            },
+            "safetyRequirements": {
+              "key": "safetyRequirements",
+              "label": {
+                "en": "Safety requirements",
+                "fa": "الزامات ایمنی"
+              },
+              "wide": true
+            },
+            "scope": {
+              "key": "scope",
+              "label": {
+                "en": "Scope",
+                "fa": "محدوده"
+              },
+              "wide": true
+            },
+            "title": {
+              "key": "title",
+              "label": {
+                "en": "Title",
+                "fa": "عنوان"
+              }
+            }
+          }
+        },
+        "skills": {
+          "columnOrder": [
+            "skill",
+            "minimumProficiencyLevel",
+            "plannedHours",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "confirm": {
+                    "en": "Remove this skill?",
+                    "fa": "این مهارت حذف شود؟"
+                  },
+                  "key": "remove",
+                  "label": {
+                    "en": "Remove",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "tone": "danger",
+                  "url": "/a/job-plan-remove-skill",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "minimumProficiencyLevel": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Minimum proficiency",
+                "fa": "حداقل تسلط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "minimumProficiencyLevel",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "plannedHours": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Planned hours",
+                "fa": "ساعت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "plannedHours",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "skill": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Skill",
+                "fa": "مهارت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "skill",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Required skills",
+            "fa": "مهارت‌های لازم"
+          },
+          "links": {
+            "url": "/d/job-plan-required-skills?f.jobPlanId=eq:{{params.id|url}}"
+          }
+        },
+        "skills.grid": {
+          "columnOrder": [
+            "skill",
+            "minimumProficiencyLevel",
+            "plannedHours",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "confirm": {
+                    "en": "Remove this skill?",
+                    "fa": "این مهارت حذف شود؟"
+                  },
+                  "key": "remove",
+                  "label": {
+                    "en": "Remove",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "tone": "danger",
+                  "url": "/a/job-plan-remove-skill",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "minimumProficiencyLevel": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Minimum proficiency",
+                "fa": "حداقل تسلط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "minimumProficiencyLevel",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "plannedHours": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Planned hours",
+                "fa": "ساعت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "plannedHours",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "skill": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Skill",
+                "fa": "مهارت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "skill",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/job-plan-required-skills?f.jobPlanId=eq:{{params.id|url}}"
+          }
+        },
+        "skills.title": {
+          "component": "content-blocks"
+        },
+        "tasks": {
+          "columnOrder": [
+            "taskNumber",
+            "title",
+            "description",
+            "estimatedDurationMinutes",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "confirm": {
+                    "en": "Remove this task?",
+                    "fa": "این مرحله حذف شود؟"
+                  },
+                  "key": "remove",
+                  "label": {
+                    "en": "Remove",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "tone": "danger",
+                  "url": "/a/job-plan-remove-task",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "estimatedDurationMinutes": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Minutes",
+                "fa": "دقیقه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "estimatedDurationMinutes",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "taskNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "No",
+                "fa": "شماره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "taskNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 70
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Tasks",
+            "fa": "مراحل"
+          },
+          "links": {
+            "url": "/d/job-plan-tasks?f.jobPlanId=eq:{{params.id|url}}"
+          }
+        },
+        "tasks.grid": {
+          "columnOrder": [
+            "taskNumber",
+            "title",
+            "description",
+            "estimatedDurationMinutes",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "confirm": {
+                    "en": "Remove this task?",
+                    "fa": "این مرحله حذف شود؟"
+                  },
+                  "key": "remove",
+                  "label": {
+                    "en": "Remove",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "tone": "danger",
+                  "url": "/a/job-plan-remove-task",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "estimatedDurationMinutes": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Minutes",
+                "fa": "دقیقه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "estimatedDurationMinutes",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            },
+            "taskNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "No",
+                "fa": "شماره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "taskNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 70
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/job-plan-tasks?f.jobPlanId=eq:{{params.id|url}}"
+          }
+        },
+        "tasks.title": {
+          "component": "content-blocks"
+        }
+      },
+      "permission": "JobPlan.View",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "route": "job-plan-details",
+      "title": {
+        "en": "Job plan",
+        "fa": "طرح کار"
+      }
+    },
+    "/p/job-plans": {
+      "key": "job-plans",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "new",
+        "plans"
+      ],
+      "parts": {
+        "new": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/job-plan"
+          }
+        },
+        "plans": {
+          "columnOrder": [
+            "jobPlanNumber",
+            "title",
+            "equipmentClass",
+            "estimatedDurationHours",
+            "taskCount",
+            "planUsageCount",
+            "permitRequired",
+            "lOTORequired",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/job-plan-details?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "equipmentClass": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment class",
+                "fa": "کلاس تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentClass",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "estimatedDurationHours": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Hours",
+                "fa": "ساعت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "estimatedDurationHours",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 80
+            },
+            "jobPlanNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Number",
+                "fa": "شماره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "jobPlanNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "lOTORequired": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "LOTO",
+                "fa": "LOTO"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "lOTORequired",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 80
+            },
+            "permitRequired": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Permit",
+                "fa": "مجوز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "permitRequired",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 80
+            },
+            "planUsageCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Used by plans",
+                "fa": "استفاده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "planUsageCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "taskCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Tasks",
+                "fa": "مراحل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "taskCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/job-plan-list"
+          }
+        }
+      },
+      "permission": "JobPlan.View",
+      "route": "job-plans",
+      "title": {
+        "en": "Job Plans",
+        "fa": "طرح‌های کار"
+      }
+    },
+    "redirect /job-plan-details": {
+      "declared": "/p/job-plan-details",
+      "definition": "job-plan-details",
+      "goesTo": "/p/job-plan-details",
+      "kind": "redirect",
+      "sample": "/job-plan-details"
+    },
+    "redirect /job-plans": {
+      "declared": "/p/job-plans",
+      "definition": "job-plans",
+      "goesTo": "/p/job-plans",
+      "kind": "redirect",
+      "sample": "/job-plans"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "job-plan-add-material",
+      "job-plan-add-skill",
+      "job-plan-add-task",
+      "job-plan-create",
+      "job-plan-edit",
+      "job-plan-remove-material",
+      "job-plan-remove-skill",
+      "job-plan-remove-task"
+    ],
+    "data-source": [
+      "job-plan-equipment-classes",
+      "job-plan-head",
+      "job-plan-list",
+      "job-plan-materials",
+      "job-plan-required-materials",
+      "job-plan-required-skills",
+      "job-plan-skills",
+      "job-plan-tasks"
+    ],
+    "form": [
+      "job-plan",
+      "job-plan-add-material",
+      "job-plan-add-skill",
+      "job-plan-add-task"
+    ],
+    "page": [
+      "job-plan-details",
+      "job-plans"
+    ]
+  },
+  "group": "platform/job",
+  "menus": {
+    "cmms.jobplan": {
+      "kind": "Link",
+      "order": 50,
+      "parent": "sec.cmms",
+      "rule": "CmmsItem:JobPlan",
+      "titleKey": "Job Plans",
+      "url": "/p/job-plans"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/d/job-plan-materials": true,
+        "/d/job-plan-skills": true,
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/job-plan-add-material": true,
+        "/a/job-plan-add-skill": true,
+        "/a/job-plan-add-task": true,
+        "/a/job-plan-create": true,
+        "/a/job-plan-edit": true,
+        "/a/job-plan-remove-material": true,
+        "/a/job-plan-remove-skill": true,
+        "/a/job-plan-remove-task": true,
+        "/d/job-plan-equipment-classes": true,
+        "/d/job-plan-head": true,
+        "/d/job-plan-list": true,
+        "/d/job-plan-materials": true,
+        "/d/job-plan-required-materials": true,
+        "/d/job-plan-required-skills": true,
+        "/d/job-plan-skills": true,
+        "/d/job-plan-tasks": true,
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true,
+        "/p/job-plan-details": true,
+        "/p/job-plans": true
+      },
+      "menu": {
+        "cmms.jobplan": true
+      },
+      "shows": {
+        "/p/job-plan-details": {
+          "actions": true,
+          "materials": {
+            "remove": true
+          },
+          "materials.grid": {
+            "remove": true
+          },
+          "materials.title": true,
+          "record": true,
+          "skills": {
+            "remove": true
+          },
+          "skills.grid": {
+            "remove": true
+          },
+          "skills.title": true,
+          "tasks": {
+            "remove": true
+          },
+          "tasks.grid": {
+            "remove": true
+          },
+          "tasks.title": true
+        },
+        "/p/job-plans": {
+          "new": true,
+          "plans": {
+            "open": true
+          }
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/job-plan-add-material": true,
+        "/a/job-plan-add-skill": true,
+        "/a/job-plan-add-task": true,
+        "/a/job-plan-create": true,
+        "/a/job-plan-edit": true,
+        "/a/job-plan-remove-material": true,
+        "/a/job-plan-remove-skill": true,
+        "/a/job-plan-remove-task": true,
+        "/d/job-plan-equipment-classes": true,
+        "/d/job-plan-head": true,
+        "/d/job-plan-list": true,
+        "/d/job-plan-materials": true,
+        "/d/job-plan-required-materials": true,
+        "/d/job-plan-required-skills": true,
+        "/d/job-plan-skills": true,
+        "/d/job-plan-tasks": true,
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true,
+        "/p/job-plan-details": true,
+        "/p/job-plans": true
+      },
+      "menu": {
+        "cmms.jobplan": true
+      },
+      "shows": {
+        "/p/job-plan-details": {
+          "actions": true,
+          "materials": {
+            "remove": true
+          },
+          "materials.grid": {
+            "remove": true
+          },
+          "materials.title": true,
+          "record": true,
+          "skills": {
+            "remove": true
+          },
+          "skills.grid": {
+            "remove": true
+          },
+          "skills.title": true,
+          "tasks": {
+            "remove": true
+          },
+          "tasks.grid": {
+            "remove": true
+          },
+          "tasks.title": true
+        },
+        "/p/job-plans": {
+          "new": true,
+          "plans": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/d/job-plan-materials": true,
+        "/d/job-plan-skills": true,
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/d/job-plan-materials": true,
+        "/d/job-plan-skills": true,
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/d/job-plan-materials": true,
+        "/d/job-plan-skills": true,
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/d/job-plan-materials": true,
+        "/d/job-plan-skills": true,
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/d/job-plan-materials": true,
+        "/d/job-plan-skills": true,
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/d/job-plan-materials": true,
+        "/d/job-plan-skills": true,
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/job-plan-add-material": true,
+        "/a/job-plan-add-skill": true,
+        "/a/job-plan-add-task": true,
+        "/a/job-plan-create": true,
+        "/a/job-plan-edit": true,
+        "/a/job-plan-remove-material": true,
+        "/a/job-plan-remove-skill": true,
+        "/a/job-plan-remove-task": true,
+        "/d/job-plan-equipment-classes": true,
+        "/d/job-plan-head": true,
+        "/d/job-plan-list": true,
+        "/d/job-plan-materials": true,
+        "/d/job-plan-required-materials": true,
+        "/d/job-plan-required-skills": true,
+        "/d/job-plan-skills": true,
+        "/d/job-plan-tasks": true,
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true,
+        "/p/job-plan-details": true,
+        "/p/job-plans": true
+      },
+      "menu": {
+        "cmms.jobplan": true
+      },
+      "shows": {
+        "/p/job-plan-details": {
+          "actions": true,
+          "materials": {
+            "remove": true
+          },
+          "materials.grid": {
+            "remove": true
+          },
+          "materials.title": true,
+          "record": true,
+          "skills": {
+            "remove": true
+          },
+          "skills.grid": {
+            "remove": true
+          },
+          "skills.title": true,
+          "tasks": {
+            "remove": true
+          },
+          "tasks.grid": {
+            "remove": true
+          },
+          "tasks.title": true
+        },
+        "/p/job-plans": {
+          "new": true,
+          "plans": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/d/job-plan-materials": true,
+        "/d/job-plan-skills": true,
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/d/job-plan-materials": true,
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/job-plan-add-material": true,
+        "/a/job-plan-add-skill": true,
+        "/a/job-plan-add-task": true,
+        "/a/job-plan-create": true,
+        "/a/job-plan-edit": true,
+        "/a/job-plan-remove-material": true,
+        "/a/job-plan-remove-skill": true,
+        "/a/job-plan-remove-task": true,
+        "/d/job-plan-equipment-classes": true,
+        "/d/job-plan-head": true,
+        "/d/job-plan-list": true,
+        "/d/job-plan-materials": true,
+        "/d/job-plan-required-materials": true,
+        "/d/job-plan-required-skills": true,
+        "/d/job-plan-skills": true,
+        "/d/job-plan-tasks": true,
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true,
+        "/p/job-plan-details": true,
+        "/p/job-plans": true
+      },
+      "menu": {
+        "cmms.jobplan": true
+      },
+      "shows": {
+        "/p/job-plan-details": {
+          "actions": true,
+          "materials": {
+            "remove": true
+          },
+          "materials.grid": {
+            "remove": true
+          },
+          "materials.title": true,
+          "record": true,
+          "skills": {
+            "remove": true
+          },
+          "skills.grid": {
+            "remove": true
+          },
+          "skills.title": true,
+          "tasks": {
+            "remove": true
+          },
+          "tasks.grid": {
+            "remove": true
+          },
+          "tasks.title": true
+        },
+        "/p/job-plans": {
+          "new": true,
+          "plans": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/job-plan-equipment-classes": true,
+        "/d/job-plan-head": true,
+        "/d/job-plan-list": true,
+        "/d/job-plan-materials": true,
+        "/d/job-plan-required-materials": true,
+        "/d/job-plan-required-skills": true,
+        "/d/job-plan-skills": true,
+        "/d/job-plan-tasks": true,
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true,
+        "/p/job-plan-details": true,
+        "/p/job-plans": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/job-plan-details": {
+          "actions": true,
+          "materials": {
+            "remove": true
+          },
+          "materials.grid": {
+            "remove": true
+          },
+          "materials.title": true,
+          "record": true,
+          "skills": {
+            "remove": true
+          },
+          "skills.grid": {
+            "remove": true
+          },
+          "skills.title": true,
+          "tasks": {
+            "remove": true
+          },
+          "tasks.grid": {
+            "remove": true
+          },
+          "tasks.title": true
+        },
+        "/p/job-plans": {
+          "new": true,
+          "plans": {
+            "open": true
+          }
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/d/job-plan-materials": true,
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/d/job-plan-materials": true,
+        "/f/job-plan": true,
+        "/f/job-plan-add-material": true,
+        "/f/job-plan-add-material/{id}": true,
+        "/f/job-plan-add-skill": true,
+        "/f/job-plan-add-skill/{id}": true,
+        "/f/job-plan-add-task": true,
+        "/f/job-plan-add-task/{id}": true,
+        "/f/job-plan/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

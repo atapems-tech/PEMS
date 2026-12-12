@@ -1,0 +1,47 @@
+{
+  "addresses": {
+    "/d/assignment-template": {
+      "key": "assignment-template",
+      "kind": "data-source",
+      "parameters": {
+        "action": "AssignmentTemplate",
+        "model": "StrategyImport"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "assignment-template"
+    ]
+  },
+  "group": "platform/assignment",
+  "menus": {},
+  "roles": {
+    "EngineeringManager": {
+      "may": {
+        "/d/assignment-template": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/assignment-template": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/assignment-template": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

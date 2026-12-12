@@ -1,0 +1,1710 @@
+{
+  "addresses": {
+    "/a/warehouse-intake-source-all": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "warehouse-intake-source-all",
+      "kind": "action",
+      "parameters": {
+        "action": "SourceAll",
+        "args": {
+          "warehouseId": "field:warehouseId",
+          "workOrderId": "field:workOrderId"
+        },
+        "model": "WarehouseIntake"
+      },
+      "redirect": "/p/warehouse-intake?id={workOrderId}",
+      "success": {
+        "en": "The store requisition was raised.",
+        "fa": "درخواست انبار ثبت شد."
+      }
+    },
+    "/a/warehouse-intake-source-line": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "warehouse-intake-source-line",
+      "kind": "action",
+      "parameters": {
+        "action": "SourceLine",
+        "args": {
+          "quantity": "field:quantity",
+          "warehouseId": "field:warehouseId",
+          "workOrderId": "field:workOrderId",
+          "workOrderMaterialId": "field:workOrderMaterialId"
+        },
+        "model": "WarehouseIntake"
+      },
+      "redirect": "/p/warehouse-intake?id={workOrderId}",
+      "success": {
+        "en": "The store requisition was raised.",
+        "fa": "درخواست انبار ثبت شد."
+      }
+    },
+    "/d/warehouse-intake-header": {
+      "key": "warehouse-intake-header",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Header",
+        "args": {
+          "userRoles": "context:roles",
+          "workOrderId": "param:id"
+        },
+        "model": "WarehouseIntake"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/warehouse-intake-lines": {
+      "key": "warehouse-intake-lines",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Lines",
+        "args": {
+          "workOrderId": "param:id"
+        },
+        "model": "WarehouseIntake"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/warehouse-intake-warehouses": {
+      "key": "warehouse-intake-warehouses",
+      "kind": "data-source",
+      "parameters": {
+        "active": "IsActive",
+        "entity": "Warehouse",
+        "label": "{Code} - {Name}",
+        "orderBy": "Code",
+        "value": "WarehouseId"
+      },
+      "permission": "StoreRequisition.View",
+      "provider": "entity-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/f/warehouse-intake-source-all": {
+      "fieldOrder": [
+        "workOrderId",
+        "warehouseId"
+      ],
+      "fields": {
+        "warehouseId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Supplying warehouse",
+            "fa": "انبار تأمین‌کننده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "warehouseId",
+          "optionsFrom": "warehouse-intake-warehouses",
+          "ordered": false,
+          "owner": "application",
+          "placeholder": {
+            "en": "Pick a warehouse",
+            "fa": "انبار را انتخاب کنید"
+          },
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "workOrderId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Work order id",
+            "fa": "شناسه‌ی دستور کار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "workOrderId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "warehouse-intake-source-all",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/warehouse-intake-source-all",
+      "title": {
+        "en": "Source every open line",
+        "fa": "تأمین همه‌ی اقلام باز"
+      }
+    },
+    "/f/warehouse-intake-source-all/{id}": {
+      "fieldOrder": [
+        "workOrderId",
+        "warehouseId"
+      ],
+      "fields": {
+        "warehouseId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Supplying warehouse",
+            "fa": "انبار تأمین‌کننده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "warehouseId",
+          "optionsFrom": "warehouse-intake-warehouses",
+          "ordered": false,
+          "owner": "application",
+          "placeholder": {
+            "en": "Pick a warehouse",
+            "fa": "انبار را انتخاب کنید"
+          },
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "workOrderId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Work order id",
+            "fa": "شناسه‌ی دستور کار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "workOrderId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "warehouse-intake-source-all",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/warehouse-intake-source-all",
+      "title": {
+        "en": "Source every open line",
+        "fa": "تأمین همه‌ی اقلام باز"
+      }
+    },
+    "/f/warehouse-intake-source-line": {
+      "fieldOrder": [
+        "workOrderId",
+        "workOrderMaterialId",
+        "warehouseId",
+        "quantity"
+      ],
+      "fields": {
+        "quantity": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "Lines left at 0 are not included. You can source the rest later from another warehouse.",
+            "fa": "ردیف‌هایی که مقدارشان ۰ است وارد نمی‌شوند. باقی‌مانده را می‌توانید بعداً از انبار دیگری تأمین کنید."
+          },
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Quantity to source",
+            "fa": "مقدار تأمین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "quantity",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "warehouseId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Supplying warehouse",
+            "fa": "انبار تأمین‌کننده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "warehouseId",
+          "optionsFrom": "warehouse-intake-warehouses",
+          "ordered": false,
+          "owner": "application",
+          "placeholder": {
+            "en": "Pick a warehouse",
+            "fa": "انبار را انتخاب کنید"
+          },
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "workOrderId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Work order id",
+            "fa": "شناسه‌ی دستور کار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "workOrderId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "workOrderMaterialId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Material line id",
+            "fa": "شناسه‌ی قلم"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "workOrderMaterialId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "warehouse-intake-source-line",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/warehouse-intake-source-line",
+      "title": {
+        "en": "Source one line",
+        "fa": "تأمین یک قلم"
+      }
+    },
+    "/f/warehouse-intake-source-line/{id}": {
+      "fieldOrder": [
+        "workOrderId",
+        "workOrderMaterialId",
+        "warehouseId",
+        "quantity"
+      ],
+      "fields": {
+        "quantity": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "Lines left at 0 are not included. You can source the rest later from another warehouse.",
+            "fa": "ردیف‌هایی که مقدارشان ۰ است وارد نمی‌شوند. باقی‌مانده را می‌توانید بعداً از انبار دیگری تأمین کنید."
+          },
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Quantity to source",
+            "fa": "مقدار تأمین"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "quantity",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "warehouseId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Supplying warehouse",
+            "fa": "انبار تأمین‌کننده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "warehouseId",
+          "optionsFrom": "warehouse-intake-warehouses",
+          "ordered": false,
+          "owner": "application",
+          "placeholder": {
+            "en": "Pick a warehouse",
+            "fa": "انبار را انتخاب کنید"
+          },
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "workOrderId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Work order id",
+            "fa": "شناسه‌ی دستور کار"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "workOrderId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "workOrderMaterialId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Material line id",
+            "fa": "شناسه‌ی قلم"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "workOrderMaterialId",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "warehouse-intake-source-line",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/warehouse-intake-source-line",
+      "title": {
+        "en": "Source one line",
+        "fa": "تأمین یک قلم"
+      }
+    },
+    "/p/warehouse-intake": {
+      "key": "warehouse-intake",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "t-wo",
+        "t-status",
+        "t-state",
+        "t-open",
+        "state",
+        "hint",
+        "go",
+        "lines",
+        "after-lines"
+      ],
+      "parts": {
+        "after-lines": {
+          "component": "record-view",
+          "fieldOrder": [],
+          "fields": {}
+        },
+        "go": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/WorkOrder/Details/{{params.id}}",
+            "blocks[1].href": "/f/warehouse-intake-source-all?workOrderId={{params.id}}"
+          }
+        },
+        "hint": {
+          "component": "content-blocks"
+        },
+        "lines": {
+          "columnOrder": [
+            "material",
+            "supply",
+            "required",
+            "sourced",
+            "unsourced",
+            "requisitions",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "source",
+                  "label": {
+                    "en": "Source this line",
+                    "fa": "تأمین این قلم"
+                  },
+                  "method": "get",
+                  "showWhen": "row.unsourced > 0",
+                  "tone": "secondary",
+                  "url": "/f/warehouse-intake-source-line?workOrderId={{params.id}}&workOrderMaterialId={id}&quantity={raw.unsourced}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 200
+            },
+            "material": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Material",
+                "fa": "ماده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "material",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 300
+            },
+            "required": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Required",
+                "fa": "مورد نیاز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "required",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "requisitions": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Store requisitions",
+                "fa": "درخواست‌های انبار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "requisitions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 360
+            },
+            "sourced": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Sourced",
+                "fa": "تأمین‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sourced",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "supply": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Supply",
+                "fa": "نوع تأمین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "supply",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "tones": {
+                "DirectPurchase": "warning",
+                "Stock": "neutral"
+              },
+              "type": "badge",
+              "width": 130
+            },
+            "unsourced": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Open",
+                "fa": "باز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "unsourced",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/warehouse-intake-lines?f.id={{params.id|url}}"
+          }
+        },
+        "state": {
+          "component": "record-view",
+          "fieldOrder": [
+            "requestedDate"
+          ],
+          "fields": {
+            "requestedDate": {
+              "key": "requestedDate",
+              "label": {
+                "en": "requested",
+                "fa": "درخواست در"
+              },
+              "type": "datetime"
+            }
+          }
+        },
+        "t-open": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Open lines",
+            "fa": "اقلام باز"
+          }
+        },
+        "t-state": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Intake state",
+            "fa": "وضعیت دریافت"
+          }
+        },
+        "t-status": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Work order status",
+            "fa": "وضعیت دستور کار"
+          }
+        },
+        "t-wo": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Work order",
+            "fa": "دستور کار"
+          }
+        }
+      },
+      "permission": "StoreRequisition.View",
+      "problems": {
+        "Instance \"after-lines\": the record cannot be read here.": true,
+        "Instance \"state\": the record cannot be read here.": true,
+        "Instance \"t-open\": the record cannot be read here.": true,
+        "Instance \"t-state\": the record cannot be read here.": true,
+        "Instance \"t-status\": the record cannot be read here.": true,
+        "Instance \"t-wo\": the record cannot be read here.": true
+      },
+      "route": "warehouse-intake",
+      "title": {
+        "en": "Warehouse intake",
+        "fa": "دریافت انبار"
+      }
+    },
+    "redirect /Warehouse/WarehouseIntake/Details/{id}": {
+      "declared": "/p/warehouse-intake?id={id}",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/warehouse-intake?id=1",
+      "kind": "redirect",
+      "sample": "/Warehouse/WarehouseIntake/Details/1"
+    },
+    "redirect /warehouse-intake": {
+      "declared": "/p/warehouse-intake",
+      "definition": "warehouse-intake",
+      "goesTo": "/p/warehouse-intake",
+      "kind": "redirect",
+      "sample": "/warehouse-intake"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "warehouse-intake-source-all",
+      "warehouse-intake-source-line"
+    ],
+    "data-source": [
+      "warehouse-intake-header",
+      "warehouse-intake-lines",
+      "warehouse-intake-warehouses"
+    ],
+    "form": [
+      "warehouse-intake-source-all",
+      "warehouse-intake-source-line"
+    ],
+    "page": [
+      "warehouse-intake"
+    ]
+  },
+  "group": "platform/warehouse",
+  "menus": {},
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DocumentController": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/warehouse-intake-source-all": true,
+        "/a/warehouse-intake-source-line": true,
+        "/d/warehouse-intake-header": true,
+        "/d/warehouse-intake-lines": true,
+        "/d/warehouse-intake-warehouses": true,
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true,
+        "/p/warehouse-intake": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouse-intake": {
+          "after-lines": true,
+          "go": true,
+          "hint": true,
+          "lines": {
+            "source": true
+          },
+          "state": true,
+          "t-open": true,
+          "t-state": true,
+          "t-status": true,
+          "t-wo": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/warehouse-intake-source-all": true,
+        "/a/warehouse-intake-source-line": true,
+        "/d/warehouse-intake-header": true,
+        "/d/warehouse-intake-lines": true,
+        "/d/warehouse-intake-warehouses": true,
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true,
+        "/p/warehouse-intake": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouse-intake": {
+          "after-lines": true,
+          "go": true,
+          "hint": true,
+          "lines": {
+            "source": true
+          },
+          "state": true,
+          "t-open": true,
+          "t-state": true,
+          "t-status": true,
+          "t-wo": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/warehouse-intake-source-all": true,
+        "/a/warehouse-intake-source-line": true,
+        "/d/warehouse-intake-header": true,
+        "/d/warehouse-intake-lines": true,
+        "/d/warehouse-intake-warehouses": true,
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true,
+        "/p/warehouse-intake": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouse-intake": {
+          "after-lines": true,
+          "go": true,
+          "hint": true,
+          "lines": {
+            "source": true
+          },
+          "state": true,
+          "t-open": true,
+          "t-state": true,
+          "t-status": true,
+          "t-wo": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/warehouse-intake-source-all": true,
+        "/a/warehouse-intake-source-line": true,
+        "/d/warehouse-intake-header": true,
+        "/d/warehouse-intake-lines": true,
+        "/d/warehouse-intake-warehouses": true,
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true,
+        "/p/warehouse-intake": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouse-intake": {
+          "after-lines": true,
+          "go": true,
+          "hint": true,
+          "lines": {
+            "source": true
+          },
+          "state": true,
+          "t-open": true,
+          "t-state": true,
+          "t-status": true,
+          "t-wo": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/warehouse-intake-header": true,
+        "/d/warehouse-intake-lines": true,
+        "/d/warehouse-intake-warehouses": true,
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true,
+        "/p/warehouse-intake": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouse-intake": {
+          "after-lines": true,
+          "go": true,
+          "hint": true,
+          "lines": {
+            "source": true
+          },
+          "state": true,
+          "t-open": true,
+          "t-state": true,
+          "t-status": true,
+          "t-wo": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/warehouse-intake-source-all": true,
+        "/a/warehouse-intake-source-line": true,
+        "/d/warehouse-intake-header": true,
+        "/d/warehouse-intake-lines": true,
+        "/d/warehouse-intake-warehouses": true,
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true,
+        "/p/warehouse-intake": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouse-intake": {
+          "after-lines": true,
+          "go": true,
+          "hint": true,
+          "lines": {
+            "source": true
+          },
+          "state": true,
+          "t-open": true,
+          "t-state": true,
+          "t-status": true,
+          "t-wo": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/warehouse-intake-source-all": true,
+        "/a/warehouse-intake-source-line": true,
+        "/d/warehouse-intake-header": true,
+        "/d/warehouse-intake-lines": true,
+        "/d/warehouse-intake-warehouses": true,
+        "/f/warehouse-intake-source-all": true,
+        "/f/warehouse-intake-source-all/{id}": true,
+        "/f/warehouse-intake-source-line": true,
+        "/f/warehouse-intake-source-line/{id}": true,
+        "/p/warehouse-intake": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/warehouse-intake": {
+          "after-lines": true,
+          "go": true,
+          "hint": true,
+          "lines": {
+            "source": true
+          },
+          "state": true,
+          "t-open": true,
+          "t-state": true,
+          "t-status": true,
+          "t-wo": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

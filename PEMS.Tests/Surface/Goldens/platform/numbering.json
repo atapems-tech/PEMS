@@ -1,0 +1,4524 @@
+{
+  "addresses": {
+    "/a/numbering-edit": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "numbering-edit",
+      "kind": "action",
+      "parameters": {
+        "action": "Save",
+        "args": {
+          "input": {
+            "AllowManualEntry": "field:allowManualEntry",
+            "Calendar": "field:calendar",
+            "DocumentType": "field:id",
+            "IsActive": "field:isActive",
+            "PadWidth": "field:padWidth",
+            "Pattern": "field:pattern",
+            "ResetPeriod": "field:resetPeriod"
+          }
+        },
+        "load": {
+          "operation": {
+            "action": "SchemeOf",
+            "args": {
+              "documentType": "param:id"
+            },
+            "model": "Numbering"
+          }
+        },
+        "model": "Numbering"
+      },
+      "redirect": "/p/numbering"
+    },
+    "/a/numbering-vdr-official": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "numbering-vdr-official",
+      "kind": "action",
+      "parameters": {
+        "action": "GenerateContractorNumber",
+        "args": {
+          "materialCode": "field:materialCode",
+          "plantCode": "field:plantCode",
+          "unitCode": "field:unitCode",
+          "vdrItemId": "field:id",
+          "vendorCode": "field:vendorCode"
+        },
+        "model": "Numbering"
+      },
+      "redirect": "/p/numbering-vdr"
+    },
+    "/a/numbering-vdr-vendor": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "numbering-vdr-vendor",
+      "kind": "action",
+      "parameters": {
+        "action": "GenerateVendorNumber",
+        "args": {
+          "jobNumber": "field:jobNumber",
+          "typologyCode": "field:typologyCode",
+          "unitCode": "field:unitCode",
+          "vdrItemId": "field:id"
+        },
+        "model": "Numbering"
+      },
+      "redirect": "/p/numbering-vdr"
+    },
+    "/d/numbering-preview-rows": {
+      "key": "numbering-preview-rows",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Preview",
+        "args": {
+          "calendar": "param:calendar",
+          "documentType": "param:documentType",
+          "padWidth": "param:padWidth",
+          "pattern": "param:pattern",
+          "resetPeriod": "param:resetPeriod"
+        },
+        "model": "Numbering"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/numbering-schemes-rows": {
+      "key": "numbering-schemes-rows",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Schemes",
+        "model": "Numbering"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/numbering-vdr-rows": {
+      "key": "numbering-vdr-rows",
+      "kind": "data-source",
+      "parameters": {
+        "action": "VdrSearch",
+        "args": {
+          "search": "param:search"
+        },
+        "model": "Numbering"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/numbering-edit": {
+      "fieldOrder": [
+        "pattern",
+        "padWidth",
+        "calendar",
+        "resetPeriod",
+        "isActive",
+        "allowManualEntry"
+      ],
+      "fields": {
+        "allowManualEntry": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Allow manual entry",
+            "fa": "ثبت دستی مجاز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "allowManualEntry",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "calendar": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Calendar",
+            "fa": "تقویم"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "calendar",
+          "options": [
+            {
+              "label": {
+                "en": "Jalali",
+                "fa": "Jalali"
+              },
+              "value": "Jalali"
+            },
+            {
+              "label": {
+                "en": "Gregorian",
+                "fa": "Gregorian"
+              },
+              "value": "Gregorian"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "isActive": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Active",
+            "fa": "فعال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "isActive",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "padWidth": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Pad width",
+            "fa": "تعداد ارقام"
+          },
+          "labelHidden": false,
+          "max": 12,
+          "min": 1,
+          "multiple": false,
+          "name": "padWidth",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "pattern": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Pattern",
+            "fa": "الگو"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "pattern",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "resetPeriod": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Reset period",
+            "fa": "دوره‌ی بازنشانی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "resetPeriod",
+          "options": [
+            {
+              "label": {
+                "en": "Never",
+                "fa": "Never"
+              },
+              "value": "Never"
+            },
+            {
+              "label": {
+                "en": "Yearly",
+                "fa": "Yearly"
+              },
+              "value": "Yearly"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "numbering-edit",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/numbering-edit",
+      "title": {
+        "en": "Edit a numbering scheme",
+        "fa": "ویرایش الگوی شماره‌گذاری"
+      }
+    },
+    "/f/numbering-edit/{id}": {
+      "fieldOrder": [
+        "pattern",
+        "padWidth",
+        "calendar",
+        "resetPeriod",
+        "isActive",
+        "allowManualEntry"
+      ],
+      "fields": {
+        "allowManualEntry": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Allow manual entry",
+            "fa": "ثبت دستی مجاز"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "allowManualEntry",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "calendar": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Calendar",
+            "fa": "تقویم"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "calendar",
+          "options": [
+            {
+              "label": {
+                "en": "Jalali",
+                "fa": "Jalali"
+              },
+              "value": "Jalali"
+            },
+            {
+              "label": {
+                "en": "Gregorian",
+                "fa": "Gregorian"
+              },
+              "value": "Gregorian"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "isActive": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Active",
+            "fa": "فعال"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "isActive",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "padWidth": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Pad width",
+            "fa": "تعداد ارقام"
+          },
+          "labelHidden": false,
+          "max": 12,
+          "min": 1,
+          "multiple": false,
+          "name": "padWidth",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "pattern": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Pattern",
+            "fa": "الگو"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "pattern",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "resetPeriod": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Reset period",
+            "fa": "دوره‌ی بازنشانی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "resetPeriod",
+          "options": [
+            {
+              "label": {
+                "en": "Never",
+                "fa": "Never"
+              },
+              "value": "Never"
+            },
+            {
+              "label": {
+                "en": "Yearly",
+                "fa": "Yearly"
+              },
+              "value": "Yearly"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "numbering-edit",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/numbering-edit",
+      "title": {
+        "en": "Edit a numbering scheme",
+        "fa": "ویرایش الگوی شماره‌گذاری"
+      }
+    },
+    "/f/numbering-vdr-official": {
+      "fieldOrder": [
+        "vendorCode",
+        "plantCode",
+        "unitCode",
+        "materialCode"
+      ],
+      "fields": {
+        "materialCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Material code",
+            "fa": "کد مواد"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "materialCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "plantCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Plant code (e.g. J)",
+            "fa": "کد واحد"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "plantCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "unitCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Unit code (e.g. 85)",
+            "fa": "کد یونیت"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "unitCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "vendorCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Vendor code (e.g. FSK)",
+            "fa": "کد فروشنده"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "vendorCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "numbering-vdr-official",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/numbering-vdr-official",
+      "title": {
+        "en": "Official number of a VDR item",
+        "fa": "شماره‌ی رسمی مدرک VDR"
+      }
+    },
+    "/f/numbering-vdr-official/{id}": {
+      "fieldOrder": [
+        "vendorCode",
+        "plantCode",
+        "unitCode",
+        "materialCode"
+      ],
+      "fields": {
+        "materialCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Material code",
+            "fa": "کد مواد"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "materialCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "plantCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Plant code (e.g. J)",
+            "fa": "کد واحد"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "plantCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "unitCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Unit code (e.g. 85)",
+            "fa": "کد یونیت"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "unitCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "vendorCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Vendor code (e.g. FSK)",
+            "fa": "کد فروشنده"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "vendorCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "numbering-vdr-official",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/numbering-vdr-official",
+      "title": {
+        "en": "Official number of a VDR item",
+        "fa": "شماره‌ی رسمی مدرک VDR"
+      }
+    },
+    "/f/numbering-vdr-vendor": {
+      "fieldOrder": [
+        "jobNumber",
+        "unitCode",
+        "typologyCode"
+      ],
+      "fields": {
+        "jobNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Job number (e.g. 3863)",
+            "fa": "شماره‌ی کار"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "jobNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "typologyCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Typology code",
+            "fa": "کد تایپولوژی"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "typologyCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "unitCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Unit code (e.g. 85)",
+            "fa": "کد یونیت"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "unitCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "numbering-vdr-vendor",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/numbering-vdr-vendor",
+      "title": {
+        "en": "Vendor-format number of a VDR item",
+        "fa": "شماره‌ی فرمت Vendor مدرک VDR"
+      }
+    },
+    "/f/numbering-vdr-vendor/{id}": {
+      "fieldOrder": [
+        "jobNumber",
+        "unitCode",
+        "typologyCode"
+      ],
+      "fields": {
+        "jobNumber": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Job number (e.g. 3863)",
+            "fa": "شماره‌ی کار"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "jobNumber",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "typologyCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Typology code",
+            "fa": "کد تایپولوژی"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "typologyCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "unitCode": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Unit code (e.g. 85)",
+            "fa": "کد یونیت"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "unitCode",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "numbering-vdr-vendor",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/numbering-vdr-vendor",
+      "title": {
+        "en": "Vendor-format number of a VDR item",
+        "fa": "شماره‌ی فرمت Vendor مدرک VDR"
+      }
+    },
+    "/p/numbering": {
+      "key": "numbering",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "links",
+        "list",
+        "list.grid"
+      ],
+      "parts": {
+        "links": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/numbering-vdr"
+          }
+        },
+        "list": {
+          "columnOrder": [
+            "documentType",
+            "pattern",
+            "padWidth",
+            "calendar",
+            "resetPeriod",
+            "isActive",
+            "allowManualEntry",
+            "preview",
+            "version",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/numbering-edit/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "allowManualEntry": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Manual entry",
+                "fa": "ثبت دستی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "allowManualEntry",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 110
+            },
+            "calendar": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Calendar",
+                "fa": "تقویم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "calendar",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "documentType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document type",
+                "fa": "نوع سند"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 80
+            },
+            "padWidth": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Pad",
+                "fa": "ارقام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "padWidth",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "pattern": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Pattern",
+                "fa": "الگو"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "pattern",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "preview": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Preview",
+                "fa": "پیش‌نمایش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "preview",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "resetPeriod": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reset",
+                "fa": "بازنشانی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "resetPeriod",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "version": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Version",
+                "fa": "نسخه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "version",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            }
+          },
+          "component": "def:entity-list",
+          "links": {
+            "url": "/d/numbering-schemes-rows"
+          }
+        },
+        "list.grid": {
+          "columnOrder": [
+            "documentType",
+            "pattern",
+            "padWidth",
+            "calendar",
+            "resetPeriod",
+            "isActive",
+            "allowManualEntry",
+            "preview",
+            "version",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/numbering-edit/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "allowManualEntry": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Manual entry",
+                "fa": "ثبت دستی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "allowManualEntry",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 110
+            },
+            "calendar": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Calendar",
+                "fa": "تقویم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "calendar",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "documentType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document type",
+                "fa": "نوع سند"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 80
+            },
+            "padWidth": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Pad",
+                "fa": "ارقام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "padWidth",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "pattern": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Pattern",
+                "fa": "الگو"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "pattern",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "preview": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Preview",
+                "fa": "پیش‌نمایش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "preview",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "resetPeriod": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reset",
+                "fa": "بازنشانی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "resetPeriod",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "version": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Version",
+                "fa": "نسخه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "version",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/numbering-schemes-rows"
+          }
+        }
+      },
+      "route": "numbering",
+      "title": {
+        "en": "Document numbering",
+        "fa": "شماره‌گذاری اسناد"
+      }
+    },
+    "/p/numbering-preview": {
+      "key": "numbering-preview",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "documentType",
+            "pattern",
+            "padWidth",
+            "calendar",
+            "resetPeriod",
+            "number",
+            "error"
+          ],
+          "columns": {
+            "calendar": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Calendar (Jalali or Gregorian)",
+                "fa": "تقویم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "calendar",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "documentType": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document type (type it)",
+                "fa": "نوع سند"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentType",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "error": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Error",
+                "fa": "خطا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "error",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 260
+            },
+            "number": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Sample number",
+                "fa": "شماره‌ی نمونه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "number",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 220
+            },
+            "padWidth": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Pad width (type it)",
+                "fa": "ارقام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "padWidth",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 150
+            },
+            "pattern": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Pattern (type it)",
+                "fa": "الگو"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "pattern",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "resetPeriod": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reset (Never or Yearly)",
+                "fa": "بازنشانی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "resetPeriod",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/numbering-preview-rows"
+          }
+        }
+      },
+      "route": "numbering-preview",
+      "template": "entity-list",
+      "title": {
+        "en": "Numbering preview",
+        "fa": "پیش‌نمایش شماره‌گذاری"
+      }
+    },
+    "/p/numbering-vdr": {
+      "key": "numbering-vdr",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "search",
+            "documentNumber",
+            "documentDescription",
+            "vendorName",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "official",
+                  "label": {
+                    "en": "Official number",
+                    "fa": "شماره‌ی رسمی"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/numbering-vdr-official/{id}",
+                  "values": {}
+                },
+                {
+                  "key": "vendor",
+                  "label": {
+                    "en": "Vendor-format number",
+                    "fa": "شماره‌ی فرمت Vendor"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/numbering-vdr-vendor/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 380
+            },
+            "documentDescription": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentDescription",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 300
+            },
+            "documentNumber": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Document number",
+                "fa": "شماره‌ی مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 200
+            },
+            "search": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Search (type document number, description or vendor)",
+                "fa": "جستجو"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "search",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 340
+            },
+            "vendorName": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vendorName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 200
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/numbering-vdr-rows"
+          }
+        }
+      },
+      "route": "numbering-vdr",
+      "template": "entity-list",
+      "title": {
+        "en": "VDR document numbers",
+        "fa": "شماره‌ی مدارک VDR"
+      }
+    },
+    "redirect /Admin/Numbering/{*rest}": {
+      "declared": "/p/numbering",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/numbering",
+      "kind": "redirect",
+      "sample": "/Admin/Numbering"
+    },
+    "redirect /numbering": {
+      "declared": "/p/numbering",
+      "definition": "numbering",
+      "goesTo": "/p/numbering",
+      "kind": "redirect",
+      "sample": "/numbering"
+    },
+    "redirect /numbering-preview": {
+      "declared": "/p/numbering-preview",
+      "definition": "numbering-preview",
+      "goesTo": "/p/numbering-preview",
+      "kind": "redirect",
+      "sample": "/numbering-preview"
+    },
+    "redirect /numbering-vdr": {
+      "declared": "/p/numbering-vdr",
+      "definition": "numbering-vdr",
+      "goesTo": "/p/numbering-vdr",
+      "kind": "redirect",
+      "sample": "/numbering-vdr"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "numbering-edit",
+      "numbering-vdr-official",
+      "numbering-vdr-vendor"
+    ],
+    "data-source": [
+      "numbering-preview-rows",
+      "numbering-schemes-rows",
+      "numbering-vdr-rows"
+    ],
+    "form": [
+      "numbering-edit",
+      "numbering-vdr-official",
+      "numbering-vdr-vendor"
+    ],
+    "page": [
+      "numbering",
+      "numbering-preview",
+      "numbering-vdr"
+    ]
+  },
+  "group": "platform/numbering",
+  "menus": {
+    "admin.numbering": {
+      "kind": "Link",
+      "order": 15,
+      "parent": "sec.admin",
+      "rule": "Module:Administration&Role:SystemAdmin",
+      "titleKey": "Num_Title",
+      "url": "/p/numbering"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/numbering-vdr-official": true,
+        "/a/numbering-vdr-vendor": true,
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/a/numbering-vdr-official": true,
+        "/a/numbering-vdr-vendor": true,
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/numbering-vdr-official": true,
+        "/a/numbering-vdr-vendor": true,
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/numbering-edit": true,
+        "/a/numbering-vdr-official": true,
+        "/a/numbering-vdr-vendor": true,
+        "/d/numbering-preview-rows": true,
+        "/d/numbering-schemes-rows": true,
+        "/d/numbering-vdr-rows": true,
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {
+        "admin.numbering": true
+      },
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/numbering-edit": true,
+        "/f/numbering-edit/{id}": true,
+        "/f/numbering-vdr-official": true,
+        "/f/numbering-vdr-official/{id}": true,
+        "/f/numbering-vdr-vendor": true,
+        "/f/numbering-vdr-vendor/{id}": true,
+        "/p/numbering": true,
+        "/p/numbering-preview": true,
+        "/p/numbering-vdr": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/numbering": {
+          "links": true,
+          "list": {
+            "edit": true
+          },
+          "list.grid": {
+            "edit": true
+          }
+        },
+        "/p/numbering-preview": {
+          "grid": true
+        },
+        "/p/numbering-vdr": {
+          "grid": {
+            "official": true,
+            "vendor": true
+          }
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

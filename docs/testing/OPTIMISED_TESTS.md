@@ -146,6 +146,13 @@ That is 45 + 6 classes and one node file. None of them needs SQL Server.
 
 All of these are free, source-scan or in-memory. They take a few minutes after the build. The classes T1 already ran are excluded.
 
+**The surface parity (SCRUM-1283), a step of its own (`T2-surface-parity`):**
+
+- `PEMS.Tests.Surface.SurfaceParityTests`: every shipped group's resolved surface (each module, and `platform/<segment>` for the definitions no module owns) equals its golden with its accepted changes. See `docs/testing/SURFACE_PARITY.md`.
+- `PEMS.Tests.Surface.SurfaceProofTests`: three losses in survey and five losses and a widening in corp-strategy are each reported as their own change.
+
+They are in memory but take about 15 minutes (168 groups, every known role, three worlds), so they moved from T1 to T2 and run in their own `dotnet test` with their own timeout.
+
 **Namespaces:**
 
 - `PEMS.Tests.Definitions` (932 tests: the definition engines, the ratchets and the guards). Its one SQL class, `AuditTemporaryKeySqlTests`, is excluded.
@@ -306,6 +313,11 @@ About 40 test files still name deleted controllers, in doc comments only; tidy t
 - Every `OperationCatalog.Get(model, action)` pair the tests name exists, except the synthetic `Test.*` pairs in `OperationTests`.
 
 ## 5. Parity test for the redesign rollout
+
+> **The reference is the C# surface test (SCRUM-1283).** `PEMS.Tests.Surface.SurfaceParityTests` reads every shipped module through the real engine (pipeline, model store, renderer,
+> executors, route table, appliers, sidebar builder) and compares it with `PEMS.Tests/Surface/Goldens/<module>.json` plus the accepted changes in
+> `PEMS.Tests/Surface/Accepted/<module>.json`; it runs in T2. How to read a failure, accept a change and re-record: `docs/testing/SURFACE_PARITY.md`. The proposal below and the
+> Python snapshot (`redesign_snapshot.py`) came first; the snapshot stays a quick look at a checkout, but where the two disagree the C# test is right.
 
 **Goal.** When a module moves from the old kinds (record type, page, form, action, data source, permission set, workflow, route) to the four kinds (module, model, screen, workflow), the screens a user gets must not change. The only allowed differences are the ones a decision accepts: minor detail changes are fine, and nothing may be lost.
 

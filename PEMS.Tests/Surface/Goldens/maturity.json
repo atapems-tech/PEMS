@@ -1,0 +1,6952 @@
+{
+  "addresses": {
+    "/a/maturity-assessment-create": {
+      "handler": "action.steps",
+      "handlerGate": true,
+      "key": "maturity-assessment-create",
+      "kind": "action",
+      "parameters": {
+        "steps": [
+          {
+            "as": "rec",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": {
+                "assessor": "$user"
+              },
+              "map": {
+                "approver": "approver",
+                "assessDate": "assessDate",
+                "assessor": "assessor",
+                "period": "period",
+                "process": "process"
+              },
+              "recordType": "maturity-assessment",
+              "required": [
+                "process",
+                "period"
+              ]
+            }
+          },
+          {
+            "as": "rows",
+            "handler": "record.createFrom",
+            "parameters": {
+              "defaults": {
+                "currentLevel": 1
+              },
+              "limit": 100,
+              "map": {
+                "subProcess": "subProcess"
+              },
+              "parent": "assessmentId",
+              "recordType": "maturity-row",
+              "source": {
+                "match": {
+                  "process": "process"
+                },
+                "order": "subProcess",
+                "recordType": "maturity-criterion",
+                "where": {
+                  "isActive": true,
+                  "level": 1
+                }
+              }
+            },
+            "values": {
+              "parentId": "step:rec.id"
+            }
+          },
+          {
+            "handler": "workflow.start",
+            "parameters": {
+              "recordType": "maturity-assessment",
+              "workflow": "maturity-assessment"
+            },
+            "values": {
+              "recordId": "step:rec.id"
+            }
+          }
+        ]
+      },
+      "redirect": "/p/maturity-assessments",
+      "success": {
+        "en": "Maturity assessment saved with one row per sub-process of its process; set the current and target level of each row.",
+        "fa": "ارزیابی بلوغ با یک ردیف برای هر زیرفرآیند فرآیندش ثبت شد؛ سطح فعلی و هدف هر ردیف را تعیین کنید."
+      }
+    },
+    "/a/maturity-assessment-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "maturity-assessment-edit",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "approver": "approver",
+          "assessDate": "assessDate",
+          "assessor": "assessor",
+          "period": "period",
+          "process": "process"
+        },
+        "recordType": "maturity-assessment"
+      },
+      "redirect": "/p/maturity-assessments",
+      "success": {
+        "en": "Saved.",
+        "fa": "ذخیره شد."
+      }
+    },
+    "/a/maturity-assessment-toggle": {
+      "handler": "record.toggle",
+      "handlerGate": true,
+      "key": "maturity-assessment-toggle",
+      "kind": "action",
+      "parameters": {
+        "recordType": "maturity-assessment"
+      },
+      "redirect": "/p/maturity-assessments",
+      "success": {
+        "en": "Status changed.",
+        "fa": "وضعیت تغییر کرد."
+      }
+    },
+    "/a/maturity-assessment-workflow-execute": {
+      "handler": "workflow.execute",
+      "key": "maturity-assessment-workflow-execute",
+      "kind": "action",
+      "parameters": {
+        "objectTypes": [
+          "maturity-assessment"
+        ]
+      },
+      "success": {
+        "en": "Action recorded.",
+        "fa": "اقدام ثبت شد."
+      }
+    },
+    "/a/maturity-criterion-create": {
+      "handler": "record.create",
+      "handlerGate": true,
+      "key": "maturity-criterion-create",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "criterion": "criterion",
+          "criterionFa": "criterionFa",
+          "level": "level",
+          "process": "process",
+          "subProcess": "subProcess"
+        },
+        "recordType": "maturity-criterion"
+      },
+      "redirect": "/p/maturity-criteria",
+      "success": {
+        "en": "Maturity criterion saved.",
+        "fa": "معیار بلوغ ثبت شد."
+      }
+    },
+    "/a/maturity-criterion-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "maturity-criterion-edit",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "criterion": "criterion",
+          "criterionFa": "criterionFa",
+          "level": "level",
+          "process": "process",
+          "subProcess": "subProcess"
+        },
+        "recordType": "maturity-criterion"
+      },
+      "redirect": "/p/maturity-criteria",
+      "success": {
+        "en": "Saved.",
+        "fa": "ذخیره شد."
+      }
+    },
+    "/a/maturity-criterion-toggle": {
+      "handler": "record.toggle",
+      "handlerGate": true,
+      "key": "maturity-criterion-toggle",
+      "kind": "action",
+      "parameters": {
+        "recordType": "maturity-criterion"
+      },
+      "redirect": "/p/maturity-criteria",
+      "success": {
+        "en": "Status changed.",
+        "fa": "وضعیت تغییر کرد."
+      }
+    },
+    "/a/maturity-row-create": {
+      "handler": "record.create",
+      "handlerGate": true,
+      "key": "maturity-row-create",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "action": "action",
+          "assessmentId": "assessmentId",
+          "currentLevel": "currentLevel",
+          "evidence": "evidence",
+          "subProcess": "subProcess",
+          "targetLevel": "targetLevel"
+        },
+        "recordType": "maturity-row"
+      },
+      "redirect": "/p/maturity-rows",
+      "success": {
+        "en": "Maturity row saved.",
+        "fa": "سطر ارزیابی بلوغ ثبت شد."
+      }
+    },
+    "/a/maturity-row-edit": {
+      "handler": "record.update",
+      "handlerGate": true,
+      "key": "maturity-row-edit",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "action": "action",
+          "assessmentId": "assessmentId",
+          "currentLevel": "currentLevel",
+          "evidence": "evidence",
+          "subProcess": "subProcess",
+          "targetLevel": "targetLevel"
+        },
+        "recordType": "maturity-row"
+      },
+      "redirect": "/p/maturity-rows",
+      "success": {
+        "en": "Saved.",
+        "fa": "ذخیره شد."
+      }
+    },
+    "/a/maturity-row-toggle": {
+      "handler": "record.toggle",
+      "handlerGate": true,
+      "key": "maturity-row-toggle",
+      "kind": "action",
+      "parameters": {
+        "recordType": "maturity-row"
+      },
+      "redirect": "/p/maturity-rows",
+      "success": {
+        "en": "Status changed.",
+        "fa": "وضعیت تغییر کرد."
+      }
+    },
+    "/d/maturity-assessment-grid": {
+      "key": "maturity-assessment-grid",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "code",
+          "process",
+          "period",
+          "assessDate",
+          "assessor",
+          "approver",
+          "overallLevel",
+          "status",
+          "isActive"
+        ],
+        "recordType": "maturity-assessment",
+        "search": [
+          "code",
+          "process",
+          "period"
+        ],
+        "sort": [
+          "-code"
+        ]
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/maturity-assessment-options": {
+      "key": "maturity-assessment-options",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "maturity-assessment"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/maturity-assessment-workflow": {
+      "key": "maturity-assessment-workflow",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "maturity-assessment",
+        "workflow": "maturity-assessment"
+      },
+      "provider": "record-workflow",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/maturity-criterion-grid": {
+      "key": "maturity-criterion-grid",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "process",
+          "subProcess",
+          "level",
+          "criterion",
+          "criterionFa",
+          "isActive"
+        ],
+        "recordType": "maturity-criterion",
+        "search": [
+          "process",
+          "subProcess",
+          "criterion",
+          "criterionFa"
+        ],
+        "sort": [
+          "-process"
+        ]
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/maturity-row-grid": {
+      "key": "maturity-row-grid",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "assessmentId",
+          "subProcess",
+          "currentLevel",
+          "evidence",
+          "targetLevel",
+          "action",
+          "isActive"
+        ],
+        "lookups": [
+          {
+            "field": "assessmentId",
+            "label": "code",
+            "name": "assessmentIdName"
+          }
+        ],
+        "recordType": "maturity-row",
+        "search": [
+          "subProcess",
+          "evidence",
+          "action"
+        ],
+        "sort": [
+          "-assessmentId"
+        ]
+      },
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/maturity-row-level-mix": {
+      "key": "maturity-row-level-mix",
+      "kind": "data-source",
+      "parameters": {
+        "filterable": [
+          "assessmentId"
+        ],
+        "groupBy": "currentLevel",
+        "measures": [
+          {
+            "fn": "count",
+            "name": "rows"
+          }
+        ],
+        "recordType": "maturity-row",
+        "where": {
+          "isActive": true
+        }
+      },
+      "provider": "record-aggregate",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/maturity-assessment": {
+      "fieldOrder": [
+        "process",
+        "period",
+        "assessDate",
+        "assessor",
+        "approver"
+      ],
+      "fields": {
+        "approver": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Approver",
+            "fa": "تأییدکننده"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "approver",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "assessDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Date",
+            "fa": "تاریخ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "assessDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "assessor": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Assessor",
+            "fa": "ارزیاب"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "assessor",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "period": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Period",
+            "fa": "دوره"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "period",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "process": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Process",
+            "fa": "فرآیند"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "process",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "maturity-assessment",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/maturity-assessment-create",
+      "title": {
+        "en": "New maturity assessment",
+        "fa": "ارزیابی بلوغ جدید"
+      }
+    },
+    "/f/maturity-assessment/{id}": {
+      "fieldOrder": [
+        "process",
+        "period",
+        "assessDate",
+        "assessor",
+        "approver"
+      ],
+      "fields": {
+        "approver": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Approver",
+            "fa": "تأییدکننده"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "approver",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "assessDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Date",
+            "fa": "تاریخ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "assessDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "assessor": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Assessor",
+            "fa": "ارزیاب"
+          },
+          "labelHidden": false,
+          "maxLength": 256,
+          "multiple": false,
+          "name": "assessor",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "period": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Period",
+            "fa": "دوره"
+          },
+          "labelHidden": false,
+          "maxLength": 20,
+          "multiple": false,
+          "name": "period",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "process": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Process",
+            "fa": "فرآیند"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "process",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "maturity-assessment",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/maturity-assessment-edit",
+      "title": {
+        "en": "Edit maturity assessment",
+        "fa": "ویرایش ارزیابی بلوغ"
+      }
+    },
+    "/f/maturity-criterion": {
+      "fieldOrder": [
+        "process",
+        "subProcess",
+        "level",
+        "criterion",
+        "criterionFa"
+      ],
+      "fields": {
+        "criterion": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Criterion",
+            "fa": "معیار"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "criterion",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "criterionFa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Criterion (Persian)",
+            "fa": "معیار (فارسی)"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "criterionFa",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "level": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Level (1-5)",
+            "fa": "سطح (۱ تا ۵)"
+          },
+          "labelHidden": false,
+          "max": 5,
+          "min": 1,
+          "multiple": false,
+          "name": "level",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "process": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Process",
+            "fa": "فرآیند"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "process",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "subProcess": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Sub-process",
+            "fa": "زیرفرآیند"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "subProcess",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "maturity-criterion",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/maturity-criterion-create",
+      "title": {
+        "en": "New maturity criterion",
+        "fa": "معیار بلوغ جدید"
+      }
+    },
+    "/f/maturity-criterion/{id}": {
+      "fieldOrder": [
+        "process",
+        "subProcess",
+        "level",
+        "criterion",
+        "criterionFa"
+      ],
+      "fields": {
+        "criterion": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Criterion",
+            "fa": "معیار"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "criterion",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "criterionFa": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Criterion (Persian)",
+            "fa": "معیار (فارسی)"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "criterionFa",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "level": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Level (1-5)",
+            "fa": "سطح (۱ تا ۵)"
+          },
+          "labelHidden": false,
+          "max": 5,
+          "min": 1,
+          "multiple": false,
+          "name": "level",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "process": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Process",
+            "fa": "فرآیند"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "process",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "subProcess": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Sub-process",
+            "fa": "زیرفرآیند"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "subProcess",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "maturity-criterion",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/maturity-criterion-edit",
+      "title": {
+        "en": "Edit maturity criterion",
+        "fa": "ویرایش معیار بلوغ"
+      }
+    },
+    "/f/maturity-row": {
+      "fieldOrder": [
+        "assessmentId",
+        "subProcess",
+        "currentLevel",
+        "evidence",
+        "targetLevel",
+        "action"
+      ],
+      "fields": {
+        "action": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Action to rise",
+            "fa": "اقدام ارتقا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "action",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "assessmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Assessment",
+            "fa": "ارزیابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "assessmentId",
+          "optionsFrom": "maturity-assessment-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "currentLevel": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Current level",
+            "fa": "سطح فعلی"
+          },
+          "labelHidden": false,
+          "max": 5,
+          "min": 1,
+          "multiple": false,
+          "name": "currentLevel",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "evidence": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Evidence (document, record, indicator)",
+            "fa": "شواهد (سند، سابقه، شاخص)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "evidence",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "subProcess": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Sub-process",
+            "fa": "زیرفرآیند"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "subProcess",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "targetLevel": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Target level",
+            "fa": "سطح هدف"
+          },
+          "labelHidden": false,
+          "max": 5,
+          "min": 1,
+          "multiple": false,
+          "name": "targetLevel",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "maturity-row",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/maturity-row-create",
+      "title": {
+        "en": "New maturity row",
+        "fa": "سطر ارزیابی بلوغ جدید"
+      }
+    },
+    "/f/maturity-row/{id}": {
+      "fieldOrder": [
+        "assessmentId",
+        "subProcess",
+        "currentLevel",
+        "evidence",
+        "targetLevel",
+        "action"
+      ],
+      "fields": {
+        "action": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Action to rise",
+            "fa": "اقدام ارتقا"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "action",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "assessmentId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Assessment",
+            "fa": "ارزیابی"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "assessmentId",
+          "optionsFrom": "maturity-assessment-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "currentLevel": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Current level",
+            "fa": "سطح فعلی"
+          },
+          "labelHidden": false,
+          "max": 5,
+          "min": 1,
+          "multiple": false,
+          "name": "currentLevel",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "evidence": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Evidence (document, record, indicator)",
+            "fa": "شواهد (سند، سابقه، شاخص)"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "evidence",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "subProcess": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Sub-process",
+            "fa": "زیرفرآیند"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "subProcess",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "targetLevel": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Target level",
+            "fa": "سطح هدف"
+          },
+          "labelHidden": false,
+          "max": 5,
+          "min": 1,
+          "multiple": false,
+          "name": "targetLevel",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "maturity-row",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/maturity-row-edit",
+      "title": {
+        "en": "Edit maturity row",
+        "fa": "ویرایش سطر ارزیابی بلوغ"
+      }
+    },
+    "/p/maturity-assessment-details": {
+      "key": "maturity-assessment-details",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "record",
+        "actions",
+        "workflow",
+        "workflow.stages",
+        "workflow.actions",
+        "workflow.history",
+        "levels",
+        "levels.chart",
+        "level-mix",
+        "level-mix.chart",
+        "maturity-row",
+        "maturity-row.title",
+        "maturity-row.grid"
+      ],
+      "parts": {
+        "actions": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/maturity-assessment/{{params.id}}",
+            "blocks[1].href": "/p/maturity-assessments"
+          }
+        },
+        "level-mix": {
+          "component": "def:entity-chart",
+          "links": {
+            "url": "/d/maturity-row-level-mix?f.assessmentId={{params.id|url}}"
+          }
+        },
+        "level-mix.chart": {
+          "component": "chart"
+        },
+        "levels": {
+          "component": "def:entity-chart",
+          "links": {
+            "url": "/d/maturity-row-grid?f.assessmentId={{params.id|url}}"
+          }
+        },
+        "levels.chart": {
+          "component": "chart"
+        },
+        "maturity-row": {
+          "columnOrder": [
+            "subProcess",
+            "currentLevel",
+            "targetLevel",
+            "action"
+          ],
+          "columns": {
+            "action": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Action to rise",
+                "fa": "اقدام ارتقا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "action",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "currentLevel": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Current level",
+                "fa": "سطح فعلی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "currentLevel",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "subProcess": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Sub-process",
+                "fa": "زیرفرآیند"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "subProcess",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "targetLevel": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Target level",
+                "fa": "سطح هدف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "targetLevel",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            }
+          },
+          "component": "def:related-table",
+          "label": {
+            "en": "Sub-processes",
+            "fa": "زیرفرآیندها"
+          },
+          "links": {
+            "url": "/d/maturity-row-grid?f.assessmentId={{params.id|url}}"
+          }
+        },
+        "maturity-row.grid": {
+          "columnOrder": [
+            "subProcess",
+            "currentLevel",
+            "targetLevel",
+            "action"
+          ],
+          "columns": {
+            "action": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Action to rise",
+                "fa": "اقدام ارتقا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "action",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "currentLevel": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Current level",
+                "fa": "سطح فعلی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "currentLevel",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "subProcess": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Sub-process",
+                "fa": "زیرفرآیند"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "subProcess",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "targetLevel": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Target level",
+                "fa": "سطح هدف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "targetLevel",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/maturity-row-grid?f.assessmentId={{params.id|url}}"
+          }
+        },
+        "maturity-row.title": {
+          "component": "content-blocks"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "code",
+            "process",
+            "period",
+            "assessDate",
+            "assessor",
+            "approver",
+            "overallLevel",
+            "status"
+          ],
+          "fields": {
+            "approver": {
+              "key": "approver",
+              "label": {
+                "en": "Approver",
+                "fa": "تأییدکننده"
+              }
+            },
+            "assessDate": {
+              "key": "assessDate",
+              "label": {
+                "en": "Date",
+                "fa": "تاریخ"
+              }
+            },
+            "assessor": {
+              "key": "assessor",
+              "label": {
+                "en": "Assessor",
+                "fa": "ارزیاب"
+              }
+            },
+            "code": {
+              "key": "code",
+              "label": {
+                "en": "Number",
+                "fa": "شماره"
+              }
+            },
+            "overallLevel": {
+              "key": "overallLevel",
+              "label": {
+                "en": "Overall level",
+                "fa": "سطح کلی"
+              }
+            },
+            "period": {
+              "key": "period",
+              "label": {
+                "en": "Period",
+                "fa": "دوره"
+              }
+            },
+            "process": {
+              "key": "process",
+              "label": {
+                "en": "Process",
+                "fa": "فرآیند"
+              }
+            },
+            "status": {
+              "key": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              }
+            }
+          }
+        },
+        "workflow": {
+          "component": "def:entity-workflow",
+          "links": {
+            "action": "/a/maturity-assessment-workflow-execute",
+            "url": "/d/maturity-assessment-workflow?f.id={{params.id|url}}"
+          }
+        },
+        "workflow.actions": {
+          "component": "workflow-action-bar",
+          "links": {
+            "action": "/a/maturity-assessment-workflow-execute"
+          }
+        },
+        "workflow.history": {
+          "component": "workflow-history"
+        },
+        "workflow.stages": {
+          "component": "stepper",
+          "label": {
+            "en": "Stages",
+            "fa": "مراحل"
+          }
+        }
+      },
+      "problems": {
+        "Instance \"level-mix.chart\": the chart cannot be read here.": true,
+        "Instance \"levels.chart\": the chart cannot be read here.": true,
+        "Instance \"record\": the record cannot be read here.": true,
+        "Instance \"workflow.actions\": the workflow actions cannot be read here.": true,
+        "Instance \"workflow.history\": the workflow history cannot be read here.": true,
+        "Instance \"workflow.stages\": the steps cannot be read here.": true
+      },
+      "route": "maturity-assessment-details",
+      "title": {
+        "en": "Maturity assessment",
+        "fa": "ارزیابی بلوغ"
+      }
+    },
+    "/p/maturity-assessments": {
+      "key": "maturity-assessments",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "code",
+            "process",
+            "period",
+            "assessor",
+            "overallLevel",
+            "status",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/maturity-assessment-details?id={id}",
+                  "values": {}
+                },
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/maturity-assessment/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/maturity-assessment-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 260
+            },
+            "assessor": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Assessor",
+                "fa": "ارزیاب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "assessor",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Number",
+                "fa": "شماره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
+            },
+            "overallLevel": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Overall level",
+                "fa": "سطح کلی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "overallLevel",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "period": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Period",
+                "fa": "دوره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "period",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "process": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Process",
+                "fa": "فرآیند"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "process",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/maturity-assessment-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New maturity assessment",
+            "fa": "ارزیابی بلوغ جدید"
+          },
+          "links": {
+            "href": "/f/maturity-assessment"
+          }
+        }
+      },
+      "route": "maturity-assessments",
+      "template": "entity-list",
+      "title": {
+        "en": "Maturity assessments",
+        "fa": "ارزیابی‌های بلوغ"
+      }
+    },
+    "/p/maturity-criteria": {
+      "key": "maturity-criteria",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "process",
+            "subProcess",
+            "level",
+            "criterion",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/maturity-criterion/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/maturity-criterion-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 260
+            },
+            "criterion": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Criterion",
+                "fa": "معیار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "criterion",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
+            },
+            "level": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Level (1-5)",
+                "fa": "سطح (۱ تا ۵)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "level",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "process": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Process",
+                "fa": "فرآیند"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "process",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "subProcess": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Sub-process",
+                "fa": "زیرفرآیند"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "subProcess",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/maturity-criterion-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New maturity criterion",
+            "fa": "معیار بلوغ جدید"
+          },
+          "links": {
+            "href": "/f/maturity-criterion"
+          }
+        }
+      },
+      "route": "maturity-criteria",
+      "template": "entity-list",
+      "title": {
+        "en": "Maturity criteria",
+        "fa": "معیارهای بلوغ"
+      }
+    },
+    "/p/maturity-rows": {
+      "key": "maturity-rows",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "assessmentIdName",
+            "subProcess",
+            "currentLevel",
+            "targetLevel",
+            "isActive",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/f/maturity-row/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Change the status?",
+                    "fa": "وضعیت تغییر کند؟"
+                  },
+                  "key": "toggle",
+                  "label": {
+                    "en": "Activate / deactivate",
+                    "fa": "فعال / غیرفعال"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/maturity-row-toggle",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 260
+            },
+            "assessmentIdName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Assessment",
+                "fa": "ارزیابی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "assessmentIdName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "currentLevel": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Current level",
+                "fa": "سطح فعلی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "currentLevel",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 90
+            },
+            "subProcess": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Sub-process",
+                "fa": "زیرفرآیند"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "subProcess",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "targetLevel": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Target level",
+                "fa": "سطح هدف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "targetLevel",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 120
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/maturity-row-grid"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New maturity row",
+            "fa": "سطر ارزیابی بلوغ جدید"
+          },
+          "links": {
+            "href": "/f/maturity-row"
+          }
+        }
+      },
+      "route": "maturity-rows",
+      "template": "entity-list",
+      "title": {
+        "en": "Maturity rows",
+        "fa": "سطرهای ارزیابی بلوغ"
+      }
+    },
+    "redirect /maturity-assessment-details": {
+      "declared": "/p/maturity-assessment-details",
+      "definition": "maturity-assessment-details",
+      "goesTo": "/p/maturity-assessment-details",
+      "kind": "redirect",
+      "sample": "/maturity-assessment-details"
+    },
+    "redirect /maturity-assessments": {
+      "declared": "/p/maturity-assessments",
+      "definition": "maturity-assessments",
+      "goesTo": "/p/maturity-assessments",
+      "kind": "redirect",
+      "sample": "/maturity-assessments"
+    },
+    "redirect /maturity-criteria": {
+      "declared": "/p/maturity-criteria",
+      "definition": "maturity-criteria",
+      "goesTo": "/p/maturity-criteria",
+      "kind": "redirect",
+      "sample": "/maturity-criteria"
+    },
+    "redirect /maturity-rows": {
+      "declared": "/p/maturity-rows",
+      "definition": "maturity-rows",
+      "goesTo": "/p/maturity-rows",
+      "kind": "redirect",
+      "sample": "/maturity-rows"
+    }
+  },
+  "appliers": {
+    "permission-set maturity-access: the role 'Admin' does not exist; 'Maturity.Approve' is not granted to it.": true,
+    "permission-set maturity-access: the role 'Admin' does not exist; 'Maturity.Edit' is not granted to it.": true,
+    "permission-set maturity-access: the role 'Admin' does not exist; 'Maturity.View' is not granted to it.": true
+  },
+  "definitions": {
+    "action": [
+      "maturity-assessment-create",
+      "maturity-assessment-workflow-execute"
+    ],
+    "data-source": [
+      "maturity-assessment-grid",
+      "maturity-assessment-workflow",
+      "maturity-criterion-grid",
+      "maturity-row-grid",
+      "maturity-row-level-mix"
+    ],
+    "form": [
+      "maturity-assessment",
+      "maturity-criterion",
+      "maturity-row"
+    ],
+    "module": [
+      "maturity"
+    ],
+    "page": [
+      "maturity-assessment-details",
+      "maturity-assessments",
+      "maturity-criteria",
+      "maturity-rows"
+    ],
+    "permission-set": [
+      "maturity-access"
+    ],
+    "record-type": [
+      "maturity-assessment",
+      "maturity-criterion",
+      "maturity-row"
+    ],
+    "reference-data": [
+      "maturity-reference-data"
+    ],
+    "workflow": [
+      "maturity-assessment"
+    ]
+  },
+  "group": "maturity",
+  "menus": {
+    "erm-maturity-criteria-link": {
+      "kind": "Link",
+      "order": 51,
+      "parent": "erm",
+      "rule": "Perm:Maturity.View",
+      "title": {
+        "en": "Maturity criteria",
+        "fa": "معیارهای بلوغ"
+      },
+      "titleKey": "Maturity criteria",
+      "url": "/p/maturity-criteria"
+    },
+    "erm-maturity-link": {
+      "kind": "Link",
+      "order": 50,
+      "parent": "erm",
+      "rule": "Perm:Maturity.View",
+      "title": {
+        "en": "Maturity assessment",
+        "fa": "ارزیابی بلوغ"
+      },
+      "titleKey": "Maturity assessment",
+      "url": "/p/maturity-assessments"
+    },
+    "km-maturity": {
+      "kind": "Link",
+      "order": 180,
+      "parent": "km",
+      "rule": "Perm:Maturity.View",
+      "title": {
+        "en": "Maturity assessment",
+        "fa": "ارزیابی بلوغ"
+      },
+      "titleKey": "Maturity assessment",
+      "url": "/p/maturity-assessments"
+    },
+    "km-maturity-criteria": {
+      "kind": "Link",
+      "order": 185,
+      "parent": "km",
+      "rule": "Perm:Maturity.View",
+      "title": {
+        "en": "Maturity criteria",
+        "fa": "معیارهای بلوغ"
+      },
+      "titleKey": "Maturity criteria",
+      "url": "/p/maturity-criteria"
+    },
+    "maturity": {
+      "active": false,
+      "kind": "Section",
+      "order": 650,
+      "rule": "Perm:Maturity.View",
+      "title": {
+        "en": "Process maturity",
+        "fa": "بلوغ فرآیند"
+      },
+      "titleKey": "Process maturity"
+    },
+    "maturity-assessments": {
+      "kind": "Link",
+      "order": 1,
+      "parent": "maturity",
+      "rule": "Perm:Maturity.View",
+      "title": {
+        "en": "Maturity assessments",
+        "fa": "ارزیابی‌های بلوغ"
+      },
+      "titleKey": "Maturity assessments",
+      "url": "/p/maturity-assessments"
+    },
+    "maturity-criteria": {
+      "kind": "Link",
+      "order": 2,
+      "parent": "maturity",
+      "rule": "Perm:Maturity.View",
+      "title": {
+        "en": "Maturity criteria",
+        "fa": "معیارهای بلوغ"
+      },
+      "titleKey": "Maturity criteria",
+      "url": "/p/maturity-criteria"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Admin": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Avl.Manager": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "ContractManager": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.Committee": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Finance": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "HSE": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Legal": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.Expert": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.Manager": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/a/maturity-assessment-create": true,
+        "/a/maturity-assessment-edit": true,
+        "/a/maturity-assessment-toggle": true,
+        "/a/maturity-assessment-workflow-execute": true,
+        "/a/maturity-criterion-create": true,
+        "/a/maturity-criterion-edit": true,
+        "/a/maturity-criterion-toggle": true,
+        "/a/maturity-row-create": true,
+        "/a/maturity-row-edit": true,
+        "/a/maturity-row-toggle": true,
+        "/d/maturity-assessment-grid": true,
+        "/d/maturity-assessment-options": true,
+        "/d/maturity-assessment-workflow": true,
+        "/d/maturity-criterion-grid": true,
+        "/d/maturity-row-grid": true,
+        "/d/maturity-row-level-mix": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/d/maturity-assessment-grid": true,
+        "/d/maturity-assessment-options": true,
+        "/d/maturity-assessment-workflow": true,
+        "/d/maturity-criterion-grid": true,
+        "/d/maturity-row-grid": true,
+        "/d/maturity-row-level-mix": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "PRC.Manager": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "QAManager": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Analyst": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Manager": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Requester": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.Security": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Committee": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Manager": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.Planner": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Survey.Manager": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/maturity-assessment-create": true,
+        "/a/maturity-assessment-edit": true,
+        "/a/maturity-assessment-toggle": true,
+        "/a/maturity-assessment-workflow-execute": true,
+        "/a/maturity-criterion-create": true,
+        "/a/maturity-criterion-edit": true,
+        "/a/maturity-criterion-toggle": true,
+        "/a/maturity-row-create": true,
+        "/a/maturity-row-edit": true,
+        "/a/maturity-row-toggle": true,
+        "/d/maturity-assessment-grid": true,
+        "/d/maturity-assessment-options": true,
+        "/d/maturity-assessment-workflow": true,
+        "/d/maturity-criterion-grid": true,
+        "/d/maturity-row-grid": true,
+        "/d/maturity-row-level-mix": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/a/maturity-assessment-workflow-execute": true,
+        "/f/maturity-assessment": true,
+        "/f/maturity-assessment/{id}": true,
+        "/f/maturity-criterion": true,
+        "/f/maturity-criterion/{id}": true,
+        "/f/maturity-row": true,
+        "/f/maturity-row/{id}": true,
+        "/p/maturity-assessment-details": true,
+        "/p/maturity-assessments": true,
+        "/p/maturity-criteria": true,
+        "/p/maturity-rows": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/maturity-assessment-details": {
+          "actions": true,
+          "level-mix": true,
+          "level-mix.chart": true,
+          "levels": true,
+          "levels.chart": true,
+          "maturity-row": true,
+          "maturity-row.grid": true,
+          "maturity-row.title": true,
+          "record": true,
+          "workflow": true,
+          "workflow.actions": true,
+          "workflow.history": true,
+          "workflow.stages": true
+        },
+        "/p/maturity-assessments": {
+          "grid": {
+            "edit": true,
+            "open": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-criteria": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        },
+        "/p/maturity-rows": {
+          "grid": {
+            "edit": true,
+            "toggle": true
+          },
+          "new": true
+        }
+      }
+    }
+  },
+  "workflows": {
+    "maturity-assessment": {
+      "context": "MaturityAssessment",
+      "kind": "platform",
+      "module": "Maturity",
+      "name": "Maturity assessment",
+      "statuses": {
+        "approval": {
+          "approval": "AnyApproval",
+          "order": 1,
+          "role": "Maturity.ProcessOwner",
+          "title": {
+            "en": "Process owner approval",
+            "fa": "تأیید متولی فرآیند"
+          },
+          "type": "Sequential"
+        }
+      },
+      "transitions": {
+        "(start) > approval : Start": {},
+        "approval > (end) : Approve": {
+          "forbidInitiator": true,
+          "permission": "Maturity.Approve",
+          "title": {
+            "en": "Approve",
+            "fa": "تأیید"
+          }
+        },
+        "approval > (end) : Reject": {
+          "title": {
+            "en": "Return to the assessor",
+            "fa": "بازگشت به ارزیاب"
+          }
+        }
+      }
+    }
+  }
+}

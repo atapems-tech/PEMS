@@ -1,0 +1,2431 @@
+{
+  "addresses": {
+    "/a/discipline-task-add": {
+      "handler": "entity.create",
+      "handlerGate": true,
+      "key": "discipline-task-add",
+      "kind": "action",
+      "parameters": {
+        "defaults": {
+          "CreatedDate": "$now",
+          "Status": "Open"
+        },
+        "entity": "DisciplineTask",
+        "map": {
+          "description": "Description",
+          "disciplineId": "DisciplineId",
+          "dueDate": "DueDate",
+          "projectId": "ProjectId",
+          "responsibleEmployeeId": "ResponsibleEmployeeId",
+          "title": "Title",
+          "type": "Type"
+        },
+        "required": [
+          "DisciplineId",
+          "Title"
+        ],
+        "transform": {
+          "Type": [
+            {
+              "kind": "default",
+              "value": "Task"
+            }
+          ]
+        }
+      },
+      "redirect": "/p/discipline-workspace?id={disciplineId}",
+      "success": {
+        "en": "Task added.",
+        "fa": "وظیفه افزوده شد."
+      }
+    },
+    "/a/discipline-task-completed": {
+      "handler": "entity.update",
+      "handlerGate": true,
+      "key": "discipline-task-completed",
+      "kind": "action",
+      "parameters": {
+        "entity": "DisciplineTask",
+        "map": {
+          "completedDate": "CompletedDate",
+          "status": "Status"
+        },
+        "transform": {
+          "CompletedDate": [
+            {
+              "kind": "default",
+              "value": "$now"
+            }
+          ],
+          "Status": [
+            {
+              "kind": "default",
+              "value": "Completed"
+            }
+          ]
+        }
+      },
+      "success": {
+        "en": "Status changed.",
+        "fa": "وضعیت تغییر کرد."
+      }
+    },
+    "/a/discipline-task-in-progress": {
+      "handler": "entity.update",
+      "handlerGate": true,
+      "key": "discipline-task-in-progress",
+      "kind": "action",
+      "parameters": {
+        "entity": "DisciplineTask",
+        "map": {
+          "status": "Status"
+        },
+        "transform": {
+          "Status": [
+            {
+              "kind": "default",
+              "value": "InProgress"
+            }
+          ]
+        }
+      },
+      "success": {
+        "en": "Status changed.",
+        "fa": "وضعیت تغییر کرد."
+      }
+    },
+    "/a/discipline-task-open": {
+      "handler": "entity.update",
+      "handlerGate": true,
+      "key": "discipline-task-open",
+      "kind": "action",
+      "parameters": {
+        "entity": "DisciplineTask",
+        "map": {
+          "status": "Status"
+        },
+        "transform": {
+          "Status": [
+            {
+              "kind": "default",
+              "value": "Open"
+            }
+          ]
+        }
+      },
+      "success": {
+        "en": "Status changed.",
+        "fa": "وضعیت تغییر کرد."
+      }
+    },
+    "/d/discipline-workspaces-grid": {
+      "key": "discipline-workspaces-grid",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Workspaces",
+        "model": "DisciplineWorkspace"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/f/discipline-task": {
+      "fieldOrder": [
+        "disciplineId",
+        "type",
+        "title",
+        "description",
+        "projectId",
+        "responsibleEmployeeId",
+        "dueDate"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "disciplineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Discipline",
+            "fa": "دیسیپلین"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Discipline is required.",
+              "fa": "دیسیپلین الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "disciplineId",
+          "optionsFrom": "skills-discipline-id-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "dueDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Due",
+            "fa": "سررسید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "dueDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "projectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "projectId",
+          "optionsFrom": "report-projects",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "responsibleEmployeeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Responsible",
+            "fa": "مسئول"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "responsibleEmployeeId",
+          "optionsFrom": "team-employees",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "title": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "messages": {
+            "required": {
+              "en": "Title is required.",
+              "fa": "عنوان الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "title",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "type": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Type",
+            "fa": "نوع"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Type is required.",
+              "fa": "نوع الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "type",
+          "options": [
+            {
+              "label": {
+                "en": "Task",
+                "fa": "وظیفه"
+              },
+              "value": "Task"
+            },
+            {
+              "label": {
+                "en": "Activity",
+                "fa": "فعالیت"
+              },
+              "value": "Activity"
+            },
+            {
+              "label": {
+                "en": "Deliverable",
+                "fa": "خروجی"
+              },
+              "value": "Deliverable"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "discipline-task",
+      "kind": "form",
+      "mode": "create",
+      "submits": "/a/discipline-task-add",
+      "title": {
+        "en": "Task",
+        "fa": "وظیفه"
+      }
+    },
+    "/f/discipline-task/{id}": {
+      "fieldOrder": [
+        "disciplineId",
+        "type",
+        "title",
+        "description",
+        "projectId",
+        "responsibleEmployeeId",
+        "dueDate"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "توضیحات"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "disciplineId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Discipline",
+            "fa": "دیسیپلین"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Discipline is required.",
+              "fa": "دیسیپلین الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "disciplineId",
+          "optionsFrom": "skills-discipline-id-options",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "dueDate": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "date",
+          "label": {
+            "en": "Due",
+            "fa": "سررسید"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "dueDate",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "projectId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "projectId",
+          "optionsFrom": "report-projects",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "responsibleEmployeeId": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Responsible",
+            "fa": "مسئول"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "responsibleEmployeeId",
+          "optionsFrom": "team-employees",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "title": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "messages": {
+            "required": {
+              "en": "Title is required.",
+              "fa": "عنوان الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "title",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false,
+          "span": 2
+        },
+        "type": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "Type",
+            "fa": "نوع"
+          },
+          "labelHidden": false,
+          "messages": {
+            "required": {
+              "en": "Type is required.",
+              "fa": "نوع الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "type",
+          "options": [
+            {
+              "label": {
+                "en": "Task",
+                "fa": "وظیفه"
+              },
+              "value": "Task"
+            },
+            {
+              "label": {
+                "en": "Activity",
+                "fa": "فعالیت"
+              },
+              "value": "Activity"
+            },
+            {
+              "label": {
+                "en": "Deliverable",
+                "fa": "خروجی"
+              },
+              "value": "Deliverable"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "discipline-task",
+      "kind": "form",
+      "mode": "edit",
+      "submits": "/a/discipline-task-add",
+      "title": {
+        "en": "Task",
+        "fa": "وظیفه"
+      }
+    },
+    "/p/discipline-workspace": {
+      "key": "discipline-workspace",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "filters",
+        "t-title",
+        "t-documents",
+        "t-pending",
+        "t-equipment",
+        "t-vdr",
+        "t-open-tasks",
+        "t-overdue",
+        "h-tasks",
+        "add-task",
+        "tasks",
+        "h-docs",
+        "documents",
+        "h-equipment",
+        "equipment",
+        "h-vdr",
+        "vdr",
+        "h-mr",
+        "mrs"
+      ],
+      "parts": {
+        "add-task": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/f/discipline-task?disciplineId={{params.id|url}}"
+          }
+        },
+        "documents": {
+          "columnOrder": [
+            "documentNo",
+            "title",
+            "status",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/EngineeringDocuments/Details/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 110
+            },
+            "documentNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Doc No",
+                "fa": "شماره مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/dw-documents?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"
+          }
+        },
+        "equipment": {
+          "columnOrder": [
+            "tagNumber",
+            "name",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/Equipment/Details/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 110
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 320
+            },
+            "tagNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Tag",
+                "fa": "تگ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "tagNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/dw-equipment?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"
+          }
+        },
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "id",
+            "projectId"
+          ],
+          "fields": {
+            "id": {
+              "kind": "select",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "name": "id",
+              "options": [],
+              "value": "{{params.id}}"
+            },
+            "projectId": {
+              "kind": "select",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "name": "projectId",
+              "options": [],
+              "value": "{{params.projectId}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/discipline-workspaces"
+          }
+        },
+        "h-docs": {
+          "component": "content-blocks"
+        },
+        "h-equipment": {
+          "component": "content-blocks"
+        },
+        "h-mr": {
+          "component": "content-blocks"
+        },
+        "h-tasks": {
+          "component": "content-blocks"
+        },
+        "h-vdr": {
+          "component": "content-blocks"
+        },
+        "mrs": {
+          "columnOrder": [
+            "mrNumber",
+            "status"
+          ],
+          "columns": {
+            "mrNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "MR No",
+                "fa": "شماره MR"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "mrNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/dw-mrs?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"
+          }
+        },
+        "t-documents": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Documents",
+            "fa": "مدارک"
+          }
+        },
+        "t-equipment": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Equipment",
+            "fa": "تجهیزات"
+          }
+        },
+        "t-open-tasks": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Open tasks",
+            "fa": "وظایف باز"
+          }
+        },
+        "t-overdue": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Overdue tasks",
+            "fa": "وظایف معوق"
+          }
+        },
+        "t-pending": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Pending",
+            "fa": "در انتظار"
+          }
+        },
+        "t-title": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Workspace",
+            "fa": "فضای کاری"
+          }
+        },
+        "t-vdr": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "VDR items",
+            "fa": "اقلام VDR"
+          }
+        },
+        "tasks": {
+          "columnOrder": [
+            "type",
+            "title",
+            "project",
+            "responsible",
+            "dueDate",
+            "status",
+            "overdue",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/discipline-task-open",
+                  "values": {}
+                },
+                {
+                  "key": "progress",
+                  "label": {
+                    "en": "In progress",
+                    "fa": "در جریان"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/discipline-task-in-progress",
+                  "values": {}
+                },
+                {
+                  "key": "done",
+                  "label": {
+                    "en": "Completed",
+                    "fa": "تکمیل"
+                  },
+                  "method": "post",
+                  "tone": "secondary",
+                  "url": "/a/discipline-task-completed",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 280
+            },
+            "dueDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Due",
+                "fa": "سررسید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "dueDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 120
+            },
+            "overdue": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Overdue",
+                "fa": "معوق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "overdue",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "project": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "project",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "responsible": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Responsible",
+                "fa": "مسئول"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "responsible",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 160
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            },
+            "title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "type": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 120
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/dw-tasks?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"
+          }
+        },
+        "vdr": {
+          "columnOrder": [
+            "documentNumber",
+            "vendor",
+            "status",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/VDR/Details/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 110
+            },
+            "documentNumber": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Doc No",
+                "fa": "شماره مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentNumber",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "vendor": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vendor",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/dw-vdr-items?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}"
+          }
+        }
+      },
+      "permission": "DisciplineWorkspace.View",
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true,
+        "Instance \"t-documents\": the record cannot be read here.": true,
+        "Instance \"t-equipment\": the record cannot be read here.": true,
+        "Instance \"t-open-tasks\": the record cannot be read here.": true,
+        "Instance \"t-overdue\": the record cannot be read here.": true,
+        "Instance \"t-pending\": the record cannot be read here.": true,
+        "Instance \"t-title\": the record cannot be read here.": true,
+        "Instance \"t-vdr\": the record cannot be read here.": true
+      },
+      "route": "discipline-workspace",
+      "title": {
+        "en": "Discipline workspace",
+        "fa": "فضای کاری دیسیپلین"
+      }
+    },
+    "/p/discipline-workspaces": {
+      "key": "discipline-workspaces",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "code",
+            "name",
+            "documentsCount",
+            "pendingDocumentsCount",
+            "equipmentCount",
+            "vDRItemsCount",
+            "openTasksCount",
+            "overdueTasksCount",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open workspace",
+                    "fa": "باز کردن فضای کاری"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/discipline-workspace?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "documentsCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Documents",
+                "fa": "اسناد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentsCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "equipmentCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment",
+                "fa": "تجهیزات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipmentCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "openTasksCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Open tasks",
+                "fa": "وظایف باز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "openTasksCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "overdueTasksCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Overdue",
+                "fa": "معوق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "overdueTasksCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "pendingDocumentsCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Pending",
+                "fa": "در انتظار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "pendingDocumentsCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "vDRItemsCount": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "VDR",
+                "fa": "VDR"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vDRItemsCount",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/discipline-workspaces-grid"
+          }
+        }
+      },
+      "permission": "DisciplineWorkspace.View",
+      "route": "discipline-workspaces",
+      "template": "entity-list",
+      "title": {
+        "en": "Discipline workspaces",
+        "fa": "فضای کاری دیسیپلین‌ها"
+      }
+    },
+    "redirect /Discipline": {
+      "declared": "/p/discipline-workspaces",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/discipline-workspaces",
+      "kind": "redirect",
+      "sample": "/Discipline"
+    },
+    "redirect /Discipline/Details/{id}": {
+      "declared": "/p/discipline-workspace?id={id}",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/discipline-workspace?id=1",
+      "kind": "redirect",
+      "sample": "/Discipline/Details/1"
+    },
+    "redirect /discipline-workspace": {
+      "declared": "/p/discipline-workspace",
+      "definition": "discipline-workspace",
+      "goesTo": "/p/discipline-workspace",
+      "kind": "redirect",
+      "sample": "/discipline-workspace"
+    },
+    "redirect /discipline-workspaces": {
+      "declared": "/p/discipline-workspaces",
+      "definition": "discipline-workspaces",
+      "goesTo": "/p/discipline-workspaces",
+      "kind": "redirect",
+      "sample": "/discipline-workspaces"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "discipline-task-add",
+      "discipline-task-completed",
+      "discipline-task-in-progress",
+      "discipline-task-open"
+    ],
+    "data-source": [
+      "discipline-workspaces-grid"
+    ],
+    "form": [
+      "discipline-task"
+    ],
+    "page": [
+      "discipline-workspace",
+      "discipline-workspaces"
+    ]
+  },
+  "group": "platform/discipline",
+  "menus": {
+    "eng.disciplines": {
+      "kind": "Link",
+      "order": 130,
+      "parent": "sec.eng",
+      "rule": "Perm:DisciplineWorkspace.View",
+      "titleKey": "Disciplines",
+      "url": "/p/discipline-workspaces"
+    }
+  },
+  "roles": {
+    "(nothing)": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Admin": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Manager": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Specialist": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Avl.Viewer": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "ContractManager": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Committee": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Council": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Office": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitManager": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.UnitRep": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "CorpStrategy.Viewer": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Definitions.Editor": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "DisciplineEngineer": {
+      "may": {
+        "/a/discipline-task-add": true,
+        "/a/discipline-task-completed": true,
+        "/a/discipline-task-in-progress": true,
+        "/a/discipline-task-open": true,
+        "/d/discipline-workspaces-grid": true,
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true,
+        "/p/discipline-workspace": true,
+        "/p/discipline-workspaces": true
+      },
+      "menu": {
+        "eng.disciplines": true
+      },
+      "shows": {
+        "/p/discipline-workspace": {
+          "add-task": true,
+          "documents": {
+            "open": true
+          },
+          "equipment": {
+            "open": true
+          },
+          "filters": true,
+          "h-docs": true,
+          "h-equipment": true,
+          "h-mr": true,
+          "h-tasks": true,
+          "h-vdr": true,
+          "mrs": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-open-tasks": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-title": true,
+          "t-vdr": true,
+          "tasks": {
+            "done": true,
+            "open": true,
+            "progress": true
+          },
+          "vdr": {
+            "open": true
+          }
+        },
+        "/p/discipline-workspaces": {
+          "grid": {
+            "open": true
+          }
+        }
+      }
+    },
+    "DocumentController": {
+      "may": {
+        "/d/discipline-workspaces-grid": true,
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true,
+        "/p/discipline-workspace": true,
+        "/p/discipline-workspaces": true
+      },
+      "menu": {
+        "eng.disciplines": true
+      },
+      "shows": {
+        "/p/discipline-workspace": {
+          "add-task": true,
+          "documents": {
+            "open": true
+          },
+          "equipment": {
+            "open": true
+          },
+          "filters": true,
+          "h-docs": true,
+          "h-equipment": true,
+          "h-mr": true,
+          "h-tasks": true,
+          "h-vdr": true,
+          "mrs": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-open-tasks": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-title": true,
+          "t-vdr": true,
+          "tasks": {
+            "done": true,
+            "open": true,
+            "progress": true
+          },
+          "vdr": {
+            "open": true
+          }
+        },
+        "/p/discipline-workspaces": {
+          "grid": {
+            "open": true
+          }
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/discipline-task-add": true,
+        "/a/discipline-task-completed": true,
+        "/a/discipline-task-in-progress": true,
+        "/a/discipline-task-open": true,
+        "/d/discipline-workspaces-grid": true,
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true,
+        "/p/discipline-workspace": true,
+        "/p/discipline-workspaces": true
+      },
+      "menu": {
+        "eng.disciplines": true
+      },
+      "shows": {
+        "/p/discipline-workspace": {
+          "add-task": true,
+          "documents": {
+            "open": true
+          },
+          "equipment": {
+            "open": true
+          },
+          "filters": true,
+          "h-docs": true,
+          "h-equipment": true,
+          "h-mr": true,
+          "h-tasks": true,
+          "h-vdr": true,
+          "mrs": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-open-tasks": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-title": true,
+          "t-vdr": true,
+          "tasks": {
+            "done": true,
+            "open": true,
+            "progress": true
+          },
+          "vdr": {
+            "open": true
+          }
+        },
+        "/p/discipline-workspaces": {
+          "grid": {
+            "open": true
+          }
+        }
+      }
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/a/discipline-task-add": true,
+        "/a/discipline-task-completed": true,
+        "/a/discipline-task-in-progress": true,
+        "/a/discipline-task-open": true,
+        "/d/discipline-workspaces-grid": true,
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true,
+        "/p/discipline-workspace": true,
+        "/p/discipline-workspaces": true
+      },
+      "menu": {
+        "eng.disciplines": true
+      },
+      "shows": {
+        "/p/discipline-workspace": {
+          "add-task": true,
+          "documents": {
+            "open": true
+          },
+          "equipment": {
+            "open": true
+          },
+          "filters": true,
+          "h-docs": true,
+          "h-equipment": true,
+          "h-mr": true,
+          "h-tasks": true,
+          "h-vdr": true,
+          "mrs": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-open-tasks": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-title": true,
+          "t-vdr": true,
+          "tasks": {
+            "done": true,
+            "open": true,
+            "progress": true
+          },
+          "vdr": {
+            "open": true
+          }
+        },
+        "/p/discipline-workspaces": {
+          "grid": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Erm.Auditor": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.Committee": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskExpert": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskManager": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Erm.RiskOwner": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Finance": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "HSE": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.BankKeeper": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Indicators.Owner": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Committee": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Contributor": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ExpertReviewer": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Hr": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.ProcessOwner": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.Specialist": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionCommittee": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.SuggestionSecretary": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Knowledge.UnitManager": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Legal": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.DisciplineHead": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Expert": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.Manager": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningExpert": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.PlanningHead": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MNT.SeniorExpert": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.Assessor": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Maturity.ProcessOwner": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "OPS.IssueAuthority": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Buyer": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "PRC.Manager": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Assessor": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Committee": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.FinanceReviewer": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProcessOwner": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.ProjectLeader": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.Specialist": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Productivity.UnitManager": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "QAManager": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.AccommodationOfficer": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Analyst": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.CateringSupervisor": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GeneralServicesOfficer": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.GroundsOfficer": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Manager": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.NutritionOfficer": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Requester": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.Security": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.SportOfficer": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.TravelOfficer": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Services.VehicleOfficer": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Buyer": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Committee": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Evaluator": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Expeditor": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.FinanceGuarantee": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Manager": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.Planner": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Supply.ProcessOwner": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Analyst": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Manager": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Survey.Respondent": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/discipline-task-add": true,
+        "/a/discipline-task-completed": true,
+        "/a/discipline-task-in-progress": true,
+        "/a/discipline-task-open": true,
+        "/d/discipline-workspaces-grid": true,
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true,
+        "/p/discipline-workspace": true,
+        "/p/discipline-workspaces": true
+      },
+      "menu": {
+        "eng.disciplines": true
+      },
+      "shows": {
+        "/p/discipline-workspace": {
+          "add-task": true,
+          "documents": {
+            "open": true
+          },
+          "equipment": {
+            "open": true
+          },
+          "filters": true,
+          "h-docs": true,
+          "h-equipment": true,
+          "h-mr": true,
+          "h-tasks": true,
+          "h-vdr": true,
+          "mrs": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-open-tasks": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-title": true,
+          "t-vdr": true,
+          "tasks": {
+            "done": true,
+            "open": true,
+            "progress": true
+          },
+          "vdr": {
+            "open": true
+          }
+        },
+        "/p/discipline-workspaces": {
+          "grid": {
+            "open": true
+          }
+        }
+      }
+    },
+    "Viewer": {
+      "may": {
+        "/d/discipline-workspaces-grid": true,
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true,
+        "/p/discipline-workspace": true,
+        "/p/discipline-workspaces": true
+      },
+      "menu": {
+        "eng.disciplines": true
+      },
+      "shows": {
+        "/p/discipline-workspace": {
+          "add-task": true,
+          "documents": {
+            "open": true
+          },
+          "equipment": {
+            "open": true
+          },
+          "filters": true,
+          "h-docs": true,
+          "h-equipment": true,
+          "h-mr": true,
+          "h-tasks": true,
+          "h-vdr": true,
+          "mrs": true,
+          "t-documents": true,
+          "t-equipment": true,
+          "t-open-tasks": true,
+          "t-overdue": true,
+          "t-pending": true,
+          "t-title": true,
+          "t-vdr": true,
+          "tasks": {
+            "done": true,
+            "open": true,
+            "progress": true
+          },
+          "vdr": {
+            "open": true
+          }
+        },
+        "/p/discipline-workspaces": {
+          "grid": {
+            "open": true
+          }
+        }
+      }
+    },
+    "WH.Manager": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "WH.Storekeeper": {
+      "may": {
+        "/f/discipline-task": true,
+        "/f/discipline-task/{id}": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

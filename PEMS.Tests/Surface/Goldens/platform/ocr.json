@@ -1,0 +1,436 @@
+{
+  "addresses": {
+    "/a/ocr-retry": {
+      "handler": "operation.invoke",
+      "handlerGate": true,
+      "key": "ocr-retry",
+      "kind": "action",
+      "parameters": {
+        "action": "Retry",
+        "args": {
+          "id": "field:id"
+        },
+        "model": "OcrPage"
+      },
+      "redirect": "/p/ocr-processing",
+      "success": {
+        "en": "Re-analysis started in the background.",
+        "fa": "تحلیل مجدد در پس‌زمینه شروع شد."
+      }
+    },
+    "/d/ocr-counts": {
+      "key": "ocr-counts",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Counts",
+        "model": "OcrPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/ocr-queue": {
+      "key": "ocr-queue",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Queue",
+        "args": {
+          "status": "param:status"
+        },
+        "model": "OcrPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/p/ocr-processing": {
+      "key": "ocr-processing",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "k-pending",
+        "k-processing",
+        "k-completed",
+        "k-failed",
+        "filters",
+        "attachments"
+      ],
+      "parts": {
+        "attachments": {
+          "columnOrder": [
+            "fileName",
+            "documentNo",
+            "fileExtension",
+            "fileSize",
+            "aiStatus",
+            "aiSummary",
+            "aiError",
+            "uploadDate",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "retry",
+                  "label": {
+                    "en": "Analyse again",
+                    "fa": "تحلیل مجدد"
+                  },
+                  "method": "post",
+                  "showWhen": "row.aiStatus == 'Failed' || row.aiStatus == 'Completed'",
+                  "tone": "secondary",
+                  "url": "/a/ocr-retry",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "aiError": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Error",
+                "fa": "خطا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "aiError",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "aiStatus": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "aiStatus",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
+            "aiSummary": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Summary",
+                "fa": "خلاصه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "aiSummary",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "documentNo": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document",
+                "fa": "مدرک"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "documentNo",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "fileExtension": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fileExtension",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 80
+            },
+            "fileName": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "File",
+                "fa": "فایل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fileName",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "fileSize": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Size",
+                "fa": "حجم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "fileSize",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "uploadDate": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Uploaded",
+                "fa": "بارگذاری"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "uploadDate",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 150
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/ocr-queue?f.status={{params.status|url}}"
+          }
+        },
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "status"
+          ],
+          "fields": {
+            "status": {
+              "kind": "select",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "name": "status",
+              "options": [
+                {
+                  "label": {
+                    "en": "Pending",
+                    "fa": "Pending"
+                  },
+                  "value": "Pending"
+                },
+                {
+                  "label": {
+                    "en": "Processing",
+                    "fa": "Processing"
+                  },
+                  "value": "Processing"
+                },
+                {
+                  "label": {
+                    "en": "Completed",
+                    "fa": "Completed"
+                  },
+                  "value": "Completed"
+                },
+                {
+                  "label": {
+                    "en": "Failed",
+                    "fa": "Failed"
+                  },
+                  "value": "Failed"
+                }
+              ],
+              "value": "{{params.status}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/ocr-processing"
+          }
+        },
+        "k-completed": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Completed",
+            "fa": "تکمیل‌شده"
+          }
+        },
+        "k-failed": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Failed",
+            "fa": "ناموفق"
+          }
+        },
+        "k-pending": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Pending",
+            "fa": "در انتظار"
+          }
+        },
+        "k-processing": {
+          "component": "kpi-tile",
+          "label": {
+            "en": "Processing",
+            "fa": "در حال پردازش"
+          }
+        }
+      },
+      "permission": "OCRProcessing.View",
+      "problems": {
+        "Instance \"k-completed\": the record cannot be read here.": true,
+        "Instance \"k-failed\": the record cannot be read here.": true,
+        "Instance \"k-pending\": the record cannot be read here.": true,
+        "Instance \"k-processing\": the record cannot be read here.": true
+      },
+      "route": "ocr-processing",
+      "title": {
+        "en": "OCR Processing",
+        "fa": "پردازش OCR"
+      }
+    },
+    "redirect /ocr-processing": {
+      "declared": "/p/ocr-processing",
+      "definition": "ocr-processing",
+      "goesTo": "/p/ocr-processing",
+      "kind": "redirect",
+      "sample": "/ocr-processing"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "ocr-retry"
+    ],
+    "data-source": [
+      "ocr-counts",
+      "ocr-queue"
+    ],
+    "page": [
+      "ocr-processing"
+    ]
+  },
+  "group": "platform/ocr",
+  "menus": {
+    "admin.ocr": {
+      "kind": "Link",
+      "order": 20,
+      "parent": "admin.sub.ai",
+      "rule": "Module:Administration&Perm:OCRProcessing.View",
+      "titleKey": "OCR Processing",
+      "url": "/p/ocr-processing"
+    }
+  },
+  "roles": {
+    "DocumentController": {
+      "may": {
+        "/a/ocr-retry": true,
+        "/d/ocr-counts": true,
+        "/d/ocr-queue": true,
+        "/p/ocr-processing": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ocr-processing": {
+          "attachments": {
+            "retry": true
+          },
+          "filters": true,
+          "k-completed": true,
+          "k-failed": true,
+          "k-pending": true,
+          "k-processing": true
+        }
+      }
+    },
+    "EngineeringManager": {
+      "may": {
+        "/a/ocr-retry": true,
+        "/d/ocr-counts": true,
+        "/d/ocr-queue": true,
+        "/p/ocr-processing": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/ocr-processing": {
+          "attachments": {
+            "retry": true
+          },
+          "filters": true,
+          "k-completed": true,
+          "k-failed": true,
+          "k-pending": true,
+          "k-processing": true
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/ocr-retry": true,
+        "/d/ocr-counts": true,
+        "/d/ocr-queue": true,
+        "/p/ocr-processing": true
+      },
+      "menu": {
+        "admin.ocr": true
+      },
+      "shows": {
+        "/p/ocr-processing": {
+          "attachments": {
+            "retry": true
+          },
+          "filters": true,
+          "k-completed": true,
+          "k-failed": true,
+          "k-pending": true,
+          "k-processing": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

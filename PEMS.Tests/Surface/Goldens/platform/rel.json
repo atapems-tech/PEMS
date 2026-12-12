@@ -1,0 +1,691 @@
+{
+  "addresses": {
+    "/d/rel-ai-insights": {
+      "key": "rel-ai-insights",
+      "kind": "data-source",
+      "parameters": {
+        "action": "AiInsights",
+        "args": {
+          "status": "param:status"
+        },
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-bad-actors": {
+      "key": "rel-bad-actors",
+      "kind": "data-source",
+      "parameters": {
+        "action": "BadActors",
+        "args": {
+          "from": "param:from",
+          "to": "param:to",
+          "top": "param:top"
+        },
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-cbm-attention": {
+      "key": "rel-cbm-attention",
+      "kind": "data-source",
+      "parameters": {
+        "action": "CbmDashboard",
+        "model": "ReliabilityPage",
+        "path": "AttentionPoints"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-cbm-dashboard": {
+      "key": "rel-cbm-dashboard",
+      "kind": "data-source",
+      "parameters": {
+        "action": "CbmDashboard",
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-cbm-overdue": {
+      "key": "rel-cbm-overdue",
+      "kind": "data-source",
+      "parameters": {
+        "action": "CbmDashboard",
+        "model": "ReliabilityPage",
+        "path": "OverdueCbmPlans"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-class-intelligence": {
+      "key": "rel-class-intelligence",
+      "kind": "data-source",
+      "parameters": {
+        "action": "ClassIntelligence",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-class-one": {
+      "key": "rel-class-one",
+      "kind": "data-source",
+      "parameters": {
+        "action": "ClassReliabilityOne",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-class-reliability": {
+      "key": "rel-class-reliability",
+      "kind": "data-source",
+      "parameters": {
+        "action": "ClassReliability",
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-condition-foundation": {
+      "key": "rel-condition-foundation",
+      "kind": "data-source",
+      "parameters": {
+        "action": "ConditionFoundation",
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-condition-points": {
+      "key": "rel-condition-points",
+      "kind": "data-source",
+      "parameters": {
+        "action": "ConditionPoints",
+        "args": {
+          "equipmentId": "param:equipmentId"
+        },
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-criticality-maintenance-matrix": {
+      "key": "rel-criticality-maintenance-matrix",
+      "kind": "data-source",
+      "parameters": {
+        "action": "CriticalityMaintenanceMatrix",
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-criticality-matrix": {
+      "key": "rel-criticality-matrix",
+      "kind": "data-source",
+      "parameters": {
+        "action": "CriticalityMatrix",
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-data-quality": {
+      "key": "rel-data-quality",
+      "kind": "data-source",
+      "parameters": {
+        "action": "DataQuality",
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-effectiveness": {
+      "key": "rel-effectiveness",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Effectiveness",
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-emergency-work": {
+      "key": "rel-emergency-work",
+      "kind": "data-source",
+      "parameters": {
+        "action": "EmergencyWork",
+        "args": {
+          "from": "param:from",
+          "to": "param:to"
+        },
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-equipment": {
+      "key": "rel-equipment",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Equipment",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-equipment-intelligence": {
+      "key": "rel-equipment-intelligence",
+      "kind": "data-source",
+      "parameters": {
+        "action": "EquipmentIntelligence",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-failure-cause-pareto": {
+      "key": "rel-failure-cause-pareto",
+      "kind": "data-source",
+      "parameters": {
+        "action": "FailureCausePareto",
+        "args": {
+          "from": "param:from",
+          "to": "param:to",
+          "top": "param:top"
+        },
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-failure-history": {
+      "key": "rel-failure-history",
+      "kind": "data-source",
+      "parameters": {
+        "action": "FailureHistory",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-failure-mode-pareto": {
+      "key": "rel-failure-mode-pareto",
+      "kind": "data-source",
+      "parameters": {
+        "action": "FailureModePareto",
+        "args": {
+          "from": "param:from",
+          "to": "param:to",
+          "top": "param:top"
+        },
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-fleet": {
+      "key": "rel-fleet",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Fleet",
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-maintenance-types": {
+      "key": "rel-maintenance-types",
+      "kind": "data-source",
+      "parameters": {
+        "action": "MaintenanceTypes",
+        "args": {
+          "from": "param:from",
+          "to": "param:to"
+        },
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-monthly-trend": {
+      "key": "rel-monthly-trend",
+      "kind": "data-source",
+      "parameters": {
+        "action": "MonthlyTrend",
+        "args": {
+          "from": "param:from",
+          "to": "param:to"
+        },
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-pm-compliance": {
+      "key": "rel-pm-compliance",
+      "kind": "data-source",
+      "parameters": {
+        "action": "PmCompliance",
+        "args": {
+          "equipmentClassId": "param:equipmentClassId",
+          "from": "param:from",
+          "to": "param:to"
+        },
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-predictive-models": {
+      "key": "rel-predictive-models",
+      "kind": "data-source",
+      "parameters": {
+        "action": "PredictiveModels",
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-predictive-readiness": {
+      "key": "rel-predictive-readiness",
+      "kind": "data-source",
+      "parameters": {
+        "action": "PredictiveReadiness",
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-ram": {
+      "key": "rel-ram",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Ram",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-recommendations": {
+      "key": "rel-recommendations",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Recommendations",
+        "args": {
+          "status": "param:status"
+        },
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-repeat-failures": {
+      "key": "rel-repeat-failures",
+      "kind": "data-source",
+      "parameters": {
+        "action": "RepeatFailures",
+        "args": {
+          "from": "param:from",
+          "to": "param:to"
+        },
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-simulation": {
+      "key": "rel-simulation",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Simulation",
+        "args": {
+          "horizonHours": "param:horizonHours",
+          "id": "param:id",
+          "iterations": "param:iterations"
+        },
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-trend": {
+      "key": "rel-trend",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Trend",
+        "args": {
+          "from": "param:from",
+          "pointId": "param:pointId",
+          "range": "param:range",
+          "to": "param:to"
+        },
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-trend-points": {
+      "key": "rel-trend-points",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Trend",
+        "args": {
+          "from": "param:from",
+          "pointId": "param:pointId",
+          "range": "param:range",
+          "to": "param:to"
+        },
+        "model": "ReliabilityPage",
+        "path": "Points"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/rel-weibull": {
+      "key": "rel-weibull",
+      "kind": "data-source",
+      "parameters": {
+        "action": "Weibull",
+        "args": {
+          "id": "param:id"
+        },
+        "model": "ReliabilityPage"
+      },
+      "provider": "operation",
+      "providerGate": true,
+      "serves": "grid"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "data-source": [
+      "rel-ai-insights",
+      "rel-bad-actors",
+      "rel-cbm-attention",
+      "rel-cbm-dashboard",
+      "rel-cbm-overdue",
+      "rel-class-intelligence",
+      "rel-class-one",
+      "rel-class-reliability",
+      "rel-condition-foundation",
+      "rel-condition-points",
+      "rel-criticality-maintenance-matrix",
+      "rel-criticality-matrix",
+      "rel-data-quality",
+      "rel-effectiveness",
+      "rel-emergency-work",
+      "rel-equipment",
+      "rel-equipment-intelligence",
+      "rel-failure-cause-pareto",
+      "rel-failure-history",
+      "rel-failure-mode-pareto",
+      "rel-fleet",
+      "rel-maintenance-types",
+      "rel-monthly-trend",
+      "rel-pm-compliance",
+      "rel-predictive-models",
+      "rel-predictive-readiness",
+      "rel-ram",
+      "rel-recommendations",
+      "rel-repeat-failures",
+      "rel-simulation",
+      "rel-trend",
+      "rel-trend-points",
+      "rel-weibull"
+    ]
+  },
+  "group": "platform/rel",
+  "menus": {},
+  "roles": {
+    "EngineeringManager": {
+      "may": {
+        "/d/rel-ai-insights": true,
+        "/d/rel-bad-actors": true,
+        "/d/rel-cbm-attention": true,
+        "/d/rel-cbm-dashboard": true,
+        "/d/rel-cbm-overdue": true,
+        "/d/rel-class-intelligence": true,
+        "/d/rel-class-one": true,
+        "/d/rel-class-reliability": true,
+        "/d/rel-condition-foundation": true,
+        "/d/rel-condition-points": true,
+        "/d/rel-criticality-maintenance-matrix": true,
+        "/d/rel-criticality-matrix": true,
+        "/d/rel-data-quality": true,
+        "/d/rel-effectiveness": true,
+        "/d/rel-emergency-work": true,
+        "/d/rel-equipment": true,
+        "/d/rel-equipment-intelligence": true,
+        "/d/rel-failure-cause-pareto": true,
+        "/d/rel-failure-history": true,
+        "/d/rel-failure-mode-pareto": true,
+        "/d/rel-fleet": true,
+        "/d/rel-maintenance-types": true,
+        "/d/rel-monthly-trend": true,
+        "/d/rel-pm-compliance": true,
+        "/d/rel-predictive-models": true,
+        "/d/rel-predictive-readiness": true,
+        "/d/rel-ram": true,
+        "/d/rel-recommendations": true,
+        "/d/rel-repeat-failures": true,
+        "/d/rel-simulation": true,
+        "/d/rel-trend": true,
+        "/d/rel-trend-points": true,
+        "/d/rel-weibull": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "EngineeringSupervisor": {
+      "may": {
+        "/d/rel-ai-insights": true,
+        "/d/rel-bad-actors": true,
+        "/d/rel-cbm-attention": true,
+        "/d/rel-cbm-dashboard": true,
+        "/d/rel-cbm-overdue": true,
+        "/d/rel-class-intelligence": true,
+        "/d/rel-class-one": true,
+        "/d/rel-class-reliability": true,
+        "/d/rel-condition-foundation": true,
+        "/d/rel-condition-points": true,
+        "/d/rel-criticality-maintenance-matrix": true,
+        "/d/rel-criticality-matrix": true,
+        "/d/rel-data-quality": true,
+        "/d/rel-effectiveness": true,
+        "/d/rel-emergency-work": true,
+        "/d/rel-equipment": true,
+        "/d/rel-equipment-intelligence": true,
+        "/d/rel-failure-cause-pareto": true,
+        "/d/rel-failure-history": true,
+        "/d/rel-failure-mode-pareto": true,
+        "/d/rel-fleet": true,
+        "/d/rel-maintenance-types": true,
+        "/d/rel-monthly-trend": true,
+        "/d/rel-pm-compliance": true,
+        "/d/rel-predictive-models": true,
+        "/d/rel-predictive-readiness": true,
+        "/d/rel-ram": true,
+        "/d/rel-recommendations": true,
+        "/d/rel-repeat-failures": true,
+        "/d/rel-simulation": true,
+        "/d/rel-trend": true,
+        "/d/rel-trend-points": true,
+        "/d/rel-weibull": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "MaintenanceEngineer": {
+      "may": {
+        "/d/rel-ai-insights": true,
+        "/d/rel-bad-actors": true,
+        "/d/rel-cbm-attention": true,
+        "/d/rel-cbm-dashboard": true,
+        "/d/rel-cbm-overdue": true,
+        "/d/rel-class-intelligence": true,
+        "/d/rel-class-one": true,
+        "/d/rel-class-reliability": true,
+        "/d/rel-condition-foundation": true,
+        "/d/rel-condition-points": true,
+        "/d/rel-criticality-maintenance-matrix": true,
+        "/d/rel-criticality-matrix": true,
+        "/d/rel-data-quality": true,
+        "/d/rel-effectiveness": true,
+        "/d/rel-emergency-work": true,
+        "/d/rel-equipment": true,
+        "/d/rel-equipment-intelligence": true,
+        "/d/rel-failure-cause-pareto": true,
+        "/d/rel-failure-history": true,
+        "/d/rel-failure-mode-pareto": true,
+        "/d/rel-fleet": true,
+        "/d/rel-maintenance-types": true,
+        "/d/rel-monthly-trend": true,
+        "/d/rel-pm-compliance": true,
+        "/d/rel-predictive-models": true,
+        "/d/rel-predictive-readiness": true,
+        "/d/rel-ram": true,
+        "/d/rel-recommendations": true,
+        "/d/rel-repeat-failures": true,
+        "/d/rel-simulation": true,
+        "/d/rel-trend": true,
+        "/d/rel-trend-points": true,
+        "/d/rel-weibull": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "SystemAdmin": {
+      "may": {
+        "/d/rel-ai-insights": true,
+        "/d/rel-bad-actors": true,
+        "/d/rel-cbm-attention": true,
+        "/d/rel-cbm-dashboard": true,
+        "/d/rel-cbm-overdue": true,
+        "/d/rel-class-intelligence": true,
+        "/d/rel-class-one": true,
+        "/d/rel-class-reliability": true,
+        "/d/rel-condition-foundation": true,
+        "/d/rel-condition-points": true,
+        "/d/rel-criticality-maintenance-matrix": true,
+        "/d/rel-criticality-matrix": true,
+        "/d/rel-data-quality": true,
+        "/d/rel-effectiveness": true,
+        "/d/rel-emergency-work": true,
+        "/d/rel-equipment": true,
+        "/d/rel-equipment-intelligence": true,
+        "/d/rel-failure-cause-pareto": true,
+        "/d/rel-failure-history": true,
+        "/d/rel-failure-mode-pareto": true,
+        "/d/rel-fleet": true,
+        "/d/rel-maintenance-types": true,
+        "/d/rel-monthly-trend": true,
+        "/d/rel-pm-compliance": true,
+        "/d/rel-predictive-models": true,
+        "/d/rel-predictive-readiness": true,
+        "/d/rel-ram": true,
+        "/d/rel-recommendations": true,
+        "/d/rel-repeat-failures": true,
+        "/d/rel-simulation": true,
+        "/d/rel-trend": true,
+        "/d/rel-trend-points": true,
+        "/d/rel-weibull": true
+      },
+      "menu": {},
+      "shows": {}
+    },
+    "Viewer": {
+      "may": {
+        "/d/rel-ai-insights": true,
+        "/d/rel-bad-actors": true,
+        "/d/rel-cbm-attention": true,
+        "/d/rel-cbm-dashboard": true,
+        "/d/rel-cbm-overdue": true,
+        "/d/rel-class-intelligence": true,
+        "/d/rel-class-one": true,
+        "/d/rel-class-reliability": true,
+        "/d/rel-condition-foundation": true,
+        "/d/rel-condition-points": true,
+        "/d/rel-criticality-maintenance-matrix": true,
+        "/d/rel-criticality-matrix": true,
+        "/d/rel-data-quality": true,
+        "/d/rel-effectiveness": true,
+        "/d/rel-emergency-work": true,
+        "/d/rel-equipment": true,
+        "/d/rel-equipment-intelligence": true,
+        "/d/rel-failure-cause-pareto": true,
+        "/d/rel-failure-history": true,
+        "/d/rel-failure-mode-pareto": true,
+        "/d/rel-fleet": true,
+        "/d/rel-maintenance-types": true,
+        "/d/rel-monthly-trend": true,
+        "/d/rel-pm-compliance": true,
+        "/d/rel-predictive-models": true,
+        "/d/rel-predictive-readiness": true,
+        "/d/rel-ram": true,
+        "/d/rel-recommendations": true,
+        "/d/rel-repeat-failures": true,
+        "/d/rel-simulation": true,
+        "/d/rel-trend": true,
+        "/d/rel-trend-points": true,
+        "/d/rel-weibull": true
+      },
+      "menu": {},
+      "shows": {}
+    }
+  },
+  "workflows": {}
+}

@@ -1,0 +1,1485 @@
+{
+  "addresses": {
+    "/a/change-set-export": {
+      "handler": "change-set.export",
+      "key": "change-set-export",
+      "kind": "action",
+      "parameters": {},
+      "permission": "Definitions.Approve"
+    },
+    "/a/change-set-publish": {
+      "handler": "change-set.publish",
+      "key": "change-set-publish",
+      "kind": "action",
+      "parameters": {},
+      "permission": "Definitions.Approve"
+    },
+    "/a/change-set-ready": {
+      "handler": "change-set.ready",
+      "key": "change-set-ready",
+      "kind": "action",
+      "parameters": {},
+      "permission": "Definitions.Edit"
+    },
+    "/a/change-set-rename": {
+      "handler": "change-set.rename",
+      "key": "change-set-rename",
+      "kind": "action",
+      "parameters": {},
+      "permission": "Definitions.Edit"
+    },
+    "/a/change-set-send-back": {
+      "handler": "change-set.send-back",
+      "key": "change-set-send-back",
+      "kind": "action",
+      "parameters": {},
+      "permission": "Definitions.Edit"
+    },
+    "/a/change-set-undo": {
+      "handler": "change-set.undo",
+      "key": "change-set-undo",
+      "kind": "action",
+      "parameters": {},
+      "permission": "Definitions.Approve"
+    },
+    "/d/change-set-check-grid": {
+      "key": "change-set-check-grid",
+      "kind": "data-source",
+      "parameters": {},
+      "permission": "Definitions.View",
+      "provider": "change-set-check",
+      "serves": "grid"
+    },
+    "/d/change-set-items-grid": {
+      "key": "change-set-items-grid",
+      "kind": "data-source",
+      "parameters": {},
+      "permission": "Definitions.View",
+      "provider": "change-set-items",
+      "serves": "grid"
+    },
+    "/d/change-sets-grid": {
+      "key": "change-sets-grid",
+      "kind": "data-source",
+      "parameters": {},
+      "permission": "Definitions.View",
+      "provider": "change-sets",
+      "serves": "grid"
+    },
+    "/f/change-set-rename": {
+      "fieldOrder": [
+        "id",
+        "name",
+        "description"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Change set",
+            "fa": "بستهٔ تغییر"
+          },
+          "labelHidden": false,
+          "maxLength": 12,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "messages": {
+            "required": {
+              "en": "Name is required.",
+              "fa": "نام الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "change-set-rename",
+      "kind": "form",
+      "mode": "create",
+      "permission": "Definitions.Edit",
+      "submits": "/a/change-set-rename",
+      "title": {
+        "en": "Rename the change set",
+        "fa": "تغییر نام بستهٔ تغییر"
+      }
+    },
+    "/f/change-set-rename/{id}": {
+      "fieldOrder": [
+        "id",
+        "name",
+        "description"
+      ],
+      "fields": {
+        "description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "textArea",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "labelHidden": false,
+          "maxLength": 1000,
+          "multiple": false,
+          "name": "description",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "id": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Change set",
+            "fa": "بستهٔ تغییر"
+          },
+          "labelHidden": false,
+          "maxLength": 12,
+          "multiple": false,
+          "name": "id",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "name": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "messages": {
+            "required": {
+              "en": "Name is required.",
+              "fa": "نام الزامی است."
+            }
+          },
+          "multiple": false,
+          "name": "name",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "change-set-rename",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "Definitions.Edit",
+      "submits": "/a/change-set-rename",
+      "title": {
+        "en": "Rename the change set",
+        "fa": "تغییر نام بستهٔ تغییر"
+      }
+    },
+    "/p/change-set": {
+      "key": "change-set",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "filters",
+        "ready",
+        "publish",
+        "send-back",
+        "undo",
+        "export",
+        "items-title",
+        "items",
+        "check-title",
+        "check"
+      ],
+      "parts": {
+        "check": {
+          "columnOrder": [
+            "sectionText",
+            "item",
+            "severityText",
+            "message",
+            "sql",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open-link",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "showWhen": "row.hasLink == true",
+                  "tone": "secondary",
+                  "url": "{raw.link}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 120
+            },
+            "item": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Definition",
+                "fa": "تعریف"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "item",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 220
+            },
+            "message": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Finding",
+                "fa": "یافته"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "message",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 420
+            },
+            "sectionText": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Section",
+                "fa": "بخش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sectionText",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "severityText": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Result",
+                "fa": "نتیجه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "severityText",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "badge",
+              "width": 130
+            },
+            "sql": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "SQL",
+                "fa": "SQL"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sql",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 420
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/change-set-check-grid?f.id=eq:{{params.id|url}}&f.section=eq:{{params.section|url}}"
+          }
+        },
+        "check-title": {
+          "component": "content-blocks"
+        },
+        "export": {
+          "component": "action-button",
+          "label": {
+            "en": "Export",
+            "fa": "خروجی"
+          }
+        },
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "id",
+            "section"
+          ],
+          "fields": {
+            "id": {
+              "kind": "text",
+              "label": {
+                "en": "Change set",
+                "fa": "بستهٔ تغییر"
+              },
+              "name": "id",
+              "value": "{{params.id}}"
+            },
+            "section": {
+              "kind": "select",
+              "label": {
+                "en": "Check section",
+                "fa": "بخش بررسی"
+              },
+              "name": "section",
+              "options": [
+                {
+                  "label": {
+                    "en": "Validation",
+                    "fa": "اعتبارسنجی"
+                  },
+                  "value": "validation"
+                },
+                {
+                  "label": {
+                    "en": "Impact",
+                    "fa": "اثر"
+                  },
+                  "value": "impact"
+                },
+                {
+                  "label": {
+                    "en": "Preview",
+                    "fa": "پیش‌نمایش"
+                  },
+                  "value": "preview"
+                },
+                {
+                  "label": {
+                    "en": "Planned SQL",
+                    "fa": "SQL برنامه‌ریزی‌شده"
+                  },
+                  "value": "sql"
+                }
+              ],
+              "value": "{{params.section}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/change-sets"
+          }
+        },
+        "items": {
+          "columnOrder": [
+            "kind",
+            "key",
+            "version",
+            "statusText",
+            "summary",
+            "createdBy",
+            "createdAt",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "{raw.editUrl}",
+                  "values": {}
+                },
+                {
+                  "key": "history",
+                  "label": {
+                    "en": "History",
+                    "fa": "تاریخچه"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "{raw.historyUrl}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 200
+            },
+            "createdAt": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Saved",
+                "fa": "ذخیره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "createdAt",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 160
+            },
+            "createdBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "By",
+                "fa": "توسط"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "createdBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "key": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Key",
+                "fa": "کلید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "key",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "kind": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Kind",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "kind",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
+            },
+            "statusText": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "statusText",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "badge",
+              "width": 120
+            },
+            "summary": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Change",
+                "fa": "تغییر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "summary",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 260
+            },
+            "version": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Version",
+                "fa": "نسخه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "version",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 90
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/change-set-items-grid?f.id=eq:{{params.id|url}}"
+          }
+        },
+        "items-title": {
+          "component": "content-blocks"
+        },
+        "publish": {
+          "component": "action-button",
+          "label": {
+            "en": "Publish",
+            "fa": "انتشار"
+          }
+        },
+        "ready": {
+          "component": "action-button",
+          "label": {
+            "en": "Send to publish",
+            "fa": "فرستادن برای انتشار"
+          }
+        },
+        "send-back": {
+          "component": "action-button",
+          "label": {
+            "en": "Send back",
+            "fa": "برگرداندن به باز"
+          }
+        },
+        "undo": {
+          "component": "action-button",
+          "label": {
+            "en": "Undo",
+            "fa": "برگرداندن انتشار"
+          }
+        }
+      },
+      "permission": "Definitions.View",
+      "problems": {
+        "Instance \"export\": the record cannot be read here.": true,
+        "Instance \"publish\": the record cannot be read here.": true,
+        "Instance \"ready\": the record cannot be read here.": true,
+        "Instance \"send-back\": the record cannot be read here.": true,
+        "Instance \"undo\": the record cannot be read here.": true
+      },
+      "route": "change-set",
+      "title": {
+        "en": "Change set",
+        "fa": "بستهٔ تغییر"
+      }
+    },
+    "/p/change-set-queue": {
+      "key": "change-set-queue",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "change-set-queue-intro",
+        "queue"
+      ],
+      "parts": {
+        "change-set-queue-intro": {
+          "component": "content-blocks"
+        },
+        "queue": {
+          "columnOrder": [
+            "id",
+            "name",
+            "owner",
+            "statusText",
+            "items",
+            "createdAt",
+            "publishedBy",
+            "publishedAt",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/change-set?id={id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Publish every draft of this set and apply its schema now?",
+                    "fa": "همهٔ پیش‌نویس‌های این بسته منتشر و شِمای آن اکنون اعمال شود؟"
+                  },
+                  "key": "publish",
+                  "label": {
+                    "en": "Publish",
+                    "fa": "انتشار"
+                  },
+                  "method": "post",
+                  "showWhen": "row.canPublish == true",
+                  "tone": "primary",
+                  "url": "/a/change-set-publish",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Open this set again?",
+                    "fa": "این بسته دوباره باز شود؟"
+                  },
+                  "key": "send-back",
+                  "label": {
+                    "en": "Send back",
+                    "fa": "برگرداندن به باز"
+                  },
+                  "method": "post",
+                  "showWhen": "row.canSendBack == true",
+                  "tone": "secondary",
+                  "url": "/a/change-set-send-back",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 260
+            },
+            "createdAt": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Created",
+                "fa": "ایجاد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "createdAt",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 160
+            },
+            "id": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "No.",
+                "fa": "شماره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "id",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "items": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Definitions",
+                "fa": "تعریف‌ها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "items",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "owner": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Owner",
+                "fa": "صاحب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "owner",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "publishedAt": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Published",
+                "fa": "انتشار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "publishedAt",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 160
+            },
+            "publishedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Published by",
+                "fa": "منتشرکننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "publishedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "statusText": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "statusText",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "badge",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/change-sets-grid?f.status=eq:ready"
+          }
+        }
+      },
+      "permission": "Definitions.Approve",
+      "route": "change-set-queue",
+      "title": {
+        "en": "Publish queue",
+        "fa": "صف انتشار"
+      }
+    },
+    "/p/change-sets": {
+      "key": "change-sets",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "change-sets-intro",
+        "filters",
+        "sets"
+      ],
+      "parts": {
+        "change-sets-intro": {
+          "component": "content-blocks"
+        },
+        "filters": {
+          "component": "page-filters",
+          "fieldOrder": [
+            "status",
+            "owner"
+          ],
+          "fields": {
+            "owner": {
+              "kind": "select",
+              "label": {
+                "en": "Owner",
+                "fa": "صاحب"
+              },
+              "name": "owner",
+              "options": [
+                {
+                  "label": {
+                    "en": "Mine",
+                    "fa": "مال من"
+                  },
+                  "value": "me"
+                }
+              ],
+              "value": "{{params.owner}}"
+            },
+            "status": {
+              "kind": "select",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "name": "status",
+              "options": [
+                {
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز"
+                  },
+                  "value": "open"
+                },
+                {
+                  "label": {
+                    "en": "Ready to publish",
+                    "fa": "آمادهٔ انتشار"
+                  },
+                  "value": "ready"
+                },
+                {
+                  "label": {
+                    "en": "Published",
+                    "fa": "منتشرشده"
+                  },
+                  "value": "published"
+                },
+                {
+                  "label": {
+                    "en": "Undone",
+                    "fa": "برگردانده‌شده"
+                  },
+                  "value": "undone"
+                }
+              ],
+              "value": "{{params.status}}"
+            }
+          },
+          "links": {
+            "resetUrl": "/p/change-sets"
+          }
+        },
+        "sets": {
+          "columnOrder": [
+            "id",
+            "name",
+            "owner",
+            "statusText",
+            "items",
+            "createdAt",
+            "publishedBy",
+            "publishedAt",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/change-set?id={id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Check the set and send it to the administrators' queue?",
+                    "fa": "بسته بررسی و به صف مدیران فرستاده شود؟"
+                  },
+                  "key": "ready",
+                  "label": {
+                    "en": "Send to publish",
+                    "fa": "فرستادن برای انتشار"
+                  },
+                  "method": "post",
+                  "showWhen": "row.canReady == true",
+                  "tone": "secondary",
+                  "url": "/a/change-set-ready",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Publish every draft of this set and apply its schema now?",
+                    "fa": "همهٔ پیش‌نویس‌های این بسته منتشر و شِمای آن اکنون اعمال شود؟"
+                  },
+                  "key": "publish",
+                  "label": {
+                    "en": "Publish",
+                    "fa": "انتشار"
+                  },
+                  "method": "post",
+                  "showWhen": "row.canPublish == true",
+                  "tone": "primary",
+                  "url": "/a/change-set-publish",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Open this set again?",
+                    "fa": "این بسته دوباره باز شود؟"
+                  },
+                  "key": "send-back",
+                  "label": {
+                    "en": "Send back",
+                    "fa": "برگرداندن به باز"
+                  },
+                  "method": "post",
+                  "showWhen": "row.canSendBack == true",
+                  "tone": "secondary",
+                  "url": "/a/change-set-send-back",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Publish the previous versions again? Added columns stay and new fields are hidden.",
+                    "fa": "نسخه‌های پیشین دوباره منتشر شوند؟ ستون‌های افزوده می‌مانند و فیلدهای تازه پنهان می‌شوند."
+                  },
+                  "key": "undo",
+                  "label": {
+                    "en": "Undo",
+                    "fa": "برگرداندن انتشار"
+                  },
+                  "method": "post",
+                  "showWhen": "row.canUndo == true",
+                  "tone": "danger",
+                  "url": "/a/change-set-undo",
+                  "values": {}
+                },
+                {
+                  "key": "export",
+                  "label": {
+                    "en": "Export",
+                    "fa": "خروجی"
+                  },
+                  "method": "post",
+                  "showWhen": "row.canExport == true",
+                  "tone": "secondary",
+                  "url": "/a/change-set-export",
+                  "values": {}
+                },
+                {
+                  "key": "rename",
+                  "label": {
+                    "en": "Rename",
+                    "fa": "تغییر نام"
+                  },
+                  "method": "get",
+                  "showWhen": "row.canReady == true || row.canSendBack == true",
+                  "tone": "secondary",
+                  "url": "/f/change-set-rename?id={id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 420
+            },
+            "createdAt": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Created",
+                "fa": "ایجاد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "createdAt",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 160
+            },
+            "id": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "No.",
+                "fa": "شماره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "id",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 80
+            },
+            "items": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Definitions",
+                "fa": "تعریف‌ها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "items",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 100
+            },
+            "name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 240
+            },
+            "owner": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Owner",
+                "fa": "صاحب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "owner",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "publishedAt": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Published",
+                "fa": "انتشار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "publishedAt",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 160
+            },
+            "publishedBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Published by",
+                "fa": "منتشرکننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "publishedBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "statusText": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "statusText",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "badge",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/change-sets-grid?f.status=eq:{{params.status|url}}&f.owner=eq:{{params.owner|url}}"
+          }
+        }
+      },
+      "permission": "Definitions.View",
+      "route": "change-sets",
+      "title": {
+        "en": "Change sets",
+        "fa": "بسته‌های تغییر"
+      }
+    },
+    "redirect /change-set": {
+      "declared": "/p/change-set",
+      "definition": "change-set",
+      "goesTo": "/p/change-set",
+      "kind": "redirect",
+      "sample": "/change-set"
+    },
+    "redirect /change-set-queue": {
+      "declared": "/p/change-set-queue",
+      "definition": "change-set-queue",
+      "goesTo": "/p/change-set-queue",
+      "kind": "redirect",
+      "sample": "/change-set-queue"
+    },
+    "redirect /change-sets": {
+      "declared": "/p/change-sets",
+      "definition": "change-sets",
+      "goesTo": "/p/change-sets",
+      "kind": "redirect",
+      "sample": "/change-sets"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "action": [
+      "change-set-export",
+      "change-set-publish",
+      "change-set-ready",
+      "change-set-rename",
+      "change-set-send-back",
+      "change-set-undo"
+    ],
+    "data-source": [
+      "change-set-check-grid",
+      "change-set-items-grid",
+      "change-sets-grid"
+    ],
+    "form": [
+      "change-set-rename"
+    ],
+    "page": [
+      "change-set",
+      "change-set-queue",
+      "change-sets"
+    ]
+  },
+  "group": "platform/change",
+  "menus": {
+    "definition-studio.change-sets": {
+      "kind": "Link",
+      "order": 72,
+      "parent": "definition-studio",
+      "rule": "Module:Administration&Perm:Definitions.View",
+      "title": {
+        "en": "Change sets",
+        "fa": "بسته‌های تغییر"
+      },
+      "titleKey": "Change sets",
+      "url": "/p/change-sets"
+    },
+    "definition-studio.publish-queue": {
+      "kind": "Link",
+      "order": 74,
+      "parent": "definition-studio",
+      "rule": "Module:Administration&Perm:Definitions.Approve",
+      "title": {
+        "en": "Publish queue",
+        "fa": "صف انتشار"
+      },
+      "titleKey": "Publish queue",
+      "url": "/p/change-set-queue"
+    }
+  },
+  "roles": {
+    "Definitions.Editor": {
+      "may": {
+        "/a/change-set-ready": true,
+        "/a/change-set-rename": true,
+        "/a/change-set-send-back": true,
+        "/d/change-set-check-grid": true,
+        "/d/change-set-items-grid": true,
+        "/d/change-sets-grid": true,
+        "/f/change-set-rename": true,
+        "/f/change-set-rename/{id}": true,
+        "/p/change-set": true,
+        "/p/change-sets": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/change-set": {
+          "check": {
+            "open-link": true
+          },
+          "check-title": true,
+          "export": true,
+          "filters": true,
+          "items": {
+            "edit": true,
+            "history": true
+          },
+          "items-title": true,
+          "publish": true,
+          "ready": true,
+          "send-back": true,
+          "undo": true
+        },
+        "/p/change-sets": {
+          "change-sets-intro": true,
+          "filters": true,
+          "sets": {
+            "export": true,
+            "open": true,
+            "publish": true,
+            "ready": true,
+            "rename": true,
+            "send-back": true,
+            "undo": true
+          }
+        }
+      }
+    },
+    "SystemAdmin": {
+      "may": {
+        "/a/change-set-export": true,
+        "/a/change-set-publish": true,
+        "/a/change-set-ready": true,
+        "/a/change-set-rename": true,
+        "/a/change-set-send-back": true,
+        "/a/change-set-undo": true,
+        "/d/change-set-check-grid": true,
+        "/d/change-set-items-grid": true,
+        "/d/change-sets-grid": true,
+        "/f/change-set-rename": true,
+        "/f/change-set-rename/{id}": true,
+        "/p/change-set": true,
+        "/p/change-set-queue": true,
+        "/p/change-sets": true
+      },
+      "menu": {
+        "definition-studio.change-sets": true,
+        "definition-studio.publish-queue": true
+      },
+      "shows": {
+        "/p/change-set": {
+          "check": {
+            "open-link": true
+          },
+          "check-title": true,
+          "export": true,
+          "filters": true,
+          "items": {
+            "edit": true,
+            "history": true
+          },
+          "items-title": true,
+          "publish": true,
+          "ready": true,
+          "send-back": true,
+          "undo": true
+        },
+        "/p/change-set-queue": {
+          "change-set-queue-intro": true,
+          "queue": {
+            "open": true,
+            "publish": true,
+            "send-back": true
+          }
+        },
+        "/p/change-sets": {
+          "change-sets-intro": true,
+          "filters": true,
+          "sets": {
+            "export": true,
+            "open": true,
+            "publish": true,
+            "ready": true,
+            "rename": true,
+            "send-back": true,
+            "undo": true
+          }
+        }
+      }
+    }
+  },
+  "workflows": {}
+}

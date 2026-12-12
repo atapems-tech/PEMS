@@ -36,8 +36,28 @@ public sealed record AggregateMeasure(string Name, string Function, int? ValueIn
 /// "to": "CompletionDate" } }</c> (to minus from, in days with the fraction; a row without either date is skipped; sum, avg, min and max).</item>
 /// </list>
 /// </summary>
-public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : IGridDataProvider
+public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : IGridDataProvider, IAccessGate<GridDataRequest>
 {
+    /// <summary>
+    /// SCRUM-1283: the rights checks of the query that need no row: the properties the user may read (the full read or a read grant; null: nothing), and with <c>through</c> the full read of the
+    /// parent (the query checks that again where it uses it). Null when the user may not read.
+    /// </summary>
+    private async Task<IReadOnlySet<string>?> GateAsync(IServiceProvider services, EntityRegistration entity, GridDataRequest request, CancellationToken ct)
+    {
+        var readable = await EntityAccess.ReadableAsync(services, entity, request.Roles, ct);
+        if (readable is null) return null;
+        if (request.Parameters.GetValueOrDefault("through") is { Length: > 0 } throughName && EntityFilters.Reference(entity, throughName, catalog, out _, out _) is { } parent
+            && !await EntityAccess.CanReadAsync(services, parent, request.Roles, ct)) return null;
+        return readable;
+    }
+
+    public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)
+    {
+        if (catalog.Get(request.Parameters.GetValueOrDefault("entity")) is not { } entity) return true;
+        using var scope = ActionScope.Open(scopes);
+        return await GateAsync(scope.ServiceProvider, entity, request, ct) is not null;
+    }
+
     public const int DefaultMaxRows = 50000;
     public const int AbsoluteMaxRows = 200000;
     public const int MaxMonths = 120;
@@ -127,7 +147,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
     {
         var entity = catalog.Get(request.Parameters.GetValueOrDefault("entity")) ?? throw new GridQueryException("unknown entity");
         using var scope = ActionScope.Open(scopes);
-        var readable = await EntityAccess.ReadableAsync(scope.ServiceProvider, entity, request.Roles, ct) ?? throw new UnauthorizedAccessException();   // SCRUM-1171: the full read or a read grant
+        var readable = await GateAsync(scope.ServiceProvider, entity, request, ct) ?? throw new UnauthorizedAccessException();   // SCRUM-1171: the full read or a read grant; SCRUM-1283: the gate MayAsync asks
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, request.Roles, request.UserName, ct, purpose: request.Parameters.GetValueOrDefault("rows"));   // SCRUM-1154: the rows the user may see, as in the grid; SCRUM-1184: a named scope
 
