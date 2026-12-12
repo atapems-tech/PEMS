@@ -7,5 +7,6 @@ public static partial class EngineRegistrations
     {
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.ComputedGridProvider>();   // SCRUM-1303 (C5): the computed data source over the named queries
         services.AddHostedService<PEMS.Web.Definitions.ComputedQueryStartCheck>();   // SCRUM-1303 (C5): two named queries with one name stop the start
+        services.AddScoped<PEMS.Application.Interfaces.IMyWorkSource, PEMS.Web.Definitions.ModelInboxSource>();   // SCRUM-1303 (C3): the tasks of model flows in MyWork
     }
 }
