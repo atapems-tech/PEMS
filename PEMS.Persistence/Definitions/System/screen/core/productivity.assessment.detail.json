@@ -1,0 +1,298 @@
+{
+  "kind": "screen",
+  "key": "productivity.assessment.detail",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "خودارزیابی معیار",
+    "en": "Criterion self-assessment"
+  },
+  "description": {
+    "en": "Details of a criterion self-assessment (page definition)",
+    "fa": "جزئیات خودارزیابی معیار (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "detail",
+    "page": {
+      "layout": "detail-page",
+      "regions": {
+        "content": [
+          {
+            "id": "record",
+            "component": "record-view",
+            "inputs": {
+              "id": "productivity-assessment-record",
+              "fields": [
+                {
+                  "key": "code",
+                  "label": {
+                    "en": "Number",
+                    "fa": "شماره"
+                  }
+                },
+                {
+                  "key": "period",
+                  "label": {
+                    "en": "Assessment period",
+                    "fa": "دوره‌ی ارزیابی"
+                  }
+                },
+                {
+                  "key": "criterion_label",
+                  "label": {
+                    "en": "EFQM criterion",
+                    "fa": "معیار EFQM"
+                  }
+                },
+                {
+                  "key": "working-group",
+                  "label": {
+                    "en": "Working group",
+                    "fa": "کارگروه"
+                  }
+                },
+                {
+                  "key": "scoring-date",
+                  "label": {
+                    "en": "Scoring date",
+                    "fa": "تاریخ نمره‌دهی"
+                  }
+                },
+                {
+                  "key": "assessor1",
+                  "label": {
+                    "en": "Assessor 1",
+                    "fa": "ارزیاب ۱"
+                  }
+                },
+                {
+                  "key": "assessor2",
+                  "label": {
+                    "en": "Assessor 2",
+                    "fa": "ارزیاب ۲"
+                  }
+                },
+                {
+                  "key": "s1",
+                  "label": {
+                    "en": "1. Sound / Scope and relevance (%)",
+                    "fa": "1. مستدل / دامنه و ارتباط (٪)"
+                  }
+                },
+                {
+                  "key": "e1",
+                  "label": {
+                    "en": "1. Evidence",
+                    "fa": "1. شاهد"
+                  }
+                },
+                {
+                  "key": "s2",
+                  "label": {
+                    "en": "2. Aligned / Usability (%)",
+                    "fa": "2. هم‌راستا / قابلیت استفاده (٪)"
+                  }
+                },
+                {
+                  "key": "e2",
+                  "label": {
+                    "en": "2. Evidence",
+                    "fa": "2. شاهد"
+                  }
+                },
+                {
+                  "key": "s3",
+                  "label": {
+                    "en": "3. Implemented / Trends (%)",
+                    "fa": "3. مستقرشده / روندها (٪)"
+                  }
+                },
+                {
+                  "key": "e3",
+                  "label": {
+                    "en": "3. Evidence",
+                    "fa": "3. شاهد"
+                  }
+                },
+                {
+                  "key": "s4",
+                  "label": {
+                    "en": "4. Flexible / Targets (%)",
+                    "fa": "4. انعطاف‌پذیر / هدف‌ها (٪)"
+                  }
+                },
+                {
+                  "key": "e4",
+                  "label": {
+                    "en": "4. Evidence",
+                    "fa": "4. شاهد"
+                  }
+                },
+                {
+                  "key": "s5",
+                  "label": {
+                    "en": "5. Evaluated and understood / Comparisons (%)",
+                    "fa": "5. ارزیابی‌شده و فهم‌شده / مقایسه‌ها (٪)"
+                  }
+                },
+                {
+                  "key": "e5",
+                  "label": {
+                    "en": "5. Evidence",
+                    "fa": "5. شاهد"
+                  }
+                },
+                {
+                  "key": "s6",
+                  "label": {
+                    "en": "6. Learn and improve / Future confidence (%)",
+                    "fa": "6. یادگیری و بهبود / اطمینان آتی (٪)"
+                  }
+                },
+                {
+                  "key": "e6",
+                  "label": {
+                    "en": "6. Evidence",
+                    "fa": "6. شاهد"
+                  }
+                },
+                {
+                  "key": "average",
+                  "label": {
+                    "en": "Average of attributes (%)",
+                    "fa": "میانگین ویژگی‌ها (٪)"
+                  }
+                },
+                {
+                  "key": "final-pct",
+                  "label": {
+                    "en": "Final score (%) - master rule",
+                    "fa": "نمره‌ی نهایی (٪) - قاعده‌ی استاد"
+                  }
+                },
+                {
+                  "key": "criterion-points",
+                  "label": {
+                    "en": "Criterion points",
+                    "fa": "امتیاز معیار"
+                  }
+                },
+                {
+                  "key": "points",
+                  "label": {
+                    "en": "Points earned",
+                    "fa": "امتیاز کسب‌شده"
+                  }
+                },
+                {
+                  "key": "status_label",
+                  "label": {
+                    "en": "Status",
+                    "fa": "وضعیت"
+                  }
+                }
+              ]
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/productivity.assessment",
+                "idField": "id",
+                "id": "{{params.id}}"
+              }
+            }
+          },
+          {
+            "id": "actions",
+            "component": "content-blocks",
+            "inputs": {
+              "id": "actions",
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/productivity/assessment/{{params.id}}/edit",
+                  "text": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  }
+                },
+                {
+                  "type": "link",
+                  "href": "/productivity/assessment",
+                  "text": {
+                    "en": "Back to the list",
+                    "fa": "بازگشت به فهرست"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "workflow",
+            "component": "def:entity-workflow",
+            "inputs": {
+              "id": "productivity-assessment-workflow",
+              "url": "/d/productivity.assessment.workflow?f.id={{params.id|url}}",
+              "action": "/a/productivity.assessment.transition",
+              "history": true
+            }
+          },
+          {
+            "id": "productivity-finding",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "productivity-finding",
+              "title": {
+                "en": "Strengths and opportunities",
+                "fa": "قوت‌ها و فرصت‌های بهبود"
+              },
+              "url": "/d/productivity.finding?f.assessment={{params.id|url}}",
+              "idField": "id",
+              "columns": [
+                {
+                  "key": "code",
+                  "header": {
+                    "en": "Number",
+                    "fa": "شماره"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "finding-type_label",
+                  "header": {
+                    "en": "Type",
+                    "fa": "نوع"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "finding",
+                  "header": {
+                    "en": "Finding",
+                    "fa": "یافته"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "route-choice_label",
+                  "header": {
+                    "en": "Route",
+                    "fa": "مسیر"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "finding-status_label",
+                  "header": {
+                    "en": "State",
+                    "fa": "وضعیت"
+                  },
+                  "width": 160
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

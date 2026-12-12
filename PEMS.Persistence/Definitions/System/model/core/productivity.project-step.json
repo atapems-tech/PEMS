@@ -1,0 +1,127 @@
+{
+  "kind": "model",
+  "key": "productivity.project-step",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعالیت پروژه",
+    "en": "Project activity"
+  },
+  "description": {
+    "en": "Stages and schedule of a project. Converted from the record type productivity-project-step (SCRUM-1307): its table [mod].[productivity_project_step] moves to [productivity].[project-step] once, with every row.",
+    "fa": "مراحل و زمان‌بندی پروژه. برگردانده از نوع رکورد productivity-project-step (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[project-step] می‌رود."
+  },
+  "payload": {
+    "titleField": "activity",
+    "fields": [
+      {
+        "slug": "project",
+        "type": "lookup",
+        "title": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "required": true,
+        "target": "productivity.project"
+      },
+      {
+        "slug": "activity",
+        "type": "text",
+        "title": {
+          "en": "Stage or activity",
+          "fa": "مرحله یا فعالیت"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "slug": "owner",
+        "type": "user",
+        "title": {
+          "en": "Owner",
+          "fa": "مسئول"
+        }
+      },
+      {
+        "slug": "start-date",
+        "type": "date",
+        "title": {
+          "en": "Start",
+          "fa": "شروع"
+        }
+      },
+      {
+        "slug": "end-date",
+        "type": "date",
+        "title": {
+          "en": "End",
+          "fa": "پایان"
+        }
+      },
+      {
+        "slug": "step-status",
+        "type": "choice",
+        "title": {
+          "en": "State",
+          "fa": "وضعیت"
+        },
+        "choices": [
+          {
+            "slug": "planned",
+            "title": {
+              "en": "Planned",
+              "fa": "برنامه‌ریزی‌شده"
+            }
+          },
+          {
+            "slug": "running",
+            "title": {
+              "en": "In progress",
+              "fa": "در حال انجام"
+            }
+          },
+          {
+            "slug": "done",
+            "title": {
+              "en": "Done",
+              "fa": "انجام‌شده"
+            }
+          },
+          {
+            "slug": "cancelled",
+            "title": {
+              "en": "Cancelled",
+              "fa": "لغوشده"
+            }
+          }
+        ]
+      }
+    ],
+    "legacy": {
+      "recordType": "productivity-project-step",
+      "columns": {
+        "projectId": "project",
+        "startDate": "start-date",
+        "endDate": "end-date"
+      },
+      "choices": [
+        {
+          "column": "stepStatus",
+          "field": "step-status",
+          "recordType": "productivity-option",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "productivity-project-steps",
+          "columns": {
+            "projectIdName": "project",
+            "stepStatusName": "step-status",
+            "stepStatus": "step-status"
+          }
+        }
+      ]
+    }
+  }
+}

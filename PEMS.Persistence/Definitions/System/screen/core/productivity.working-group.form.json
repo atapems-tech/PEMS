@@ -1,0 +1,103 @@
+{
+  "kind": "screen",
+  "key": "productivity.working-group.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کارگروه تعالی جدید",
+    "en": "New excellence working group"
+  },
+  "description": {
+    "en": "New excellence working group / Edit excellence working group (one form, create and edit modes)",
+    "fa": "کارگروه تعالی جدید / ویرایش کارگروه تعالی (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "purpose": "form",
+    "afterSave": "list",
+    "form": {
+      "id": "productivity.working-group.form",
+      "openIn": "dialog",
+      "columns": 2,
+      "fields": [
+        {
+          "name": "code",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "kind": "text",
+          "required": true,
+          "maxLength": 10
+        },
+        {
+          "name": "name",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "kind": "text",
+          "required": true,
+          "maxLength": 200
+        },
+        {
+          "name": "name-fa",
+          "label": {
+            "en": "Name (Persian)",
+            "fa": "نام (فارسی)"
+          },
+          "kind": "text",
+          "maxLength": 200
+        },
+        {
+          "name": "criterion",
+          "label": {
+            "en": "EFQM criterion",
+            "fa": "معیار EFQM"
+          },
+          "kind": "select",
+          "required": true
+        },
+        {
+          "name": "secretary",
+          "label": {
+            "en": "Secretary",
+            "fa": "دبیر"
+          },
+          "kind": "text",
+          "maxLength": 256
+        },
+        {
+          "name": "member-units",
+          "label": {
+            "en": "Member units",
+            "fa": "واحدهای عضو"
+          },
+          "kind": "text",
+          "maxLength": 500
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "en": "New excellence working group",
+            "fa": "کارگروه تعالی جدید"
+          },
+          "submitLabel": {
+            "en": "Save",
+            "fa": "ثبت"
+          },
+          "actionKey": "productivity.working-group.save"
+        },
+        "edit": {
+          "title": {
+            "en": "Edit excellence working group",
+            "fa": "ویرایش کارگروه تعالی"
+          },
+          "actionKey": "productivity.working-group.save",
+          "warnOnLeave": true
+        }
+      },
+      "cancelUrl": "/productivity/working-group"
+    }
+  }
+}

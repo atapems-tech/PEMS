@@ -1,0 +1,35 @@
+{
+  "kind": "screen",
+  "key": "productivity.program-indicator.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "شاخص‌های برنامه",
+    "en": "Program indicators"
+  },
+  "description": {
+    "en": "List of program indicators (page definition)",
+    "fa": "فهرست شاخص‌های برنامه (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "buttons": [
+      "new",
+      "export",
+      "edit",
+      "toggle"
+    ],
+    "fields": [
+      "program",
+      "indicator-name",
+      "baseline",
+      "target",
+      "current"
+    ],
+    "sort": "-program",
+    "newLabel": {
+      "fa": "شاخص برنامه جدید",
+      "en": "New program indicator"
+    }
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "kind": "model",
+  "key": "productivity.readiness-action",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقدام آمادگی",
+    "en": "Readiness action"
+  },
+  "description": {
+    "en": "Actions that close the main readiness gap. Converted from the record type productivity-readiness-action (SCRUM-1307): its table [mod].[productivity_readiness_action] moves to [productivity].[readiness-action] once, with every row.",
+    "fa": "اقدام‌هایی که شکاف اصلی آمادگی را می‌بندند. برگردانده از نوع رکورد productivity-readiness-action (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[readiness-action] می‌رود."
+  },
+  "payload": {
+    "titleField": "action",
+    "fields": [
+      {
+        "slug": "readiness",
+        "type": "lookup",
+        "title": {
+          "en": "Readiness assessment",
+          "fa": "ارزیابی آمادگی"
+        },
+        "required": true,
+        "target": "productivity.readiness"
+      },
+      {
+        "slug": "action",
+        "type": "text",
+        "title": {
+          "en": "Action",
+          "fa": "اقدام"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "slug": "component-choice",
+        "type": "choice",
+        "title": {
+          "en": "ADKAR component",
+          "fa": "مؤلفه‌ی ADKAR"
+        },
+        "choices": [
+          {
+            "slug": "awareness",
+            "title": {
+              "en": "Awareness",
+              "fa": "آگاهی"
+            }
+          },
+          {
+            "slug": "desire",
+            "title": {
+              "en": "Desire",
+              "fa": "میل"
+            }
+          },
+          {
+            "slug": "knowledge",
+            "title": {
+              "en": "Knowledge",
+              "fa": "دانش"
+            }
+          },
+          {
+            "slug": "ability",
+            "title": {
+              "en": "Ability",
+              "fa": "توانایی"
+            }
+          },
+          {
+            "slug": "reinforcement",
+            "title": {
+              "en": "Reinforcement",
+              "fa": "تقویت"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "owner",
+        "type": "user",
+        "title": {
+          "en": "Owner",
+          "fa": "مسئول"
+        }
+      },
+      {
+        "slug": "due-date",
+        "type": "date",
+        "title": {
+          "en": "Due date",
+          "fa": "مهلت"
+        }
+      },
+      {
+        "slug": "step-status",
+        "type": "choice",
+        "title": {
+          "en": "State",
+          "fa": "وضعیت"
+        },
+        "choices": [
+          {
+            "slug": "planned",
+            "title": {
+              "en": "Planned",
+              "fa": "برنامه‌ریزی‌شده"
+            }
+          },
+          {
+            "slug": "running",
+            "title": {
+              "en": "In progress",
+              "fa": "در حال انجام"
+            }
+          },
+          {
+            "slug": "done",
+            "title": {
+              "en": "Done",
+              "fa": "انجام‌شده"
+            }
+          },
+          {
+            "slug": "cancelled",
+            "title": {
+              "en": "Cancelled",
+              "fa": "لغوشده"
+            }
+          }
+        ]
+      }
+    ],
+    "legacy": {
+      "recordType": "productivity-readiness-action",
+      "columns": {
+        "readinessId": "readiness",
+        "dueDate": "due-date"
+      },
+      "choices": [
+        {
+          "column": "component",
+          "field": "component-choice",
+          "recordType": "productivity-option",
+          "value": "code"
+        },
+        {
+          "column": "stepStatus",
+          "field": "step-status",
+          "recordType": "productivity-option",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "productivity-readiness-actions",
+          "columns": {
+            "readinessIdName": "readiness",
+            "componentName": "component-choice",
+            "component": "component-choice",
+            "stepStatusName": "step-status",
+            "stepStatus": "step-status"
+          }
+        }
+      ]
+    }
+  }
+}

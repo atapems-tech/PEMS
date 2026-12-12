@@ -1,0 +1,110 @@
+{
+  "kind": "screen",
+  "key": "productivity.program-step.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گام برنامه جدید",
+    "en": "New program step"
+  },
+  "description": {
+    "en": "New program step / Edit program step (one form, create and edit modes)",
+    "fa": "گام برنامه جدید / ویرایش گام برنامه (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "purpose": "form",
+    "afterSave": "list",
+    "form": {
+      "id": "productivity.program-step.form",
+      "openIn": "dialog",
+      "columns": 2,
+      "fields": [
+        {
+          "name": "program",
+          "label": {
+            "en": "Program",
+            "fa": "برنامه"
+          },
+          "kind": "select",
+          "required": true,
+          "optionsFrom": "productivity.program.options"
+        },
+        {
+          "name": "kotter-step",
+          "label": {
+            "en": "Kotter step",
+            "fa": "گام کاتر"
+          },
+          "kind": "select",
+          "required": true
+        },
+        {
+          "name": "activity",
+          "label": {
+            "en": "Activity",
+            "fa": "فعالیت"
+          },
+          "kind": "text",
+          "required": true,
+          "maxLength": 300
+        },
+        {
+          "name": "owner",
+          "label": {
+            "en": "Owner",
+            "fa": "مسئول"
+          },
+          "kind": "text",
+          "maxLength": 256
+        },
+        {
+          "name": "due-date",
+          "label": {
+            "en": "Time",
+            "fa": "زمان"
+          },
+          "kind": "date"
+        },
+        {
+          "name": "output",
+          "label": {
+            "en": "Output",
+            "fa": "خروجی"
+          },
+          "kind": "text",
+          "maxLength": 300
+        },
+        {
+          "name": "step-status",
+          "label": {
+            "en": "State",
+            "fa": "وضعیت"
+          },
+          "kind": "select"
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "en": "New program step",
+            "fa": "گام برنامه جدید"
+          },
+          "submitLabel": {
+            "en": "Save",
+            "fa": "ثبت"
+          },
+          "actionKey": "productivity.program-step.save"
+        },
+        "edit": {
+          "title": {
+            "en": "Edit program step",
+            "fa": "ویرایش گام برنامه"
+          },
+          "actionKey": "productivity.program-step.save",
+          "warnOnLeave": true
+        }
+      },
+      "cancelUrl": "/productivity/program-step"
+    }
+  }
+}

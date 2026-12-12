@@ -1,0 +1,38 @@
+{
+  "kind": "data-source",
+  "key": "productivity.program.by-status",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Transformation programs by status",
+    "fa": "برنامه‌های تحول به تفکیک وضعیت"
+  },
+  "description": {
+    "en": "Transformation programs by status (dashboard).",
+    "fa": "برنامه‌های تحول به تفکیک وضعیت (داشبورد)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "permission": "productivity.program.read",
+    "parameters": {
+      "recordType": "productivity.program",
+      "groupBy": "status",
+      "measures": [
+        {
+          "name": "programs",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "is-active": true
+      },
+      "lookups": [
+        {
+          "name": "statusName",
+          "field": "status"
+        }
+      ]
+    }
+  }
+}

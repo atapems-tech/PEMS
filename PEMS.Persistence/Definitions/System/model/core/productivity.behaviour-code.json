@@ -1,0 +1,94 @@
+{
+  "kind": "model",
+  "key": "productivity.behaviour-code",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کد رفتاری",
+    "en": "Behaviour code"
+  },
+  "description": {
+    "en": "Behaviour codes of a value. Converted from the record type productivity-behaviour-code (SCRUM-1307): its table [mod].[productivity_behaviour_code] moves to [productivity].[behaviour-code] once, with every row.",
+    "fa": "کدهای رفتاری یک ارزش. برگردانده از نوع رکورد productivity-behaviour-code (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[behaviour-code] می‌رود."
+  },
+  "payload": {
+    "titleField": "statement",
+    "fields": [
+      {
+        "slug": "value",
+        "type": "lookup",
+        "title": {
+          "en": "Value",
+          "fa": "ارزش"
+        },
+        "required": true,
+        "target": "productivity.value"
+      },
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "maxLength": 10,
+        "required": true,
+        "unique": true
+      },
+      {
+        "slug": "statement",
+        "type": "text",
+        "title": {
+          "en": "Behaviour",
+          "fa": "رفتار"
+        },
+        "maxLength": 500,
+        "required": true
+      },
+      {
+        "slug": "statement-fa",
+        "type": "text",
+        "title": {
+          "en": "Behaviour (Persian)",
+          "fa": "رفتار (فارسی)"
+        },
+        "maxLength": 500
+      },
+      {
+        "slug": "display-order",
+        "type": "number",
+        "title": {
+          "en": "Order",
+          "fa": "ترتیب"
+        }
+      }
+    ],
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "en": "This code already exists.",
+          "fa": "این کد قبلاً ثبت شده است."
+        }
+      }
+    ],
+    "legacy": {
+      "recordType": "productivity-behaviour-code",
+      "columns": {
+        "valueId": "value",
+        "statementFa": "statement-fa",
+        "displayOrder": "display-order"
+      },
+      "views": [
+        {
+          "key": "productivity-behaviour-codes",
+          "columns": {
+            "valueIdName": "value"
+          }
+        }
+      ]
+    }
+  }
+}

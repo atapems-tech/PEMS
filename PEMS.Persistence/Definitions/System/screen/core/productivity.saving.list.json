@@ -1,0 +1,39 @@
+{
+  "kind": "screen",
+  "key": "productivity.saving.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برآوردهای صرفه",
+    "en": "Saving estimates"
+  },
+  "description": {
+    "en": "List of saving estimates (page definition)",
+    "fa": "فهرست برآوردهای صرفه (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "buttons": [
+      "new",
+      "export",
+      "open",
+      "edit",
+      "toggle"
+    ],
+    "fields": [
+      "code",
+      "source-kind",
+      "project",
+      "adjusted",
+      "payback-months",
+      "finance-result",
+      "confirmed-amount",
+      "status"
+    ],
+    "sort": "-code",
+    "newLabel": {
+      "fa": "برآورد صرفه جدید",
+      "en": "New saving estimate"
+    }
+  }
+}

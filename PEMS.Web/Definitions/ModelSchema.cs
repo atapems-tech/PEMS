@@ -53,11 +53,14 @@ public sealed record ModelTable(string Module, string Slug, IReadOnlyList<ModelF
         var indexes = (payload["indexes"] as JsonArray ?? []).OfType<JsonObject>()
             .Select(i => new ModelIndex((i["fields"] as JsonArray ?? []).Select(KindChecks.Str).OfType<string>().ToList(), i["unique"] is JsonValue u && u.TryGetValue<bool>(out var uq) && uq))
             .Where(i => i.Fields.Count > 0).ToList();
-        return new ModelTable(module, slug, fields, indexes, version) { Legacy = ModelLegacy.Parse(payload["legacy"]) };
+        return new ModelTable(module, slug, fields, indexes, version) { Legacy = ModelLegacy.Parse(payload["legacy"]), Adopted = payload["adopt"] is JsonObject };
     }
 
     /// <summary>SCRUM-1270: the record type table this model takes over once (a converted module, design §4), or null.</summary>
     public ModelLegacy? Legacy { get; init; }
+
+    /// <summary>SCRUM-1302 (A7): the model adopts a platform entity's dbo table; the schema plans nothing for it.</summary>
+    public bool Adopted { get; init; }
 }
 
 /// <summary>
@@ -263,7 +266,7 @@ public static class ModelSql
     /// <summary>The system columns of every model table, by slug, with their declaration (the names a model may not use for a field, <see cref="Slug.SystemColumns"/>).</summary>
     public static IReadOnlyList<(string Slug, string Type)> SystemColumns { get; } =
     [
-        ("id", "int"), ("is-active", "bit"), ("created-at", "datetime2"), ("created-by", "nvarchar(256)"), ("updated-at", "datetime2"), ("updated-by", "nvarchar(256)"), ("row-version", "timestamp"),
+        ("id", "int"), ("record-key", "nvarchar(100)"), ("is-active", "bit"), ("created-at", "datetime2"), ("created-by", "nvarchar(256)"), ("updated-at", "datetime2"), ("updated-by", "nvarchar(256)"), ("row-version", "timestamp"),
     ];
 
     /// <summary>A slug as a bracketed SQL name.</summary>
@@ -287,11 +290,19 @@ public static class ModelSql
           .Append("[id] int IDENTITY(1,1) NOT NULL CONSTRAINT [pk-").Append(x).Append("] PRIMARY KEY, ")
           .Append("[is-active] bit NOT NULL CONSTRAINT [df-").Append(x).Append("-is-active] DEFAULT (1), ")
           .Append("[created-at] datetime2 NOT NULL CONSTRAINT [df-").Append(x).Append("-created-at] DEFAULT (SYSUTCDATETIME()), [created-by] nvarchar(256) NULL, ")
-          .Append("[updated-at] datetime2 NULL, [updated-by] nvarchar(256) NULL, [row-version] rowversion NOT NULL");
+          .Append("[updated-at] datetime2 NULL, [updated-by] nvarchar(256) NULL, [row-version] rowversion NOT NULL, [record-key] nvarchar(100) NULL");
         foreach (var f in t.Fields) sb.Append(", ").Append(Name(f.Slug)).Append(' ').Append(f.SqlType).Append(" NULL");
         sb.Append(");");
         return sb.ToString();
     }
+
+    /// <summary>SCRUM-1303 (G-RD): the system column <c>record-key</c> on a table made before it (a moved record table has it from RecordKey).</summary>
+    public static string AddRecordKey(ModelTable t) => $"ALTER TABLE {Table(t.Module, t.Slug)} ADD [record-key] nvarchar(100) NULL;";
+
+    /// <summary>SCRUM-1303 (G-RD): a shipped row is found again by its stable key, unique where it is set (as a record type's <c>UX_..._RecordKey</c>).</summary>
+    public const string RecordKeyIndex = "ux-record-key";
+
+    public static string CreateRecordKeyIndex(ModelTable t) => $"CREATE UNIQUE INDEX [{RecordKeyIndex}] ON {Table(t.Module, t.Slug)} ([record-key]) WHERE [record-key] IS NOT NULL;";
 
     public static string AddColumn(ModelTable t, ModelField f) => $"ALTER TABLE {Table(t.Module, t.Slug)} ADD {Name(f.Slug)} {f.SqlType} NULL;";
 
@@ -346,6 +357,7 @@ public static class ModelSchemaPlanner
 {
     public static (IReadOnlyList<SchemaChange> Changes, IReadOnlyList<string> Problems) Plan(ModelTable model, ExistingTable? existing)
     {
+        if (model.Adopted) return ([], []);   // SCRUM-1302 (A7): the table is the entity's (EF migrations); its mapped columns are checked at start (ModelAdoptions.Register)
         var changes = new List<SchemaChange>();
         var problems = new List<string>();
         var where = $"model {model.Module}.{model.Slug}";
@@ -358,6 +370,9 @@ public static class ModelSchemaPlanner
         if (existing is null)
             changes.Add(new SchemaChange("create-table", model.Module, model.Slug, ModelSql.Table(model.Module, model.Slug), ModelSql.CreateTable(model)));
         else
+        {
+            if (!existing.Columns.ContainsKey("record-key"))   // SCRUM-1303 (G-RD): a table made before the column
+                changes.Add(new SchemaChange("add-column", model.Module, model.Slug, ModelSql.Table(model.Module, model.Slug) + ".[record-key]", ModelSql.AddRecordKey(model)));
             foreach (var field in model.Fields)
             {
                 if (!existing.Columns.TryGetValue(field.Slug, out var declared))
@@ -370,12 +385,16 @@ public static class ModelSchemaPlanner
                         problems.Add($"{where}: the column '{field.Slug}' is {declared}, the model says {field.SqlType}; narrowing or changing a type waits for a release, the column is kept.");
                 }
             }
+        }
         foreach (var index in model.Indexes)
         {
             if (index.Fields.FirstOrDefault(f => !known.Contains(f)) is { } unknown) { problems.Add($"{where}: the index names '{unknown}', which is not a field."); continue; }
             if (existing is not null && existing.Indexes.Contains(ModelSql.IndexName(index))) continue;
             changes.Add(new SchemaChange("add-index", model.Module, model.Slug, ModelSql.Table(model.Module, model.Slug) + " " + ModelSql.IndexName(index), ModelSql.CreateIndex(model, index)));
         }
+        // SCRUM-1303 (G-RD): the unique index of record-key; a moved record table keeps its record type's UX_..._RecordKey
+        if (existing is null || !existing.Indexes.Any(i => i == ModelSql.RecordKeyIndex || i.EndsWith("_RecordKey", StringComparison.OrdinalIgnoreCase)))
+            changes.Add(new SchemaChange("add-index", model.Module, model.Slug, ModelSql.Table(model.Module, model.Slug) + " " + ModelSql.RecordKeyIndex, ModelSql.CreateRecordKeyIndex(model)));
         return (changes, problems);
     }
 
@@ -564,6 +583,7 @@ public static class ModelSchemaApplier
             }
             foreach (var model in models.FirstOrDefault(g => g.Key == module) ?? Enumerable.Empty<ModelTable>())
             {
+                if (model.Adopted) continue;   // SCRUM-1302 (A7): no table of its own
                 ExistingTable? existing;
                 try { existing = exists ? await ReadAsync(db, model, ct) : null; }
                 catch (DbException ex) { problems.Add($"model {model.Module}.{model.Slug}: {ex.Message}"); continue; }

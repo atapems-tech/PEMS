@@ -1,0 +1,40 @@
+{
+  "kind": "screen",
+  "key": "productivity.project.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پروژه‌های بهبود",
+    "en": "Improvement projects"
+  },
+  "description": {
+    "en": "List of improvement projects (page definition)",
+    "fa": "فهرست پروژه‌های بهبود (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "buttons": [
+      "new",
+      "export",
+      "open",
+      "edit",
+      "toggle"
+    ],
+    "fields": [
+      "code",
+      "project-title",
+      "unit",
+      "leader",
+      "approach",
+      "stage",
+      "attainment",
+      "delay-days",
+      "status"
+    ],
+    "sort": "-code",
+    "newLabel": {
+      "fa": "پروژه‌ی بهبود جدید",
+      "en": "New improvement project"
+    }
+  }
+}

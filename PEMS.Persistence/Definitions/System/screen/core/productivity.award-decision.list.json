@@ -1,0 +1,35 @@
+{
+  "kind": "screen",
+  "key": "productivity.award-decision.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تصمیم‌های جایزه",
+    "en": "Award decisions"
+  },
+  "description": {
+    "en": "List of award decisions (page definition)",
+    "fa": "فهرست تصمیم‌های جایزه (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "buttons": [
+      "new",
+      "export",
+      "edit",
+      "toggle"
+    ],
+    "fields": [
+      "period",
+      "target-level",
+      "decision-choice",
+      "decided-by",
+      "decision-date"
+    ],
+    "sort": "-period",
+    "newLabel": {
+      "fa": "تصمیم جایزه جدید",
+      "en": "New award decision"
+    }
+  }
+}

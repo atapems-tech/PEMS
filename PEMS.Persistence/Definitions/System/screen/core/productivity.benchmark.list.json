@@ -1,0 +1,37 @@
+{
+  "kind": "screen",
+  "key": "productivity.benchmark.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هم‌طرازی‌ها",
+    "en": "Benchmarking"
+  },
+  "description": {
+    "en": "List of benchmarking (page definition)",
+    "fa": "فهرست هم‌طرازی‌ها (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "buttons": [
+      "new",
+      "export",
+      "open",
+      "edit",
+      "toggle"
+    ],
+    "fields": [
+      "code",
+      "visit-date",
+      "partner",
+      "benchmark-type",
+      "subject",
+      "status"
+    ],
+    "sort": "-code",
+    "newLabel": {
+      "fa": "هم‌طرازی جدید",
+      "en": "New benchmarking"
+    }
+  }
+}

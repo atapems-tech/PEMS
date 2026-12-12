@@ -1,0 +1,477 @@
+{
+  "kind": "screen",
+  "key": "productivity.dashboard",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "داشبورد بهره‌وری و تحول",
+    "en": "Productivity dashboard"
+  },
+  "description": {
+    "en": "Productivity and transformation at a glance: inputs, projects, savings, change needs and self-assessment scores.",
+    "fa": "نمای کلی بهره‌وری و تحول: ورودی‌ها، پروژه‌ها، صرفه‌ها، نیازهای تغییر و امتیاز خودارزیابی."
+  },
+  "payload": {
+    "purpose": "dashboard",
+    "page": {
+      "layout": "dashboard-page",
+      "permission": "productivity.dashboard.read",
+      "regions": {
+        "kpis": [
+          {
+            "id": "inputs",
+            "component": "kpi-tile",
+            "inputs": {
+              "label": {
+                "en": "Improvement inputs",
+                "fa": "ورودی‌های بهبود"
+              },
+              "icon": "bi-inbox"
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/productivity.input.total",
+                "first": true,
+                "map": {
+                  "value": "value"
+                }
+              }
+            }
+          },
+          {
+            "id": "projects",
+            "component": "kpi-tile",
+            "inputs": {
+              "label": {
+                "en": "Improvement projects",
+                "fa": "پروژه‌های بهبود"
+              },
+              "icon": "bi-kanban"
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/productivity.project.total",
+                "first": true,
+                "map": {
+                  "value": "value"
+                }
+              }
+            }
+          },
+          {
+            "id": "successful",
+            "component": "kpi-tile",
+            "inputs": {
+              "label": {
+                "en": "Successful projects",
+                "fa": "پروژه‌های موفق"
+              },
+              "icon": "bi-trophy"
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/productivity.project.successful",
+                "first": true,
+                "map": {
+                  "value": "value"
+                }
+              }
+            }
+          },
+          {
+            "id": "adjusted",
+            "component": "kpi-tile",
+            "inputs": {
+              "label": {
+                "en": "Adjusted yearly saving",
+                "fa": "صرفه‌ی سالانه‌ی تعدیل‌شده"
+              },
+              "icon": "bi-graph-up-arrow"
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/productivity.saving.total",
+                "first": true,
+                "map": {
+                  "value": "adjusted"
+                }
+              }
+            }
+          },
+          {
+            "id": "confirmed",
+            "component": "kpi-tile",
+            "inputs": {
+              "label": {
+                "en": "Finance-confirmed saving",
+                "fa": "صرفه‌ی تأییدشده‌ی مالی"
+              },
+              "icon": "bi-patch-check"
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/productivity.saving.total",
+                "first": true,
+                "map": {
+                  "value": "confirmed"
+                }
+              }
+            }
+          },
+          {
+            "id": "changes",
+            "component": "kpi-tile",
+            "inputs": {
+              "label": {
+                "en": "Change needs",
+                "fa": "نیازهای تغییر"
+              },
+              "icon": "bi-arrow-repeat"
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/productivity.change-need.total",
+                "first": true,
+                "map": {
+                  "value": "value"
+                }
+              }
+            }
+          }
+        ],
+        "main": [
+          {
+            "id": "assessment-period",
+            "component": "def:entity-chart",
+            "inputs": {
+              "url": "/d/productivity.assessment.total",
+              "labelField": "period",
+              "series": [
+                {
+                  "field": "total",
+                  "name": {
+                    "en": "Points",
+                    "fa": "امتیاز"
+                  }
+                }
+              ],
+              "kind": "bar",
+              "ariaLabel": {
+                "en": "Self-assessment points by period",
+                "fa": "امتیاز خودارزیابی در هر دوره"
+              },
+              "emptyText": {
+                "en": "No data yet",
+                "fa": "هنوز داده‌ای نیست"
+              },
+              "sort": "period"
+            }
+          },
+          {
+            "id": "assessment-criterion",
+            "component": "def:entity-chart",
+            "inputs": {
+              "url": "/d/productivity.assessment.by-criterion",
+              "labelField": "criterionName",
+              "series": [
+                {
+                  "field": "finalPct",
+                  "name": {
+                    "en": "Score %",
+                    "fa": "درصد امتیاز"
+                  }
+                }
+              ],
+              "kind": "bar",
+              "ariaLabel": {
+                "en": "Average self-assessment score by EFQM criterion",
+                "fa": "میانگین امتیاز خودارزیابی به تفکیک معیار EFQM"
+              },
+              "emptyText": {
+                "en": "No data yet",
+                "fa": "هنوز داده‌ای نیست"
+              },
+              "sort": "criterion"
+            }
+          },
+          {
+            "id": "heat",
+            "component": "def:entity-matrix",
+            "inputs": {
+              "id": "productivity-heat",
+              "url": "/d/productivity.assessment.heat",
+              "rowField": "criterionName",
+              "columnField": "period",
+              "valueField": "score",
+              "sort": "criterion",
+              "variant": "heatmap",
+              "bands": [
+                {
+                  "from": 0,
+                  "to": 30,
+                  "tone": "danger"
+                },
+                {
+                  "from": 30,
+                  "to": 50,
+                  "tone": "warning"
+                },
+                {
+                  "from": 50,
+                  "to": 70,
+                  "tone": "info"
+                },
+                {
+                  "from": 70,
+                  "tone": "success"
+                }
+              ]
+            }
+          }
+        ],
+        "middle": [
+          {
+            "id": "projects-unit",
+            "component": "def:entity-chart",
+            "inputs": {
+              "url": "/d/productivity.project.by-unit",
+              "labelField": "unit",
+              "series": [
+                {
+                  "field": "projects",
+                  "name": {
+                    "en": "Projects",
+                    "fa": "پروژه‌ها"
+                  }
+                }
+              ],
+              "kind": "hbar",
+              "ariaLabel": {
+                "en": "Improvement projects by unit",
+                "fa": "پروژه‌های بهبود به تفکیک واحد"
+              },
+              "emptyText": {
+                "en": "No data yet",
+                "fa": "هنوز داده‌ای نیست"
+              },
+              "sort": "-projects"
+            }
+          },
+          {
+            "id": "projects-status",
+            "component": "def:entity-chart",
+            "inputs": {
+              "url": "/d/productivity.project.by-status",
+              "labelField": "statusName",
+              "series": [
+                {
+                  "field": "projects",
+                  "name": {
+                    "en": "Projects",
+                    "fa": "پروژه‌ها"
+                  }
+                }
+              ],
+              "kind": "donut",
+              "ariaLabel": {
+                "en": "Improvement projects by workflow stage",
+                "fa": "پروژه‌های بهبود به تفکیک مرحله‌ی گردش‌کار"
+              },
+              "emptyText": {
+                "en": "No data yet",
+                "fa": "هنوز داده‌ای نیست"
+              }
+            }
+          },
+          {
+            "id": "projects-approach",
+            "component": "def:entity-chart",
+            "inputs": {
+              "url": "/d/productivity.project.by-approach",
+              "labelField": "approachName",
+              "series": [
+                {
+                  "field": "projects",
+                  "name": {
+                    "en": "Projects",
+                    "fa": "پروژه‌ها"
+                  }
+                }
+              ],
+              "kind": "donut",
+              "ariaLabel": {
+                "en": "Improvement projects by approach",
+                "fa": "پروژه‌های بهبود به تفکیک رویکرد"
+              },
+              "emptyText": {
+                "en": "No data yet",
+                "fa": "هنوز داده‌ای نیست"
+              }
+            }
+          },
+          {
+            "id": "inputs-decision",
+            "component": "def:entity-chart",
+            "inputs": {
+              "url": "/d/productivity.input.by-decision",
+              "labelField": "decisionName",
+              "series": [
+                {
+                  "field": "inputs",
+                  "name": {
+                    "en": "Inputs",
+                    "fa": "ورودی‌ها"
+                  }
+                }
+              ],
+              "kind": "hbar",
+              "ariaLabel": {
+                "en": "Improvement inputs by decision",
+                "fa": "ورودی‌های بهبود به تفکیک تصمیم"
+              },
+              "emptyText": {
+                "en": "No data yet",
+                "fa": "هنوز داده‌ای نیست"
+              },
+              "sort": "-inputs"
+            }
+          }
+        ],
+        "side": [
+          {
+            "id": "inputs-unit",
+            "component": "def:entity-chart",
+            "inputs": {
+              "url": "/d/productivity.input.by-unit",
+              "labelField": "unit",
+              "series": [
+                {
+                  "field": "inputs",
+                  "name": {
+                    "en": "Inputs",
+                    "fa": "ورودی‌ها"
+                  }
+                }
+              ],
+              "kind": "hbar",
+              "ariaLabel": {
+                "en": "Improvement inputs by unit",
+                "fa": "ورودی‌های بهبود به تفکیک واحد"
+              },
+              "emptyText": {
+                "en": "No data yet",
+                "fa": "هنوز داده‌ای نیست"
+              },
+              "sort": "-inputs"
+            }
+          },
+          {
+            "id": "savings-status",
+            "component": "def:entity-chart",
+            "inputs": {
+              "url": "/d/productivity.saving.by-status",
+              "labelField": "statusName",
+              "series": [
+                {
+                  "field": "adjusted",
+                  "name": {
+                    "en": "Adjusted saving",
+                    "fa": "صرفه‌ی تعدیل‌شده"
+                  }
+                }
+              ],
+              "kind": "donut",
+              "ariaLabel": {
+                "en": "Adjusted yearly saving by workflow stage",
+                "fa": "صرفه‌ی سالانه‌ی تعدیل‌شده به تفکیک مرحله‌ی گردش‌کار"
+              },
+              "emptyText": {
+                "en": "No data yet",
+                "fa": "هنوز داده‌ای نیست"
+              }
+            }
+          },
+          {
+            "id": "changes-status",
+            "component": "def:entity-chart",
+            "inputs": {
+              "url": "/d/productivity.change-need.by-status",
+              "labelField": "statusName",
+              "series": [
+                {
+                  "field": "changes",
+                  "name": {
+                    "en": "Change needs",
+                    "fa": "نیازهای تغییر"
+                  }
+                }
+              ],
+              "kind": "donut",
+              "ariaLabel": {
+                "en": "Change needs by workflow stage",
+                "fa": "نیازهای تغییر به تفکیک مرحله‌ی گردش‌کار"
+              },
+              "emptyText": {
+                "en": "No data yet",
+                "fa": "هنوز داده‌ای نیست"
+              }
+            }
+          },
+          {
+            "id": "programs-status",
+            "component": "def:entity-chart",
+            "inputs": {
+              "url": "/d/productivity.program.by-status",
+              "labelField": "statusName",
+              "series": [
+                {
+                  "field": "programs",
+                  "name": {
+                    "en": "Programs",
+                    "fa": "برنامه‌ها"
+                  }
+                }
+              ],
+              "kind": "donut",
+              "ariaLabel": {
+                "en": "Transformation programs by workflow stage",
+                "fa": "برنامه‌های تحول به تفکیک مرحله‌ی گردش‌کار"
+              },
+              "emptyText": {
+                "en": "No data yet",
+                "fa": "هنوز داده‌ای نیست"
+              }
+            }
+          },
+          {
+            "id": "readiness-gap",
+            "component": "def:entity-chart",
+            "inputs": {
+              "url": "/d/productivity.readiness.by-gap",
+              "labelField": "mainGapName",
+              "series": [
+                {
+                  "field": "assessments",
+                  "name": {
+                    "en": "Assessments",
+                    "fa": "ارزیابی‌ها"
+                  }
+                }
+              ],
+              "kind": "hbar",
+              "ariaLabel": {
+                "en": "Readiness assessments by main ADKAR gap",
+                "fa": "ارزیابی‌های آمادگی به تفکیک شکاف اصلی ADKAR"
+              },
+              "emptyText": {
+                "en": "No data yet",
+                "fa": "هنوز داده‌ای نیست"
+              },
+              "sort": "-assessments"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

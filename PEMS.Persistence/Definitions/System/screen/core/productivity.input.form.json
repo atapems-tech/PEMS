@@ -1,0 +1,110 @@
+{
+  "kind": "screen",
+  "key": "productivity.input.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ورودی بهبود جدید",
+    "en": "New improvement input"
+  },
+  "description": {
+    "en": "New improvement input / Edit improvement input (one form, create and edit modes)",
+    "fa": "ورودی بهبود جدید / ویرایش ورودی بهبود (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "purpose": "form",
+    "afterSave": "list",
+    "form": {
+      "id": "productivity.input.form",
+      "openIn": "dialog",
+      "columns": 2,
+      "fields": [
+        {
+          "name": "input-date",
+          "label": {
+            "en": "Date",
+            "fa": "تاریخ"
+          },
+          "kind": "date"
+        },
+        {
+          "name": "source-choice",
+          "label": {
+            "en": "Source",
+            "fa": "منبع"
+          },
+          "kind": "select",
+          "required": true
+        },
+        {
+          "name": "unit",
+          "label": {
+            "en": "Unit",
+            "fa": "واحد"
+          },
+          "kind": "text",
+          "maxLength": 100
+        },
+        {
+          "name": "description",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "kind": "textarea",
+          "required": true,
+          "span": 2
+        },
+        {
+          "name": "decision",
+          "label": {
+            "en": "Screening decision",
+            "fa": "تصمیم غربال"
+          },
+          "kind": "select"
+        },
+        {
+          "name": "reason",
+          "label": {
+            "en": "Reason",
+            "fa": "دلیل"
+          },
+          "kind": "textarea",
+          "span": 2,
+          "requiredWhen": "values.decision == 'referred' or values.decision == 'rejected'"
+        },
+        {
+          "name": "project",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "kind": "select",
+          "optionsFrom": "productivity.project.options"
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "en": "New improvement input",
+            "fa": "ورودی بهبود جدید"
+          },
+          "submitLabel": {
+            "en": "Save",
+            "fa": "ثبت"
+          },
+          "actionKey": "productivity.input.save"
+        },
+        "edit": {
+          "title": {
+            "en": "Edit improvement input",
+            "fa": "ویرایش ورودی بهبود"
+          },
+          "actionKey": "productivity.input.save",
+          "warnOnLeave": true
+        }
+      },
+      "cancelUrl": "/productivity/input"
+    }
+  }
+}

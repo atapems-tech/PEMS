@@ -1,0 +1,458 @@
+{
+  "kind": "model",
+  "key": "productivity.saving",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برآورد صرفه",
+    "en": "Saving estimate"
+  },
+  "description": {
+    "en": "Saving estimate and finance approval, one model for improvement projects and staff suggestions (form F15). Converted from the record type productivity-saving (SCRUM-1307): its table [mod].[productivity_saving] moves to [productivity].[saving] once, with every row.",
+    "fa": "برآورد صرفه و تأیید مالی، یک مدل برای پروژه‌های بهبود و پیشنهادهای کارکنان (فرم F15). برگردانده از نوع رکورد productivity-saving (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[saving] می‌رود."
+  },
+  "payload": {
+    "titleField": "code",
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Number",
+          "fa": "شماره"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "SV-{jyyyy}-{seq:3}"
+      },
+      {
+        "slug": "source-kind",
+        "type": "choice",
+        "title": {
+          "en": "Source",
+          "fa": "منبع"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "project",
+            "title": {
+              "en": "Improvement project",
+              "fa": "پروژه‌ی بهبود"
+            }
+          },
+          {
+            "slug": "suggestion",
+            "title": {
+              "en": "Staff suggestion",
+              "fa": "پیشنهاد کارکنان"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "project",
+        "type": "lookup",
+        "title": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "target": "productivity.project"
+      },
+      {
+        "slug": "source-ref",
+        "type": "text",
+        "title": {
+          "en": "Suggestion reference",
+          "fa": "ارجاع پیشنهاد"
+        },
+        "maxLength": 60
+      },
+      {
+        "slug": "baseline-source",
+        "type": "text",
+        "title": {
+          "en": "Baseline source",
+          "fa": "منبع مبنا"
+        },
+        "maxLength": 300
+      },
+      {
+        "slug": "baseline-period",
+        "type": "text",
+        "title": {
+          "en": "Baseline period",
+          "fa": "دوره‌ی مبنا"
+        },
+        "maxLength": 60
+      },
+      {
+        "slug": "evidence",
+        "type": "file",
+        "title": {
+          "en": "Evidence",
+          "fa": "شاهد"
+        }
+      },
+      {
+        "slug": "unit-cost-before",
+        "type": "decimal",
+        "title": {
+          "en": "A: unit cost before",
+          "fa": "A: هزینه‌ی واحد پیش از اجرا"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "unit-cost-after",
+        "type": "decimal",
+        "title": {
+          "en": "B: unit cost after",
+          "fa": "B: هزینه‌ی واحد پس از اجرا"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "yearly-volume",
+        "type": "decimal",
+        "title": {
+          "en": "Q: yearly volume",
+          "fa": "Q: حجم سالانه"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "added-benefit",
+        "type": "decimal",
+        "title": {
+          "en": "R: added yearly benefit",
+          "fa": "R: منفعت افزوده‌ی سالانه"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "added-cost",
+        "type": "decimal",
+        "title": {
+          "en": "C: added yearly running cost",
+          "fa": "C: هزینه‌ی جاری افزوده‌ی سالانه"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "one-off-cost",
+        "type": "decimal",
+        "title": {
+          "en": "I: one-off cost",
+          "fa": "I: هزینه‌ی یک‌باره"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "slug": "confidence",
+        "type": "choice",
+        "title": {
+          "en": "Confidence",
+          "fa": "اطمینان"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "confirmed",
+            "title": {
+              "en": "Confirmed by finance",
+              "fa": "تأییدشده‌ی مالی"
+            }
+          },
+          {
+            "slug": "expert",
+            "title": {
+              "en": "Expert estimate",
+              "fa": "برآورد کارشناسی"
+            }
+          },
+          {
+            "slug": "assumed",
+            "title": {
+              "en": "Assumption",
+              "fa": "فرضی"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "confidence-factor",
+        "type": "decimal",
+        "title": {
+          "en": "Confidence factor",
+          "fa": "ضریب اطمینان"
+        },
+        "precision": 4,
+        "scale": 2,
+        "formula": "if(values.confidence == 'confirmed', settings['factor-confirmed'], if(values.confidence == 'expert', settings['factor-expert'], settings['factor-assumed']))",
+        "settings": "productivity.settings"
+      },
+      {
+        "slug": "gross",
+        "type": "decimal",
+        "title": {
+          "en": "Gross yearly saving",
+          "fa": "صرفه‌ی ناخالص سالانه"
+        },
+        "precision": 18,
+        "scale": 2,
+        "formula": "round((coalesce(values['unit-cost-before'], 0) - coalesce(values['unit-cost-after'], 0)) * coalesce(values['yearly-volume'], 0) + coalesce(values['added-benefit'], 0), 0)"
+      },
+      {
+        "slug": "net",
+        "type": "decimal",
+        "title": {
+          "en": "Net yearly saving",
+          "fa": "صرفه‌ی خالص سالانه"
+        },
+        "precision": 18,
+        "scale": 2,
+        "formula": "values.gross - coalesce(values['added-cost'], 0)"
+      },
+      {
+        "slug": "adjusted",
+        "type": "decimal",
+        "title": {
+          "en": "Adjusted net saving",
+          "fa": "صرفه‌ی خالص تعدیل‌شده"
+        },
+        "precision": 18,
+        "scale": 2,
+        "formula": "round(values.net * values['confidence-factor'], 0)"
+      },
+      {
+        "slug": "payback-months",
+        "type": "decimal",
+        "title": {
+          "en": "Payback (months)",
+          "fa": "بازگشت سرمایه (ماه)"
+        },
+        "precision": 8,
+        "scale": 1,
+        "formula": "if(values.adjusted > 0, round(coalesce(values['one-off-cost'], 0) / (values.adjusted / 12), 1), 0)"
+      },
+      {
+        "slug": "horizon-years",
+        "type": "number",
+        "title": {
+          "en": "Horizon years (max 3)",
+          "fa": "سال‌های افق (حداکثر ۳)"
+        },
+        "default": 3,
+        "min": 1,
+        "max": 3
+      },
+      {
+        "slug": "horizon-saving",
+        "type": "decimal",
+        "title": {
+          "en": "Horizon saving",
+          "fa": "صرفه‌ی افق"
+        },
+        "precision": 18,
+        "scale": 2,
+        "formula": "values.adjusted * coalesce(values['horizon-years'], settings['horizon-years']) - coalesce(values['one-off-cost'], 0)",
+        "settings": "productivity.settings"
+      },
+      {
+        "slug": "saving-type",
+        "type": "choice",
+        "title": {
+          "en": "Saving type",
+          "fa": "نوع صرفه"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "tangible",
+            "title": {
+              "en": "Tangible",
+              "fa": "ملموس"
+            }
+          },
+          {
+            "slug": "avoided",
+            "title": {
+              "en": "Avoided",
+              "fa": "اجتنابی"
+            }
+          },
+          {
+            "slug": "non-financial",
+            "title": {
+              "en": "Non-financial",
+              "fa": "غیرمالی"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "non-financial",
+        "type": "text",
+        "title": {
+          "en": "Non-financial effect",
+          "fa": "اثر غیرمالی"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "finance-result",
+        "type": "choice",
+        "title": {
+          "en": "Finance result",
+          "fa": "نتیجه‌ی مالی"
+        },
+        "choices": [
+          {
+            "slug": "confirmed",
+            "title": {
+              "en": "Confirmed",
+              "fa": "تأییدشده"
+            }
+          },
+          {
+            "slug": "corrected",
+            "title": {
+              "en": "Confirmed with corrected amount",
+              "fa": "تأییدشده با اصلاح مبلغ"
+            }
+          },
+          {
+            "slug": "rejected",
+            "title": {
+              "en": "Rejected with reason",
+              "fa": "رد با دلیل"
+            }
+          },
+          {
+            "slug": "needs-info",
+            "title": {
+              "en": "Needs information",
+              "fa": "نیازمند اطلاعات"
+            }
+          }
+        ],
+        "write": [
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "slug": "confirmed-amount",
+        "type": "decimal",
+        "title": {
+          "en": "Confirmed amount",
+          "fa": "مبلغ تأییدشده"
+        },
+        "precision": 18,
+        "scale": 2,
+        "write": [
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "slug": "finance-reason",
+        "type": "text",
+        "title": {
+          "en": "Reason or correction",
+          "fa": "دلیل یا اصلاح"
+        },
+        "multiline": true,
+        "write": [
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "slug": "finance-date",
+        "type": "date",
+        "title": {
+          "en": "Finance answer date",
+          "fa": "تاریخ پاسخ مالی"
+        },
+        "write": [
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "slug": "status",
+        "type": "status",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        }
+      }
+    ],
+    "workflow": "saving",
+    "legacy": {
+      "recordType": "productivity-saving",
+      "columns": {
+        "projectId": "project",
+        "sourceRef": "source-ref",
+        "baselineSource": "baseline-source",
+        "baselinePeriod": "baseline-period",
+        "unitCostBefore": "unit-cost-before",
+        "unitCostAfter": "unit-cost-after",
+        "yearlyVolume": "yearly-volume",
+        "addedBenefit": "added-benefit",
+        "addedCost": "added-cost",
+        "oneOffCost": "one-off-cost",
+        "confidenceFactor": "confidence-factor",
+        "paybackMonths": "payback-months",
+        "horizonYears": "horizon-years",
+        "horizonSaving": "horizon-saving",
+        "nonFinancial": "non-financial",
+        "confirmedAmount": "confirmed-amount",
+        "financeReason": "finance-reason",
+        "financeDate": "finance-date"
+      },
+      "choices": [
+        {
+          "column": "sourceKind",
+          "field": "source-kind",
+          "recordType": "productivity-option",
+          "value": "code"
+        },
+        {
+          "column": "savingType",
+          "field": "saving-type",
+          "recordType": "productivity-option",
+          "value": "code"
+        },
+        {
+          "column": "financeResult",
+          "field": "finance-result",
+          "recordType": "productivity-option",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "productivity-savings",
+          "columns": {
+            "sourceKindName": "source-kind",
+            "sourceKind": "source-kind",
+            "projectIdName": "project",
+            "savingTypeName": "saving-type",
+            "savingType": "saving-type",
+            "financeResultName": "finance-result",
+            "financeResult": "finance-result"
+          }
+        }
+      ]
+    }
+  }
+}

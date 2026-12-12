@@ -4,6 +4,9 @@ namespace PEMS.Application.Interfaces;
 /// SCRUM-1264 (design §3.5): a <b>named function</b>, the one escape hatch for logic that a model rule, a formula or a workflow effect cannot say. Functions are registered in one list (the
 /// service collection, <c>AddScoped&lt;INamedFunction, ...&gt;</c>) and a workflow calls one by its name from a transition: <c>{ "kind": "call", "function": "shop.close-order" }</c>. The function runs
 /// inside the transition's transaction, on the same services (so the same database connection), after the status has moved; a refusal undoes the whole transition.
+/// SCRUM-1304 (E1-B7): one transaction across flow and data. <see cref="NamedFunctionCall.Services"/> is the move's own scope, so the scoped <c>PEMSDbContext</c> it gives is the move's context:
+/// an EF <c>SaveChanges</c> on it joins the open transaction, and a later refusal (of this function, a later effect or the entry into the new status) undoes the EF write with the move.
+/// A function must not open a scope of its own for its writes (a new scope is a new context, outside the transaction).
 /// </summary>
 public interface INamedFunction
 {
@@ -18,7 +21,14 @@ public interface INamedFunction
 /// transition, so a write through it takes part in the same transaction.
 /// </summary>
 public sealed record NamedFunctionCall(string Model, int RecordId, IReadOnlyDictionary<string, object?> Record, string Transition, string? FromStatus, string ToStatus, string? UserName,
-    IReadOnlyCollection<string> Roles, IServiceProvider Services);
+    IReadOnlyCollection<string> Roles, IServiceProvider Services)
+{
+    /// <summary>
+    /// SCRUM-1304 (E1-B6): true when the function is a transition's <c>check</c> (<c>"check": "permits.check-approver-authority"</c>): it decides whether the step is allowed, before the move and
+    /// with the record as it is (<see cref="ToStatus"/> is where the step would go). A check must not write; its refusal disables the step with the reason.
+    /// </summary>
+    public bool Check { get; init; }
+}
 
 /// <summary>The answer of a named function: done, or refused with the reason in both languages (the transition is then undone).</summary>
 public sealed record NamedFunctionResult(bool Ok, string? ReasonEn = null, string? ReasonFa = null)
@@ -26,4 +36,13 @@ public sealed record NamedFunctionResult(bool Ok, string? ReasonEn = null, strin
     public static readonly NamedFunctionResult Done = new(true);
 
     public static NamedFunctionResult Refused(string en, string fa) => new(false, en, fa);
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B10): the employees a function names as the candidates of a status whose owner is the function (<c>"responsible": { "kind": "function", "function": "m.fn" }</c>); all of
+    /// them are selected. None (empty) skips the status, as the old resolver's NOT_APPLICABLE.
+    /// </summary>
+    public IReadOnlyList<int>? Actors { get; init; }
+
+    /// <summary>SCRUM-1304 (E1-B10): done, with <paramref name="employees"/> as the candidates.</summary>
+    public static NamedFunctionResult Candidates(IReadOnlyList<int> employees) => new(true) { Actors = employees };
 }

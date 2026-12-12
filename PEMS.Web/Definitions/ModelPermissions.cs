@@ -22,7 +22,8 @@ public static class ModelPermissions
     public sealed record Entry(string Name, string Resource, string Action, string Description);
 
     /// <summary>The permissions of the model <paramref name="modelKey"/> (<c>m.x</c>) with the title <paramref name="title"/> and its workflow (null for none). Transitions are read by slug.</summary>
-    public static IReadOnlyList<Entry> Of(string modelKey, string? title, string? workflowPayloadJson)
+    /// <param name="modelPayloadJson">SCRUM-1302 (G-CE): the model, whose <c>rights</c> add <c>m.x.create</c> and <c>m.x.edit</c>.</param>
+    public static IReadOnlyList<Entry> Of(string modelKey, string? title, string? workflowPayloadJson, string? modelPayloadJson = null)
     {
         if (!RecordSql.IsModelKey(modelKey, out var module, out var model)) return [];
         var name = string.IsNullOrWhiteSpace(title) ? modelKey : title;
@@ -33,6 +34,11 @@ public static class ModelPermissions
             // SCRUM-1270: delete has its own permission, so a role may add and change rows without deleting them (a model that had only write gets the grants of write once)
             new(ModelRecords.Permission(module, model, "delete"), modelKey, "delete", $"Delete the rows of {name}"),
         };
+        JsonObject? root = null;
+        try { root = string.IsNullOrWhiteSpace(modelPayloadJson) ? null : JsonNode.Parse(modelPayloadJson) as JsonObject; }
+        catch (JsonException) { }
+        foreach (var verb in ModelRights.Of(root))   // SCRUM-1302 (G-CE)
+            list.Add(new(ModelRecords.Permission(module, model, verb), modelKey, verb, verb == ModelRights.Create ? $"Add rows of {name}" : $"Change the rows of {name}"));
         JsonObject? workflow = null;
         try { workflow = string.IsNullOrWhiteSpace(workflowPayloadJson) ? null : JsonNode.Parse(workflowPayloadJson) as JsonObject; }
         catch (JsonException) { }
@@ -82,7 +88,7 @@ public static class ModelPermissions
             if (!RecordSql.IsModelKey(model.Key, out _, out _)) continue;
             if (model.Key.Length > MaxResource) { problems.Add($"model {model.Key}: the key is longer than {MaxResource} characters; its permissions are not added."); continue; }
             var workflow = await store.GetPublishedAsync(SlugKinds.Workflow, model.Key, "core", ct);
-            entries.AddRange(Of(model.Key, TitleEn(model.TitleJson), workflow?.PayloadJson));
+            entries.AddRange(Of(model.Key, TitleEn(model.TitleJson), workflow?.PayloadJson, model.PayloadJson));
         }
         // SCRUM-1270: a module screen m.s (not a model) is opened with m.s.read
         if (onlyModel is null)
@@ -101,7 +107,7 @@ public static class ModelPermissions
                 Description = entry.Description.Length > 500 ? entry.Description[..500] : entry.Description,
             };
             db.Permissions.Add(row);
-            if (entry.Action == "delete") copies.Add((row, entry.Resource + ".write"));
+            if (entry.Action is "delete" or ModelRights.Create or ModelRights.Edit) copies.Add((row, entry.Resource + ".write"));   // SCRUM-1302 (G-CE): create and edit too
             added++;
         }
         if (added > 0) await db.SaveChangesAsync(ct);

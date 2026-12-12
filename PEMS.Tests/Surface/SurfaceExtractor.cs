@@ -30,6 +30,7 @@ namespace PEMS.Tests.Surface;
 /// <item><c>roles</c>: per role the system knows (<see cref="KnownRolesAsync"/>) that reaches anything of the group: the addresses it may open or run (<c>may</c>, the executors' and the
 /// handlers' and providers' own access decisions), the parts and row actions the page renderer shows it (<c>shows</c>), the sidebar items it sees (<c>menu</c>) and the workflow steps it may
 /// take (<c>steps</c>).</item>
+/// <item><c>facts</c> (SCRUM-1303): the record and flow facts of the group in one form for both kinds, keyed by the legacy key (<see cref="SurfaceFacts"/>).</item>
 /// </list>
 /// The candidate addresses are the group's own definitions, the addresses the model store derives for its models (<see cref="DerivedModelStore.DerivedKeys"/>) and the slug addresses of its
 /// models and screens (<see cref="ModelAddresses.OfModel"/>, <see cref="ModelAddresses.OfScreen"/>), the API routes of <see cref="ModelApiController"/> (<see cref="ModelApiController.Runners"/>),
@@ -199,6 +200,8 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
             ["appliers"] = Obj(world.Problems.Where(p => ProblemKey(p) is { } k && Mine(k)).Distinct().Order(StringComparer.Ordinal).Select(p => (p, (JsonNode?)true))),
         };
         surface["roles"] = await RolesAsync(addresses, (JsonObject)surface["menus"]!, await ModelFlowsAsync(Mine, ct), ct);
+        // SCRUM-1303 (C1): the conversion parity facts, keyed by the legacy key, so an old module and its converted module land on the same pointers
+        surface["facts"] = await SurfaceFacts.ExtractAsync(world, Mine, ct);
         return (JsonObject)Canonical(surface)!;
     }
 

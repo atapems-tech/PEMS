@@ -1,0 +1,152 @@
+{
+  "kind": "screen",
+  "key": "productivity.change-need.detail",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نیاز تغییر",
+    "en": "Change need"
+  },
+  "description": {
+    "en": "Details of a change need and its workflow (page definition)",
+    "fa": "جزئیات نیاز تغییر و گردش‌کار آن (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "detail",
+    "page": {
+      "layout": "detail-page",
+      "regions": {
+        "content": [
+          {
+            "id": "record",
+            "component": "record-view",
+            "inputs": {
+              "id": "productivity-change-need-record",
+              "fields": [
+                {
+                  "key": "code",
+                  "label": {
+                    "en": "Number",
+                    "fa": "شماره"
+                  }
+                },
+                {
+                  "key": "source-type_label",
+                  "label": {
+                    "en": "Source type",
+                    "fa": "نوع منبع"
+                  }
+                },
+                {
+                  "key": "project_label",
+                  "label": {
+                    "en": "Project",
+                    "fa": "پروژه"
+                  }
+                },
+                {
+                  "key": "source-ref",
+                  "label": {
+                    "en": "Other source reference",
+                    "fa": "ارجاع منبع دیگر"
+                  }
+                },
+                {
+                  "key": "description",
+                  "label": {
+                    "en": "Description",
+                    "fa": "شرح"
+                  }
+                },
+                {
+                  "key": "recorded-date",
+                  "label": {
+                    "en": "Recorded on",
+                    "fa": "تاریخ ثبت"
+                  }
+                },
+                {
+                  "key": "referral-date",
+                  "label": {
+                    "en": "Referred on",
+                    "fa": "تاریخ ارجاع"
+                  }
+                },
+                {
+                  "key": "referral-no",
+                  "label": {
+                    "en": "Change request number",
+                    "fa": "شماره‌ی درخواست تغییر"
+                  }
+                },
+                {
+                  "key": "result-choice_label",
+                  "label": {
+                    "en": "Result",
+                    "fa": "نتیجه"
+                  }
+                },
+                {
+                  "key": "result-date",
+                  "label": {
+                    "en": "Result date",
+                    "fa": "تاریخ نتیجه"
+                  }
+                },
+                {
+                  "key": "status_label",
+                  "label": {
+                    "en": "Status",
+                    "fa": "وضعیت"
+                  }
+                }
+              ]
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/productivity.change-need",
+                "idField": "id",
+                "id": "{{params.id}}"
+              }
+            }
+          },
+          {
+            "id": "actions",
+            "component": "content-blocks",
+            "inputs": {
+              "id": "actions",
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/productivity/change-need/{{params.id}}/edit",
+                  "text": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  }
+                },
+                {
+                  "type": "link",
+                  "href": "/productivity/change-need",
+                  "text": {
+                    "en": "Back to the list",
+                    "fa": "بازگشت به فهرست"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "workflow",
+            "component": "def:entity-workflow",
+            "inputs": {
+              "id": "productivity-change-need-workflow",
+              "url": "/d/productivity.change-need.workflow?f.id={{params.id|url}}",
+              "action": "/a/productivity.change-need.transition",
+              "history": true
+            }
+          }
+        ]
+      }
+    }
+  }
+}

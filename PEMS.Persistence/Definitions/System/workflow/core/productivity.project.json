@@ -1,0 +1,174 @@
+{
+  "kind": "workflow",
+  "key": "productivity.project",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Improvement project",
+    "fa": "پروژه‌ی بهبود"
+  },
+  "description": {
+    "en": "Improvement project: the status lifecycle of productivity.project. Converted from the workflow productivity-project (SCRUM-1307); legacy maps its stages and ends for the cut-over.",
+    "fa": "پروژه‌ی بهبود: چرخه‌ی وضعیت productivity.project. برگردانده از گردش‌کار productivity-project (SCRUM-1307)؛ legacy مرحله‌ها و پایان‌های آن را برای جابه‌جایی نگاشت می‌کند."
+  },
+  "payload": {
+    "slug": "project",
+    "model": "project",
+    "statuses": [
+      {
+        "slug": "charter-review",
+        "title": {
+          "en": "Charter review",
+          "fa": "بررسی منشور"
+        },
+        "initial": true
+      },
+      {
+        "slug": "running",
+        "title": {
+          "en": "In progress",
+          "fa": "در حال اجرا"
+        }
+      },
+      {
+        "slug": "closing-review",
+        "title": {
+          "en": "Closing review",
+          "fa": "بررسی پایان"
+        }
+      },
+      {
+        "slug": "standardization",
+        "title": {
+          "en": "Standardization",
+          "fa": "استانداردسازی"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "en": "Completed",
+          "fa": "تکمیل‌شده"
+        },
+        "final": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "en": "Rejected",
+          "fa": "ردشده"
+        },
+        "final": true
+      },
+      {
+        "slug": "cancelled",
+        "title": {
+          "en": "Cancelled",
+          "fa": "لغوشده"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "approve-the-charter",
+        "title": {
+          "en": "Approve the charter",
+          "fa": "تأیید منشور"
+        },
+        "from": [
+          "charter-review"
+        ],
+        "to": "running",
+        "roles": [
+          "Productivity.UnitManager"
+        ],
+        "forbidInitiator": true
+      },
+      {
+        "slug": "reject-the-charter",
+        "title": {
+          "en": "Reject the charter",
+          "fa": "رد منشور"
+        },
+        "from": [
+          "charter-review"
+        ],
+        "to": "rejected",
+        "roles": [
+          "Productivity.UnitManager"
+        ]
+      },
+      {
+        "slug": "close-the-project",
+        "title": {
+          "en": "Close the project",
+          "fa": "بستن پروژه"
+        },
+        "from": [
+          "running"
+        ],
+        "to": "closing-review",
+        "roles": [
+          "Productivity.ProjectLeader"
+        ]
+      },
+      {
+        "slug": "accept-the-result",
+        "title": {
+          "en": "Accept the result",
+          "fa": "پذیرش نتیجه"
+        },
+        "from": [
+          "closing-review"
+        ],
+        "to": "standardization",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "slug": "back-to-the-project",
+        "title": {
+          "en": "Back to the project",
+          "fa": "بازگشت به پروژه"
+        },
+        "from": [
+          "closing-review"
+        ],
+        "to": "running",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "slug": "standardized",
+        "title": {
+          "en": "Standardized",
+          "fa": "استانداردشد"
+        },
+        "from": [
+          "standardization"
+        ],
+        "to": "completed",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      }
+    ],
+    "legacy": {
+      "workflow": "productivity-project",
+      "recordType": "productivity-project",
+      "stages": {
+        "charter-review": "charter-review",
+        "running": "running",
+        "closing-review": "closing-review",
+        "standardization": "standardization"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "charter-review",
+      "cancelled": "cancelled"
+    }
+  }
+}

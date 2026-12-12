@@ -1,0 +1,222 @@
+{
+  "kind": "model",
+  "key": "productivity.finding",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "قوت یا فرصت بهبود",
+    "en": "Strength or opportunity"
+  },
+  "description": {
+    "en": "A finding of a self-assessment and the route that turns it into an action. Converted from the record type productivity-finding (SCRUM-1307): its table [mod].[productivity_finding] moves to [productivity].[finding] once, with every row.",
+    "fa": "یافته‌ی خودارزیابی و مسیری که آن را به اقدام تبدیل می‌کند. برگردانده از نوع رکورد productivity-finding (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[finding] می‌رود."
+  },
+  "payload": {
+    "titleField": "code",
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Number",
+          "fa": "شماره"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "OFI-{seq:3}"
+      },
+      {
+        "slug": "assessment",
+        "type": "lookup",
+        "title": {
+          "en": "Self-assessment",
+          "fa": "خودارزیابی"
+        },
+        "required": true,
+        "target": "productivity.assessment"
+      },
+      {
+        "slug": "finding-type",
+        "type": "choice",
+        "title": {
+          "en": "Type",
+          "fa": "نوع"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "strength",
+            "title": {
+              "en": "Strength",
+              "fa": "نقطه‌ی قوت"
+            }
+          },
+          {
+            "slug": "ofi",
+            "title": {
+              "en": "Opportunity for improvement",
+              "fa": "فرصت بهبود"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "finding",
+        "type": "text",
+        "title": {
+          "en": "Finding",
+          "fa": "یافته"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "slug": "evidence",
+        "type": "text",
+        "title": {
+          "en": "Evidence",
+          "fa": "شاهد"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "proposed-action",
+        "type": "text",
+        "title": {
+          "en": "Proposed action",
+          "fa": "اقدام پیشنهادی"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "unit",
+        "type": "text",
+        "title": {
+          "en": "Responsible unit",
+          "fa": "واحد مسئول"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "route-choice",
+        "type": "choice",
+        "title": {
+          "en": "Route",
+          "fa": "مسیر"
+        },
+        "choices": [
+          {
+            "slug": "plan-action",
+            "title": {
+              "en": "Excellence-plan action",
+              "fa": "اقدام برنامه‌ی تعالی"
+            }
+          },
+          {
+            "slug": "project",
+            "title": {
+              "en": "Improvement project",
+              "fa": "پروژه‌ی بهبود"
+            }
+          },
+          {
+            "slug": "change",
+            "title": {
+              "en": "Change need",
+              "fa": "نیاز به تغییر"
+            }
+          },
+          {
+            "slug": "program",
+            "title": {
+              "en": "Transformation program",
+              "fa": "برنامه‌ی تحول"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "linked-action",
+        "type": "text",
+        "title": {
+          "en": "Linked action",
+          "fa": "اقدام پیوندشده"
+        },
+        "maxLength": 60
+      },
+      {
+        "slug": "finding-status",
+        "type": "choice",
+        "title": {
+          "en": "State",
+          "fa": "وضعیت"
+        },
+        "choices": [
+          {
+            "slug": "open",
+            "title": {
+              "en": "Open",
+              "fa": "باز"
+            }
+          },
+          {
+            "slug": "linked",
+            "title": {
+              "en": "Linked to an action",
+              "fa": "پیوندشده به اقدام"
+            }
+          },
+          {
+            "slug": "closed",
+            "title": {
+              "en": "Closed",
+              "fa": "بسته‌شده"
+            }
+          }
+        ]
+      }
+    ],
+    "legacy": {
+      "recordType": "productivity-finding",
+      "columns": {
+        "assessmentId": "assessment",
+        "proposedAction": "proposed-action",
+        "linkedAction": "linked-action"
+      },
+      "choices": [
+        {
+          "column": "findingType",
+          "field": "finding-type",
+          "recordType": "productivity-option",
+          "value": "code"
+        },
+        {
+          "column": "route",
+          "field": "route-choice",
+          "recordType": "productivity-option",
+          "value": "code"
+        },
+        {
+          "column": "findingStatus",
+          "field": "finding-status",
+          "recordType": "productivity-option",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "productivity-findings",
+          "columns": {
+            "assessmentIdName": "assessment",
+            "findingTypeName": "finding-type",
+            "findingType": "finding-type",
+            "routeName": "route-choice",
+            "route": "route-choice",
+            "findingStatusName": "finding-status",
+            "findingStatus": "finding-status"
+          }
+        }
+      ]
+    }
+  }
+}

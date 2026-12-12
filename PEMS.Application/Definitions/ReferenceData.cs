@@ -29,6 +29,12 @@ public sealed class ReferenceDataKind : IDefinitionKind
     public static (string? RecordType, bool Sample) Target(string payloadJson)
         => JsonNode.Parse(payloadJson) is JsonObject root ? (Str(root["recordType"]), root["sample"] is JsonValue v && v.TryGetValue<bool>(out var b) && b) : (null, false);
 
+    /// <summary>SCRUM-1303 (G-RD): the field of a model whose value is each row's key (<c>keyField</c>); null: the model's only unique field. Record types key their rows by RecordKey.</summary>
+    public static string? KeyField(string payloadJson) => JsonNode.Parse(payloadJson) is JsonObject root ? Str(root["keyField"]) : null;
+
+    /// <summary>SCRUM-1303 (G-RD): a target of the rows: a record type key, or the address <c>m.x</c> of a model.</summary>
+    public static bool IsTargetKey(string key) => key.Length <= 100 && (RecordTypeKey.IsMatch(key) || (key.Contains('.') && Slug.TryParseKey(SlugKinds.Model, key, out _, out _, out _)));
+
     public string Key => "reference-data";
 
     /// <summary>SCRUM-1230: a definition is one list, or a bundle <c>{ "lists": [ { "key": "...", "list": ..., "rows": [...] } ] }</c> holding the lists of one module. Each inner key is the list's own key
@@ -87,9 +93,12 @@ public sealed class ReferenceDataKind : IDefinitionKind
     private static List<DefinitionFieldError> ValidateList(JsonObject root, string prefix)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var p in root) if (p.Key is not ("$schema" or "list" or "owner" or "rows" or "recordType" or "sample")) errors.Add(new(prefix + "/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a reference data list."));
+        foreach (var p in root) if (p.Key is not ("$schema" or "list" or "owner" or "rows" or "recordType" or "keyField" or "sample")) errors.Add(new(prefix + "/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a reference data list."));
         // SCRUM-1001 (ADR-0017): the rows of a list may go to a record type of a module (no catalog line), and a list may be synthetic sample data (applied only where samples are switched on)
-        if (root["recordType"] is { } rt && (Str(rt) is not { } recordType || !RecordTypeKey.IsMatch(recordType) || recordType.Length > 100)) errors.Add(new(prefix + "/recordType", "invalid-key", "Def_Err_Key", "recordType is the key of a record type (small letters, digits and -)."));
+        // SCRUM-1303 (G-RD): or to a model (m.x), keyed by its unique field (keyField, else the model's only unique field)
+        if (root["recordType"] is { } rt && (Str(rt) is not { } recordType || !IsTargetKey(recordType))) errors.Add(new(prefix + "/recordType", "invalid-key", "Def_Err_Key", "recordType is the key of a record type (small letters, digits and -) or the address of a model (module.model)."));
+        if (root["keyField"] is { } kf && (Str(kf) is not { } keyField || !Slug.IsValid(keyField) || !(Str(root["recordType"]) ?? "").Contains('.')))
+            errors.Add(new(prefix + "/keyField", "invalid-key", "Def_Err_Key", "keyField is the slug of a unique field of the model the rows go to (recordType module.model), or record-key, its system row key."));
         if (root["sample"] is { } sample && !(sample is JsonValue sv && sv.TryGetValue<bool>(out _))) errors.Add(new(prefix + "/sample", "wrong-type", "Def_Err_Type", "sample is true or false."));
         if (root["sample"] is JsonValue sf && sf.TryGetValue<bool>(out var isSample) && isSample && root["recordType"] is null) errors.Add(new(prefix + "/sample", "needs-record-type", "Def_Err_Type", "Sample rows go to a record type (recordType)."));
 

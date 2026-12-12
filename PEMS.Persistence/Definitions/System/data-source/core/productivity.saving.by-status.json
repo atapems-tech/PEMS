@@ -1,0 +1,43 @@
+{
+  "kind": "data-source",
+  "key": "productivity.saving.by-status",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Savings by status",
+    "fa": "صرفه‌ها به تفکیک وضعیت"
+  },
+  "description": {
+    "en": "Savings by status (dashboard).",
+    "fa": "صرفه‌ها به تفکیک وضعیت (داشبورد)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "permission": "productivity.saving.read",
+    "parameters": {
+      "recordType": "productivity.saving",
+      "groupBy": "status",
+      "measures": [
+        {
+          "name": "savings",
+          "fn": "count"
+        },
+        {
+          "name": "adjusted",
+          "fn": "sum",
+          "field": "adjusted"
+        }
+      ],
+      "where": {
+        "is-active": true
+      },
+      "lookups": [
+        {
+          "name": "statusName",
+          "field": "status"
+        }
+      ]
+    }
+  }
+}

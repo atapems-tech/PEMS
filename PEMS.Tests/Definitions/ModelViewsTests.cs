@@ -1,7 +1,10 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
+using PEMS.Application.Common;
 using PEMS.Application.Definitions;
+using PEMS.Application.Interfaces;
+using PEMS.Tests.TestSupport;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
 
@@ -338,5 +341,189 @@ public sealed class ModelViewsTests
         Assert.Empty(await ModelViews.GateAsync(services, type, Flow(), Agent, CancellationToken.None));
         Assert.Equal(0, access.Calls);
         Assert.Null(ModelFlow.Parse("ticket", Workflow));
+    }
+
+    // ---- SCRUM-1294 (IB1b): test 8, the model-view rows and the registration
+
+    [Fact]
+    public void A_workflow_move_with_an_old_version_is_refused_as_stale()
+    {
+        var loaded = ModelViews.Version(new byte[] { 0, 0, 0, 0, 0, 0, 0x07, 0xD1 });
+        var now = ModelViews.Version(new byte[] { 0, 0, 0, 0, 0, 0, 0x07, 0xD5 });
+        Assert.Equal("00000000000007D1", loaded);
+        Assert.True(ModelViews.IsStale(loaded, now));                         // the card was loaded before another change
+        Assert.False(ModelViews.IsStale(now, now));
+        Assert.False(ModelViews.IsStale(now!.ToLowerInvariant(), now));       // the same version in either case
+        Assert.False(ModelViews.IsStale(null, now));                          // a post without a version is left to the status compare-and-swap
+        Assert.True(ModelViews.IsStale(loaded, null));                        // the row has no version any more
+        Assert.Equal("The record was changed meanwhile; reload and try again.", En(ModelViews.Stale));
+        Assert.Equal("رکورد هم‌زمان تغییر کرد؛ دوباره بارگذاری کنید و دوباره تلاش کنید.", Fa(ModelViews.Stale));
+        Assert.Null(ModelViews.Version(null));
+    }
+
+    [Fact]
+    public void The_view_rows_are_the_model_grid_with_the_paths_the_view_shows()
+    {
+        var grid = (JsonObject)JsonNode.Parse("""
+            { "recordType": "desk.ticket", "fields": [ "title", "assigned-team", "status" ], "sort": [ "-created-at" ],
+              "lookups": [ { "name": "assigned-team_label", "field": "assigned-team", "label": "name" } ] }
+            """)!;
+        var parameters = ModelViews.GridParameters(grid, """[ "assigned-team.code", "assigned-team.code", "assigned-team.lead.name", "Bad Path" ]""");
+
+        Assert.Equal("desk.ticket", parameters["recordType"]);
+        Assert.Equal("""["-created-at"]""", parameters["sort"]);
+        var lookups = (JsonArray)JsonNode.Parse(parameters["lookups"]!)!;
+        Assert.Equal(["assigned-team_label", "assigned-team.code"], lookups.Select(l => (string?)l!["name"]));   // one more label column, once; a longer path is not read
+        Assert.Equal(("assigned-team", "code"), ((string?)lookups[1]!["field"], (string?)lookups[1]!["label"]));
+        Assert.Single((JsonArray)grid["lookups"]!);                            // the grid source itself is not changed
+        Assert.Equal(grid["lookups"]!.ToJsonString(), ModelViews.GridParameters(grid, null)["lookups"]);   // no path: the grid's own label columns
+    }
+
+    [Fact]
+    public void The_view_rows_carry_the_overdue_and_conflict_flags()
+    {
+        var d = Today.AddDays(3);
+        var rows = new[]
+        {
+            Order(1, 7, d.AddHours(8), d.AddHours(12)),
+            Order(2, 7, d.AddHours(11), d.AddHours(15)),
+            Order(3, 8, d.AddHours(8), d.AddHours(9)),
+        };
+        rows[2]["is-overdue"] = true;
+        var flags = JsonNode.Parse("""
+            { "overdue": "is-overdue", "conflict": { "overlap": "assigned-employee", "start": "planned-start", "end": "planned-finish", "except": { "status": [ "cancelled" ] } } }
+            """) as JsonObject;
+
+        var marks = ModelViews.Flags(rows, flags, null, Today)!;
+        Assert.Equal(["conflict"], marks[0]);
+        Assert.Equal(["conflict"], marks[1]);
+        Assert.Equal(["overdue"], marks[2]);
+        Assert.All(ModelViews.Flags(rows, flags, JsonNode.Parse("""{ "from": "+10d", "to": "+20d" }""") as JsonObject, Today)!.Take(2), m => Assert.Empty(m));   // outside the window: no conflict
+        Assert.Null(ModelViews.Flags(rows, null, null, Today));               // a view without flags gets none
+    }
+
+    [Fact]
+    public void The_provider_and_the_board_move_check_their_parameters()
+    {
+        var provider = new ModelViewProvider(null!);
+        Assert.Equal("model-view", provider.Key);
+        Assert.Empty(provider.ValidateParameters(JsonNode.Parse("""
+            { "recordType": "desk.ticket", "view": "calendar", "date": "planned-start", "end": "planned-finish", "subtitle": "assigned-team.name", "paths": [ "assigned-team.name" ],
+              "flags": { "overdue": "is-overdue", "conflict": { "overlap": "assigned-employee", "start": "planned-start", "end": "planned-finish" } }, "window": { "from": "-90d", "to": "+365d" } }
+            """) as JsonObject));
+        var errors = provider.ValidateParameters(JsonNode.Parse("""
+            { "recordType": "desk-ticket", "view": "map", "date": "Planned Start", "paths": "x", "flags": { "conflict": { "overlap": "e" } }, "window": { "from": "+5d", "to": "-5d" } }
+            """) as JsonObject);
+        Assert.Equal(["/recordType", "/view", "/date", "/paths", "/flags/conflict", "/window"], errors.Select(e => e.Pointer));
+
+        var move = new WorkflowMoveAction(null!);
+        Assert.Equal("workflow.move", move.Key);
+        Assert.Null(move.AllowedRoles);
+        Assert.Empty(move.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket" }""") as JsonObject));
+        Assert.Equal("/recordType", Assert.Single(move.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk-ticket" }""") as JsonObject)).Pointer);   // a record type keeps RecordWorkflow
+    }
+
+    [Fact]
+    public void The_components_register_the_view_rows_and_the_board_move()
+    {
+        var services = new ServiceCollection();
+        EngineRegistrations.AddModelEngines(services);
+        Assert.Single(services, d => d.ServiceType == typeof(IGridDataProvider) && d.ImplementationType == typeof(ModelViewProvider) && d.Lifetime == ServiceLifetime.Singleton);
+        Assert.Single(services, d => d.ServiceType == typeof(IActionHandler) && d.ImplementationType == typeof(WorkflowMoveAction) && d.Lifetime == ServiceLifetime.Singleton);
+        Assert.Single(services, d => d.ServiceType == typeof(IActionHandler) && d.ImplementationType == typeof(PreviewPinAction) && d.Lifetime == ServiceLifetime.Singleton);   // IB6b
+    }
+
+    // ---- SCRUM-1294 (IB1c): view.move
+
+    private sealed class Check(Func<NamedFunctionCall, NamedFunctionResult> answer) : INamedFunction
+    {
+        public string Name => "desk.check-scheduler";
+        public List<NamedFunctionCall> Calls { get; } = [];
+        public Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct) { Calls.Add(call); return Task.FromResult(answer(call)); }
+    }
+
+    private static NamedFunctionCall MoveCall(IServiceProvider services)
+        => new("desk.ticket", 7, new Dictionary<string, object?> { ["status"] = "assigned" }, ScreenViews.MoveHandler, "assigned", "assigned", "desk.planner", ["Desk.Planner"], services);
+
+    [Fact]
+    public async Task A_refusing_check_refuses_the_move_with_its_reason()
+    {
+        var refusing = new Check(_ => NamedFunctionResult.Refused("Only the head or the deputy of the discipline may schedule.", "فقط سرپرست یا جانشین دیسیپلین می‌تواند زمان‌بندی کند."));
+        var services = new ServiceCollection().AddSingleton<INamedFunction>(refusing).BuildServiceProvider();
+        var reason = await ViewMoveAction.NamedCheckAsync(services, "desk.check-scheduler", MoveCall(services), default);
+        Assert.Equal("Only the head or the deputy of the discipline may schedule.", DefaultTexts.In(reason!, "en"));
+        Assert.True(Assert.Single(refusing.Calls).Check);   // asked as a check, not run as an effect
+
+        var allowing = new ServiceCollection().AddSingleton<INamedFunction>(new Check(_ => NamedFunctionResult.Done)).BuildServiceProvider();
+        Assert.Null(await ViewMoveAction.NamedCheckAsync(allowing, "desk.check-scheduler", MoveCall(allowing), default));
+        var failing = new ServiceCollection().AddSingleton<INamedFunction>(new Check(_ => throw new InvalidOperationException("synthetic"))).BuildServiceProvider();
+        Assert.Equal("The move was refused.", DefaultTexts.In((await ViewMoveAction.NamedCheckAsync(failing, "desk.check-scheduler", MoveCall(failing), default))!, "en"));   // fail closed
+        Assert.Equal("The action is not set up.", DefaultTexts.In((await ViewMoveAction.NamedCheckAsync(allowing, "desk.other", MoveCall(allowing), default))!, "en"));
+    }
+
+    private sealed class SectionGuard : IWorkOrderSectionGuard
+    {
+        public List<(int WorkOrder, WoSection Section, WoSectionAction Action)> Asked { get; } = [];
+
+        public Task<WoGuardResult> AuthorizeAsync(int workOrderId, WoSection section, WoSectionAction action, WoCaller caller, string? reason = null, string? recordRef = null)
+        {
+            Asked.Add((workOrderId, section, action));   // the real guard logs each refusal itself (WorkOrderChangeLog)
+            return Task.FromResult(new WoGuardResult(false, "phase", "زمان‌بندی در این مرحله مجاز نیست.", "Scheduling is not allowed in this phase.", WoPhase.Execution, 409));
+        }
+
+        public Task RecordChangeAsync(int workOrderId, WoSection section, WoSectionAction action, WoCaller caller, string? recordRef, string? reason, string? before, string? after) => Task.CompletedTask;
+        public Task<WoSectionPage?> GetPageAsync(int workOrderId, WoCaller caller) => Task.FromResult<WoSectionPage?>(null);
+    }
+
+    private const string Scheduled = """
+        { "fields": [
+            { "slug": "planned-start", "type": "datetime", "title": { "fa": "شروع", "en": "Start" } },
+            { "slug": "planned-finish", "type": "datetime", "title": { "fa": "پایان", "en": "Finish" } } ] }
+        """;
+
+    private static JsonObject DayMove() => JsonNode.Parse("""
+        { "recordType": "desk.ticket", "start": "planned-start", "end": "planned-finish", "mode": "day",
+          "guards": [ { "when": "planned-start == null", "message": { "en": "Not planned.", "fa": "برنامه‌ریزی نشده." } } ],
+          "check": "desk.check-scheduler",
+          "sectionGuard": { "section": "Schedule", "action": "Edit", "workOrderId": "field:id", "audit": "Date={date}" } }
+        """)!.AsObject();
+
+    [Fact]
+    public async Task The_section_guard_runs_first_and_its_refusal_stops_the_move()
+    {
+        // ruling 2: the section guard before the row; the in-memory database has no model table, so reaching the row would fail
+        var guard = new SectionGuard();
+        var provider = new ServiceCollection()
+            .AddScoped(_ => PemsDbContextFactory.CreateInMemory("view-move-" + Guid.NewGuid().ToString("N")))
+            .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("model", "desk.ticket", "core", 1, Scheduled, "h1", """{ "en": "Ticket", "fa": "تیکت" }""")))
+            .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
+            .AddSingleton<IWorkOrderSectionGuard>(guard)
+            .AddScoped<RecordTypeRegistry>()
+            .BuildServiceProvider();
+        var outcome = await new ViewMoveAction(provider.GetRequiredService<IServiceScopeFactory>()).ExecuteAsync(
+            new ActionInvocation(new Dictionary<string, string?> { ["id"] = "42", ["date"] = "2026-03-04", ["version"] = "00000000000007D1" }, "en", ["Desk.Planner"], "desk.planner", DayMove()), default);
+        Assert.False(outcome.Ok);
+        Assert.Equal("Scheduling is not allowed in this phase.", DefaultTexts.In(outcome.FormError!, "en"));
+        Assert.Equal((42, WoSection.Schedule, WoSectionAction.Edit), Assert.Single(guard.Asked));
+    }
+
+    [Fact]
+    public void View_move_checks_its_parameters_and_is_registered()
+    {
+        var action = new ViewMoveAction(null!);
+        Assert.Empty(action.ValidateParameters(DayMove()));
+        Assert.Empty(action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "lane": "assigned-team", "mode": "lane" }""")!.AsObject()));
+        var errors = action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "mode": "range", "guards": "x", "check": 3, "sectionGuard": { "section": "Nowhere", "action": "Edit", "workOrderId": "field:id" } }""")!.AsObject())
+            .Select(e => e.Pointer).ToList();
+        Assert.Contains("/mode", errors);
+        Assert.Contains("/guards", errors);
+        Assert.Contains("/check", errors);
+        Assert.Contains("/sectionGuard/section", errors);
+        Assert.Contains("/lane", action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "mode": "lane" }""")!.AsObject()).Select(e => e.Pointer));
+        Assert.Equal(ScreenViews.MoveHandler, action.Key);
+
+        var services = new ServiceCollection();
+        EngineRegistrations.AddModelEngines(services);
+        Assert.Single(services, d => d.ServiceType == typeof(IActionHandler) && d.ImplementationType == typeof(ViewMoveAction) && d.Lifetime == ServiceLifetime.Singleton);
     }
 }

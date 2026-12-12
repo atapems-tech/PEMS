@@ -107,7 +107,8 @@ public sealed record OrgChartConnection
 /// <summary>
 /// SCRUM-1016: a chart from the rows of a local data source (<c>/d/{key}</c>, at most 500 rows). <see cref="Id"/> and <see cref="Parent"/> name the row fields that make the tree
 /// (a row whose parent is empty or unknown is a root); a node shows <see cref="Title"/>, <see cref="Subtitle"/> (when that field is named and empty, the vacant badge: a position nobody holds)
-/// and <see cref="Badge"/>; a selected node links to <see cref="ItemUrl"/> (<c>{id}</c> replaced; a path of this site). The team-only parts (discipline filter, staffing summary, legend) are not shown.
+/// and <see cref="Badge"/>; a selected node links to <see cref="ItemUrl"/> (<c>{id}</c> replaced; a path of this site). The legend is team-only; the filter and the staffing summary
+/// are shown only when <see cref="Filter"/> and <see cref="Summary"/> name them (SCRUM-1299, E2 IB8a).
 /// </summary>
 public sealed record OrgChartRows
 {
@@ -120,4 +121,22 @@ public sealed record OrgChartRows
     public string? ItemUrl { get; init; }
     /// <summary>The kind written on each node (e.g. Position); null writes none.</summary>
     public TranslatableText? Kind { get; init; }
+    /// <summary>SCRUM-1299 (E2 IB8a): the row field the discipline-style filter narrows by (e.g. <c>discipline</c>). Its choices are the distinct values of the loaded rows,
+    /// and a choice keeps the matching rows with their ancestors. Null or blank keeps the filter hidden.</summary>
+    public string? Filter { get; init; }
+    /// <summary>SCRUM-1299 (E2 IB8a): the staffing summary and its filled/vacant filter; null (or no <see cref="OrgChartRowsSummary.Vacant"/>) keeps them hidden.</summary>
+    public OrgChartRowsSummary? Summary { get; init; }
+}
+
+/// <summary>
+/// SCRUM-1299 (E2 IB8a): the staffing summary of a rows chart, as the team tree's: the counted rows, each row id counted once, with the filled and vacant counts and the occupancy rate.
+/// </summary>
+public sealed record OrgChartRowsSummary
+{
+    /// <summary>The row field that is empty on a vacant row (a position nobody holds), e.g. <c>holder</c>.</summary>
+    public required string Vacant { get; init; }
+    /// <summary>The row field that is false on an inactive row, which is not counted; null counts every row.</summary>
+    public string? Active { get; init; }
+    /// <summary>The field values a counted row has (e.g. <c>{ "node-type": "Position" }</c>), so groups and teams are not counted; null counts every row.</summary>
+    public IReadOnlyDictionary<string, string>? Where { get; init; }
 }

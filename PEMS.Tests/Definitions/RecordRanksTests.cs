@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Web.Definitions;
@@ -305,5 +306,56 @@ public sealed class RecordRanksTests
             """;
 
         Assert.Empty(new RecordTypeKind().Validate(payload, new DefinitionLimits()));
+    }
+
+    // ---- SCRUM-1294 (IB3b): the rank handlers
+
+    private const string RankedTask = """
+        { "fields": [
+            { "slug": "work-space", "type": "text", "maxLength": 40, "title": { "fa": "فضا", "en": "Space" } },
+            { "slug": "rank", "type": "decimal", "scale": 3, "title": { "fa": "رتبه", "en": "Rank" },
+              "rank": { "scope": ["work-space"],
+                        "gate": { "exists": { "model": "tasks.work-space-member", "match": { "work-space": "work-space" }, "user": "employee", "where": { "role": "Lead" } } } } } ] }
+        """;
+
+    [Fact]
+    public void The_gate_builds_the_exists_with_where_through_RecordRowAccess()
+    {
+        var type = ModelRecords.Parse("tasks", "task", RankedTask);
+        var spec = type.Field("rank")!.Rank!;
+        var values = new List<object?>();
+        var sql = RecordRowAccess.ExistsCondition(type, spec.Gate!["exists"] as JsonObject, "desk.lead", v => { values.Add(v); return "@p" + values.Count; });
+        Assert.StartsWith("EXISTS (SELECT 1 FROM [tasks].[work-space-member] a_m WHERE ", sql);
+        Assert.Contains("a_m.[work-space] = [tasks].[task].[work-space]", sql);   // the member row of the ranked row's space
+        Assert.Contains("a_m.[role] = @p2", sql);                                // with the where of the A10 hook
+        Assert.Equal(["desk.lead", "Lead"], values);
+    }
+
+    [Fact]
+    public void Reorder_ids_are_read_from_a_list_or_a_comma_list()
+    {
+        Assert.Equal([3, 1, 2], RankReorderAction.Ids("[3,1,2]"));
+        Assert.Equal([3, 1], RankReorderAction.Ids(" 3, 1 "));
+        Assert.Empty(RankReorderAction.Ids(null)!);
+        Assert.Null(RankReorderAction.Ids("3,x"));   // stale
+        Assert.Null(RankReorderAction.Ids("3,-1"));
+    }
+
+    [Fact]
+    public void The_rank_handlers_check_their_parameters_and_are_registered()
+    {
+        var set = new RankSetScopeAction(null!);
+        Assert.Empty(set.ValidateParameters(JsonNode.Parse("""{ "recordType": "tasks.task", "field": "rank", "scope": "work-space" }""")!.AsObject()));
+        var errors = set.ValidateParameters(JsonNode.Parse("""{ "recordType": "tasks.task" }""")!.AsObject()).Select(e => e.Pointer).ToList();
+        Assert.Contains("/field", errors);
+        Assert.Contains("/scope", errors);
+        Assert.Contains("/field", new RankUpAction(null!).ValidateParameters(JsonNode.Parse("""{ "recordType": "tasks.task", "field": "Rank" }""")!.AsObject()).Select(e => e.Pointer));
+        Assert.Equal(["rank.up", "rank.down", "rank.reorder", "rank.set-scope"],
+            new IActionHandler[] { new RankUpAction(null!), new RankDownAction(null!), new RankReorderAction(null!), set }.Select(h => h.Key));
+
+        var services = new ServiceCollection();
+        EngineRegistrations.AddModelEngines(services);
+        foreach (var handler in new[] { typeof(RankUpAction), typeof(RankDownAction), typeof(RankReorderAction), typeof(RankSetScopeAction) })
+            Assert.Single(services, d => d.ServiceType == typeof(IActionHandler) && d.ImplementationType == handler && d.Lifetime == ServiceLifetime.Singleton);
     }
 }

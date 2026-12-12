@@ -1,0 +1,85 @@
+{
+  "kind": "model",
+  "key": "productivity.adherence",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نتیجه‌ی پایبندی",
+    "en": "Adherence result"
+  },
+  "description": {
+    "en": "Adherence to a value per period, from the culture survey. Converted from the record type productivity-adherence (SCRUM-1307): its table [mod].[productivity_adherence] moves to [productivity].[adherence] once, with every row.",
+    "fa": "پایبندی به یک ارزش در هر دوره، از نظرسنجی فرهنگ. برگردانده از نوع رکورد productivity-adherence (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[adherence] می‌رود."
+  },
+  "payload": {
+    "titleField": "period",
+    "fields": [
+      {
+        "slug": "value",
+        "type": "lookup",
+        "title": {
+          "en": "Value",
+          "fa": "ارزش"
+        },
+        "required": true,
+        "target": "productivity.value"
+      },
+      {
+        "slug": "period",
+        "type": "text",
+        "title": {
+          "en": "Period",
+          "fa": "دوره"
+        },
+        "maxLength": 20,
+        "required": true
+      },
+      {
+        "slug": "score-pct",
+        "type": "decimal",
+        "title": {
+          "en": "Adherence (%)",
+          "fa": "پایبندی (٪)"
+        },
+        "precision": 5,
+        "scale": 1,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "slug": "method",
+        "type": "text",
+        "title": {
+          "en": "Method",
+          "fa": "روش"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "survey-ref",
+        "type": "text",
+        "title": {
+          "en": "Survey reference",
+          "fa": "ارجاع نظرسنجی"
+        },
+        "maxLength": 60
+      }
+    ],
+    "legacy": {
+      "recordType": "productivity-adherence",
+      "columns": {
+        "valueId": "value",
+        "scorePct": "score-pct",
+        "surveyRef": "survey-ref"
+      },
+      "views": [
+        {
+          "key": "productivity-adherences",
+          "columns": {
+            "valueIdName": "value"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "kind": "model",
+  "key": "productivity.assessment-service",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "سرویس ارزیابی",
+    "en": "Assessment service"
+  },
+  "description": {
+    "en": "Assessment services that feed an integrated assessment. Converted from the record type productivity-assessment-service (SCRUM-1307): its table [mod].[productivity_assessment_service] moves to [productivity].[assessment-service] once, with every row.",
+    "fa": "سرویس‌های ارزیابی که ارزیابی یکپارچه را تغذیه می‌کنند. برگردانده از نوع رکورد productivity-assessment-service (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[assessment-service] می‌رود."
+  },
+  "payload": {
+    "titleField": "name",
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "maxLength": 10,
+        "required": true,
+        "unique": true
+      },
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "en": "Name",
+          "fa": "نام"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "name-fa",
+        "type": "text",
+        "title": {
+          "en": "Name (Persian)",
+          "fa": "نام (فارسی)"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "owner-unit",
+        "type": "text",
+        "title": {
+          "en": "Owner unit",
+          "fa": "واحد مالک"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "service-status",
+        "type": "choice",
+        "title": {
+          "en": "State",
+          "fa": "وضعیت"
+        },
+        "choices": [
+          {
+            "slug": "active",
+            "title": {
+              "en": "Active",
+              "fa": "فعال"
+            }
+          },
+          {
+            "slug": "paused",
+            "title": {
+              "en": "Paused",
+              "fa": "متوقف"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "last-result",
+        "type": "text",
+        "title": {
+          "en": "Last result",
+          "fa": "آخرین نتیجه"
+        },
+        "maxLength": 300
+      }
+    ],
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "en": "This code already exists.",
+          "fa": "این کد قبلاً ثبت شده است."
+        }
+      }
+    ],
+    "legacy": {
+      "recordType": "productivity-assessment-service",
+      "columns": {
+        "nameFa": "name-fa",
+        "ownerUnit": "owner-unit",
+        "lastResult": "last-result"
+      },
+      "choices": [
+        {
+          "column": "serviceStatus",
+          "field": "service-status",
+          "recordType": "productivity-option",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "productivity-assessment-services",
+          "columns": {
+            "serviceStatusName": "service-status",
+            "serviceStatus": "service-status"
+          }
+        }
+      ]
+    }
+  }
+}

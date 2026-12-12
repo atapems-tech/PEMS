@@ -1,0 +1,118 @@
+{
+  "kind": "model",
+  "key": "productivity.standardization",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقدام استانداردسازی",
+    "en": "Standardization action"
+  },
+  "description": {
+    "en": "Updated documents, training and the six-month sustainability check of a project. Converted from the record type productivity-standardization (SCRUM-1307): its table [mod].[productivity_standardization] moves to [productivity].[standardization] once, with every row.",
+    "fa": "به‌روزرسانی مدارک، آموزش و پایش پایداری شش‌ماهه‌ی پروژه. برگردانده از نوع رکورد productivity-standardization (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[standardization] می‌رود."
+  },
+  "payload": {
+    "titleField": "action",
+    "fields": [
+      {
+        "slug": "project",
+        "type": "lookup",
+        "title": {
+          "en": "Project",
+          "fa": "پروژه"
+        },
+        "required": true,
+        "target": "productivity.project"
+      },
+      {
+        "slug": "action",
+        "type": "text",
+        "title": {
+          "en": "Action",
+          "fa": "اقدام"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "slug": "owner",
+        "type": "user",
+        "title": {
+          "en": "Owner",
+          "fa": "مسئول"
+        }
+      },
+      {
+        "slug": "due-date",
+        "type": "date",
+        "title": {
+          "en": "Due date",
+          "fa": "مهلت"
+        }
+      },
+      {
+        "slug": "step-status",
+        "type": "choice",
+        "title": {
+          "en": "State",
+          "fa": "وضعیت"
+        },
+        "choices": [
+          {
+            "slug": "planned",
+            "title": {
+              "en": "Planned",
+              "fa": "برنامه‌ریزی‌شده"
+            }
+          },
+          {
+            "slug": "running",
+            "title": {
+              "en": "In progress",
+              "fa": "در حال انجام"
+            }
+          },
+          {
+            "slug": "done",
+            "title": {
+              "en": "Done",
+              "fa": "انجام‌شده"
+            }
+          },
+          {
+            "slug": "cancelled",
+            "title": {
+              "en": "Cancelled",
+              "fa": "لغوشده"
+            }
+          }
+        ]
+      }
+    ],
+    "legacy": {
+      "recordType": "productivity-standardization",
+      "columns": {
+        "projectId": "project",
+        "dueDate": "due-date"
+      },
+      "choices": [
+        {
+          "column": "stepStatus",
+          "field": "step-status",
+          "recordType": "productivity-option",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "productivity-standardizations",
+          "columns": {
+            "projectIdName": "project",
+            "stepStatusName": "step-status",
+            "stepStatus": "step-status"
+          }
+        }
+      ]
+    }
+  }
+}

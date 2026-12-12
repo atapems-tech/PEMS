@@ -1,0 +1,99 @@
+{
+  "kind": "model",
+  "key": "productivity.value",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزش سازمانی",
+    "en": "Organizational value"
+  },
+  "description": {
+    "en": "The organization's values; each has behaviour codes and adherence results. Converted from the record type productivity-value (SCRUM-1307): its table [mod].[productivity_value] moves to [productivity].[value] once, with every row.",
+    "fa": "ارزش‌های سازمان؛ هر ارزش کدهای رفتاری و نتیجه‌ی پایبندی دارد. برگردانده از نوع رکورد productivity-value (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[value] می‌رود."
+  },
+  "payload": {
+    "titleField": "name",
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Code",
+          "fa": "کد"
+        },
+        "maxLength": 10,
+        "required": true,
+        "unique": true
+      },
+      {
+        "slug": "name",
+        "type": "text",
+        "title": {
+          "en": "Value",
+          "fa": "ارزش"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "name-fa",
+        "type": "text",
+        "title": {
+          "en": "Value (Persian)",
+          "fa": "ارزش (فارسی)"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "description",
+        "type": "text",
+        "title": {
+          "en": "Description",
+          "fa": "شرح"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "description-fa",
+        "type": "text",
+        "title": {
+          "en": "Description (Persian)",
+          "fa": "شرح (فارسی)"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "display-order",
+        "type": "number",
+        "title": {
+          "en": "Order",
+          "fa": "ترتیب"
+        }
+      }
+    ],
+    "unique": [
+      {
+        "fields": [
+          "code"
+        ],
+        "message": {
+          "en": "This code already exists.",
+          "fa": "این کد قبلاً ثبت شده است."
+        }
+      }
+    ],
+    "legacy": {
+      "recordType": "productivity-value",
+      "columns": {
+        "nameFa": "name-fa",
+        "descriptionFa": "description-fa",
+        "displayOrder": "display-order"
+      },
+      "views": [
+        {
+          "key": "productivity-values"
+        }
+      ]
+    }
+  }
+}

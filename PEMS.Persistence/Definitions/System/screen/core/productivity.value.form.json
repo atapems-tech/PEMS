@@ -1,0 +1,102 @@
+{
+  "kind": "screen",
+  "key": "productivity.value.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزش سازمانی جدید",
+    "en": "New organizational value"
+  },
+  "description": {
+    "en": "New organizational value / Edit organizational value (one form, create and edit modes)",
+    "fa": "ارزش سازمانی جدید / ویرایش ارزش سازمانی (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "purpose": "form",
+    "afterSave": "list",
+    "form": {
+      "id": "productivity.value.form",
+      "openIn": "dialog",
+      "columns": 2,
+      "fields": [
+        {
+          "name": "code",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "kind": "text",
+          "required": true,
+          "maxLength": 10
+        },
+        {
+          "name": "name",
+          "label": {
+            "en": "Value",
+            "fa": "ارزش"
+          },
+          "kind": "text",
+          "required": true,
+          "maxLength": 200
+        },
+        {
+          "name": "name-fa",
+          "label": {
+            "en": "Value (Persian)",
+            "fa": "ارزش (فارسی)"
+          },
+          "kind": "text",
+          "maxLength": 200
+        },
+        {
+          "name": "description",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "kind": "textarea",
+          "span": 2
+        },
+        {
+          "name": "description-fa",
+          "label": {
+            "en": "Description (Persian)",
+            "fa": "شرح (فارسی)"
+          },
+          "kind": "textarea",
+          "span": 2
+        },
+        {
+          "name": "display-order",
+          "label": {
+            "en": "Order",
+            "fa": "ترتیب"
+          },
+          "kind": "number"
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "en": "New organizational value",
+            "fa": "ارزش سازمانی جدید"
+          },
+          "submitLabel": {
+            "en": "Save",
+            "fa": "ثبت"
+          },
+          "actionKey": "productivity.value.save"
+        },
+        "edit": {
+          "title": {
+            "en": "Edit organizational value",
+            "fa": "ویرایش ارزش سازمانی"
+          },
+          "actionKey": "productivity.value.save",
+          "warnOnLeave": true
+        }
+      },
+      "cancelUrl": "/productivity/value"
+    }
+  }
+}

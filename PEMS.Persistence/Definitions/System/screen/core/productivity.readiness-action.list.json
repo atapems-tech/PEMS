@@ -1,0 +1,36 @@
+{
+  "kind": "screen",
+  "key": "productivity.readiness-action.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقدام‌های آمادگی",
+    "en": "Readiness actions"
+  },
+  "description": {
+    "en": "List of readiness actions (page definition)",
+    "fa": "فهرست اقدام‌های آمادگی (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "buttons": [
+      "new",
+      "export",
+      "edit",
+      "toggle"
+    ],
+    "fields": [
+      "readiness",
+      "action",
+      "component-choice",
+      "owner",
+      "due-date",
+      "step-status"
+    ],
+    "sort": "-readiness",
+    "newLabel": {
+      "fa": "اقدام آمادگی جدید",
+      "en": "New readiness action"
+    }
+  }
+}

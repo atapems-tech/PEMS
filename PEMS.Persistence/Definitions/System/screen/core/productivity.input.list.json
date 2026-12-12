@@ -1,0 +1,36 @@
+{
+  "kind": "screen",
+  "key": "productivity.input.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ورودی‌های بهبود",
+    "en": "Improvement inputs"
+  },
+  "description": {
+    "en": "List of improvement inputs (page definition)",
+    "fa": "فهرست ورودی‌های بهبود (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "buttons": [
+      "new",
+      "export",
+      "edit",
+      "toggle"
+    ],
+    "fields": [
+      "code",
+      "input-date",
+      "source-choice",
+      "unit",
+      "decision",
+      "project"
+    ],
+    "sort": "-code",
+    "newLabel": {
+      "fa": "ورودی بهبود جدید",
+      "en": "New improvement input"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "kind": "screen",
+  "key": "productivity.finding.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "قوت‌ها و فرصت‌های بهبود",
+    "en": "Strengths and opportunities"
+  },
+  "description": {
+    "en": "List of strengths and opportunities (page definition)",
+    "fa": "فهرست قوت‌ها و فرصت‌های بهبود (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "buttons": [
+      "new",
+      "export",
+      "edit",
+      "toggle"
+    ],
+    "fields": [
+      "code",
+      "assessment",
+      "finding-type",
+      "unit",
+      "route-choice",
+      "finding-status"
+    ],
+    "sort": "-code",
+    "newLabel": {
+      "fa": "قوت یا فرصت بهبود جدید",
+      "en": "New strength or opportunity"
+    }
+  }
+}

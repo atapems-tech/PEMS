@@ -1,12 +1,14 @@
 namespace PEMS.Web.Definitions;
 
-/// <summary>SCRUM-1286: the registrations of stream C (platform). Moved from Program.cs as they were, in the same order.</summary>
+/// <summary>SCRUM-1286: the registrations of stream C (platform). SCRUM-1303 (G7): the staged import actions moved to <c>EngineRegistrations.Imports.cs</c> (stream D), in the same place of the order.</summary>
 public static partial class EngineRegistrations
 {
     static partial void AddPlatform(IServiceCollection services)
     {
-        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.StagedImportStageAction>();   // SCRUM-1197: generic staged import engine
-        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.StagedImportCommitAction>();   // SCRUM-1197
-        services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.StagedImportDiscardAction>();   // SCRUM-1197
+        services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.ComputedGridProvider>();   // SCRUM-1303 (C5): the computed data source over the named queries
+        services.AddHostedService<PEMS.Web.Definitions.ComputedQueryStartCheck>();   // SCRUM-1303 (C5): two named queries with one name stop the start
+        services.AddScoped<PEMS.Application.Interfaces.IMyWorkSource, PEMS.Web.Definitions.ModelInboxSource>();   // SCRUM-1303 (C3): the tasks of model flows in MyWork
+        services.AddScoped<PEMS.Application.Definitions.IDefinitionKeyedCheck, PEMS.Web.Definitions.ModelFlowCutoverCheck>();   // SCRUM-1303 (C2): a flow's legacy block maps every old stage and end
+        services.AddHostedService<PEMS.Web.Definitions.ModelFlowCutoverStep>();   // SCRUM-1303 (C2): the cut-over of record workflows, once per model, after the start appliers
     }
 }

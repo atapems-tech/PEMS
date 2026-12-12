@@ -1,0 +1,153 @@
+{
+  "kind": "workflow",
+  "key": "productivity.assessment",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Excellence self-assessment",
+    "fa": "خودارزیابی تعالی"
+  },
+  "description": {
+    "en": "Excellence self-assessment: the status lifecycle of productivity.assessment. Converted from the workflow productivity-assessment (SCRUM-1307); legacy maps its stages and ends for the cut-over.",
+    "fa": "خودارزیابی تعالی: چرخه‌ی وضعیت productivity.assessment. برگردانده از گردش‌کار productivity-assessment (SCRUM-1307)؛ legacy مرحله‌ها و پایان‌های آن را برای جابه‌جایی نگاشت می‌کند."
+  },
+  "payload": {
+    "slug": "assessment",
+    "model": "assessment",
+    "statuses": [
+      {
+        "slug": "scoring",
+        "title": {
+          "en": "Independent scoring",
+          "fa": "نمره‌دهی مستقل"
+        },
+        "initial": true
+      },
+      {
+        "slug": "consensus",
+        "title": {
+          "en": "Consensus",
+          "fa": "اجماع"
+        }
+      },
+      {
+        "slug": "approval",
+        "title": {
+          "en": "Committee approval",
+          "fa": "تأیید کمیته"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "en": "Completed",
+          "fa": "تکمیل‌شده"
+        },
+        "final": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "en": "Rejected",
+          "fa": "ردشده"
+        },
+        "final": true
+      },
+      {
+        "slug": "cancelled",
+        "title": {
+          "en": "Cancelled",
+          "fa": "لغوشده"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "scores-recorded",
+        "title": {
+          "en": "Scores recorded",
+          "fa": "نمره‌ها ثبت شد"
+        },
+        "from": [
+          "scoring"
+        ],
+        "to": "consensus",
+        "roles": [
+          "Productivity.Assessor"
+        ]
+      },
+      {
+        "slug": "consensus-reached",
+        "title": {
+          "en": "Consensus reached",
+          "fa": "اجماع حاصل شد"
+        },
+        "from": [
+          "consensus"
+        ],
+        "to": "approval",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "slug": "back-to-scoring",
+        "title": {
+          "en": "Back to scoring",
+          "fa": "بازگشت به نمره‌دهی"
+        },
+        "from": [
+          "consensus"
+        ],
+        "to": "scoring",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "slug": "approve-the-result",
+        "title": {
+          "en": "Approve the result",
+          "fa": "تأیید نتیجه"
+        },
+        "from": [
+          "approval"
+        ],
+        "to": "completed",
+        "roles": [
+          "Productivity.Committee"
+        ],
+        "forbidInitiator": true,
+        "requirePermission": true
+      },
+      {
+        "slug": "return-to-consensus",
+        "title": {
+          "en": "Return to consensus",
+          "fa": "بازگشت به اجماع"
+        },
+        "from": [
+          "approval"
+        ],
+        "to": "consensus",
+        "roles": [
+          "Productivity.Committee"
+        ]
+      }
+    ],
+    "legacy": {
+      "workflow": "productivity-assessment",
+      "recordType": "productivity-assessment",
+      "stages": {
+        "scoring": "scoring",
+        "consensus": "consensus",
+        "approval": "approval"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "scoring",
+      "cancelled": "cancelled"
+    }
+  }
+}

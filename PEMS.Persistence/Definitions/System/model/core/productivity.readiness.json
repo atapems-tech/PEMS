@@ -1,0 +1,209 @@
+{
+  "kind": "model",
+  "key": "productivity.readiness",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزیابی آمادگی",
+    "en": "Readiness assessment"
+  },
+  "description": {
+    "en": "ADKAR readiness of the units affected by a program (form F13); the first component scored 2 or less is the main gap. Converted from the record type productivity-readiness (SCRUM-1307): its table [mod].[productivity_readiness] moves to [productivity].[readiness] once, with every row.",
+    "fa": "آمادگی ADKAR واحدهای متأثر از برنامه (فرم F13)؛ نخستین مؤلفه با نمره‌ی ۲ یا کمتر شکاف اصلی است. برگردانده از نوع رکورد productivity-readiness (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[readiness] می‌رود."
+  },
+  "payload": {
+    "titleField": "code",
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Number",
+          "fa": "شماره"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "RD-{seq:2}"
+      },
+      {
+        "slug": "program",
+        "type": "lookup",
+        "title": {
+          "en": "Program",
+          "fa": "برنامه"
+        },
+        "required": true,
+        "target": "productivity.program"
+      },
+      {
+        "slug": "assess-date",
+        "type": "date",
+        "title": {
+          "en": "Date",
+          "fa": "تاریخ"
+        }
+      },
+      {
+        "slug": "affected-units",
+        "type": "text",
+        "title": {
+          "en": "Affected units",
+          "fa": "واحدهای متأثر"
+        },
+        "maxLength": 500
+      },
+      {
+        "slug": "people",
+        "type": "number",
+        "title": {
+          "en": "People affected",
+          "fa": "تعداد افراد متأثر"
+        },
+        "min": 0
+      },
+      {
+        "slug": "assessor",
+        "type": "user",
+        "title": {
+          "en": "Assessor",
+          "fa": "ارزیاب"
+        }
+      },
+      {
+        "slug": "awareness",
+        "type": "number",
+        "title": {
+          "en": "Awareness (1-5)",
+          "fa": "آگاهی (۱ تا ۵)"
+        },
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "slug": "desire",
+        "type": "number",
+        "title": {
+          "en": "Desire (1-5)",
+          "fa": "میل (۱ تا ۵)"
+        },
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "slug": "knowledge",
+        "type": "number",
+        "title": {
+          "en": "Knowledge (1-5)",
+          "fa": "دانش (۱ تا ۵)"
+        },
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "slug": "ability",
+        "type": "number",
+        "title": {
+          "en": "Ability (1-5)",
+          "fa": "توانایی (۱ تا ۵)"
+        },
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "slug": "reinforcement",
+        "type": "number",
+        "title": {
+          "en": "Reinforcement (1-5)",
+          "fa": "تقویت (۱ تا ۵)"
+        },
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "slug": "evidence",
+        "type": "text",
+        "title": {
+          "en": "Evidence",
+          "fa": "شواهد"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "main-gap",
+        "type": "choice",
+        "title": {
+          "en": "Main gap",
+          "fa": "شکاف اصلی"
+        },
+        "choices": [
+          {
+            "slug": "awareness",
+            "title": {
+              "en": "Awareness",
+              "fa": "آگاهی"
+            }
+          },
+          {
+            "slug": "desire",
+            "title": {
+              "en": "Desire",
+              "fa": "میل"
+            }
+          },
+          {
+            "slug": "knowledge",
+            "title": {
+              "en": "Knowledge",
+              "fa": "دانش"
+            }
+          },
+          {
+            "slug": "ability",
+            "title": {
+              "en": "Ability",
+              "fa": "توانایی"
+            }
+          },
+          {
+            "slug": "reinforcement",
+            "title": {
+              "en": "Reinforcement",
+              "fa": "تقویت"
+            }
+          },
+          {
+            "slug": "none",
+            "title": {
+              "en": "No gap",
+              "fa": "بدون شکاف"
+            }
+          }
+        ],
+        "formula": "if(coalesce(values.awareness, 5) <= settings['gap-level'], 'awareness', if(coalesce(values.desire, 5) <= settings['gap-level'], 'desire', if(coalesce(values.knowledge, 5) <= settings['gap-level'], 'knowledge', if(coalesce(values.ability, 5) <= settings['gap-level'], 'ability', if(coalesce(values.reinforcement, 5) <= settings['gap-level'], 'reinforcement', 'none')))))",
+        "settings": "productivity.settings"
+      }
+    ],
+    "legacy": {
+      "recordType": "productivity-readiness",
+      "columns": {
+        "programId": "program",
+        "assessDate": "assess-date",
+        "affectedUnits": "affected-units",
+        "mainGap": "main-gap"
+      },
+      "views": [
+        {
+          "key": "productivity-readiness",
+          "columns": {
+            "programIdName": "program"
+          }
+        }
+      ]
+    }
+  }
+}

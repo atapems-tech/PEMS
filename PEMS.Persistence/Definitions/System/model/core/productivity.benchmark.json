@@ -1,0 +1,218 @@
+{
+  "kind": "model",
+  "key": "productivity.benchmark",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هم‌طرازی",
+    "en": "Benchmarking"
+  },
+  "description": {
+    "en": "Benchmarking plan and report (form F16). Confidential data of the host is never recorded. Converted from the record type productivity-benchmark (SCRUM-1307): its table [mod].[productivity_benchmark] moves to [productivity].[benchmark] once, with every row.",
+    "fa": "برنامه و گزارش هم‌طرازی (فرم F16). داده‌ی محرمانه‌ی میزبان ثبت نمی‌شود. برگردانده از نوع رکورد productivity-benchmark (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[benchmark] می‌رود."
+  },
+  "payload": {
+    "titleField": "subject",
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "en": "Number",
+          "fa": "شماره"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "BM-{seq:3}"
+      },
+      {
+        "slug": "visit-date",
+        "type": "date",
+        "title": {
+          "en": "Date",
+          "fa": "تاریخ"
+        }
+      },
+      {
+        "slug": "partner",
+        "type": "text",
+        "title": {
+          "en": "Partner",
+          "fa": "شریک هم‌طرازی"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "benchmark-type",
+        "type": "choice",
+        "title": {
+          "en": "Type",
+          "fa": "نوع"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "visit",
+            "title": {
+              "en": "Visit",
+              "fa": "بازدید"
+            }
+          },
+          {
+            "slug": "exchange",
+            "title": {
+              "en": "Experience exchange",
+              "fa": "تبادل تجربه"
+            }
+          },
+          {
+            "slug": "award-data",
+            "title": {
+              "en": "Award data",
+              "fa": "داده‌ی جایزه"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "subject",
+        "type": "text",
+        "title": {
+          "en": "Subject",
+          "fa": "موضوع"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "slug": "criterion",
+        "type": "choice",
+        "title": {
+          "en": "EFQM criterion",
+          "fa": "معیار EFQM"
+        },
+        "choices": [
+          {
+            "slug": "c1",
+            "title": {
+              "en": "Purpose, vision and strategy",
+              "fa": "مأموریت، چشم‌انداز و استراتژی"
+            }
+          },
+          {
+            "slug": "c2",
+            "title": {
+              "en": "Organizational culture and leadership",
+              "fa": "فرهنگ سازمانی و رهبری"
+            }
+          },
+          {
+            "slug": "c3",
+            "title": {
+              "en": "Engaging stakeholders",
+              "fa": "درگیرسازی ذی‌نفعان"
+            }
+          },
+          {
+            "slug": "c4",
+            "title": {
+              "en": "Creating sustainable value",
+              "fa": "ایجاد ارزش پایدار"
+            }
+          },
+          {
+            "slug": "c5",
+            "title": {
+              "en": "Driving performance and transformation",
+              "fa": "هدایت عملکرد و تحول"
+            }
+          },
+          {
+            "slug": "c6",
+            "title": {
+              "en": "Stakeholder perceptions",
+              "fa": "برداشت ذی‌نفعان"
+            }
+          },
+          {
+            "slug": "c7",
+            "title": {
+              "en": "Strategic and operational performance",
+              "fa": "عملکرد راهبردی و عملیاتی"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "team",
+        "type": "text",
+        "title": {
+          "en": "Team",
+          "fa": "اعضای هیئت"
+        },
+        "maxLength": 500
+      },
+      {
+        "slug": "plan",
+        "type": "text",
+        "title": {
+          "en": "Plan: goal, questions, base opportunity",
+          "fa": "برنامه: هدف، پرسش‌ها، فرصت مبنا"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "findings",
+        "type": "text",
+        "title": {
+          "en": "Findings",
+          "fa": "یافته‌ها"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "lesson-ref",
+        "type": "text",
+        "title": {
+          "en": "Lesson learned reference",
+          "fa": "ارجاع درس‌آموخته"
+        },
+        "maxLength": 60
+      },
+      {
+        "slug": "status",
+        "type": "status",
+        "title": {
+          "en": "Status",
+          "fa": "وضعیت"
+        }
+      }
+    ],
+    "workflow": "benchmark",
+    "legacy": {
+      "recordType": "productivity-benchmark",
+      "columns": {
+        "visitDate": "visit-date",
+        "lessonRef": "lesson-ref"
+      },
+      "choices": [
+        {
+          "column": "benchmarkType",
+          "field": "benchmark-type",
+          "recordType": "productivity-option",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "productivity-benchmarks",
+          "columns": {
+            "benchmarkTypeName": "benchmark-type",
+            "benchmarkType": "benchmark-type"
+          }
+        }
+      ]
+    }
+  }
+}

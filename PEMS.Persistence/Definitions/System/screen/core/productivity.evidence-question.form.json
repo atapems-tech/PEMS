@@ -1,0 +1,102 @@
+{
+  "kind": "screen",
+  "key": "productivity.evidence-question.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پرسش چک‌لیست شواهد جدید",
+    "en": "New evidence checklist question"
+  },
+  "description": {
+    "en": "New evidence checklist question / Edit evidence checklist question (one form, create and edit modes)",
+    "fa": "پرسش چک‌لیست شواهد جدید / ویرایش پرسش چک‌لیست شواهد (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "purpose": "form",
+    "afterSave": "list",
+    "form": {
+      "id": "productivity.evidence-question.form",
+      "openIn": "dialog",
+      "columns": 2,
+      "fields": [
+        {
+          "name": "code",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "kind": "text",
+          "required": true,
+          "maxLength": 10
+        },
+        {
+          "name": "criterion",
+          "label": {
+            "en": "EFQM criterion",
+            "fa": "معیار EFQM"
+          },
+          "kind": "select",
+          "required": true
+        },
+        {
+          "name": "question",
+          "label": {
+            "en": "Question",
+            "fa": "پرسش"
+          },
+          "kind": "text",
+          "required": true,
+          "maxLength": 500
+        },
+        {
+          "name": "question-fa",
+          "label": {
+            "en": "Question (Persian)",
+            "fa": "پرسش (فارسی)"
+          },
+          "kind": "text",
+          "maxLength": 500
+        },
+        {
+          "name": "evidence-state",
+          "label": {
+            "en": "Evidence state",
+            "fa": "وضعیت شاهد"
+          },
+          "kind": "select"
+        },
+        {
+          "name": "evidence-ref",
+          "label": {
+            "en": "Evidence reference",
+            "fa": "ارجاع شاهد"
+          },
+          "kind": "text",
+          "maxLength": 300
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "en": "New evidence checklist question",
+            "fa": "پرسش چک‌لیست شواهد جدید"
+          },
+          "submitLabel": {
+            "en": "Save",
+            "fa": "ثبت"
+          },
+          "actionKey": "productivity.evidence-question.save"
+        },
+        "edit": {
+          "title": {
+            "en": "Edit evidence checklist question",
+            "fa": "ویرایش پرسش چک‌لیست شواهد"
+          },
+          "actionKey": "productivity.evidence-question.save",
+          "warnOnLeave": true
+        }
+      },
+      "cancelUrl": "/productivity/evidence-question"
+    }
+  }
+}

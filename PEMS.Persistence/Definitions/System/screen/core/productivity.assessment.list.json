@@ -1,0 +1,39 @@
+{
+  "kind": "screen",
+  "key": "productivity.assessment.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "خودارزیابی‌های معیار",
+    "en": "Criterion self-assessments"
+  },
+  "description": {
+    "en": "List of criterion self-assessments (page definition)",
+    "fa": "فهرست خودارزیابی‌های معیار (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "buttons": [
+      "new",
+      "export",
+      "open",
+      "edit",
+      "toggle"
+    ],
+    "fields": [
+      "code",
+      "period",
+      "criterion",
+      "assessor1",
+      "assessor2",
+      "final-pct",
+      "points",
+      "status"
+    ],
+    "sort": "-code",
+    "newLabel": {
+      "fa": "خودارزیابی معیار جدید",
+      "en": "New criterion self-assessment"
+    }
+  }
+}

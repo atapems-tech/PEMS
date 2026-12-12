@@ -1,0 +1,37 @@
+{
+  "kind": "screen",
+  "key": "productivity.change-need.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نیازهای تغییر",
+    "en": "Change needs"
+  },
+  "description": {
+    "en": "List of change needs (page definition)",
+    "fa": "فهرست نیازهای تغییر (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "buttons": [
+      "new",
+      "export",
+      "open",
+      "edit",
+      "toggle"
+    ],
+    "fields": [
+      "code",
+      "source-type",
+      "project",
+      "referral-date",
+      "result-choice",
+      "status"
+    ],
+    "sort": "-code",
+    "newLabel": {
+      "fa": "نیاز به تغییر جدید",
+      "en": "New change need"
+    }
+  }
+}

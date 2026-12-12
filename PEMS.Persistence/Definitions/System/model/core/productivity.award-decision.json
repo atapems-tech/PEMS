@@ -1,0 +1,113 @@
+{
+  "kind": "model",
+  "key": "productivity.award-decision",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تصمیم جایزه",
+    "en": "Award decision"
+  },
+  "description": {
+    "en": "The decision to take part in an excellence award or to continue internal assessment. Converted from the record type productivity-award-decision (SCRUM-1307): its table [mod].[productivity_award_decision] moves to [productivity].[award-decision] once, with every row.",
+    "fa": "تصمیم مشارکت در جایزه‌ی تعالی یا ادامه‌ی ارزیابی داخلی. برگردانده از نوع رکورد productivity-award-decision (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[award-decision] می‌رود."
+  },
+  "payload": {
+    "titleField": "period",
+    "fields": [
+      {
+        "slug": "period",
+        "type": "text",
+        "title": {
+          "en": "Period",
+          "fa": "دوره"
+        },
+        "maxLength": 20,
+        "required": true
+      },
+      {
+        "slug": "target-level",
+        "type": "text",
+        "title": {
+          "en": "Target level",
+          "fa": "سطح هدف"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "basis",
+        "type": "text",
+        "title": {
+          "en": "Basis (score, trend, maturity, resources)",
+          "fa": "مبنا (امتیاز، روند، بلوغ، منابع)"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "decision-choice",
+        "type": "choice",
+        "title": {
+          "en": "Decision",
+          "fa": "تصمیم"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "participate",
+            "title": {
+              "en": "Take part",
+              "fa": "مشارکت"
+            }
+          },
+          {
+            "slug": "continue-internal",
+            "title": {
+              "en": "Continue internal assessment",
+              "fa": "ادامه‌ی ارزیابی داخلی"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "decided-by",
+        "type": "user",
+        "title": {
+          "en": "Decided by",
+          "fa": "تصمیم‌گیرنده"
+        }
+      },
+      {
+        "slug": "decision-date",
+        "type": "date",
+        "title": {
+          "en": "Date",
+          "fa": "تاریخ"
+        }
+      }
+    ],
+    "legacy": {
+      "recordType": "productivity-award-decision",
+      "columns": {
+        "targetLevel": "target-level",
+        "decidedBy": "decided-by",
+        "decisionDate": "decision-date"
+      },
+      "choices": [
+        {
+          "column": "decision",
+          "field": "decision-choice",
+          "recordType": "productivity-option",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "productivity-award-decisions",
+          "columns": {
+            "decisionName": "decision-choice",
+            "decision": "decision-choice"
+          }
+        }
+      ]
+    }
+  }
+}

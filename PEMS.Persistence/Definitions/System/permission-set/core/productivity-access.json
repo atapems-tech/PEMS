@@ -8,48 +8,11 @@
     "fa": "بهره‌وری و تحول: دسترسی"
   },
   "description": {
-    "en": "Permissions, roles and default grants of the module.",
-    "fa": "مجوزها، نقش‌ها و دسترسی‌های پیش‌فرض ماژول."
+    "en": "Productivity and transformation: the roles and what each may do, through the permissions the productivity models derive (productivity.x.read, write, delete, the steps of their flows; productivity.dashboard.read). Grants of the old Productivity.View, Edit, Approve and Finance, to any role, are carried to them.",
+    "fa": "بهره‌وری و تحول: نقش‌ها و آنچه هر کدام می‌تواند، با مجوزهایی که مدل‌های بهره‌وری می‌سازند (productivity.x.read، write، delete، گام‌های گردش‌کارشان و productivity.dashboard.read). دسترسی‌هایی که پیش‌تر با Productivity.View، Edit، Approve و Finance داده شده بود، به هر نقشی، به این مجوزها منتقل می‌شود."
   },
   "payload": {
     "module": "Productivity",
-    "permissions": [
-      {
-        "name": "Productivity.View",
-        "title": {
-          "en": "View productivity and transformation",
-          "fa": "مشاهده‌ی بهره‌وری و تحول"
-        }
-      },
-      {
-        "name": "Productivity.Edit",
-        "title": {
-          "en": "Record productivity and transformation data",
-          "fa": "ثبت داده‌ی بهره‌وری و تحول"
-        }
-      },
-      {
-        "name": "Productivity.Approve",
-        "title": {
-          "en": "Approve and close records",
-          "fa": "تأیید و بستن رکوردها"
-        }
-      },
-      {
-        "name": "Productivity.Assess",
-        "title": {
-          "en": "Score excellence self-assessments",
-          "fa": "نمره‌دهی خودارزیابی تعالی"
-        }
-      },
-      {
-        "name": "Productivity.Finance",
-        "title": {
-          "en": "Record the finance result of a saving",
-          "fa": "ثبت نتیجه‌ی مالی صرفه"
-        }
-      }
-    ],
     "roles": [
       {
         "name": "Productivity.Specialist",
@@ -103,7 +66,7 @@
     ],
     "grants": [
       {
-        "permission": "Productivity.View",
+        "permission": "productivity.adherence.read",
         "roles": [
           "Productivity.Specialist",
           "Productivity.ProcessOwner",
@@ -112,40 +75,1040 @@
           "Productivity.ProjectLeader",
           "Productivity.UnitManager",
           "Productivity.FinanceReviewer",
-          "Admin"
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.assessment.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.assessment-service.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.award-decision.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.behaviour-code.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.benchmark.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.change-need.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.evidence-question.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.finding.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.input.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.program.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.program-indicator.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.program-step.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.project.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.project-member.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.project-step.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.readiness.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.readiness-action.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.redesign.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.saving.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.settings.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.stage.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.standardization.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.value.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.working-group.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.dashboard.read",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "Productivity.Assessor",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "Productivity.FinanceReviewer",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.adherence.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.assessment.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.assessment-service.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.award-decision.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.behaviour-code.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.benchmark.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.change-need.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.evidence-question.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.finding.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.input.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.program.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.program-indicator.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.program-step.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.project.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.project-member.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.project-step.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.readiness.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.readiness-action.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.redesign.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.saving.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.settings.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.stage.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.standardization.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.value.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.working-group.write",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProjectLeader",
+          "Productivity.UnitManager",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.adherence.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.assessment.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.assessment-service.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.award-decision.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.behaviour-code.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.benchmark.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.change-need.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.evidence-question.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.finding.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.input.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.program.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.program-indicator.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.program-step.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.project.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.project-member.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.project-step.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.readiness.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.readiness-action.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.redesign.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.saving.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.settings.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.stage.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.standardization.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.value.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.working-group.delete",
+        "roles": [
+          "Productivity.Specialist",
+          "Productivity.ProcessOwner",
+          "Productivity.Committee",
+          "SystemAdmin"
+        ]
+      },
+      {
+        "permission": "productivity.assessment.scores-recorded",
+        "roles": [
+          "Productivity.Assessor"
+        ]
+      },
+      {
+        "permission": "productivity.assessment.consensus-reached",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "permission": "productivity.assessment.back-to-scoring",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "permission": "productivity.assessment.approve-the-result",
+        "roles": [
+          "Productivity.Committee"
+        ]
+      },
+      {
+        "permission": "productivity.assessment.return-to-consensus",
+        "roles": [
+          "Productivity.Committee"
+        ]
+      },
+      {
+        "permission": "productivity.benchmark.approve-the-visit",
+        "roles": [
+          "Productivity.Committee"
+        ]
+      },
+      {
+        "permission": "productivity.benchmark.reject",
+        "roles": [
+          "Productivity.Committee"
+        ]
+      },
+      {
+        "permission": "productivity.benchmark.report-recorded",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "permission": "productivity.change-need.referred",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "permission": "productivity.change-need.not-needed",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "permission": "productivity.change-need.result-recorded",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "permission": "productivity.program.approve-the-charter",
+        "roles": [
+          "Productivity.Committee"
+        ]
+      },
+      {
+        "permission": "productivity.program.reject",
+        "roles": [
+          "Productivity.Committee"
+        ]
+      },
+      {
+        "permission": "productivity.program.goal-reached",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "permission": "productivity.program.close-the-program",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "permission": "productivity.program.back-to-running",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "permission": "productivity.project.approve-the-charter",
+        "roles": [
+          "Productivity.UnitManager"
+        ]
+      },
+      {
+        "permission": "productivity.project.reject-the-charter",
+        "roles": [
+          "Productivity.UnitManager"
+        ]
+      },
+      {
+        "permission": "productivity.project.close-the-project",
+        "roles": [
+          "Productivity.ProjectLeader"
+        ]
+      },
+      {
+        "permission": "productivity.project.accept-the-result",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "permission": "productivity.project.back-to-the-project",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "permission": "productivity.project.standardized",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "permission": "productivity.saving.send-to-finance",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "permission": "productivity.saving.return-to-the-author",
+        "roles": [
+          "Productivity.Specialist"
+        ]
+      },
+      {
+        "permission": "productivity.saving.finance-result-recorded",
+        "roles": [
+          "Productivity.FinanceReviewer"
+        ]
+      },
+      {
+        "permission": "productivity.saving.needs-information",
+        "roles": [
+          "Productivity.FinanceReviewer"
+        ]
+      }
+    ],
+    "replaces": [
+      {
+        "permission": "Productivity.View",
+        "by": [
+          "productivity.adherence.read",
+          "productivity.assessment.read",
+          "productivity.assessment-service.read",
+          "productivity.award-decision.read",
+          "productivity.behaviour-code.read",
+          "productivity.benchmark.read",
+          "productivity.change-need.read",
+          "productivity.evidence-question.read",
+          "productivity.finding.read",
+          "productivity.input.read",
+          "productivity.program.read",
+          "productivity.program-indicator.read",
+          "productivity.program-step.read",
+          "productivity.project.read",
+          "productivity.project-member.read",
+          "productivity.project-step.read",
+          "productivity.readiness.read",
+          "productivity.readiness-action.read",
+          "productivity.redesign.read",
+          "productivity.saving.read",
+          "productivity.settings.read",
+          "productivity.stage.read",
+          "productivity.standardization.read",
+          "productivity.value.read",
+          "productivity.working-group.read",
+          "productivity.dashboard.read"
         ]
       },
       {
         "permission": "Productivity.Edit",
-        "roles": [
-          "Productivity.Specialist",
-          "Productivity.ProjectLeader",
-          "Productivity.UnitManager",
-          "Admin"
+        "by": [
+          "productivity.adherence.write",
+          "productivity.assessment.write",
+          "productivity.assessment-service.write",
+          "productivity.behaviour-code.write",
+          "productivity.benchmark.write",
+          "productivity.change-need.write",
+          "productivity.evidence-question.write",
+          "productivity.finding.write",
+          "productivity.input.write",
+          "productivity.program.write",
+          "productivity.program-indicator.write",
+          "productivity.program-step.write",
+          "productivity.project.write",
+          "productivity.project-member.write",
+          "productivity.project-step.write",
+          "productivity.readiness.write",
+          "productivity.readiness-action.write",
+          "productivity.redesign.write",
+          "productivity.saving.write",
+          "productivity.standardization.write",
+          "productivity.value.write",
+          "productivity.working-group.write"
         ]
       },
       {
         "permission": "Productivity.Approve",
-        "roles": [
-          "Productivity.Specialist",
-          "Productivity.ProcessOwner",
-          "Productivity.Committee",
-          "Admin"
-        ]
-      },
-      {
-        "permission": "Productivity.Assess",
-        "roles": [
-          "Productivity.Assessor",
-          "Productivity.Specialist",
-          "Admin"
+        "by": [
+          "productivity.award-decision.write",
+          "productivity.settings.write",
+          "productivity.stage.write",
+          "productivity.adherence.delete",
+          "productivity.assessment.delete",
+          "productivity.assessment-service.delete",
+          "productivity.award-decision.delete",
+          "productivity.behaviour-code.delete",
+          "productivity.benchmark.delete",
+          "productivity.change-need.delete",
+          "productivity.evidence-question.delete",
+          "productivity.finding.delete",
+          "productivity.input.delete",
+          "productivity.program.delete",
+          "productivity.program-indicator.delete",
+          "productivity.program-step.delete",
+          "productivity.project.delete",
+          "productivity.project-member.delete",
+          "productivity.project-step.delete",
+          "productivity.readiness.delete",
+          "productivity.readiness-action.delete",
+          "productivity.redesign.delete",
+          "productivity.saving.delete",
+          "productivity.settings.delete",
+          "productivity.stage.delete",
+          "productivity.standardization.delete",
+          "productivity.value.delete",
+          "productivity.working-group.delete",
+          "productivity.assessment.approve-the-result",
+          "productivity.benchmark.approve-the-visit",
+          "productivity.program.approve-the-charter"
         ]
       },
       {
         "permission": "Productivity.Finance",
-        "roles": [
-          "Productivity.FinanceReviewer",
-          "Admin"
+        "by": [
+          "productivity.saving.finance-result-recorded"
         ]
       }
     ]
