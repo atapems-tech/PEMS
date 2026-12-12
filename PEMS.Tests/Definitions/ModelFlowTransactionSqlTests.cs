@@ -67,6 +67,7 @@ public sealed class ModelFlowTransactionSqlTests
             .AddSingleton(db)
             .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("workflow", "stock.count", "core", 1, Workflow, "w1")))
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
+            .AddSingleton(sp => new RecordTypeRegistry(sp.GetRequiredService<IDefinitionStore>()))   // SCRUM-1304 (B4): a move refreshes the rollups
             .AddSingleton<INamedFunction, WriteDepartment>()
             .AddSingleton<INamedFunction, Refuse>()
             .BuildServiceProvider();
