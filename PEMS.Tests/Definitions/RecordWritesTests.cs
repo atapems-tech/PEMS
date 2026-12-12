@@ -29,8 +29,8 @@ public sealed class RecordWritesTests
     [Fact]
     public void The_create_steps_run_in_the_engine_order()
     {
-        Assert.Equal(["defaults", "initial-status", "compute", "required", "gate", "rules", "unique", "insert", "history", "rollups"], RecordWrites.CreateSteps(Type(), hasFlow: true));
-        Assert.Equal(["defaults", "initial-status", "compute", "required", "gate", "rules", "unique", "insert", "rollups"], RecordWrites.CreateSteps(Type(), hasFlow: false));
+        Assert.Equal(["defaults", "initial-status", "compute", "required", "gate", "rules", "unique", "numbering", "insert", "history", "rollups"], RecordWrites.CreateSteps(Type(), hasFlow: true));   // A9: a numbered model's scheme and tokens
+        Assert.Equal(["defaults", "initial-status", "compute", "required", "gate", "rules", "unique", "numbering", "insert", "rollups"], RecordWrites.CreateSteps(Type(), hasFlow: false));
     }
 
     [Fact]

@@ -79,6 +79,12 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     /// </summary>
     public bool RequireActive { get; init; }
 
+    /// <summary>SCRUM-1302 (A8): the targets of a polymorphic reference (models m.x and platform entities entity:Name; <see cref="ModelReferences"/>); null for every other field.</summary>
+    public IReadOnlyList<string>? Targets { get; init; }
+
+    /// <summary>SCRUM-1302 (A11): the most levels of a <c>tree</c> lookup (its parent field; <see cref="RecordTrees"/>); null for every other field.</summary>
+    public int? TreeDepth { get; init; }
+
     /// <summary>SCRUM-1302 (A13, E2 IB7): the format of a text field; <c>html</c> (<see cref="RecordHtml.Format"/>) is rich text, cleaned on every write (<see cref="RecordHtml.Clean(PEMS.Application.Interfaces.IRichTextSanitizerService, string?)"/>).</summary>
     public string? Format { get; init; }
 
@@ -141,6 +147,9 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// the field slugs and the system columns the slugs <c>id</c>, <c>is-active</c>, <c>created-at</c>, <c>created-by</c>, <c>updated-at</c>, <c>updated-by</c>. Null for a record type of schema <c>mod</c>.
     /// </summary>
     public string? Module { get; init; }
+
+    /// <summary>SCRUM-1302 (A7): the dbo table of a platform entity a model adopts (<see cref="ModelAdoption"/>); null for a model with a table of its own and for a record type.</summary>
+    public ModelAdoption? Adopt { get; init; }
 
     /// <summary>SCRUM-1258: a model of the redesign (see <see cref="Module"/>).</summary>
     public bool IsModel => Module is not null;
@@ -338,10 +347,10 @@ public sealed class RecordTypeKind : IDefinitionKind
     /// SCRUM-35: a numbered field is a text field with a <see cref="RecordNumbering.Pattern"/>, and is not also worked out by an expression (<paramref name="computedBy"/>: a record type's
     /// <c>compute</c>, a model's <c>formula</c>). SCRUM-1284: shared with the model kind.
     /// </summary>
-    internal static void ValidateNumbering(JsonObject field, string? type, string at, string computedBy, List<DefinitionFieldError> errors)
+    internal static void ValidateNumbering(JsonObject field, string? type, string at, string computedBy, List<DefinitionFieldError> errors, bool tokens = false)
     {
         if (field["numbering"] is not { } numbering) return;
-        if (type != "text" || EntityJson.Str(numbering) is not { } pattern || !RecordNumbering.Pattern.IsMatch(pattern))
+        if (type != "text" || EntityJson.Str(numbering) is not { } pattern || !(tokens ? RecordNumbering.ModelPattern : RecordNumbering.Pattern).IsMatch(pattern))
             errors.Add(new($"{at}/numbering", "invalid-pattern", "Def_Err_Pattern", Both("numbering is for a text field: fixed letters, digits and - / . _ with {yyyy} {jyyyy} {mm} {jmm}, ending with {seq:N} (N 1 to 9).", "numbering برای فیلد متنی است: حرف، رقم و - / . _ ثابت با {yyyy} {jyyyy} {mm} {jmm}، و در پایان {seq:N} (N از 1 تا 9).")));
         else if (field[computedBy] is not null) errors.Add(new($"{at}/numbering", "overlap", "Def_Err_Overlap", Both("A field is computed or numbered, not both.", "یک فیلد یا محاسبه می‌شود یا شماره می‌گیرد، نه هر دو.")));
     }
@@ -402,6 +411,21 @@ public static class RecordComputed
 public static class RecordNumbering
 {
     public static readonly Regex Pattern = new(@"^([A-Za-z0-9/._-]|\{(yyyy|mm|jyyyy|jmm)\})*\{seq:[1-9]\}$", RegexOptions.Compiled);
+
+    /// <summary>
+    /// SCRUM-1302 (E1-A6 part b, A9): a model's pattern may also hold lookup tokens <c>{field:space.key}</c> (the field <c>key</c> of the row the lookup <c>space</c> points to); since the
+    /// counter counts by prefix, a token gives a sequence of its own per value (per space) with no table of its own.
+    /// </summary>
+    public static readonly Regex ModelPattern = new(@"^([A-Za-z0-9/._-]|\{(yyyy|mm|jyyyy|jmm)\}|\{field:[a-z][a-z0-9]*(-[a-z0-9]+)*\.[a-z][a-z0-9]*(-[a-z0-9]+)*\})*\{seq:[1-9]\}$", RegexOptions.Compiled);
+
+    private static readonly Regex Token = new(@"\{field:([a-z0-9.-]+)\}", RegexOptions.Compiled);
+
+    /// <summary>SCRUM-1302 (A9): the token paths of a pattern (<c>space.key</c>), in order.</summary>
+    public static IReadOnlyList<string> Tokens(string? pattern) => pattern is null ? [] : Token.Matches(pattern).Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList();
+
+    /// <summary>SCRUM-1302 (A9): the prefix with the token values of <paramref name="tokens"/> filled in (by path).</summary>
+    public static string Prefix(string pattern, DateTime now, IReadOnlyDictionary<string, string> tokens)
+        => Prefix(Token.Replace(pattern, m => tokens.GetValueOrDefault(m.Groups[1].Value) ?? ""), now);
     private static readonly System.Globalization.PersianCalendar Jalali = new();
 
     /// <summary>The prefix of a pattern on <paramref name="now"/> (everything before {seq:N}).</summary>
@@ -459,7 +483,9 @@ public static class RecordSql
     }
 
     /// <summary>The table of a record type key: <c>[mod].[key_with_underscores]</c>; SCRUM-1258: of a model address <c>m.x</c>, its table <c>[m].[x]</c> (<see cref="ModelSql.Table"/>).</summary>
-    public static string Quoted(string key) => IsModelKey(key, out var module, out var model) ? ModelSql.Table(module, model) : $"[{Schema}].[{TableName(key)}]";
+    public static string Quoted(string key) => IsModelKey(key, out var module, out var model)
+        ? ModelAdoptions.TableOf(key)?.Table ?? ModelSql.Table(module, model)   // SCRUM-1302 (A7): an adopted model reads the entity's dbo table
+        : $"[{Schema}].[{TableName(key)}]";
 
     /// <summary>SCRUM-1258: true when <paramref name="key"/> is the slug address of a model, <c>m.x</c> (two valid slugs); a record type key never has a dot.</summary>
     public static bool IsModelKey(string? key, out string module, out string model)
@@ -479,6 +505,8 @@ public static class RecordSql
     /// <summary>The column of a name a definition uses: a field keeps its name, a system column its Pascal-case name; anything else is refused. SCRUM-1258: in a model every name is a slug and so is its column.</summary>
     public static string Column(RecordType type, string name)
     {
+        if (type.Adopt is not null)   // SCRUM-1302 (A7): the column of the entity's property, as resolved from the EF metadata at start; unresolved or unmapped is refused (fail closed)
+            return ModelAdoptions.TableOf(type.Key)?.Columns.GetValueOrDefault(name) ?? throw new ArgumentException($"'{name}' is not a mapped column of the adopted model {type.Key}.", nameof(name));
         if (type.IsModel)
         {
             if (ModelSystemColumns.Contains(name, StringComparer.Ordinal) || (type.Field(name) is not null && Slug.IsValid(name))) return $"[{name}]";
@@ -514,6 +542,7 @@ public static class RecordSql
         "datetime" => "datetime2",
         "bool" => "bit",
         "user" => "nvarchar(256)",
+        "reference" => "nvarchar(160)",   // SCRUM-1302 (A8): target/id
         "file" => "nvarchar(400)",
         _ => "nvarchar(100)",   // choice, status
     };
@@ -662,7 +691,7 @@ public static class ModelRecords
                     ReadRoles = Roles(f["read"]), WriteRoles = Roles(f["write"]),
                     Rollup = RecordRollups.Parse(f["rollup"]),   // SCRUM-1260: a total of the child rows of a model or record type, written by the engine
                     // SCRUM-1284: a numbered text field, filled inside the insert as a record type's (RecordNumbering); a pattern that does not validate is never read, so the insert never works out a wrong prefix
-                    Numbering = type == "text" && EntityJson.Str(f["numbering"]) is { } numbering && RecordNumbering.Pattern.IsMatch(numbering) ? numbering : null,
+                    Numbering = type == "text" && EntityJson.Str(f["numbering"]) is { } numbering && RecordNumbering.ModelPattern.IsMatch(numbering) ? numbering : null,   // SCRUM-1302 (A9): with lookup tokens
                     // SCRUM-1302 (A13): the field formats of stream E's components (rich text, file, rank)
                     Format = type == "text" && RecordHtml.IsHtml(EntityJson.Str(f["format"])) ? RecordHtml.Format : null,
                     Images = type == "text" && RecordHtml.IsHtml(EntityJson.Str(f["format"])) && f["images"] is JsonValue iv && iv.TryGetValue<bool>(out var images) && images,
@@ -670,7 +699,10 @@ public static class ModelRecords
                     MaxFileMb = type == RecordFiles.FileType ? RecordFiles.LimitOf(f) : null,
                     Rank = type == "decimal" ? RecordRanks.Parse(f["rank"]) : null,
                     RequireActive = type == "lookup" && f["requireActive"] is JsonValue ra && ra.TryGetValue<bool>(out var requireActive) && requireActive,   // SCRUM-1302 (E1-A1)
-                    TargetLabel = type == "lookup" && RecordEntityLookups.EntityName(EntityJson.Str(f["target"])) is not null ? EntityJson.Str(f["targetLabel"]) : null,   // SCRUM-1302 (E1-A9 part a)
+                    TargetLabel = type == "lookup" && RecordEntityLookups.EntityName(EntityJson.Str(f["target"])) is not null || type == ModelReferences.Type ? EntityJson.Str(f["targetLabel"]) : null,   // SCRUM-1302 (E1-A9 part a, A8)
+                    Targets = ModelReferences.TargetsOf(f),   // SCRUM-1302 (A8)
+                    TreeDepth = type == "lookup" && f["tree"] is JsonValue tv && tv.TryGetValue<bool>(out var tree) && tree
+                        ? (f["maxDepth"] is JsonValue dv && dv.TryGetValue<int>(out var depth) ? depth : RecordTrees.DefaultDepth) : null,   // SCRUM-1302 (A11)
                     // SCRUM-1302 (E1-A8): a cascading lookup (target field to own field); the own fields are checked below
                     Filter = type == "lookup" && f["filter"] is JsonObject filter
                         ? filter.Where(e => Slug.IsValid(e.Key) && Slug.IsValid(EntityJson.Str(e.Value)) && EntityJson.Str(e.Value) != slug).Take(ModelDefinitionKind.MaxFilters)
@@ -696,6 +728,7 @@ public static class ModelRecords
         return new RecordType(Slug.Address(module, model), fields, titleField, read, write, write, Permission(module, model, "delete"), null, null)
         {
             Module = module,
+            Adopt = ModelAdoption.Parse(root["adopt"]),   // SCRUM-1302 (A7)
             RowAccess = RecordRowAccess.Parse(root["rowAccess"]),
             RowAccessDefaultAll = RecordRowAccess.DefaultAll(root["rowAccess"]),
             Rules = WithFilterRules(RecordRules.Parse(root["rules"]), fields, titles),   // SCRUM-1302: the rules of the cascading lookups after the model's own
@@ -727,6 +760,7 @@ public static class RecordValues
         if (value is EntityJson.NotConvertible) return value;
         if (value is string s)
         {
+            if (field.Type == ModelReferences.Type) return ModelReferences.Fit(field, s) ?? (object)new EntityJson.NotConvertible();   // SCRUM-1302 (A8): target/id of a listed target
             var max = field.Type switch { "text" => field.MaxLength ?? (field.Multiline ? int.MaxValue : 200), "user" => 256, "file" => 400, _ => 100 };
             if (s.Length > max) return new EntityJson.NotConvertible();
             // SCRUM-1260 (design §3.1: the model owns its list of choices, the reference data inside the model): a model's choice field takes one of its choices' slugs only
