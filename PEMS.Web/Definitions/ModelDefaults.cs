@@ -503,10 +503,20 @@ public static class ModelDefaults
     /// <summary>The input of a field in the derived form of the model <paramref name="model"/> (<c>m.x</c>; it names the derived options of a lookup to a platform entity).</summary>
     public static JsonObject? FormField(ModelFieldInfo f, string? model)
     {
-        if (f.Type is "status" or "file" or ModelReferences.Type) return null;   // SCRUM-1302 (A8): a reference is set by the screen or engine that knows its target
+        if (f.Type is "status") return null;
         var field = new JsonObject { ["name"] = f.Slug, ["label"] = f.Label.DeepClone() };
         switch (f.Type)
         {
+            case RecordFiles.FileType:
+                // SCRUM-1302 (A13 rest, E2 IB5): the file is stored by the save (file.upload with the field's profile and limit) and the field takes its key; an edit without a file keeps it
+                field["kind"] = "file";
+                break;
+            case ModelReferences.Type:
+                // SCRUM-1302 (A8, IB5): the owner comes with the address (?owner=m.x/5 fills the field of the same name) or the loaded row; the save checks that the user may edit it
+                field["kind"] = "text";
+                field["hidden"] = true;
+                field["maxLength"] = ModelReferences.MaxLength;
+                break;
             case "text" when RecordHtml.IsHtml(f.Format):
                 // SCRUM-1302 (A13, E2 IB7): rich text in the shared editor; pictures go to the model's editor.image action m.x.image (an address /a/{key}) only when images is true
                 field["kind"] = "richText";
@@ -549,7 +559,7 @@ public static class ModelDefaults
                 field["maxLength"] = 256;
                 break;
         }
-        if (f.Required && !f.ByEngine && f.Numbering is null) field["required"] = true;   // SCRUM-1284: a numbered field is given on save
+        if (f.Required && !f.ByEngine && f.Numbering is null && f.Type != RecordFiles.FileType) field["required"] = true;   // SCRUM-1284: a numbered field is given on save; SCRUM-1302: a file is required by its upload on create only
         if (f.Min is { } min) field["min"] = min;
         if (f.Max is { } max) field["max"] = max;
         if (f.Help is { } help) field["helpText"] = help.DeepClone();

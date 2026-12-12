@@ -66,11 +66,12 @@ public sealed class ModelReferenceFieldTests
     }
 
     [Fact]
-    public void The_derived_list_labels_the_reference_and_the_form_leaves_it_to_its_screen()
+    public void The_derived_list_labels_the_reference_and_the_form_carries_it_hidden()
     {
         var info = ModelInfo.From(new PublishedDefinition(SlugKinds.Model, "docs.attachment", "core", 1, Attachment, "h", """{ "fa": "پیوست", "en": "Attachment" }"""))!;
         var lookup = ModelDefaults.Grid(info)["parameters"]!["lookups"]!.AsArray().Single(l => (string?)l!["field"] == "owner")!;
         Assert.Equal(("owner_label", "Title"), ((string?)lookup["name"], (string?)lookup["label"]));
-        Assert.Null(ModelDefaults.FormField(info.Field("owner")!));
+        var input = ModelDefaults.FormField(info.Field("owner")!)!;   // IB5: a hidden input the address fills (?owner=m.x/5)
+        Assert.Equal(("text", true), ((string?)input["kind"], (bool?)input["hidden"]));
     }
 }
