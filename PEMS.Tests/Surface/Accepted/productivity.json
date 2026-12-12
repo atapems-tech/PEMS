@@ -329,5 +329,77 @@
     "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Productivity.View.",
     "jira": "SCRUM-1307",
     "kind": "change"
+  },
+  {
+    "pointer": "/models/productivity.assessment/fields/code/unique",
+    "old": false,
+    "new": true,
+    "reason": "R1 check round: the numbered code is marked unique, so the shipped sample rows key by it (G-RD); numbering already gives each record its own code, and an empty code is not checked.",
+    "jira": "SCRUM-1307",
+    "kind": "improvement"
+  },
+  {
+    "pointer": "/models/productivity.benchmark/fields/code/unique",
+    "old": false,
+    "new": true,
+    "reason": "R1 check round: the numbered code is marked unique, so the shipped sample rows key by it (G-RD); numbering already gives each record its own code, and an empty code is not checked.",
+    "jira": "SCRUM-1307",
+    "kind": "improvement"
+  },
+  {
+    "pointer": "/models/productivity.change-need/fields/code/unique",
+    "old": false,
+    "new": true,
+    "reason": "R1 check round: the numbered code is marked unique, so the shipped sample rows key by it (G-RD); numbering already gives each record its own code, and an empty code is not checked.",
+    "jira": "SCRUM-1307",
+    "kind": "improvement"
+  },
+  {
+    "pointer": "/models/productivity.finding/fields/code/unique",
+    "old": false,
+    "new": true,
+    "reason": "R1 check round: the numbered code is marked unique, so the shipped sample rows key by it (G-RD); numbering already gives each record its own code, and an empty code is not checked.",
+    "jira": "SCRUM-1307",
+    "kind": "improvement"
+  },
+  {
+    "pointer": "/models/productivity.input/fields/code/unique",
+    "old": false,
+    "new": true,
+    "reason": "R1 check round: the numbered code is marked unique, so the shipped sample rows key by it (G-RD); numbering already gives each record its own code, and an empty code is not checked.",
+    "jira": "SCRUM-1307",
+    "kind": "improvement"
+  },
+  {
+    "pointer": "/models/productivity.program/fields/code/unique",
+    "old": false,
+    "new": true,
+    "reason": "R1 check round: the numbered code is marked unique, so the shipped sample rows key by it (G-RD); numbering already gives each record its own code, and an empty code is not checked.",
+    "jira": "SCRUM-1307",
+    "kind": "improvement"
+  },
+  {
+    "pointer": "/models/productivity.project/fields/code/unique",
+    "old": false,
+    "new": true,
+    "reason": "R1 check round: the numbered code is marked unique, so the shipped sample rows key by it (G-RD); numbering already gives each record its own code, and an empty code is not checked.",
+    "jira": "SCRUM-1307",
+    "kind": "improvement"
+  },
+  {
+    "pointer": "/models/productivity.readiness/fields/code/unique",
+    "old": false,
+    "new": true,
+    "reason": "R1 check round: the numbered code is marked unique, so the shipped sample rows key by it (G-RD); numbering already gives each record its own code, and an empty code is not checked.",
+    "jira": "SCRUM-1307",
+    "kind": "improvement"
+  },
+  {
+    "pointer": "/models/productivity.saving/fields/code/unique",
+    "old": false,
+    "new": true,
+    "reason": "R1 check round: the numbered code is marked unique, so the shipped sample rows key by it (G-RD); numbering already gives each record its own code, and an empty code is not checked.",
+    "jira": "SCRUM-1307",
+    "kind": "improvement"
   }
 ]

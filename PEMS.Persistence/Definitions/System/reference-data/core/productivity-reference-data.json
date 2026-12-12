@@ -1,0 +1,442 @@
+{
+  "kind": "reference-data",
+  "key": "productivity-reference-data",
+  "appKey": "core",
+  "version": 2,
+  "title": {
+    "fa": "داده‌های مرجع بهره‌وری",
+    "en": "Productivity reference data"
+  },
+  "description": {
+    "fa": "مراحل پروژه و ردیف‌های نمونه‌ی این ماژول، در مدل‌های آن (SCRUM-1307، G-RD)؛ فهرست‌های مقادیر اکنون گزینه‌های خود مدل‌ها هستند (F8)",
+    "en": "The project stages and sample rows of this module, in its models (SCRUM-1307, G-RD); the value lists are now the models' own choices (F8)"
+  },
+  "payload": {
+    "lists": [
+      {
+        "key": "productivity-sample-a-values",
+        "list": "productivity-sample-a-values",
+        "recordType": "productivity.value",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "V1",
+            "values": {
+              "name": "Transparency",
+              "name-fa": "شفافیت",
+              "display-order": 10
+            }
+          },
+          {
+            "key": "V2",
+            "values": {
+              "name": "Learning",
+              "name-fa": "یادگیری",
+              "display-order": 20
+            }
+          },
+          {
+            "key": "V3",
+            "values": {
+              "name": "Customer focus",
+              "name-fa": "مشتری‌مداری",
+              "display-order": 30
+            }
+          }
+        ]
+      },
+      {
+        "key": "productivity-sample-b-codes",
+        "list": "productivity-sample-b-codes",
+        "recordType": "productivity.behaviour-code",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "V1-1",
+            "values": {
+              "value": "V1",
+              "statement": "We share decisions and their reasons on time.",
+              "statement-fa": "تصمیم‌ها و دلیل آن‌ها را به‌موقع به اشتراک می‌گذاریم.",
+              "display-order": 10
+            }
+          },
+          {
+            "key": "V1-2",
+            "values": {
+              "value": "V1",
+              "statement": "We report problems early, without blame.",
+              "statement-fa": "مشکلات را زود و بدون سرزنش گزارش می‌کنیم.",
+              "display-order": 20
+            }
+          },
+          {
+            "key": "V2-1",
+            "values": {
+              "value": "V2",
+              "statement": "We record and reuse what we learn.",
+              "statement-fa": "آنچه یاد می‌گیریم را ثبت و دوباره به‌کار می‌بریم.",
+              "display-order": 10
+            }
+          }
+        ]
+      },
+      {
+        "key": "productivity-sample-c-assessments",
+        "list": "productivity-sample-c-assessments",
+        "recordType": "productivity.assessment",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-EA-001",
+            "values": {
+              "period": "2030",
+              "criterion": "c5",
+              "working-group": "Working group 5",
+              "scoring-date": "2030-08-10",
+              "assessor1": "demo.assessor1",
+              "assessor2": "demo.assessor2",
+              "s1": 40,
+              "s2": 30,
+              "s3": 30,
+              "s4": 20,
+              "s5": 20,
+              "s6": 20,
+              "average": 26.7,
+              "final-pct": 26.7,
+              "criterion-points": 100,
+              "points": 26.7,
+              "status": "completed"
+            }
+          },
+          {
+            "key": "DEMO-EA-002",
+            "values": {
+              "period": "2030",
+              "criterion": "c7",
+              "working-group": "Working group 7",
+              "scoring-date": "2030-08-12",
+              "assessor1": "demo.assessor3",
+              "assessor2": "demo.assessor4",
+              "s1": 20,
+              "s2": 30,
+              "s3": 30,
+              "s4": 20,
+              "s5": 10,
+              "s6": 20,
+              "average": 21.7,
+              "final-pct": 20,
+              "criterion-points": 200,
+              "points": 40,
+              "status": "completed"
+            }
+          }
+        ]
+      },
+      {
+        "key": "productivity-sample-d-findings",
+        "list": "productivity-sample-d-findings",
+        "recordType": "productivity.finding",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-OFI-001",
+            "values": {
+              "assessment": "DEMO-EA-001",
+              "finding-type": "ofi",
+              "finding": "Improvement projects are not tracked in one register.",
+              "route-choice": "project",
+              "finding-status": "linked",
+              "unit": "Unit A"
+            }
+          },
+          {
+            "key": "DEMO-OFI-002",
+            "values": {
+              "assessment": "DEMO-EA-001",
+              "finding-type": "strength",
+              "finding": "Values and behaviour codes are published to all staff.",
+              "finding-status": "open",
+              "unit": "Unit B"
+            }
+          }
+        ]
+      },
+      {
+        "key": "productivity-sample-e-inputs",
+        "list": "productivity-sample-e-inputs",
+        "recordType": "productivity.input",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-IN-001",
+            "values": {
+              "input-date": "2030-02-03",
+              "source-choice": "indicator",
+              "unit": "Unit A",
+              "description": "Order-to-dispatch time is above target.",
+              "decision": "project"
+            }
+          },
+          {
+            "key": "DEMO-IN-002",
+            "values": {
+              "input-date": "2030-02-10",
+              "source-choice": "audit",
+              "unit": "Unit B",
+              "description": "A required record is missing in one procedure.",
+              "decision": "referred",
+              "reason": "A broken requirement: it goes to the nonconformity process."
+            }
+          }
+        ]
+      },
+      {
+        "key": "productivity-sample-f-projects",
+        "list": "productivity-sample-f-projects",
+        "recordType": "productivity.project",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-BP-001",
+            "values": {
+              "project-title": "Shorter order-to-dispatch time",
+              "unit": "Unit A",
+              "leader": "demo.leader1",
+              "input": "DEMO-IN-001",
+              "approach": "pdca",
+              "stage": "CHECK",
+              "problem": "Dispatch takes 10 days; the goal is 6 days.",
+              "indicator-name": "Order-to-dispatch time",
+              "uom": "days",
+              "baseline": 10,
+              "target": 6,
+              "target-date": "2030-09-30",
+              "actual": 7,
+              "attainment": 75,
+              "success": false,
+              "status": "running"
+            }
+          }
+        ]
+      },
+      {
+        "key": "productivity-sample-h-savings",
+        "list": "productivity-sample-h-savings",
+        "recordType": "productivity.saving",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-SV-001",
+            "values": {
+              "source-kind": "project",
+              "project": "DEMO-BP-001",
+              "unit-cost-before": 120,
+              "unit-cost-after": 90,
+              "yearly-volume": 1000,
+              "added-benefit": 0,
+              "added-cost": 5000,
+              "one-off-cost": 30000,
+              "confidence": "expert",
+              "confidence-factor": 0.8,
+              "gross": 30000,
+              "net": 25000,
+              "adjusted": 20000,
+              "payback-months": 18,
+              "horizon-years": 3,
+              "horizon-saving": 30000,
+              "saving-type": "tangible",
+              "finance-result": "corrected",
+              "confirmed-amount": 18000,
+              "finance-reason": "Volume corrected to the official record (invented units).",
+              "status": "completed"
+            }
+          }
+        ]
+      },
+      {
+        "key": "productivity-sample-i-changes",
+        "list": "productivity-sample-i-changes",
+        "recordType": "productivity.change-need",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-NT-001",
+            "values": {
+              "source-type": "project",
+              "project": "DEMO-BP-001",
+              "description": "Update the dispatch procedure after the pilot.",
+              "recorded-date": "2030-05-28",
+              "referral-date": "2030-06-02",
+              "result-choice": "approved",
+              "status": "awaiting-result"
+            }
+          }
+        ]
+      },
+      {
+        "key": "productivity-sample-j-programs",
+        "list": "productivity-sample-j-programs",
+        "recordType": "productivity.program",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-TP-01",
+            "values": {
+              "program-title": "Process-based working",
+              "owner": "demo.manager1",
+              "program-type": "process",
+              "from-date": "2030-01-01",
+              "to-date": "2031-06-30",
+              "need-goal": "Move every unit to process-based working with one register.",
+              "progress": 35,
+              "status": "running"
+            }
+          }
+        ]
+      },
+      {
+        "key": "productivity-sample-l-readiness",
+        "list": "productivity-sample-l-readiness",
+        "recordType": "productivity.readiness",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-RD-01",
+            "values": {
+              "program": "DEMO-TP-01",
+              "assess-date": "2030-03-15",
+              "affected-units": "Unit A, Unit B",
+              "people": 40,
+              "assessor": "demo.assessor5",
+              "awareness": 4,
+              "desire": 3,
+              "knowledge": 2,
+              "ability": 2,
+              "reinforcement": 3,
+              "main-gap": "knowledge"
+            }
+          }
+        ]
+      },
+      {
+        "key": "productivity-sample-m-benchmarks",
+        "list": "productivity-sample-m-benchmarks",
+        "recordType": "productivity.benchmark",
+        "owner": "application",
+        "sample": true,
+        "rows": [
+          {
+            "key": "DEMO-BM-001",
+            "values": {
+              "visit-date": "2030-05-20",
+              "partner": "Sample Partner Organization A",
+              "benchmark-type": "visit",
+              "subject": "Suggestion system and improvement projects",
+              "criterion": "c5",
+              "status": "completed"
+            }
+          }
+        ]
+      },
+      {
+        "key": "productivity-stages",
+        "list": "productivity-stages",
+        "recordType": "productivity.stage",
+        "owner": "platform",
+        "rows": [
+          {
+            "key": "PLAN",
+            "values": {
+              "approach": "pdca",
+              "name": "Plan",
+              "name-fa": "طرح",
+              "display-order": 10
+            }
+          },
+          {
+            "key": "DO",
+            "values": {
+              "approach": "pdca",
+              "name": "Do",
+              "name-fa": "اجرا",
+              "display-order": 20
+            }
+          },
+          {
+            "key": "CHECK",
+            "values": {
+              "approach": "pdca",
+              "name": "Check",
+              "name-fa": "بررسی",
+              "display-order": 30
+            }
+          },
+          {
+            "key": "ACT",
+            "values": {
+              "approach": "pdca",
+              "name": "Act",
+              "name-fa": "اقدام",
+              "display-order": 40
+            }
+          },
+          {
+            "key": "DEFINE",
+            "values": {
+              "approach": "dmaic",
+              "name": "Define",
+              "name-fa": "تعریف",
+              "display-order": 50
+            }
+          },
+          {
+            "key": "MEASURE",
+            "values": {
+              "approach": "dmaic",
+              "name": "Measure",
+              "name-fa": "اندازه‌گیری",
+              "display-order": 60
+            }
+          },
+          {
+            "key": "ANALYSE",
+            "values": {
+              "approach": "dmaic",
+              "name": "Analyse",
+              "name-fa": "تحلیل",
+              "display-order": 70
+            }
+          },
+          {
+            "key": "IMPROVE",
+            "values": {
+              "approach": "dmaic",
+              "name": "Improve",
+              "name-fa": "بهبود",
+              "display-order": 80
+            }
+          },
+          {
+            "key": "CONTROL",
+            "values": {
+              "approach": "dmaic",
+              "name": "Control",
+              "name-fa": "کنترل",
+              "display-order": 90
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

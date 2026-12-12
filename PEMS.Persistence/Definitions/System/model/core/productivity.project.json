@@ -22,6 +22,7 @@
           "fa": "شماره"
         },
         "maxLength": 30,
+        "unique": true,
         "numbering": "BP-{seq:3}"
       },
       {
