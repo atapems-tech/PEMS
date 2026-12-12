@@ -231,6 +231,9 @@ public class RecordHtmlTests
         var action = new EditorImageAction(Guard(), new Images());
         Assert.Empty(action.ValidateParameters(JsonNode.Parse("""{ "upload": { "profile": "image", "maxFileMb": 10 } }""")!.AsObject()));
         Assert.Empty(action.ValidateParameters(null));
+        var derived = EditorImageAction.Definition("desk", "ticket");   // the derived m.x.image
+        Assert.Equal(("editor.image", "desk.ticket.write"), ((string?)derived["handler"], (string?)derived["permission"]));
+        Assert.Empty(action.ValidateParameters(derived["parameters"]!.AsObject()));
         Assert.Equal(["/upload/profile", "/upload/maxFileMb", "/field"],
             action.ValidateParameters(JsonNode.Parse("""{ "upload": { "profile": "attachment", "maxFileMb": 50 }, "field": "x" }""")!.AsObject()).Select(e => e.Pointer).Order(StringComparer.Ordinal).Reverse());
         var services = new ServiceCollection();
