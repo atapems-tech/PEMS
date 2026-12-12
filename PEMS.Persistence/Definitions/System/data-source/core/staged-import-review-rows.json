@@ -1,0 +1,50 @@
+{
+  "kind": "data-source",
+  "key": "staged-import-review-rows",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف‌های بازبینی ایمپورت",
+    "en": "Import review rows"
+  },
+  "description": {
+    "fa": "ردیف‌های مرحله‌ای یک دسته‌ی ایمپورت با سطح، وضعیت، اقدام و پیام‌ها، برای بازبینی پیش از ثبت نهایی.",
+    "en": "The staged rows of an import batch with their level, status, action and messages, for review before commit."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record",
+    "parameters": {
+      "recordType": "staged-import-row",
+      "fields": [
+        "batchId",
+        "rowNumber",
+        "sourceRowNumber",
+        "sheetName",
+        "previewTitle",
+        "previewSubtitle",
+        "level",
+        "rowStatus",
+        "rowAction",
+        "decision",
+        "validationErrors",
+        "identityKey",
+        "targetRecordId",
+        "committedRecordId",
+        "reviewedBy",
+        "reviewedAt"
+      ],
+      "search": [
+        "previewTitle",
+        "previewSubtitle",
+        "identityKey",
+        "validationErrors",
+        "rowStatus"
+      ],
+      "sort": [
+        "sheetName",
+        "rowNumber"
+      ]
+    }
+  }
+}
