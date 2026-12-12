@@ -221,10 +221,10 @@ public sealed record ScreenArrangement(IReadOnlyList<string>? Fields, string? So
     public IReadOnlyList<string>? Buttons { get; init; }
 
     /// <summary>SCRUM-1270: the values <c>buttons</c> takes.</summary>
-    public static readonly IReadOnlyList<string> ButtonNames = ["new", "export", "open", "edit", "delete"];
+    public static readonly IReadOnlyList<string> ButtonNames = ["new", "export", "open", "edit", "delete", ModelDefaults.ToggleSuffix];   // SCRUM-1302: toggle, the active switch, only when named
 
-    /// <summary>SCRUM-1270: true when the derived list offers <paramref name="button"/>.</summary>
-    public bool Offers(string button) => Buttons is null || Buttons.Contains(button, StringComparer.Ordinal);
+    /// <summary>SCRUM-1270: true when the derived list offers <paramref name="button"/>. SCRUM-1302: the active switch (<c>toggle</c>) only when the screen names it.</summary>
+    public bool Offers(string button) => Buttons is null ? button != ModelDefaults.ToggleSuffix : Buttons.Contains(button, StringComparer.Ordinal);
 
     /// <summary>SCRUM-1270: the modes the derived form offers (<c>modes</c> of the model's form screen): <c>create</c>, <c>edit</c>; null for both, empty for none (no derived form, no derived save).</summary>
     public IReadOnlyList<string>? Modes { get; init; }
@@ -276,6 +276,9 @@ public static class ModelDefaults
     public const string OptionsGridSuffix = "options-grid";
     /// <summary>SCRUM-1302 (A13, E2 IB7): the action <c>m.x.image</c> the editor of a rich-text field with <c>images</c> posts its pictures to (handler <c>editor.image</c>, IB7b).</summary>
     public const string ImageSuffix = "image";
+
+    /// <summary>SCRUM-1302: the last slug of a model's active switch <c>m.x.toggle</c> (<see cref="ToggleAction"/>).</summary>
+    public const string ToggleSuffix = "toggle";
     /// <summary>SCRUM-1264: the data source <c>m.x.workflow</c> (the record's statuses, transitions and history) and the action <c>m.x.transition</c> of a model with a workflow.</summary>
     public const string WorkflowSuffix = "workflow", TransitionSuffix = "transition";
     public static readonly IReadOnlyList<string> Actions = ["save", "delete", "export"];
@@ -404,6 +407,12 @@ public static class ModelDefaults
                 : new JsonObject { ["key"] = "open", ["url"] = model.Address + "/{id}", ["method"] = "get", ["permission"] = open });
         if (arrangement.Offers("edit") && form.Edit)
             rowActions.Add(new JsonObject { ["key"] = "edit", ["url"] = model.Address + "/{id}/edit", ["method"] = "get", ["permission"] = model.EditPermission });   // SCRUM-1302 (G-CE)
+        if (arrangement.Offers(ToggleSuffix) && !model.System)   // SCRUM-1302: the active switch of a row, when the list screen names it
+            rowActions.Add(new JsonObject
+            {
+                ["key"] = ToggleSuffix, ["url"] = "/a/" + model.Key + "." + ToggleSuffix, ["method"] = "post",
+                ["confirm"] = T("Change the status?", "وضعیت تغییر کند؟"), ["permission"] = model.EditPermission,
+            });
         if (arrangement.Offers("delete") && !model.System)   // SCRUM-1302 (SCRUM-1292): a system model is read-only
             rowActions.Add(new JsonObject
             {
@@ -694,6 +703,20 @@ public static class ModelDefaults
     }
 
     /// <summary>The delete action <c>m.x.delete</c> of one row (refused while another row points to it).</summary>
+    /// <summary>
+    /// SCRUM-1302: the active switch <c>m.x.toggle</c> of one row: <c>record.toggle</c> flips the system column is-active, under the model's edit right (m.x.edit with split rights, else
+    /// m.x.write) and the row access, with the same stamps and rollups as any change of the row (RecordWrites writes no history for a change; the flow history is the status moves').
+    /// </summary>
+    public static JsonObject ToggleAction(ModelInfo model) => new()
+    {
+        ["kind"] = "handler",
+        ["handler"] = "record.toggle",
+        ["permission"] = model.EditPermission,
+        ["parameters"] = new JsonObject { ["recordType"] = model.Key },
+        ["success"] = T("Status changed.", "وضعیت تغییر کرد."),
+        ["redirect"] = model.Address,
+    };
+
     public static JsonObject DeleteAction(ModelInfo model) => new()
     {
         ["kind"] = "handler",
@@ -807,6 +830,7 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
             ("data-source", modelKey), ("data-source", modelKey + "." + ModelDefaults.OptionsSuffix), ("data-source", modelKey + "." + ModelDefaults.WorkflowSuffix),
             ("data-source", modelKey + "." + ModelDefaults.OptionsGridSuffix),   // SCRUM-1302: only while a cascading lookup points to the model
             ("action", modelKey + "." + ModelDefaults.ImageSuffix),   // SCRUM-1302 (A13): only while a rich-text field takes pictures
+            ("action", modelKey + "." + ModelDefaults.ToggleSuffix),   // SCRUM-1302: only while a screen names the active switch
             .. ModelDefaults.Actions.Append(ModelDefaults.TransitionSuffix).Select(verb => ("action", modelKey + "." + verb)),
         ];
 
@@ -863,6 +887,8 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
                 var (exposure, formsHash) = await ExposureAsync(model, appKey, ct);
                 return ModelDefaults.SaveAction(model, exposure) is { } save ? Make(kind, key, save, model, model.Title, formsHash) : null;
             }
+            case "action" when last == ModelDefaults.ToggleSuffix:   // SCRUM-1302: the active switch, of a model users write, while a list screen names it or a screen calls it
+                return !model.System && await ToggleOfferedAsync(model, appKey, ct) ? Make(kind, key, ModelDefaults.ToggleAction(model), model, model.Title) : null;
             case "action" when last is "delete" or "export":   // SCRUM-1270: only while a screen offers it
                 return await OfferedAsync(model, last!, appKey, ct)
                     ? Make(kind, key, last == "delete" ? ModelDefaults.DeleteAction(model) : ModelDefaults.ExportAction(model), model, model.Title)
@@ -991,6 +1017,15 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
     /// </list>
     /// The API routes (<c>DELETE /api/m/x/{id}</c>, <c>GET /api/m/x/export</c>) run these actions, so they follow.
     /// </summary>
+    /// <summary>SCRUM-1302: whether a screen offers the active switch: a list screen whose <c>buttons</c> name <c>toggle</c>, or a screen, page or form that calls <c>/a/m.x.toggle</c>.</summary>
+    private async Task<bool> ToggleOfferedAsync(ModelInfo model, string appKey, CancellationToken ct)
+    {
+        var index = await OfferIndexAsync(appKey, ct);
+        if (index.Faults.TryGetValue(model.Key, out var fault)) fault.Throw();
+        return index.Named.Contains(model.Key + "." + ModelDefaults.ToggleSuffix)
+            || index.Lists.TryGetValue(model.Key, out var lists) && lists.Any(l => l.Arrangement.Page is null && l.Arrangement.Offers(ModelDefaults.ToggleSuffix));
+    }
+
     private async Task<bool> OfferedAsync(ModelInfo model, string verb, string appKey, CancellationToken ct)
     {
         var index = await OfferIndexAsync(appKey, ct);
