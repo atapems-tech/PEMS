@@ -324,26 +324,7 @@ builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Defi
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.EntityDeleteAction>();
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.EntityToggleAction>();
 builder.Services.AddSingleton<PEMS.Web.Definitions.EntityRecordLoader>();
-// SCRUM-34/38 (ADR-0017): record types of modules: reads (record, record-options, record-aggregate), writes (record.create/update/delete/toggle) and the edit-form loader; no code per module
-builder.Services.AddScoped<PEMS.Web.Definitions.RecordTypeRegistry>();
-builder.Services.AddSingleton<PEMS.Web.Definitions.RecordFormLoader>();
-builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordGridProvider>();
-builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordAggregateProvider>();
-builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.RecordWorkflowProvider>();   // SCRUM-1012: the workflow of a record (stages, actions, history) for a definition detail page
-builder.Services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.ModelWorkflowProvider>();   // SCRUM-1264: the workflow of a model record (statuses, transitions, history) for its derived detail screen
-builder.Services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.RecordOptionsProvider>();
-builder.Services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web.Definitions.UserOptionsProvider>();   // SCRUM-1006: the options of a user field
-builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordCreateAction>();
-builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordUpdateAction>();
-builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordSaveAction>();   // SCRUM-1258: the save of a derived model form (update with an id, else create)
-builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordCreateFromAction>();   // SCRUM-1004
-builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordDeleteAction>();
-builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.RecordToggleAction>();
-builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.StagedImportStageAction>();   // SCRUM-1197: generic staged import engine
-builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.StagedImportCommitAction>();   // SCRUM-1197
-builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.StagedImportDiscardAction>();   // SCRUM-1197
-builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.WorkflowStartAction>();   // SCRUM-999: start the workflow of a record
-builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.WorkflowTransitionAction>();   // SCRUM-1264: take a transition of a model's workflow (status, effects and history in one transaction)
+PEMS.Web.Definitions.EngineRegistrations.AddModelEngines(builder.Services);   // SCRUM-1286: the model engines (record types, staged import, workflow actions); each stream adds its own in EngineRegistrations.{Model,Flow,Platform}.cs
 // SCRUM-437: service operations: the interface methods marked [PemsOperation] are runnable from action definitions through the one handler operation.invoke
 builder.Services.AddSingleton(PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly));
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.OperationInvokeAction>();
@@ -785,7 +766,7 @@ builder.Services.AddScoped<IHelpWorkflowDiagramService, HelpWorkflowDiagramServi
 builder.Services.AddScoped<IHelpVisualService, HelpVisualService>();
 builder.Services.AddScoped<IHelpStandardReferenceService, HelpStandardReferenceService>();
 builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.HelpArticleSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Definitions.RecordSearchProvider>();   // SCRUM-1014: record types that declare search
+PEMS.Web.Definitions.EngineRegistrations.AddModelEngineSearch(builder.Services);   // SCRUM-1286: the engines' search providers (record types that declare search), after the module providers
 
 
 builder.Services.AddScoped<IVendorService, VendorService>();
@@ -927,9 +908,7 @@ builder.Services.AddScoped<IIncomingCorrespondenceService, IncomingCorrespondenc
 builder.Services.AddScoped<IExecutiveDashboardService, ExecutiveDashboardService>();
 builder.Services.Configure<PEMS.Web.BackgroundJobs.LetterReminderOptions>(builder.Configuration.GetSection("LetterReminders"));
 builder.Services.AddHostedService<PEMS.Web.BackgroundJobs.LetterReminderBackgroundService>();
-// SCRUM-1210: the daily reminders that record types declare (reminders input)
-builder.Services.Configure<PEMS.Web.Definitions.RecordReminderOptions>(builder.Configuration.GetSection("RecordReminders"));
-builder.Services.AddHostedService<PEMS.Web.Definitions.RecordReminderBackgroundService>();
+PEMS.Web.Definitions.EngineRegistrations.AddModelEngineJobs(builder.Services, builder.Configuration);   // SCRUM-1286: the engines' background jobs (the daily reminders that record types declare)
 
 builder.Services.AddScoped<ILetterReferralService, LetterReferralService>();
 

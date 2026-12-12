@@ -1,0 +1,41 @@
+namespace PEMS.Web.Definitions;
+
+/// <summary>
+/// SCRUM-1286 (redesign C0): the registration seam of the model engines, so that no engine slice edits Program.cs.
+/// Each stream adds its services in its own file: <c>EngineRegistrations.Model.cs</c> (stream A, model and write pipeline),
+/// <c>EngineRegistrations.Flow.cs</c> (stream B, flow) and <c>EngineRegistrations.Platform.cs</c> (stream C, platform).
+/// Program.cs calls the three phases where the lines they replace stood, so every service keeps its place among the
+/// others of its type (the order of IEnumerable&lt;T&gt;: the global search lists its providers in it, and the host starts
+/// its hosted services in it). A new registration goes into its stream's method of the phase it belongs to.
+/// </summary>
+public static partial class EngineRegistrations
+{
+    /// <summary>The engines: record types, their reads and writes, staged import and the workflow actions.</summary>
+    public static IServiceCollection AddModelEngines(this IServiceCollection services)
+    {
+        AddModel(services);
+        AddPlatform(services);
+        AddFlow(services);
+        return services;
+    }
+
+    /// <summary>The engines' global search providers (after the module providers, as before).</summary>
+    public static IServiceCollection AddModelEngineSearch(this IServiceCollection services)
+    {
+        AddModelSearch(services);
+        return services;
+    }
+
+    /// <summary>The engines' background jobs (after the letter reminder job, as before).</summary>
+    public static IServiceCollection AddModelEngineJobs(this IServiceCollection services, IConfiguration configuration)
+    {
+        AddModelJobs(services, configuration);
+        return services;
+    }
+
+    static partial void AddModel(IServiceCollection services);
+    static partial void AddPlatform(IServiceCollection services);
+    static partial void AddFlow(IServiceCollection services);
+    static partial void AddModelSearch(IServiceCollection services);
+    static partial void AddModelJobs(IServiceCollection services, IConfiguration configuration);
+}
