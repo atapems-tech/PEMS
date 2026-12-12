@@ -99,6 +99,8 @@ public class EngineRegistrationsTests
     [
         "Scoped PEMS.Application.Definitions.IDefinitionKeyedCheck -> PEMS.Web.Definitions.ModelFlowKeyedCheck",              // SCRUM-1304 (E1-B2)
         "Scoped PEMS.Application.Definitions.IDefinitionPublished -> PEMS.Web.Definitions.ModelFlowResponsiblesOnPublish",    // SCRUM-1304 (E1-B2)
+        "Singleton PEMS.Web.Definitions.IGridDataProvider -> PEMS.Web.Definitions.ModelViewProvider",                         // SCRUM-1294 (IB1b), met in the merge of stream A
+        "Singleton PEMS.Web.Definitions.IActionHandler -> PEMS.Web.Definitions.WorkflowMoveAction",                            // SCRUM-1294 (IB1b), met in the merge of stream A
     ];
 
     [Fact]

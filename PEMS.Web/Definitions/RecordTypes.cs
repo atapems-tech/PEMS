@@ -61,6 +61,39 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     /// <summary>SCRUM-1263: the roles that may write the field (null = everyone who may write the record). A write that changes it without one is refused; writing also needs reading.</summary>
     public IReadOnlyCollection<string>? WriteRoles { get; init; }
 
+    /// <summary>
+    /// SCRUM-1302 (E1-A8): a cascading lookup of a model: field slug of the target model to field slug of this model (null = not filtered). The row the lookup points to must hold the
+    /// record's own values in those fields; <see cref="ModelRecords.Parse(string, string, JsonObject)"/> turns it into a save rule (<see cref="ModelRecords.FilterRule"/>).
+    /// </summary>
+    public IReadOnlyDictionary<string, string>? Filter { get; init; }
+
+    /// <summary>
+    /// SCRUM-1302 (E1-A9 part a): the property of the platform entity a model lookup points to (<c>"target": "entity:Meeting"</c>) that labels its rows in the lists, the detail and the options
+    /// (<c>Title</c>); null for a lookup to a model or a record type (a record type names the label in its data source).
+    /// </summary>
+    public string? TargetLabel { get; init; }
+
+    /// <summary>
+    /// SCRUM-1302 (E1-A1, "parent exists and is active"): a model lookup with <c>"requireActive": true</c> must point to a row that exists and is active when its value is set or changed
+    /// (<see cref="RecordWrites.LookupProblem"/>); a value left as it is keeps a parent deactivated later. Record types do not have it.
+    /// </summary>
+    public bool RequireActive { get; init; }
+
+    /// <summary>SCRUM-1302 (A13, E2 IB7): the format of a text field; <c>html</c> (<see cref="RecordHtml.Format"/>) is rich text, cleaned on every write (<see cref="RecordHtml.Clean(PEMS.Application.Interfaces.IRichTextSanitizerService, string?)"/>).</summary>
+    public string? Format { get; init; }
+
+    /// <summary>SCRUM-1302 (A13, E2 IB7): a rich-text field whose editor may embed pictures (the derived form's <c>uploadUrl</c>).</summary>
+    public bool Images { get; init; }
+
+    /// <summary>SCRUM-1302 (A13, E2 IB4): the upload profile of a file field (<see cref="RecordFiles.DefaultProfile"/> when it names none) and its own size limit in MB (null: the setting's).</summary>
+    public string? Profile { get; init; }
+
+    /// <inheritdoc cref="Profile"/>
+    public int? MaxFileMb { get; init; }
+
+    /// <summary>SCRUM-1302 (A13, E2 IB3): the rank of a decimal field (<see cref="RecordRanks"/>): a new row, or one moved to another scope, goes last in its scope.</summary>
+    public RankSpec? Rank { get; init; }
+
     public bool CanRead(IReadOnlyCollection<string> roles) => ReadRoles is null || ReadRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
 
     public bool CanWrite(IReadOnlyCollection<string> roles) => CanRead(roles) && (WriteRoles is null || WriteRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase)));
@@ -573,6 +606,34 @@ public static class ModelRecords
         return Parse(module, model, root);
     }
 
+    /// <summary>The name of the looked-up row in a filter rule (<c>lookups.f</c>).</summary>
+    public const string FilterLookup = "f";
+
+    /// <summary>
+    /// SCRUM-1302 (E1-A8): the save rule of a cascading lookup <paramref name="field"/> (a <see cref="RecordField.Filter"/>), checked by the record engine's <see cref="RecordRules.CheckAsync"/>
+    /// like any rule: it is broken when the row the lookup points to (<c>lookups.f</c>) holds another value in a target field than the record in its own field, and it is refused on the
+    /// lookup's field. A missing looked-up row (no value, or the row is gone) does not apply here (<see cref="RecordRules.Broken"/>). <paramref name="titles"/> gives the field titles (fa, en).
+    /// </summary>
+    public static RecordRule FilterRule(RecordField field, IReadOnlyDictionary<string, JsonNode?> titles)
+    {
+        string Title(string slug, string language) => (titles.GetValueOrDefault(slug) is JsonObject t ? EntityJson.Str(t[language]) : null) ?? slug;
+        var when = string.Join(" or ", field.Filter!.Select(e => $"lookups.{FilterLookup}['{e.Key}'] != values['{e.Value}']"));
+        var message = new JsonObject
+        {
+            ["en"] = $"This {Title(field.Name, "en")} does not belong to the chosen {string.Join(", ", field.Filter!.Values.Select(v => Title(v, "en")))}.",
+            ["fa"] = $"این {Title(field.Name, "fa")} به {string.Join("، ", field.Filter!.Values.Select(v => Title(v, "fa")))} انتخاب‌شده تعلق ندارد.",
+        };
+        return new RecordRule(when, message, field.Name, null, []) { Lookups = new Dictionary<string, string>(StringComparer.Ordinal) { [FilterLookup] = field.Name } };
+    }
+
+    /// <summary>SCRUM-1302: <paramref name="rules"/> (the model's own, kept as they are) and then one <see cref="FilterRule"/> per filtered lookup.</summary>
+    private static IReadOnlyList<RecordRule>? WithFilterRules(IReadOnlyList<RecordRule>? rules, IReadOnlyList<RecordField> fields, IReadOnlyDictionary<string, JsonNode?> titles)
+    {
+        var filtered = fields.Where(f => f.Filter is { Count: > 0 }).ToList();
+        if (filtered.Count == 0) return rules;
+        return (rules ?? []).Concat(filtered.Select(f => FilterRule(f, titles))).ToList();
+    }
+
     public static RecordType Parse(string module, string model, JsonObject root)
     {
         static bool? Bool(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) ? b : null;
@@ -580,6 +641,7 @@ public static class ModelRecords
         static decimal? Dec(JsonNode? n) => n is JsonValue v && v.TryGetValue<decimal>(out var d) ? d : null;
         static IReadOnlyCollection<string>? Roles(JsonNode? n) => n is JsonArray a && a.Select(EntityJson.Str).OfType<string>().Where(r => r.Length > 0).ToList() is { Count: > 0 } list ? list : null;
         var fields = new List<RecordField>();
+        var titles = new Dictionary<string, JsonNode?>(StringComparer.Ordinal);   // SCRUM-1302: the field titles the message of a filter rule names
         foreach (var f in (root["fields"] as JsonArray ?? []).OfType<JsonObject>())
         {
             var slug = EntityJson.Str(f["slug"]);
@@ -601,8 +663,29 @@ public static class ModelRecords
                     Rollup = RecordRollups.Parse(f["rollup"]),   // SCRUM-1260: a total of the child rows of a model or record type, written by the engine
                     // SCRUM-1284: a numbered text field, filled inside the insert as a record type's (RecordNumbering); a pattern that does not validate is never read, so the insert never works out a wrong prefix
                     Numbering = type == "text" && EntityJson.Str(f["numbering"]) is { } numbering && RecordNumbering.Pattern.IsMatch(numbering) ? numbering : null,
+                    // SCRUM-1302 (A13): the field formats of stream E's components (rich text, file, rank)
+                    Format = type == "text" && RecordHtml.IsHtml(EntityJson.Str(f["format"])) ? RecordHtml.Format : null,
+                    Images = type == "text" && RecordHtml.IsHtml(EntityJson.Str(f["format"])) && f["images"] is JsonValue iv && iv.TryGetValue<bool>(out var images) && images,
+                    Profile = type == RecordFiles.FileType ? EntityJson.Str(f["profile"]) ?? RecordFiles.DefaultProfile : null,
+                    MaxFileMb = type == RecordFiles.FileType ? RecordFiles.LimitOf(f) : null,
+                    Rank = type == "decimal" ? RecordRanks.Parse(f["rank"]) : null,
+                    RequireActive = type == "lookup" && f["requireActive"] is JsonValue ra && ra.TryGetValue<bool>(out var requireActive) && requireActive,   // SCRUM-1302 (E1-A1)
+                    TargetLabel = type == "lookup" && RecordEntityLookups.EntityName(EntityJson.Str(f["target"])) is not null ? EntityJson.Str(f["targetLabel"]) : null,   // SCRUM-1302 (E1-A9 part a)
+                    // SCRUM-1302 (E1-A8): a cascading lookup (target field to own field); the own fields are checked below
+                    Filter = type == "lookup" && f["filter"] is JsonObject filter
+                        ? filter.Where(e => Slug.IsValid(e.Key) && Slug.IsValid(EntityJson.Str(e.Value)) && EntityJson.Str(e.Value) != slug).Take(ModelDefinitionKind.MaxFilters)
+                            .ToDictionary(e => e.Key, e => EntityJson.Str(e.Value)!, StringComparer.Ordinal)
+                        : null,
                 });
+            titles[slug!] = f["title"];
         }
+        // SCRUM-1302: a filter names own fields only (a draft that does not validate is never read), and an empty one is no filter
+        for (var i = 0; i < fields.Count; i++)
+            if (fields[i].Filter is { } own)
+            {
+                var kept = own.Where(e => fields.Any(x => x.Name == e.Value)).ToDictionary(e => e.Key, e => e.Value, StringComparer.Ordinal);
+                fields[i] = fields[i] with { Filter = kept.Count == 0 ? null : kept };
+            }
         var titleField = EntityJson.Str(root["titleField"]);
         if (titleField is not null && fields.All(f => f.Name != titleField) && !RecordSql.ModelSystemColumns.Contains(titleField, StringComparer.Ordinal)) titleField = null;
         var read = Permission(module, model, "read");
@@ -615,7 +698,7 @@ public static class ModelRecords
             Module = module,
             RowAccess = RecordRowAccess.Parse(root["rowAccess"]),
             RowAccessDefaultAll = RecordRowAccess.DefaultAll(root["rowAccess"]),
-            Rules = RecordRules.Parse(root["rules"]),
+            Rules = WithFilterRules(RecordRules.Parse(root["rules"]), fields, titles),   // SCRUM-1302: the rules of the cascading lookups after the model's own
             Search = RecordSearch.Parse(root["search"], titleField, detail),
             Reminders = RecordReminders.Parse(root["reminders"], detail),
             UniqueRules = RecordTypeKind.ParseUnique(root["unique"]),   // SCRUM-1284: the model's unique rules over several fields, read by the engine's unique check as a record type's
