@@ -1,0 +1,56 @@
+{
+  "kind": "action",
+  "key": "services.taxi-request.create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: درخواست آژانس",
+    "en": "Create: Taxi request"
+  },
+  "description": {
+    "fa": "ثبت: درخواست آژانس",
+    "en": "Create: Taxi request"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "services.taxi-request",
+            "map": {
+              "for-person": "for-person",
+              "unit": "unit",
+              "out-origin": "out-origin",
+              "out-destination": "out-destination",
+              "out-at": "out-at",
+              "return-origin": "return-origin",
+              "return-destination": "return-destination",
+              "return-at": "return-at",
+              "notes": "notes"
+            },
+            "required": [
+              "for-person",
+              "unit",
+              "out-origin",
+              "out-destination",
+              "out-at"
+            ],
+            "defaults": {
+              "request-date": "$now",
+              "requester": "$user"
+            }
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ثبت شد.",
+      "en": "Saved."
+    },
+    "redirect": "/services/taxi-request"
+  }
+}

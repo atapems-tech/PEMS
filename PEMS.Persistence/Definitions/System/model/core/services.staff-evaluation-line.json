@@ -1,0 +1,103 @@
+{
+  "kind": "model",
+  "key": "services.staff-evaluation-line",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "امتیاز معیار ارزیابی",
+    "en": "Evaluation criterion score"
+  },
+  "description": {
+    "en": "Evaluation criterion score. Converted from the record type services-staff-evaluation-line (SCRUM-1308): its table [mod].[services_staff_evaluation_line] moves to [services].[staff-evaluation-line] once, with every row.",
+    "fa": "امتیاز معیار ارزیابی. برگردانده از نوع رکورد services-staff-evaluation-line (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[staff-evaluation-line] می‌رود."
+  },
+  "payload": {
+    "titleField": "note",
+    "fields": [
+      {
+        "slug": "evaluation",
+        "type": "lookup",
+        "title": {
+          "fa": "ارزیابی",
+          "en": "Evaluation"
+        },
+        "required": true,
+        "target": "services.staff-evaluation"
+      },
+      {
+        "slug": "criterion",
+        "type": "lookup",
+        "title": {
+          "fa": "معیار",
+          "en": "Criterion"
+        },
+        "required": true,
+        "target": "services.staff-criterion"
+      },
+      {
+        "slug": "score",
+        "type": "number",
+        "title": {
+          "fa": "امتیاز (تا وزن معیار)",
+          "en": "Score (up to the criterion weight)"
+        },
+        "min": 0,
+        "max": 100
+      },
+      {
+        "slug": "max-score",
+        "type": "number",
+        "title": {
+          "fa": "وزن معیار",
+          "en": "Criterion weight"
+        },
+        "min": 0,
+        "max": 100
+      },
+      {
+        "slug": "note",
+        "type": "text",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "maxLength": 400
+      },
+      {
+        "slug": "item-order",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب در فهرست",
+          "en": "Order in the list"
+        }
+      }
+    ],
+    "rules": [
+      {
+        "when": "values.score != null && values['max-score'] != null && values.score > values['max-score']",
+        "field": "score",
+        "message": {
+          "fa": "امتیاز از وزن معیار بیشتر است.",
+          "en": "The score is higher than the weight of the criterion."
+        }
+      }
+    ],
+    "legacy": {
+      "recordType": "services-staff-evaluation-line",
+      "columns": {
+        "evaluationId": "evaluation",
+        "criterionId": "criterion",
+        "maxScore": "max-score",
+        "itemOrder": "item-order"
+      },
+      "views": [
+        {
+          "key": "services-staff-evaluation-line",
+          "columns": {
+            "criterionName": "criterion"
+          }
+        }
+      ]
+    }
+  }
+}

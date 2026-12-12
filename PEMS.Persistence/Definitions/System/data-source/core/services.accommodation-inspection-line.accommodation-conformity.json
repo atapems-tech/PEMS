@@ -1,0 +1,34 @@
+{
+  "kind": "data-source",
+  "key": "services.accommodation-inspection-line.accommodation-conformity",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "انطباق اسکان (همه‌ی بازرسی‌ها)",
+    "en": "Accommodation conformity (all inspections)"
+  },
+  "description": {
+    "fa": "انطباق اسکان (همه‌ی بازرسی‌ها)",
+    "en": "Accommodation conformity (all inspections)"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services.accommodation-inspection-line",
+      "groupBy": "result",
+      "measures": [
+        {
+          "name": "items",
+          "fn": "count"
+        },
+        {
+          "name": "share",
+          "fn": "share",
+          "of": "items"
+        }
+      ]
+    },
+    "permission": "services.accommodation-inspection-line.read"
+  }
+}

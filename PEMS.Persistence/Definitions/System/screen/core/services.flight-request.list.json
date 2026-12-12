@@ -1,0 +1,112 @@
+{
+  "kind": "screen",
+  "key": "services.flight-request.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت پرواز",
+    "en": "Flight register"
+  },
+  "description": {
+    "fa": "ثبت پرواز",
+    "en": "Flight register"
+  },
+  "payload": {
+    "purpose": "list",
+    "page": {
+      "layout": "list-page",
+      "template": "entity-list",
+      "args": {
+        "url": "/d/services.flight-request",
+        "viewsKey": "services.flight-request",
+        "columns": [
+          {
+            "key": "register-date",
+            "header": {
+              "fa": "تاریخ ثبت",
+              "en": "Registered"
+            },
+            "width": 120,
+            "type": "date"
+          },
+          {
+            "key": "person",
+            "header": {
+              "fa": "شخص",
+              "en": "Person"
+            },
+            "width": 150
+          },
+          {
+            "key": "person-group_label",
+            "header": {
+              "fa": "گروه پرسنلی",
+              "en": "Person group"
+            },
+            "width": 150
+          },
+          {
+            "key": "traveller_label",
+            "header": {
+              "fa": "مسافر",
+              "en": "Traveller"
+            },
+            "width": 110
+          },
+          {
+            "key": "route",
+            "header": {
+              "fa": "مسیر",
+              "en": "Route"
+            },
+            "width": 180
+          },
+          {
+            "key": "flight-date",
+            "header": {
+              "fa": "تاریخ پرواز",
+              "en": "Flight date"
+            },
+            "width": 120,
+            "type": "date"
+          },
+          {
+            "key": "result_label",
+            "header": {
+              "fa": "نتیجه",
+              "en": "Result"
+            },
+            "width": 120
+          },
+          {
+            "key": "quota-period",
+            "header": {
+              "fa": "دوره‌ی سهمیه",
+              "en": "Quota period"
+            },
+            "width": 120
+          },
+          {
+            "key": "_actions",
+            "type": "actions",
+            "width": 160,
+            "sortable": false,
+            "filterable": false,
+            "actions": [
+              {
+                "key": "edit",
+                "url": "/services/flight-request/{id}/edit",
+                "method": "get"
+              }
+            ]
+          }
+        ],
+        "newUrl": "/services/flight-request/new",
+        "newLabel": {
+          "fa": "ثبت پرواز",
+          "en": "New flight"
+        }
+      }
+    }
+  }
+}

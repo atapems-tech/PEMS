@@ -1,0 +1,46 @@
+{
+  "kind": "data-source",
+  "key": "services.cleaning-checklist-line.cleaning-by-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "انجام نظافت به تفکیک مورد",
+    "en": "Cleaning done by item"
+  },
+  "description": {
+    "fa": "انجام نظافت به تفکیک مورد",
+    "en": "Cleaning done by item"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services.cleaning-checklist-line",
+      "groupBy": "item",
+      "measures": [
+        {
+          "name": "weeks",
+          "fn": "count"
+        },
+        {
+          "name": "doneDays",
+          "fn": "sum",
+          "field": "done-days"
+        },
+        {
+          "name": "donePct",
+          "fn": "avg",
+          "field": "done-pct"
+        }
+      ],
+      "lookups": [
+        {
+          "name": "itemName",
+          "field": "item",
+          "label": "title"
+        }
+      ]
+    },
+    "permission": "services.cleaning-checklist-line.read"
+  }
+}

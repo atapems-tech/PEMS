@@ -1,0 +1,87 @@
+{
+  "kind": "screen",
+  "key": "services.staff-evaluation.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزیابی ماهانه‌ی نیروی خدماتی",
+    "en": "Service-staff monthly evaluation"
+  },
+  "description": {
+    "fa": "ارزیابی ماهانه‌ی نیروی خدماتی",
+    "en": "Service-staff monthly evaluation"
+  },
+  "payload": {
+    "purpose": "list",
+    "page": {
+      "layout": "list-page",
+      "template": "entity-list",
+      "args": {
+        "url": "/d/services.staff-evaluation",
+        "viewsKey": "services.staff-evaluation",
+        "columns": [
+          {
+            "key": "number",
+            "width": 130
+          },
+          {
+            "key": "period",
+            "header": {
+              "fa": "ماه",
+              "en": "Month"
+            },
+            "width": 90
+          },
+          {
+            "key": "staff-name",
+            "header": {
+              "fa": "نیروی خدماتی",
+              "en": "Staff member"
+            },
+            "width": 170
+          },
+          {
+            "key": "evaluator",
+            "header": {
+              "fa": "ارزیاب",
+              "en": "Evaluator"
+            },
+            "width": 140
+          },
+          {
+            "key": "status",
+            "width": 140
+          },
+          {
+            "key": "_actions",
+            "type": "actions",
+            "width": 220,
+            "sortable": false,
+            "filterable": false,
+            "actions": [
+              {
+                "key": "details",
+                "label": {
+                  "fa": "ردیف‌ها و جمع",
+                  "en": "Rows and totals"
+                },
+                "url": "/services/staff-evaluation/{id}",
+                "method": "get"
+              },
+              {
+                "key": "edit",
+                "url": "/services/staff-evaluation/{id}/edit",
+                "method": "get"
+              }
+            ]
+          }
+        ],
+        "newUrl": "/services/staff-evaluation/new",
+        "newLabel": {
+          "fa": "ارزیابی جدید",
+          "en": "New staff evaluation"
+        }
+      }
+    }
+  }
+}

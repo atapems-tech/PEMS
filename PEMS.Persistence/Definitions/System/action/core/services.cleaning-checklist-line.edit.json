@@ -1,0 +1,18 @@
+{
+  "kind": "action",
+  "key": "services.cleaning-checklist-line.edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش ردیف: مورد نظافت هفته",
+    "en": "Edit a row: Cleaning item of the week"
+  },
+  "description": {
+    "fa": "ویرایش ردیف: مورد نظافت هفته",
+    "en": "Edit a row: Cleaning item of the week"
+  },
+  "payload": {
+    "kind": "convention",
+    "redirectBack": true
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "kind": "model",
+  "key": "services.accommodation-inspection",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بازرسی اسکان",
+    "en": "Accommodation inspection"
+  },
+  "description": {
+    "en": "Accommodation inspection. Converted from the record type services-accommodation-inspection (SCRUM-1308): its table [mod].[services_accommodation_inspection] moves to [services].[accommodation-inspection] once, with every row.",
+    "fa": "بازرسی اسکان. برگردانده از نوع رکورد services-accommodation-inspection (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[accommodation-inspection] می‌رود."
+  },
+  "payload": {
+    "titleField": "block",
+    "fields": [
+      {
+        "slug": "inspection-date",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "required": true,
+        "default": "$now"
+      },
+      {
+        "slug": "block",
+        "type": "text",
+        "title": {
+          "fa": "بلوک یا ساختمان",
+          "en": "Block or building"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "inspector",
+        "type": "user",
+        "title": {
+          "fa": "بازرس",
+          "en": "Inspector"
+        },
+        "default": "$user"
+      },
+      {
+        "slug": "note",
+        "type": "text",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "maxLength": 400
+      }
+    ],
+    "legacy": {
+      "recordType": "services-accommodation-inspection",
+      "columns": {
+        "inspectionDate": "inspection-date"
+      },
+      "views": [
+        {
+          "key": "services-accommodation-inspection"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "kind": "screen",
+  "key": "services.staff-evaluation.detail",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزیابی ماهانه‌ی نیروی خدماتی: ردیف‌ها و جمع",
+    "en": "Service-staff monthly evaluation: rows and totals"
+  },
+  "description": {
+    "fa": "ارزیابی ماهانه‌ی نیروی خدماتی: ردیف‌ها و جمع",
+    "en": "Service-staff monthly evaluation: rows and totals"
+  },
+  "payload": {
+    "purpose": "detail",
+    "page": {
+      "layout": "detail-page",
+      "regions": {
+        "content": [
+          {
+            "id": "actions",
+            "component": "content-blocks",
+            "inputs": {
+              "id": "actions",
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/services/staff-evaluation-line/new?evaluation={{params.id}}",
+                  "text": {
+                    "fa": "افزودن ردیف",
+                    "en": "Add a row"
+                  }
+                },
+                {
+                  "type": "link",
+                  "href": "/services/staff-evaluation",
+                  "text": {
+                    "fa": "بازگشت به فهرست",
+                    "en": "Back to the list"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "totals",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "totals",
+              "title": {
+                "fa": "جمع",
+                "en": "Totals"
+              },
+              "url": "/d/services.staff-evaluation-line.staff-evaluation-totals?f.evaluation={{params.id|url}}",
+              "idField": "evaluation",
+              "columns": [
+                {
+                  "key": "criteria",
+                  "header": {
+                    "fa": "معیارها",
+                    "en": "Criteria"
+                  },
+                  "width": 90,
+                  "type": "number"
+                },
+                {
+                  "key": "total",
+                  "header": {
+                    "fa": "جمع (از ۱۰۰)",
+                    "en": "Total (out of 100)"
+                  },
+                  "width": 140,
+                  "type": "number"
+                }
+              ]
+            }
+          },
+          {
+            "id": "rows",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "rows",
+              "title": {
+                "fa": "ردیف‌ها",
+                "en": "Rows"
+              },
+              "url": "/d/services.staff-evaluation-line?f.evaluation={{params.id|url}}",
+              "idField": "id",
+              "columns": [
+                {
+                  "key": "criterion_label",
+                  "header": {
+                    "fa": "معیار",
+                    "en": "Criterion"
+                  },
+                  "width": 240
+                },
+                {
+                  "key": "score",
+                  "header": {
+                    "fa": "امتیاز",
+                    "en": "Score"
+                  },
+                  "width": 90,
+                  "type": "number"
+                },
+                {
+                  "key": "max-score",
+                  "header": {
+                    "fa": "وزن",
+                    "en": "Weight"
+                  },
+                  "width": 80,
+                  "type": "number"
+                },
+                {
+                  "key": "note",
+                  "width": 240
+                },
+                {
+                  "key": "_actions",
+                  "type": "actions",
+                  "width": 180,
+                  "sortable": false,
+                  "filterable": false,
+                  "actions": [
+                    {
+                      "key": "edit",
+                      "url": "/services/staff-evaluation-line/{id}/edit",
+                      "method": "get"
+                    },
+                    {
+                      "key": "delete",
+                      "url": "/a/services.staff-evaluation-line.delete",
+                      "method": "post",
+                      "confirm": {
+                        "fa": "این ردیف حذف شود؟",
+                        "en": "Delete this row?"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

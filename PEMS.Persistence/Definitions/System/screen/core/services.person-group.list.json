@@ -1,0 +1,71 @@
+{
+  "kind": "screen",
+  "key": "services.person-group.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گروه‌های پرسنلی و سهمیه‌ی پرواز",
+    "en": "Person groups and flight quota"
+  },
+  "description": {
+    "fa": "گروه‌های پرسنلی و سهمیه‌ی پرواز",
+    "en": "Person groups and flight quota"
+  },
+  "payload": {
+    "purpose": "list",
+    "page": {
+      "layout": "list-page",
+      "template": "entity-list",
+      "args": {
+        "url": "/d/services.person-group",
+        "viewsKey": "services.person-group",
+        "columns": [
+          {
+            "key": "code",
+            "width": 120
+          },
+          {
+            "key": "title",
+            "width": 200
+          },
+          {
+            "key": "title-fa",
+            "header": {
+              "fa": "عنوان فارسی",
+              "en": "Persian title"
+            },
+            "width": 200
+          },
+          {
+            "key": "flight-quota-per-year",
+            "header": {
+              "fa": "سهمیه‌ی پرواز در سال",
+              "en": "Flight quota per year"
+            },
+            "width": 160,
+            "type": "number"
+          },
+          {
+            "key": "_actions",
+            "type": "actions",
+            "width": 220,
+            "sortable": false,
+            "filterable": false,
+            "actions": [
+              {
+                "key": "edit",
+                "url": "/services/person-group/{id}/edit",
+                "method": "get"
+              }
+            ]
+          }
+        ],
+        "newUrl": "/services/person-group/new",
+        "newLabel": {
+          "fa": "گروه پرسنلی جدید",
+          "en": "New person group"
+        }
+      }
+    }
+  }
+}

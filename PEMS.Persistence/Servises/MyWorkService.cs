@@ -9,8 +9,21 @@ namespace PEMS.Persistence.Services;
 public class MyWorkService : IMyWorkService
 {
     private readonly IWorkflowRuntime _runtime;
+    private readonly IReadOnlyList<IMyWorkSource> _sources;
 
-    public MyWorkService(IWorkflowRuntime runtime) => _runtime = runtime;
+    /// <param name="sources">SCRUM-1303 (C3): the other sources of pending work (model flows); their items join the platform's before the filters, summary, sort and paging.</param>
+    public MyWorkService(IWorkflowRuntime runtime, IEnumerable<IMyWorkSource>? sources = null)
+    {
+        _runtime = runtime;
+        _sources = sources?.ToList() ?? [];
+    }
+
+    private async Task<List<MyApprovalItemDto>> AllAsync(int employeeId, IReadOnlyList<string> roles)
+    {
+        var all = (await _runtime.GetPendingTasksAsync(employeeId, roles)).Select(Map).ToList();
+        foreach (var source in _sources) all.AddRange(await source.PendingAsync(employeeId, roles, CancellationToken.None));
+        return all;
+    }
 
     private static MyApprovalItemDto Map(PendingTaskDto t) => new()
     {
@@ -38,14 +51,13 @@ public class MyWorkService : IMyWorkService
 
     public async Task<MyApprovalsSummaryDto> GetSummaryAsync(int employeeId, IReadOnlyList<string> roles)
     {
-        var tasks = await _runtime.GetPendingTasksAsync(employeeId, roles);
-        return Summarize(tasks.Select(Map).ToList());
+        return Summarize(await AllAsync(employeeId, roles));
     }
 
     public async Task<MyApprovalsPageDto> GetApprovalsAsync(int employeeId, IReadOnlyList<string> roles, string? module, bool overdueOnly, bool personalOnly, int page, int pageSize)
     {
         // مرجع واحد: همان منبعی که موتور هنگام اقدام اعمال می‌کند (نقش / کاندیدای Snapshot / تفکیک وظایف)
-        var all = (await _runtime.GetPendingTasksAsync(employeeId, roles)).Select(Map).ToList();
+        var all = await AllAsync(employeeId, roles);
         var summary = Summarize(all);   // شمارنده‌ها همیشه کل کارتابل کاربر را نشان می‌دهند، نه فقط صفحه‌ی فیلترشده
 
         IEnumerable<MyApprovalItemDto> q = all;

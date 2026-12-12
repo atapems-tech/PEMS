@@ -1,0 +1,112 @@
+{
+  "kind": "screen",
+  "key": "services.taxi-leg.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن مسیر",
+    "en": "Add a route leg"
+  },
+  "description": {
+    "en": "Add a route leg / Edit a route leg (one form, create and edit modes)",
+    "fa": "افزودن مسیر / ویرایش مسیر (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "purpose": "form",
+    "form": {
+      "openIn": "dialog",
+      "columns": 2,
+      "warnOnLeave": true,
+      "fields": [
+        {
+          "name": "taxi-request",
+          "label": {
+            "fa": "درخواست آژانس",
+            "en": "Taxi request"
+          },
+          "kind": "number",
+          "required": true,
+          "hidden": true
+        },
+        {
+          "name": "leg",
+          "label": {
+            "fa": "مسیر",
+            "en": "Leg"
+          },
+          "kind": "select",
+          "required": true
+        },
+        {
+          "name": "origin",
+          "label": {
+            "fa": "مبدأ",
+            "en": "Origin"
+          },
+          "kind": "text",
+          "maxLength": 200,
+          "required": true
+        },
+        {
+          "name": "destination",
+          "label": {
+            "fa": "مقصد",
+            "en": "Destination"
+          },
+          "kind": "text",
+          "maxLength": 200,
+          "required": true
+        },
+        {
+          "name": "time-from",
+          "label": {
+            "fa": "از ساعت",
+            "en": "Time from"
+          },
+          "kind": "time"
+        },
+        {
+          "name": "time-to",
+          "label": {
+            "fa": "تا ساعت",
+            "en": "Time to"
+          },
+          "kind": "time"
+        },
+        {
+          "name": "note",
+          "label": {
+            "fa": "توضیح",
+            "en": "Note"
+          },
+          "kind": "text",
+          "maxLength": 400,
+          "span": 2
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "fa": "افزودن مسیر",
+            "en": "Add a route leg"
+          },
+          "submitLabel": {
+            "fa": "افزودن",
+            "en": "Add"
+          },
+          "actionKey": "services.taxi-leg.create"
+        },
+        "edit": {
+          "title": {
+            "fa": "ویرایش مسیر",
+            "en": "Edit a route leg"
+          },
+          "actionKey": "services.taxi-leg.edit",
+          "fields": {
+            "taxi-request": null
+          }
+        }
+      }
+    }
+  }
+}

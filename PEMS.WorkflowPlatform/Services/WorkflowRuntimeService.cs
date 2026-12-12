@@ -646,43 +646,10 @@ public class WorkflowRuntimeService : IWorkflowRuntime, IWorkflowInstanceControl
     /// طبق ApprovalStrategy مرحله، مشخص می‌کند آیا مرحله کامل شده یا نه، و اگر شده، نتیجه‌ی
     /// نهایی‌اش (Approve/Reject) چیست. اگر هنوز کامل نشده null برمی‌گرداند.
     /// </summary>
+    // SCRUM-1304 (E1-B11): the rule moved unchanged to ApprovalOutcome.Decide, which the model flows' parallel votes call too
     private static string? DetermineStageOutcome(WorkflowStage stage, List<WorkflowInstanceStage> allInstanceStages)
-    {
-        var pendingCount = allInstanceStages.Count(x => x.Status == "Pending");
-
-        if (stage.StageType != "Parallel" || allInstanceStages.Count <= 1)
-        {
-            if (pendingCount > 0) return null;
-
-            // فقط یک بازبین دارد - نتیجه‌ی مرحله دقیقاً همان اقدام واقعی اوست (Approve/Reject/
-            // Skip/Return/...)، نه صرفاً فرض دوتایی Approve-یا-Reject
-            return allInstanceStages.OrderByDescending(x => x.ActionDate).First().Status;
-        }
-
-        // رفع باگ بحرانی: قبلاً Comment هم مثل Reject حساب می‌شد و کل مرحله‌ی موازی رو (حتی
-        // با یک نظر غیرمسدودکننده از یک عضو) رد می‌کرد. حالا فقط Reject واقعی مسدودکننده‌ست؛
-        // Comment مثل تایید نرم عمل می‌کنه (پیشروی می‌ده) و خودِ متن نظر در WorkflowHistory
-        // برای تصمیم‌گیرنده‌ی بعدی حفظ می‌شه.
-        var rejectedCount = allInstanceStages.Count(x => x.Status == "Reject");
-        var approvedCount = allInstanceStages.Count(x => x.Status == "Approve" || x.Status == "Comment");
-
-        switch (stage.ApprovalStrategy)
-        {
-            case "FirstResponse":
-                return rejectedCount > 0 ? "Reject" : (approvedCount > 0 ? "Approve" : null);
-
-            case "MinimumCount":
-                var minRequired = stage.MinimumApprovalCount ?? allInstanceStages.Count;
-                if (rejectedCount > 0) return "Reject";
-                return approvedCount >= minRequired ? "Approve" : (pendingCount == 0 ? "Reject" : null);
-
-            case "AllApprovalsRequired":
-            case "MandatoryRolesOnly": // ساده‌سازی فاز A: فعلاً معادل AllApprovalsRequired
-            default:
-                if (pendingCount > 0) return null;
-                return rejectedCount > 0 ? "Reject" : "Approve";
-        }
-    }
+        => ApprovalOutcome.Decide(stage.StageType == "Parallel", stage.ApprovalStrategy, stage.MinimumApprovalCount,
+            allInstanceStages.Select(x => new ApprovalVote(x.Status, x.ActionDate)).ToList());
 
 
     public async Task<WorkflowInstanceDto?> GetInstanceAsync(string businessObjectType, int businessObjectId)

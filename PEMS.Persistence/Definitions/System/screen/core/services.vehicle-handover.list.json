@@ -1,0 +1,104 @@
+{
+  "kind": "screen",
+  "key": "services.vehicle-handover.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تحویل خودرو",
+    "en": "Vehicle handover"
+  },
+  "description": {
+    "fa": "تحویل خودرو",
+    "en": "Vehicle handover"
+  },
+  "payload": {
+    "purpose": "list",
+    "page": {
+      "layout": "list-page",
+      "template": "entity-list",
+      "args": {
+        "url": "/d/services.vehicle-handover",
+        "viewsKey": "services.vehicle-handover",
+        "columns": [
+          {
+            "key": "handover-at",
+            "header": {
+              "fa": "تاریخ و ساعت",
+              "en": "Date and time"
+            },
+            "width": 150,
+            "type": "datetime"
+          },
+          {
+            "key": "direction_label",
+            "header": {
+              "fa": "تحویل یا عودت",
+              "en": "Handover or return"
+            },
+            "width": 130
+          },
+          {
+            "key": "vehicle-request",
+            "header": {
+              "fa": "درخواست",
+              "en": "Request"
+            },
+            "width": 130
+          },
+          {
+            "key": "vehicle",
+            "header": {
+              "fa": "خودرو",
+              "en": "Vehicle"
+            },
+            "width": 150
+          },
+          {
+            "key": "plate",
+            "header": {
+              "fa": "پلاک",
+              "en": "Plate"
+            },
+            "width": 110
+          },
+          {
+            "key": "odometer-km",
+            "header": {
+              "fa": "کیلومتر",
+              "en": "Odometer (km)"
+            },
+            "width": 120,
+            "type": "number"
+          },
+          {
+            "key": "receiver",
+            "header": {
+              "fa": "تحویل‌گیرنده",
+              "en": "Receiver"
+            },
+            "width": 150
+          },
+          {
+            "key": "_actions",
+            "type": "actions",
+            "width": 160,
+            "sortable": false,
+            "filterable": false,
+            "actions": [
+              {
+                "key": "edit",
+                "url": "/services/vehicle-handover/{id}/edit",
+                "method": "get"
+              }
+            ]
+          }
+        ],
+        "newUrl": "/services/vehicle-handover/new",
+        "newLabel": {
+          "fa": "تحویل جدید",
+          "en": "New handover"
+        }
+      }
+    }
+  }
+}

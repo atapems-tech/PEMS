@@ -1,0 +1,78 @@
+{
+  "kind": "model",
+  "key": "services.pantry-checklist",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چک‌لیست آبدارخانه",
+    "en": "Pantry checklist"
+  },
+  "description": {
+    "en": "Pantry checklist. Converted from the record type services-pantry-checklist (SCRUM-1308): its table [mod].[services_pantry_checklist] moves to [services].[pantry-checklist] once, with every row.",
+    "fa": "چک‌لیست آبدارخانه. برگردانده از نوع رکورد services-pantry-checklist (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[pantry-checklist] می‌رود."
+  },
+  "payload": {
+    "titleField": "pantry",
+    "fields": [
+      {
+        "slug": "period",
+        "type": "text",
+        "title": {
+          "fa": "ماه (yyyy-mm)",
+          "en": "Month (yyyy-mm)"
+        },
+        "maxLength": 7,
+        "required": true
+      },
+      {
+        "slug": "staff-name",
+        "type": "text",
+        "title": {
+          "fa": "نیروی آبدارخانه",
+          "en": "Pantry staff"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "pantry",
+        "type": "text",
+        "title": {
+          "fa": "آبدارخانه",
+          "en": "Pantry"
+        },
+        "maxLength": 150,
+        "required": true
+      },
+      {
+        "slug": "officer",
+        "type": "user",
+        "title": {
+          "fa": "مسئول خدمات عمومی",
+          "en": "General services officer"
+        },
+        "default": "$user"
+      },
+      {
+        "slug": "note",
+        "type": "text",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "maxLength": 400
+      }
+    ],
+    "legacy": {
+      "recordType": "services-pantry-checklist",
+      "columns": {
+        "staffName": "staff-name"
+      },
+      "views": [
+        {
+          "key": "services-pantry-checklist"
+        }
+      ]
+    }
+  }
+}

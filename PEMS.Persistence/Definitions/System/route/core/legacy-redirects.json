@@ -988,6 +988,815 @@
         "pattern": "f/survey-answer-edit/{id}",
         "target": "/survey/answer/{id}/edit",
         "permanent": false
+      },
+      {
+        "pattern": "p/services-accommodation-inspection",
+        "target": "/services/accommodation-inspection",
+        "permanent": false
+      },
+      {
+        "pattern": "services-accommodation-inspection",
+        "target": "/services/accommodation-inspection",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-accommodation-inspection-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/services/accommodation-inspection/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "services-accommodation-inspection-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/services/accommodation-inspection/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-cleaning-checklist",
+        "target": "/services/cleaning-checklist",
+        "permanent": false
+      },
+      {
+        "pattern": "services-cleaning-checklist",
+        "target": "/services/cleaning-checklist",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-cleaning-checklist-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/services/cleaning-checklist/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "services-cleaning-checklist-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/services/cleaning-checklist/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-flight-request",
+        "target": "/services/flight-request",
+        "permanent": false
+      },
+      {
+        "pattern": "services-flight-request",
+        "target": "/services/flight-request",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-grounds-log",
+        "target": "/services/grounds-log",
+        "permanent": false
+      },
+      {
+        "pattern": "services-grounds-log",
+        "target": "/services/grounds-log",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-kitchen-inspection",
+        "target": "/services/kitchen-inspection",
+        "permanent": false
+      },
+      {
+        "pattern": "services-kitchen-inspection",
+        "target": "/services/kitchen-inspection",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-kitchen-inspection-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/services/kitchen-inspection/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "services-kitchen-inspection-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/services/kitchen-inspection/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-meal-count",
+        "target": "/services/meal-count",
+        "permanent": false
+      },
+      {
+        "pattern": "services-meal-count",
+        "target": "/services/meal-count",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-meal-count-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/services/meal-count/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "services-meal-count-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/services/meal-count/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-menu-plan",
+        "target": "/services/menu-plan",
+        "permanent": false
+      },
+      {
+        "pattern": "services-menu-plan",
+        "target": "/services/menu-plan",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-pantry-checklist",
+        "target": "/services/pantry-checklist",
+        "permanent": false
+      },
+      {
+        "pattern": "services-pantry-checklist",
+        "target": "/services/pantry-checklist",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-pantry-checklist-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/services/pantry-checklist/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "services-pantry-checklist-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/services/pantry-checklist/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-person-group",
+        "target": "/services/person-group",
+        "permanent": false
+      },
+      {
+        "pattern": "services-person-group",
+        "target": "/services/person-group",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-settings",
+        "target": "/services/settings",
+        "permanent": false
+      },
+      {
+        "pattern": "services-settings",
+        "target": "/services/settings",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-shuttle-log",
+        "target": "/services/shuttle-log",
+        "permanent": false
+      },
+      {
+        "pattern": "services-shuttle-log",
+        "target": "/services/shuttle-log",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-vehicle-handover",
+        "target": "/services/vehicle-handover",
+        "permanent": false
+      },
+      {
+        "pattern": "services-vehicle-handover",
+        "target": "/services/vehicle-handover",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-accommodation-inspection",
+        "target": "/services/accommodation-inspection/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-accommodation-inspection/{id}",
+        "target": "/services/accommodation-inspection/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-accommodation-inspection-line",
+        "fromQuery": [
+          "inspectionId"
+        ],
+        "target": "/services/accommodation-inspection-line/new?inspection={inspectionId}",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-accommodation-inspection-line",
+        "target": "/services/accommodation-inspection-line/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-accommodation-inspection-line/{id}",
+        "target": "/services/accommodation-inspection-line/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-cleaning-checklist",
+        "target": "/services/cleaning-checklist/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-cleaning-checklist/{id}",
+        "target": "/services/cleaning-checklist/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-cleaning-checklist-line",
+        "fromQuery": [
+          "checklistId"
+        ],
+        "target": "/services/cleaning-checklist-line/new?checklist={checklistId}",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-cleaning-checklist-line",
+        "target": "/services/cleaning-checklist-line/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-cleaning-checklist-line/{id}",
+        "target": "/services/cleaning-checklist-line/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-flight-request",
+        "target": "/services/flight-request/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-flight-request/{id}",
+        "target": "/services/flight-request/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-grounds-log",
+        "target": "/services/grounds-log/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-grounds-log/{id}",
+        "target": "/services/grounds-log/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-kitchen-inspection",
+        "target": "/services/kitchen-inspection/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-kitchen-inspection/{id}",
+        "target": "/services/kitchen-inspection/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-kitchen-inspection-line",
+        "fromQuery": [
+          "inspectionId"
+        ],
+        "target": "/services/kitchen-inspection-line/new?inspection={inspectionId}",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-kitchen-inspection-line",
+        "target": "/services/kitchen-inspection-line/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-kitchen-inspection-line/{id}",
+        "target": "/services/kitchen-inspection-line/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-meal-count",
+        "target": "/services/meal-count/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-meal-count/{id}",
+        "target": "/services/meal-count/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-meal-count-line",
+        "fromQuery": [
+          "countId"
+        ],
+        "target": "/services/meal-count-line/new?count={countId}",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-meal-count-line",
+        "target": "/services/meal-count-line/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-meal-count-line/{id}",
+        "target": "/services/meal-count-line/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-menu-plan",
+        "target": "/services/menu-plan/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-menu-plan/{id}",
+        "target": "/services/menu-plan/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-menu-plan-approve/{id}",
+        "target": "/f/services.menu-plan.approve/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-pantry-checklist",
+        "target": "/services/pantry-checklist/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-pantry-checklist/{id}",
+        "target": "/services/pantry-checklist/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-pantry-checklist-line",
+        "fromQuery": [
+          "checklistId"
+        ],
+        "target": "/services/pantry-checklist-line/new?checklist={checklistId}",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-pantry-checklist-line",
+        "target": "/services/pantry-checklist-line/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-pantry-checklist-line/{id}",
+        "target": "/services/pantry-checklist-line/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-person-group",
+        "target": "/services/person-group/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-person-group/{id}",
+        "target": "/services/person-group/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-settings",
+        "target": "/services/settings/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-settings/{id}",
+        "target": "/services/settings/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-shuttle-log",
+        "target": "/services/shuttle-log/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-shuttle-log/{id}",
+        "target": "/services/shuttle-log/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-vehicle-handover",
+        "target": "/services/vehicle-handover/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-vehicle-handover/{id}",
+        "target": "/services/vehicle-handover/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-day-labour-request",
+        "target": "/services/day-labour-request",
+        "permanent": false
+      },
+      {
+        "pattern": "services-day-labour-request",
+        "target": "/services/day-labour-request",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-day-labour-request-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/services/day-labour-request/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "services-day-labour-request-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/services/day-labour-request/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-quota-delivery",
+        "target": "/services/quota-delivery",
+        "permanent": false
+      },
+      {
+        "pattern": "services-quota-delivery",
+        "target": "/services/quota-delivery",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-quota-delivery-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/services/quota-delivery/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "services-quota-delivery-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/services/quota-delivery/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-sport-activity-plan",
+        "target": "/services/sport-activity-plan",
+        "permanent": false
+      },
+      {
+        "pattern": "services-sport-activity-plan",
+        "target": "/services/sport-activity-plan",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-sport-activity-plan-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/services/sport-activity-plan/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "services-sport-activity-plan-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/services/sport-activity-plan/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-staff-evaluation",
+        "target": "/services/staff-evaluation",
+        "permanent": false
+      },
+      {
+        "pattern": "services-staff-evaluation",
+        "target": "/services/staff-evaluation",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-staff-evaluation-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/services/staff-evaluation/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "services-staff-evaluation-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/services/staff-evaluation/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-taxi-request",
+        "target": "/services/taxi-request",
+        "permanent": false
+      },
+      {
+        "pattern": "services-taxi-request",
+        "target": "/services/taxi-request",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-taxi-request-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/services/taxi-request/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "services-taxi-request-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/services/taxi-request/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-travel-cost-claim",
+        "target": "/services/travel-cost-claim",
+        "permanent": false
+      },
+      {
+        "pattern": "services-travel-cost-claim",
+        "target": "/services/travel-cost-claim",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-travel-cost-claim-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/services/travel-cost-claim/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "services-travel-cost-claim-details",
+        "fromQuery": [
+          "id"
+        ],
+        "target": "/services/travel-cost-claim/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-vehicle-request",
+        "target": "/services/vehicle-request",
+        "permanent": false
+      },
+      {
+        "pattern": "services-vehicle-request",
+        "target": "/services/vehicle-request",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-day-labour-request",
+        "target": "/services/day-labour-request/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-day-labour-request/{id}",
+        "target": "/services/day-labour-request/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-day-labour-worker",
+        "fromQuery": [
+          "requestId"
+        ],
+        "target": "/services/day-labour-worker/new?request={requestId}",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-day-labour-worker",
+        "target": "/services/day-labour-worker/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-day-labour-worker/{id}",
+        "target": "/services/day-labour-worker/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-quota-delivery",
+        "target": "/services/quota-delivery/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-quota-delivery/{id}",
+        "target": "/services/quota-delivery/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-quota-delivery-line",
+        "fromQuery": [
+          "deliveryId"
+        ],
+        "target": "/services/quota-delivery-line/new?delivery={deliveryId}",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-quota-delivery-line",
+        "target": "/services/quota-delivery-line/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-quota-delivery-line/{id}",
+        "target": "/services/quota-delivery-line/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-sport-activity-plan",
+        "target": "/services/sport-activity-plan/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-sport-activity-plan/{id}",
+        "target": "/services/sport-activity-plan/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-sport-activity-plan-log/{id}",
+        "target": "/f/services.sport-activity-plan.log/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-sport-registration",
+        "fromQuery": [
+          "activityId"
+        ],
+        "target": "/services/sport-registration/new?activity={activityId}",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-sport-registration",
+        "target": "/services/sport-registration/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-sport-registration/{id}",
+        "target": "/services/sport-registration/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-sport-registration-accept/{id}",
+        "target": "/f/services.sport-registration.accept/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-staff-evaluation",
+        "target": "/services/staff-evaluation/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-staff-evaluation/{id}",
+        "target": "/services/staff-evaluation/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-staff-evaluation-line",
+        "fromQuery": [
+          "evaluationId"
+        ],
+        "target": "/services/staff-evaluation-line/new?evaluation={evaluationId}",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-staff-evaluation-line",
+        "target": "/services/staff-evaluation-line/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-staff-evaluation-line/{id}",
+        "target": "/services/staff-evaluation-line/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-taxi-leg",
+        "fromQuery": [
+          "taxiRequestId"
+        ],
+        "target": "/services/taxi-leg/new?taxi-request={taxiRequestId}",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-taxi-leg",
+        "target": "/services/taxi-leg/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-taxi-leg/{id}",
+        "target": "/services/taxi-leg/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-taxi-request",
+        "target": "/services/taxi-request/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-taxi-request/{id}",
+        "target": "/services/taxi-request/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-travel-cost-claim",
+        "target": "/services/travel-cost-claim/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-travel-cost-claim/{id}",
+        "target": "/services/travel-cost-claim/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-travel-cost-line",
+        "fromQuery": [
+          "claimId"
+        ],
+        "target": "/services/travel-cost-line/new?claim={claimId}",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-travel-cost-line",
+        "target": "/services/travel-cost-line/new",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-travel-cost-line/{id}",
+        "target": "/services/travel-cost-line/{id}/edit",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-vehicle-request-allocate/{id}",
+        "target": "/f/services.vehicle-request.allocate/{id}",
+        "permanent": false
+      },
+      {
+        "pattern": "f/services-vehicle-request-create",
+        "target": "/f/services.vehicle-request.create",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-general-dashboard",
+        "target": "/services/general-dashboard",
+        "permanent": false
+      },
+      {
+        "pattern": "services-general-dashboard",
+        "target": "/services/general-dashboard",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-travel-dashboard",
+        "target": "/services/travel-dashboard",
+        "permanent": false
+      },
+      {
+        "pattern": "services-travel-dashboard",
+        "target": "/services/travel-dashboard",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-sport-dashboard",
+        "target": "/services/sport-dashboard",
+        "permanent": false
+      },
+      {
+        "pattern": "services-sport-dashboard",
+        "target": "/services/sport-dashboard",
+        "permanent": false
+      },
+      {
+        "pattern": "p/services-report",
+        "target": "/services/report",
+        "permanent": false
+      },
+      {
+        "pattern": "services-report",
+        "target": "/services/report",
+        "permanent": false
       }
     ]
   }

@@ -1,0 +1,150 @@
+{
+  "kind": "model",
+  "key": "services.quota-delivery-line",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "قلم سهمیه‌ی تحویلی",
+    "en": "Quota item delivered"
+  },
+  "description": {
+    "en": "Quota item delivered. Converted from the record type services-quota-delivery-line (SCRUM-1308): its table [mod].[services_quota_delivery_line] moves to [services].[quota-delivery-line] once, with every row.",
+    "fa": "قلم سهمیه‌ی تحویلی. برگردانده از نوع رکورد services-quota-delivery-line (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[quota-delivery-line] می‌رود."
+  },
+  "payload": {
+    "titleField": "note",
+    "rights": [
+      "create",
+      "edit"
+    ],
+    "fields": [
+      {
+        "slug": "delivery",
+        "type": "lookup",
+        "title": {
+          "fa": "تحویل سهمیه",
+          "en": "Quota delivery"
+        },
+        "required": true,
+        "target": "services.quota-delivery"
+      },
+      {
+        "slug": "item",
+        "type": "choice",
+        "title": {
+          "fa": "قلم",
+          "en": "Item"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "shampoo",
+            "title": {
+              "fa": "شامپو",
+              "en": "Shampoo"
+            }
+          },
+          {
+            "slug": "body-wash",
+            "title": {
+              "fa": "شامپوی بدن",
+              "en": "Body wash"
+            }
+          },
+          {
+            "slug": "dish-liquid",
+            "title": {
+              "fa": "مایع ظرفشویی",
+              "en": "Dish liquid"
+            }
+          },
+          {
+            "slug": "laundry",
+            "title": {
+              "fa": "پودر لباسشویی",
+              "en": "Laundry powder"
+            }
+          },
+          {
+            "slug": "tissue",
+            "title": {
+              "fa": "دستمال کاغذی",
+              "en": "Tissues"
+            }
+          },
+          {
+            "slug": "toilet-paper",
+            "title": {
+              "fa": "دستمال توالت",
+              "en": "Toilet paper"
+            }
+          },
+          {
+            "slug": "tea",
+            "title": {
+              "fa": "چای",
+              "en": "Tea"
+            }
+          },
+          {
+            "slug": "sugar",
+            "title": {
+              "fa": "قند و شکر",
+              "en": "Sugar"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "quantity",
+        "type": "number",
+        "title": {
+          "fa": "تعداد",
+          "en": "Quantity"
+        },
+        "required": true,
+        "min": 0
+      },
+      {
+        "slug": "confirmed",
+        "type": "bool",
+        "title": {
+          "fa": "تأیید تحویل‌گیرنده",
+          "en": "Confirmed by the receiver"
+        },
+        "default": false
+      },
+      {
+        "slug": "note",
+        "type": "text",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "maxLength": 400
+      }
+    ],
+    "legacy": {
+      "recordType": "services-quota-delivery-line",
+      "columns": {
+        "deliveryId": "delivery"
+      },
+      "choices": [
+        {
+          "column": "itemId",
+          "field": "item",
+          "recordType": "services-quota-item",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "services-quota-delivery-line",
+          "columns": {
+            "itemName": "item"
+          }
+        }
+      ]
+    }
+  }
+}

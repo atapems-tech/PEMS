@@ -8,8 +8,8 @@
     "en": "Services and support"
   },
   "description": {
-    "fa": "روشن یا خاموش بودن ماژول خدمات و پشتیبانی در این نصب. با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «services-» شروع می‌شود پنهان می‌شوند و چیزی حذف نمی‌شود.",
-    "en": "Whether the Services and support module is switched on in this installation. With enabled false every definition whose key starts with \"services-\" is hidden; nothing is deleted."
+    "fa": "روشن یا خاموش بودن ماژول خدمات و پشتیبانی در این نصب. با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «services-» یا «services.» شروع می‌شود پنهان می‌شوند و چیزی حذف نمی‌شود. داده‌های آن در ۳۶ مدل services.x است (شِمای [services]) و هفت گردش کار آن جریان‌های همین مدل‌هاست.",
+    "en": "Whether the Services and support module is switched on in this installation. With enabled false every definition whose key starts with \"services-\" or \"services.\" is hidden; nothing is deleted. Its data lives in the 36 models services.x (schema [services]), and its seven workflows are the flows of those models."
   },
   "payload": {
     "enabled": true

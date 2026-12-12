@@ -1,0 +1,88 @@
+{
+  "kind": "screen",
+  "key": "services.staff-evaluation-line.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن ردیف: امتیاز معیار ارزیابی",
+    "en": "Add a row: Evaluation criterion score"
+  },
+  "description": {
+    "en": "Add a row: Evaluation criterion score / Edit a row: Evaluation criterion score (one form, create and edit modes)",
+    "fa": "افزودن ردیف: امتیاز معیار ارزیابی / ویرایش ردیف: امتیاز معیار ارزیابی (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "purpose": "form",
+    "form": {
+      "openIn": "dialog",
+      "columns": 2,
+      "warnOnLeave": true,
+      "fields": [
+        {
+          "name": "evaluation",
+          "label": {
+            "fa": "ارزیابی ماهانه‌ی نیروی خدماتی",
+            "en": "Service-staff monthly evaluation"
+          },
+          "kind": "number",
+          "required": true,
+          "hidden": true
+        },
+        {
+          "name": "criterion",
+          "label": {
+            "fa": "معیار",
+            "en": "Criterion"
+          },
+          "kind": "select",
+          "optionsFrom": "services.staff-criterion.options",
+          "required": true
+        },
+        {
+          "name": "score",
+          "label": {
+            "fa": "امتیاز (تا وزن معیار)",
+            "en": "Score (up to the criterion weight)"
+          },
+          "kind": "number",
+          "min": 0,
+          "max": 100,
+          "required": true
+        },
+        {
+          "name": "note",
+          "label": {
+            "fa": "توضیح",
+            "en": "Note"
+          },
+          "kind": "text",
+          "maxLength": 400,
+          "span": 2
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "fa": "افزودن ردیف: امتیاز معیار ارزیابی",
+            "en": "Add a row: Evaluation criterion score"
+          },
+          "submitLabel": {
+            "fa": "افزودن",
+            "en": "Add"
+          },
+          "actionKey": "services.staff-evaluation-line.create"
+        },
+        "edit": {
+          "title": {
+            "fa": "ویرایش ردیف: امتیاز معیار ارزیابی",
+            "en": "Edit a row: Evaluation criterion score"
+          },
+          "actionKey": "services.staff-evaluation-line.edit",
+          "fields": {
+            "evaluation": null
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "kind": "screen",
+  "key": "services.menu-plan.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف منوی جدید",
+    "en": "New menu row"
+  },
+  "description": {
+    "en": "New menu row / Edit: Menu plan (one form, create and edit modes)",
+    "fa": "ردیف منوی جدید / ویرایش: برنامه‌ی غذایی (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "purpose": "form",
+    "form": {
+      "openIn": "dialog",
+      "columns": 2,
+      "warnOnLeave": true,
+      "fields": [
+        {
+          "name": "menu-date",
+          "label": {
+            "fa": "تاریخ",
+            "en": "Date"
+          },
+          "kind": "date",
+          "required": true
+        },
+        {
+          "name": "meal",
+          "label": {
+            "fa": "وعده",
+            "en": "Meal"
+          },
+          "kind": "select",
+          "required": true
+        },
+        {
+          "name": "menu",
+          "label": {
+            "fa": "منو",
+            "en": "Menu"
+          },
+          "kind": "text",
+          "maxLength": 300,
+          "required": true,
+          "span": 2
+        },
+        {
+          "name": "note",
+          "label": {
+            "fa": "توضیح",
+            "en": "Note"
+          },
+          "kind": "text",
+          "maxLength": 400,
+          "span": 2
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "fa": "ردیف منوی جدید",
+            "en": "New menu row"
+          },
+          "submitLabel": {
+            "fa": "ثبت",
+            "en": "Submit"
+          },
+          "actionKey": "services.menu-plan.create"
+        },
+        "edit": {
+          "title": {
+            "fa": "ویرایش: برنامه‌ی غذایی",
+            "en": "Edit: Menu plan"
+          },
+          "actionKey": "services.menu-plan.edit"
+        }
+      }
+    }
+  }
+}

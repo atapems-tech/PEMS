@@ -1,0 +1,22 @@
+{
+  "kind": "action",
+  "key": "services.taxi-leg.delete",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "حذف مسیر",
+    "en": "Delete a route leg"
+  },
+  "description": {
+    "fa": "حذف مسیر",
+    "en": "Delete a route leg"
+  },
+  "payload": {
+    "kind": "convention",
+    "confirm": {
+      "fa": "این مسیر حذف شود؟",
+      "en": "Delete this leg?"
+    },
+    "redirectBack": true
+  }
+}

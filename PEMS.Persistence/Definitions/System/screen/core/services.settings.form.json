@@ -1,0 +1,82 @@
+{
+  "kind": "screen",
+  "key": "services.settings.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف تنظیمات جدید",
+    "en": "New settings row"
+  },
+  "description": {
+    "en": "New settings row / Edit: Services settings (one form, create and edit modes)",
+    "fa": "ردیف تنظیمات جدید / ویرایش: تنظیمات خدمات (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "purpose": "form",
+    "form": {
+      "openIn": "dialog",
+      "columns": 2,
+      "warnOnLeave": true,
+      "fields": [
+        {
+          "name": "title",
+          "label": {
+            "fa": "عنوان",
+            "en": "Title"
+          },
+          "kind": "text",
+          "maxLength": 100,
+          "required": true
+        },
+        {
+          "name": "title-fa",
+          "label": {
+            "fa": "عنوان فارسی",
+            "en": "Persian title"
+          },
+          "kind": "text",
+          "maxLength": 100
+        },
+        {
+          "name": "flight-quota-per-year",
+          "label": {
+            "fa": "سهمیه‌ی پرواز هر نفر در سال",
+            "en": "Flights per person per year (quota)"
+          },
+          "kind": "number",
+          "min": 0
+        },
+        {
+          "name": "note",
+          "label": {
+            "fa": "توضیح",
+            "en": "Note"
+          },
+          "kind": "text",
+          "maxLength": 400,
+          "span": 2
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "fa": "ردیف تنظیمات جدید",
+            "en": "New settings row"
+          },
+          "submitLabel": {
+            "fa": "ثبت",
+            "en": "Submit"
+          },
+          "actionKey": "services.settings.create"
+        },
+        "edit": {
+          "title": {
+            "fa": "ویرایش: تنظیمات خدمات",
+            "en": "Edit: Services settings"
+          },
+          "actionKey": "services.settings.edit"
+        }
+      }
+    }
+  }
+}

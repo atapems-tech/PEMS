@@ -1,0 +1,18 @@
+{
+  "kind": "action",
+  "key": "services.quota-delivery-line.edit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ویرایش ردیف: قلم سهمیه‌ی تحویلی",
+    "en": "Edit a row: Quota item delivered"
+  },
+  "description": {
+    "fa": "ویرایش ردیف: قلم سهمیه‌ی تحویلی",
+    "en": "Edit a row: Quota item delivered"
+  },
+  "payload": {
+    "kind": "convention",
+    "redirectBack": true
+  }
+}

@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using ClosedXML.Excel;
+using Microsoft.Extensions.DependencyInjection;
+using PEMS.Application.Definitions;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
 using Xunit;
@@ -169,5 +171,81 @@ internal static class StagedImportFilesJson
                 foreach (var v in a) if (v is not null) foreach (var d in v.DescendantsNamed(property)) yield return d;
                 break;
         }
+    }
+
+    // ---- SCRUM-1305 (IA4b): the record.import.template handler (the error report handler reads SQL: StagedImportSqlTests) ----
+
+    private sealed class Store(params PublishedDefinition[] items) : IDefinitionStore
+    {
+        public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult(items.FirstOrDefault(i => i.Kind == kind && i.Key == key));
+    }
+
+    private sealed class Grants(string permission) : IDefinitionAccess
+    {
+        public Task<bool> CanOpenAsync(string? p, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(p is null || (p == permission && roles.Contains("Importer")));
+    }
+
+    private static ServiceProvider Services() => new ServiceCollection()
+        .AddSingleton<IDefinitionStore>(new Store(
+            new PublishedDefinition("record-type", "desk-ticket", "core", 1, """
+                { "permissions": { "create": "Desk.Create" },
+                  "fields": [ { "name": "code", "type": "text", "maxLength": 30, "title": { "fa": "کد", "en": "Code" } },
+                              { "name": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } } ] }
+                """, "h-type"),
+            new PublishedDefinition("action", "desk-ticket-stage", "core", 1, """
+                { "kind": "handler", "handler": "record.import.stage",
+                  "parameters": { "recordType": "desk-ticket", "mappingVersion": "v1", "columns": { "code": ["Ticket No"], "title": ["Title"] },
+                                  "template": { "example": { "code": "TK-001", "title": "Printer is down" } }, "permissions": { "stage": "Desk.Import" } } }
+                """, "h-stage")))
+        .AddSingleton<IDefinitionAccess>(new Grants("Desk.Import"))
+        .AddScoped<RecordTypeRegistry>()
+        .BuildServiceProvider();
+
+    private static ActionInvocation Call(string parameters, params string[] roles)
+        => new(new Dictionary<string, string?>(), "en", roles, "tester", Profile(parameters));
+
+    [Fact]
+    public async Task The_template_action_downloads_the_template_of_the_profile_it_names()
+    {
+        using var services = Services();
+        var action = new StagedImportTemplateAction(services.GetRequiredService<IServiceScopeFactory>());
+        var call = Call("""{ "recordType": "desk-ticket", "profile": "desk-ticket-stage" }""", "Importer");
+
+        Assert.True(await action.MayAsync(call, CancellationToken.None));
+        var outcome = await action.ExecuteAsync(call, CancellationToken.None);
+
+        Assert.True(outcome.Ok);
+        Assert.Equal("desk-ticket-stage-template.xlsx", outcome.File!.FileName);
+        Assert.Equal(StagedImportTemplateAction.XlsxType, outcome.File.ContentType);
+        using var wb = Open(outcome.File.Bytes);
+        var ws = Assert.Single(wb.Worksheets);
+        Assert.Equal(["Ticket No", "Title"], new[] { ws.Cell(1, 1).GetString(), ws.Cell(1, 2).GetString() });
+        Assert.Equal(["TK-001", "Printer is down"], new[] { ws.Cell(2, 1).GetString(), ws.Cell(2, 2).GetString() });
+    }
+
+    [Fact]
+    public async Task The_template_action_refuses_a_missing_profile_and_a_user_without_the_right_to_stage()
+    {
+        using var services = Services();
+        var action = new StagedImportTemplateAction(services.GetRequiredService<IServiceScopeFactory>());
+
+        var missing = await action.ExecuteAsync(Call("""{ "recordType": "desk-ticket", "profile": "desk-other-stage" }""", "Importer"), CancellationToken.None);
+        Assert.Equal("The import profile is not available.", missing.FormError!.Resolve(CultureInfo.GetCultureInfo("en")));
+
+        var clerk = Call("""{ "recordType": "desk-ticket", "profile": "desk-ticket-stage" }""", "Clerk");
+        Assert.False(await action.MayAsync(clerk, CancellationToken.None));
+        Assert.False((await action.ExecuteAsync(clerk, CancellationToken.None)).Ok);
+        // without a profile its own columns are the profile, and the target's create right applies (the importer does not have Desk.Create)
+        Assert.False(await action.MayAsync(Call("""{ "recordType": "desk-ticket", "columns": { "code": ["Code"] } }""", "Importer"), CancellationToken.None));
+    }
+
+    [Fact]
+    public void The_template_and_errors_actions_validate_their_parameters()
+    {
+        Assert.Empty(new StagedImportTemplateAction(null!).ValidateParameters(Profile("""{ "recordType": "desk-ticket", "profile": "desk-ticket-stage" }""")));
+        Assert.Contains(new StagedImportTemplateAction(null!).ValidateParameters(Profile("""{ "recordType": "desk-ticket" }""")), e => e.Pointer == "/columns");
+        Assert.Empty(new StagedImportErrorsAction(null!).ValidateParameters(Profile("""{ "recordType": "desk-ticket", "profile": "desk-ticket-stage" }""")));
+        Assert.Contains(new StagedImportErrorsAction(null!).ValidateParameters(Profile("""{ "recordType": "desk-ticket", "redirect": "/p/x" }""")), e => e.Pointer == "/redirect");
     }
 }

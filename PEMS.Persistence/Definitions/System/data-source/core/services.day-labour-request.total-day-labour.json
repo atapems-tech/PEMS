@@ -1,0 +1,35 @@
+{
+  "kind": "data-source",
+  "key": "services.day-labour-request.total-day-labour",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست‌های روزمزد (کل)",
+    "en": "Day-labour requests (total)"
+  },
+  "description": {
+    "fa": "درخواست‌های روزمزد (کل)",
+    "en": "Day-labour requests (total)"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services.day-labour-request",
+      "groupBy": "is-active",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "is-active": true
+      },
+      "filterable": [
+        "request-date"
+      ]
+    },
+    "permission": "services.day-labour-request.read"
+  }
+}

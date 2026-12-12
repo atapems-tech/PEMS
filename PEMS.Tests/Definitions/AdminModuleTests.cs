@@ -7,7 +7,7 @@ namespace PEMS.Tests.Definitions;
 /// <summary>SCRUM-1252 (design §3.4c): the admin module is shipped as definitions and its tables [admin].[...] come from the same schema applier as every module.</summary>
 public sealed class AdminModuleTests
 {
-    private static readonly string[] Expected = ["change-set", "definition-grant", "definition-reference", "definition-version", "model", "module", "schema-ledger", "screen", "workflow-history", "workflow"];   // SCRUM-1264: the workflow history (ordinal file order: "-" before ".")
+    private static readonly string[] Expected = ["change-set", "definition-grant", "definition-reference", "definition-version", "model", "module", "schema-ledger", "screen", "workflow-candidate", "workflow-history", "workflow-task", "workflow-vote", "workflow"];   // SCRUM-1264: the workflow history (ordinal file order: "-" before "."); SCRUM-1304: the tasks and their candidates; B11: the votes
 
     private static Dictionary<string, ModelTable> Tables() => AdminModule.ShippedModels().Select(ModelTable.From).OfType<ModelTable>().ToDictionary(t => t.Slug, StringComparer.Ordinal);
 
@@ -72,5 +72,25 @@ public sealed class AdminModuleTests
         Assert.All(columns, c => Assert.Contains(c, fields));
         foreach (Match m in Regex.Matches(ModelFlows.HistorySelect, @"\[([a-z-]+)\]"))
             if (m.Groups[1].Value != "admin") Assert.Contains(m.Groups[1].Value, fields.Append("workflow-history"));
+    }
+
+    [Fact]
+    public void The_workflow_task_and_candidate_sql_name_the_columns_of_their_models()
+    {
+        // SCRUM-1304 (E1-B2): one task per entry into a status, and the candidate snapshot of a responsible status
+        foreach (var (table, sql) in new[]
+                 {
+                     ("workflow-task", ModelFlowActors.TaskInsert), ("workflow-task", ModelFlowActors.TaskClose), ("workflow-task", ModelFlowActors.OpenTaskSelect),
+                     ("workflow-candidate", ModelFlowActors.CandidateInsert), ("workflow-candidate", ModelFlowActors.CandidateSelect),
+                     ("workflow-vote", ModelFlowActors.VoteInsert), ("workflow-vote", ModelFlowActors.VoteCast),   // SCRUM-1304 (E1-B11)
+                 })
+        {
+            var fields = Tables()[table].Fields.Select(f => f.Slug).Concat(Slug.SystemColumns).Append(table).Append("admin").ToHashSet(StringComparer.Ordinal);
+            var named = Regex.Matches(sql, @"\[([a-z-]+)\]").Select(m => m.Groups[1].Value).ToList();
+            Assert.NotEmpty(named);
+            Assert.All(named, c => Assert.Contains(c, fields));
+        }
+        Assert.Equal(["module", "model", "record", "status", "entered-at", "state", "details", "closed-at"], Tables()["workflow-task"].Fields.Select(f => f.Slug).ToArray());
+        Assert.Equal(["task", "employee", "selected", "reason"], Tables()["workflow-candidate"].Fields.Select(f => f.Slug).ToArray());
     }
 }

@@ -1,0 +1,121 @@
+{
+  "kind": "screen",
+  "key": "services.shuttle-log.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزارش سرویس",
+    "en": "Shuttle log"
+  },
+  "description": {
+    "fa": "گزارش سرویس",
+    "en": "Shuttle log"
+  },
+  "payload": {
+    "purpose": "list",
+    "page": {
+      "layout": "list-page",
+      "template": "entity-list",
+      "args": {
+        "url": "/d/services.shuttle-log",
+        "viewsKey": "services.shuttle-log",
+        "columns": [
+          {
+            "key": "log-date",
+            "header": {
+              "fa": "تاریخ",
+              "en": "Date"
+            },
+            "width": 120,
+            "type": "date"
+          },
+          {
+            "key": "route",
+            "header": {
+              "fa": "مسیر",
+              "en": "Route"
+            },
+            "width": 180
+          },
+          {
+            "key": "shift_label",
+            "header": {
+              "fa": "نوبت",
+              "en": "Shift"
+            },
+            "width": 110
+          },
+          {
+            "key": "vehicle",
+            "header": {
+              "fa": "خودرو",
+              "en": "Vehicle"
+            },
+            "width": 140
+          },
+          {
+            "key": "driver",
+            "header": {
+              "fa": "راننده",
+              "en": "Driver"
+            },
+            "width": 140
+          },
+          {
+            "key": "planned-time",
+            "header": {
+              "fa": "برنامه",
+              "en": "Planned"
+            },
+            "width": 90
+          },
+          {
+            "key": "departure-time",
+            "header": {
+              "fa": "حرکت",
+              "en": "Departure"
+            },
+            "width": 90
+          },
+          {
+            "key": "passengers",
+            "header": {
+              "fa": "مسافر",
+              "en": "Passengers"
+            },
+            "width": 100,
+            "type": "number"
+          },
+          {
+            "key": "delay-minutes",
+            "header": {
+              "fa": "تأخیر (دقیقه)",
+              "en": "Delay (min)"
+            },
+            "width": 110,
+            "type": "number"
+          },
+          {
+            "key": "_actions",
+            "type": "actions",
+            "width": 160,
+            "sortable": false,
+            "filterable": false,
+            "actions": [
+              {
+                "key": "edit",
+                "url": "/services/shuttle-log/{id}/edit",
+                "method": "get"
+              }
+            ]
+          }
+        ],
+        "newUrl": "/services/shuttle-log/new",
+        "newLabel": {
+          "fa": "گزارش سرویس جدید",
+          "en": "New shuttle log"
+        }
+      }
+    }
+  }
+}

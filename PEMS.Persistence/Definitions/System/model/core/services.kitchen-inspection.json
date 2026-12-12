@@ -1,0 +1,107 @@
+{
+  "kind": "model",
+  "key": "services.kitchen-inspection",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بازرسی آشپزخانه و سالن",
+    "en": "Kitchen and dining-hall inspection"
+  },
+  "description": {
+    "en": "Kitchen and dining-hall inspection. Converted from the record type services-kitchen-inspection (SCRUM-1308): its table [mod].[services_kitchen_inspection] moves to [services].[kitchen-inspection] once, with every row.",
+    "fa": "بازرسی آشپزخانه و سالن. برگردانده از نوع رکورد services-kitchen-inspection (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[kitchen-inspection] می‌رود."
+  },
+  "payload": {
+    "titleField": "inspection-date",
+    "fields": [
+      {
+        "slug": "inspection-date",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "required": true
+      },
+      {
+        "slug": "meal",
+        "type": "choice",
+        "title": {
+          "fa": "وعده",
+          "en": "Meal"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "breakfast",
+            "title": {
+              "fa": "صبحانه",
+              "en": "Breakfast"
+            }
+          },
+          {
+            "slug": "lunch",
+            "title": {
+              "fa": "ناهار",
+              "en": "Lunch"
+            }
+          },
+          {
+            "slug": "dinner",
+            "title": {
+              "fa": "شام",
+              "en": "Dinner"
+            }
+          },
+          {
+            "slug": "night",
+            "title": {
+              "fa": "وعده‌ی شب",
+              "en": "Night meal"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "inspector",
+        "type": "user",
+        "title": {
+          "fa": "بازرس",
+          "en": "Inspector"
+        },
+        "default": "$user"
+      },
+      {
+        "slug": "note",
+        "type": "text",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "maxLength": 400
+      }
+    ],
+    "legacy": {
+      "recordType": "services-kitchen-inspection",
+      "columns": {
+        "inspectionDate": "inspection-date"
+      },
+      "choices": [
+        {
+          "column": "mealId",
+          "field": "meal",
+          "recordType": "services-meal",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "services-kitchen-inspection",
+          "columns": {
+            "mealName": "meal"
+          }
+        }
+      ]
+    }
+  }
+}

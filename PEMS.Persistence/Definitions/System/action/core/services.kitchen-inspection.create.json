@@ -1,0 +1,65 @@
+{
+  "kind": "action",
+  "key": "services.kitchen-inspection.create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: بازرسی آشپزخانه و سالن",
+    "en": "Create: Kitchen and dining-hall inspection"
+  },
+  "description": {
+    "fa": "ثبت: بازرسی آشپزخانه و سالن",
+    "en": "Create: Kitchen and dining-hall inspection"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "head",
+          "parameters": {
+            "recordType": "services.kitchen-inspection",
+            "map": {
+              "inspection-date": "inspection-date",
+              "meal": "meal",
+              "note": "note"
+            },
+            "required": [
+              "inspection-date",
+              "meal"
+            ],
+            "defaults": {
+              "inspector": "$user"
+            }
+          }
+        },
+        {
+          "handler": "record.createFrom",
+          "as": "items",
+          "parameters": {
+            "recordType": "services.kitchen-inspection-line",
+            "source": {
+              "recordType": "services.kitchen-item",
+              "order": "display-order"
+            },
+            "map": {
+              "id": "item",
+              "display-order": "item-order"
+            },
+            "parent": "inspection"
+          },
+          "values": {
+            "parentId": "step:head.id"
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ثبت شد. ردیف‌ها از فهرست اقلام اضافه شد؛ از «ردیف‌ها و جمع» تکمیل کنید.",
+      "en": "Saved. The rows were added from the item list; fill them in from Rows and totals."
+    },
+    "redirect": "/services/kitchen-inspection"
+  }
+}

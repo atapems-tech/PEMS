@@ -1,0 +1,107 @@
+{
+  "kind": "workflow",
+  "key": "services.staff-evaluation",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأیید ارزیابی نیروی خدماتی",
+    "en": "Service-staff evaluation approval"
+  },
+  "description": {
+    "en": "Service-staff evaluation approval: the flow of the model services.staff-evaluation, converted from the record workflow services-staff-evaluation-flow (SCRUM-1308). Its records, history and open tasks are cut over once (legacy).",
+    "fa": "تأیید ارزیابی نیروی خدماتی: گردش کار مدل services.staff-evaluation، برگردانده از گردش کار رکورد services-staff-evaluation-flow (SCRUM-1308). رکوردها، تاریخچه و کارهای باز آن یک بار منتقل می‌شوند (legacy)."
+  },
+  "payload": {
+    "slug": "approval",
+    "model": "staff-evaluation",
+    "legacy": {
+      "workflow": "services-staff-evaluation-flow",
+      "recordType": "services-staff-evaluation",
+      "stages": {
+        "scoring": "scoring",
+        "manager-approval": "manager-approval"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "scoring",
+      "cancelled": "rejected"
+    },
+    "statuses": [
+      {
+        "slug": "scoring",
+        "title": {
+          "fa": "امتیازدهی مسئول خدمات عمومی",
+          "en": "Scoring by the general services officer"
+        },
+        "initial": true
+      },
+      {
+        "slug": "manager-approval",
+        "title": {
+          "fa": "تأیید مدیر خدمات",
+          "en": "Services manager approval"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "submit-scores",
+        "title": {
+          "fa": "ارسال امتیازها",
+          "en": "Submit scores"
+        },
+        "from": [
+          "scoring"
+        ],
+        "to": "manager-approval",
+        "roles": [
+          "Services.GeneralServicesOfficer"
+        ]
+      },
+      {
+        "slug": "approve",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "manager-approval"
+        ],
+        "to": "completed",
+        "roles": [
+          "Services.Manager"
+        ]
+      },
+      {
+        "slug": "return-for-review",
+        "title": {
+          "fa": "بازگشت برای بازبینی",
+          "en": "Return for review"
+        },
+        "from": [
+          "manager-approval"
+        ],
+        "to": "scoring",
+        "roles": [
+          "Services.Manager"
+        ]
+      }
+    ]
+  }
+}

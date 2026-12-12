@@ -139,6 +139,46 @@
         }
       },
       {
+        "name": "createdRows",
+        "type": "number",
+        "title": {
+          "fa": "ردیف‌های ایجادشده",
+          "en": "Created rows"
+        }
+      },
+      {
+        "name": "updatedRows",
+        "type": "number",
+        "title": {
+          "fa": "ردیف‌های به‌روزشده",
+          "en": "Updated rows"
+        }
+      },
+      {
+        "name": "skippedRows",
+        "type": "number",
+        "title": {
+          "fa": "ردیف‌های ردشده",
+          "en": "Skipped rows"
+        }
+      },
+      {
+        "name": "conflictRows",
+        "type": "number",
+        "title": {
+          "fa": "ردیف‌های متعارض",
+          "en": "Conflict rows"
+        }
+      },
+      {
+        "name": "unresolvedRows",
+        "type": "number",
+        "title": {
+          "fa": "ردیف‌های تطبیق‌نیافته",
+          "en": "Unresolved rows"
+        }
+      },
+      {
         "name": "committedBy",
         "type": "user",
         "title": {
@@ -160,6 +200,24 @@
         "title": {
           "fa": "توضیحات",
           "en": "Notes"
+        },
+        "multiline": true
+      },
+      {
+        "name": "sheetName",
+        "type": "text",
+        "title": {
+          "fa": "برگه‌ها",
+          "en": "Sheets"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "headerWarnings",
+        "type": "text",
+        "title": {
+          "fa": "ستون‌های ناشناخته",
+          "en": "Unrecognised columns"
         },
         "multiline": true
       }

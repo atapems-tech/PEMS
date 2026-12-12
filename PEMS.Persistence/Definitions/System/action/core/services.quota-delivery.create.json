@@ -1,0 +1,52 @@
+{
+  "kind": "action",
+  "key": "services.quota-delivery.create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: تحویل سهمیه‌ی ماهانه",
+    "en": "Create: monthly quota delivery"
+  },
+  "description": {
+    "fa": "ثبت: تحویل سهمیه‌ی ماهانه",
+    "en": "Create: monthly quota delivery"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "services.quota-delivery",
+            "map": {
+              "period": "period",
+              "delivery-date": "delivery-date",
+              "location": "location",
+              "receiver-name": "receiver-name",
+              "note": "note",
+              "receiver": "receiver"
+            },
+            "required": [
+              "period",
+              "delivery-date",
+              "location",
+              "receiver-name",
+              "receiver"
+            ],
+            "defaults": {
+              "officer": "$user"
+            }
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ثبت شد. اقلام را از ردیف‌های آن اضافه کنید.",
+      "en": "Saved. Add the items from the delivery's rows."
+    },
+    "redirect": "/services/quota-delivery"
+  }
+}

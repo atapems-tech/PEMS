@@ -1,0 +1,338 @@
+{
+  "kind": "screen",
+  "key": "services.travel-dashboard",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "داشبورد سفر و نقلیه",
+    "en": "Travel and vehicle dashboard"
+  },
+  "description": {
+    "fa": "داشبورد سفر و نقلیه",
+    "en": "Travel and vehicle dashboard"
+  },
+  "payload": {
+    "purpose": "dashboard",
+    "page": {
+      "layout": "dashboard-page",
+      "permission": "services.travel-dashboard.read",
+      "regions": {
+        "kpis": [
+          {
+            "id": "vehicle-requests",
+            "component": "kpi-tile",
+            "inputs": {
+              "label": {
+                "fa": "درخواست‌های خودرو",
+                "en": "Vehicle requests"
+              },
+              "icon": "bi-car-front"
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/services.vehicle-request.total-vehicle-requests",
+                "first": true,
+                "map": {
+                  "value": "value"
+                }
+              }
+            }
+          },
+          {
+            "id": "taxi-requests",
+            "component": "kpi-tile",
+            "inputs": {
+              "label": {
+                "fa": "درخواست‌های آژانس",
+                "en": "Taxi requests"
+              },
+              "icon": "bi-taxi-front"
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/services.taxi-request.total-taxi-requests",
+                "first": true,
+                "map": {
+                  "value": "value"
+                }
+              }
+            }
+          },
+          {
+            "id": "flights",
+            "component": "kpi-tile",
+            "inputs": {
+              "label": {
+                "fa": "پروازهای ثبت‌شده",
+                "en": "Flights registered"
+              },
+              "icon": "bi-airplane"
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/services.flight-request.total-flights",
+                "first": true,
+                "map": {
+                  "value": "value"
+                }
+              }
+            }
+          },
+          {
+            "id": "shuttle",
+            "component": "kpi-tile",
+            "inputs": {
+              "label": {
+                "fa": "سرویس‌ها",
+                "en": "Shuttle runs"
+              },
+              "icon": "bi-bus-front"
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/services.shuttle-log.total-shuttle",
+                "first": true,
+                "map": {
+                  "value": "value"
+                }
+              }
+            }
+          },
+          {
+            "id": "shuttle-delay",
+            "component": "kpi-tile",
+            "inputs": {
+              "label": {
+                "fa": "تأخیر سرویس (دقیقه)",
+                "en": "Shuttle delay (minutes)"
+              },
+              "icon": "bi-clock-history"
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/services.shuttle-log.total-shuttle",
+                "first": true,
+                "map": {
+                  "value": "delay"
+                }
+              }
+            }
+          },
+          {
+            "id": "travel-cost",
+            "component": "kpi-tile",
+            "inputs": {
+              "label": {
+                "fa": "هزینه‌ی ایاب‌وذهاب",
+                "en": "Travel cost"
+              },
+              "icon": "bi-cash-coin"
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/services.travel-cost-line.total-travel-cost",
+                "first": true,
+                "map": {
+                  "value": "value"
+                }
+              }
+            }
+          }
+        ],
+        "main": [
+          {
+            "id": "by-type",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "by-type",
+              "title": {
+                "fa": "درخواست خودرو به تفکیک نوع",
+                "en": "Vehicle requests by type"
+              },
+              "url": "/d/services.vehicle-request.vehicle-requests-by-type",
+              "idField": "vehicle-type",
+              "columns": [
+                {
+                  "key": "vehicle-type",
+                  "header": {
+                    "fa": "نوع خودرو",
+                    "en": "Vehicle type"
+                  },
+                  "width": 140
+                },
+                {
+                  "key": "requests",
+                  "header": {
+                    "fa": "تعداد",
+                    "en": "Requests"
+                  },
+                  "width": 100,
+                  "type": "number"
+                }
+              ]
+            }
+          },
+          {
+            "id": "by-answer",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "by-answer",
+              "title": {
+                "fa": "درخواست خودرو به تفکیک پاسخ",
+                "en": "Vehicle requests by answer"
+              },
+              "url": "/d/services.vehicle-request.vehicle-requests-by-answer",
+              "idField": "feasibility",
+              "columns": [
+                {
+                  "key": "feasibility",
+                  "header": {
+                    "fa": "پاسخ",
+                    "en": "Answer"
+                  },
+                  "width": 140
+                },
+                {
+                  "key": "requests",
+                  "header": {
+                    "fa": "تعداد",
+                    "en": "Requests"
+                  },
+                  "width": 100,
+                  "type": "number"
+                }
+              ]
+            }
+          }
+        ],
+        "middle": [
+          {
+            "id": "flights-by-result",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "flights-by-result",
+              "title": {
+                "fa": "پروازها به تفکیک نتیجه",
+                "en": "Flights by result"
+              },
+              "url": "/d/services.flight-request.flights-by-result",
+              "idField": "result",
+              "columns": [
+                {
+                  "key": "result",
+                  "header": {
+                    "fa": "نتیجه",
+                    "en": "Result"
+                  },
+                  "width": 140
+                },
+                {
+                  "key": "flights",
+                  "header": {
+                    "fa": "تعداد",
+                    "en": "Flights"
+                  },
+                  "width": 100,
+                  "type": "number"
+                }
+              ]
+            }
+          },
+          {
+            "id": "cost-by-nature",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "cost-by-nature",
+              "title": {
+                "fa": "هزینه‌ی سفر به تفکیک ماهیت",
+                "en": "Travel cost by nature"
+              },
+              "url": "/d/services.travel-cost-line.travel-cost-by-kind",
+              "idField": "nature",
+              "columns": [
+                {
+                  "key": "nature",
+                  "header": {
+                    "fa": "ماهیت",
+                    "en": "Nature"
+                  },
+                  "width": 140
+                },
+                {
+                  "key": "rows",
+                  "header": {
+                    "fa": "ردیف",
+                    "en": "Rows"
+                  },
+                  "width": 90,
+                  "type": "number"
+                },
+                {
+                  "key": "total",
+                  "header": {
+                    "fa": "مبلغ",
+                    "en": "Amount"
+                  },
+                  "width": 140,
+                  "type": "number"
+                }
+              ]
+            }
+          }
+        ],
+        "side": [
+          {
+            "id": "shuttle-by-route",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "shuttle-by-route",
+              "title": {
+                "fa": "سرویس به تفکیک مسیر",
+                "en": "Shuttle by route"
+              },
+              "url": "/d/services.shuttle-log.shuttle-by-route",
+              "idField": "route",
+              "columns": [
+                {
+                  "key": "route",
+                  "header": {
+                    "fa": "مسیر",
+                    "en": "Route"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "runs",
+                  "header": {
+                    "fa": "تعداد",
+                    "en": "Runs"
+                  },
+                  "width": 80,
+                  "type": "number"
+                },
+                {
+                  "key": "passengers",
+                  "header": {
+                    "fa": "مسافر",
+                    "en": "Passengers"
+                  },
+                  "width": 100,
+                  "type": "number"
+                },
+                {
+                  "key": "delay-minutes",
+                  "header": {
+                    "fa": "تأخیر (دقیقه)",
+                    "en": "Delay (min)"
+                  },
+                  "width": 110,
+                  "type": "number"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

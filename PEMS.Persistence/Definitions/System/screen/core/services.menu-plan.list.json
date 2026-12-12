@@ -1,0 +1,92 @@
+{
+  "kind": "screen",
+  "key": "services.menu-plan.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه‌ی غذایی",
+    "en": "Menu plan"
+  },
+  "description": {
+    "fa": "برنامه‌ی غذایی",
+    "en": "Menu plan"
+  },
+  "payload": {
+    "purpose": "list",
+    "page": {
+      "layout": "list-page",
+      "template": "entity-list",
+      "args": {
+        "url": "/d/services.menu-plan",
+        "viewsKey": "services.menu-plan",
+        "columns": [
+          {
+            "key": "menu-date",
+            "header": {
+              "fa": "تاریخ",
+              "en": "Date"
+            },
+            "width": 120,
+            "type": "date"
+          },
+          {
+            "key": "meal_label",
+            "header": {
+              "fa": "وعده",
+              "en": "Meal"
+            },
+            "width": 110
+          },
+          {
+            "key": "menu",
+            "header": {
+              "fa": "منو",
+              "en": "Menu"
+            },
+            "width": 300
+          },
+          {
+            "key": "approval_label",
+            "header": {
+              "fa": "تأیید",
+              "en": "Approval"
+            },
+            "width": 130
+          },
+          {
+            "key": "note",
+            "width": 200
+          },
+          {
+            "key": "_actions",
+            "type": "actions",
+            "width": 220,
+            "sortable": false,
+            "filterable": false,
+            "actions": [
+              {
+                "key": "approve",
+                "label": {
+                  "fa": "تأیید یا درخواست اصلاح",
+                  "en": "Approve or ask for a change"
+                },
+                "url": "/f/services.menu-plan.approve/{id}",
+                "method": "get"
+              },
+              {
+                "key": "edit",
+                "url": "/services/menu-plan/{id}/edit",
+                "method": "get"
+              }
+            ]
+          }
+        ],
+        "newUrl": "/services/menu-plan/new",
+        "newLabel": {
+          "fa": "ردیف منوی جدید",
+          "en": "New menu row"
+        }
+      }
+    }
+  }
+}

@@ -58,21 +58,21 @@
         "roles": [
           "Maturity.Assessor",
           "Maturity.ProcessOwner",
-          "Admin"
+          "SystemAdmin"
         ]
       },
       {
         "permission": "Maturity.Edit",
         "roles": [
           "Maturity.Assessor",
-          "Admin"
+          "SystemAdmin"
         ]
       },
       {
         "permission": "Maturity.Approve",
         "roles": [
           "Maturity.ProcessOwner",
-          "Admin"
+          "SystemAdmin"
         ]
       }
     ]

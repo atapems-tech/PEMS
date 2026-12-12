@@ -1,0 +1,68 @@
+{
+  "kind": "model",
+  "key": "services.settings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تنظیمات خدمات",
+    "en": "Services settings"
+  },
+  "description": {
+    "en": "Services settings. Converted from the record type services-settings (SCRUM-1308): its table [mod].[services_settings] moves to [services].[settings] once, with every row.",
+    "fa": "تنظیمات خدمات. برگردانده از نوع رکورد services-settings (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[settings] می‌رود."
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "slug": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "title-fa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "flight-quota-per-year",
+        "type": "number",
+        "title": {
+          "fa": "سهمیه‌ی پرواز هر نفر در سال (پیش‌فرض گروه‌ها)",
+          "en": "Flights per person per year (default for the groups)"
+        },
+        "min": 0
+      },
+      {
+        "slug": "note",
+        "type": "text",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "maxLength": 400
+      }
+    ],
+    "legacy": {
+      "recordType": "services-settings",
+      "columns": {
+        "titleFa": "title-fa",
+        "flightQuotaPerYear": "flight-quota-per-year"
+      },
+      "views": [
+        {
+          "key": "services-settings"
+        }
+      ]
+    }
+  }
+}

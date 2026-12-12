@@ -1,0 +1,396 @@
+using System.Text;
+using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using PEMS.Application.Definitions;
+using PEMS.Application.Imports;
+using PEMS.Application.Interfaces;
+using PEMS.Application.Uploads;
+using PEMS.Persistence.Context;
+using PEMS.Tests.TestSupport;
+using PEMS.Web.Definitions;
+using Xunit;
+
+namespace PEMS.Tests.Definitions;
+
+/// <summary>
+/// SCRUM-1305 (E2-A, IA3), heavy: the staged import v2 on SQL Server: stage, commit (one transaction), reject and discard of a throwaway record type, with the shared staged-import tables
+/// brought up to the v2 fields. Written with the item, run after R17 (the runner leaves SQL classes out of the light tiers). Synthetic rows only.
+/// </summary>
+public sealed class StagedImportSqlTests
+{
+    private const string Tool = """
+        { "titleField": "name",
+          "fields": [
+            { "name": "tag", "type": "text", "maxLength": 40, "title": { "fa": "برچسب", "en": "Tag" } },
+            { "name": "name", "type": "text", "maxLength": 100, "required": true, "title": { "fa": "نام", "en": "Name" } },
+            { "name": "description", "type": "text", "maxLength": 200, "title": { "fa": "شرح", "en": "Description" } },
+            { "name": "type", "type": "text", "maxLength": 40, "title": { "fa": "نوع", "en": "Type" } },
+            { "name": "area", "type": "text", "maxLength": 40, "title": { "fa": "ناحیه", "en": "Area" } },
+            { "name": "pid", "type": "text", "maxLength": 40, "title": { "fa": "نقشه", "en": "Drawing" } },
+            { "name": "manufacturer", "type": "text", "maxLength": 100, "title": { "fa": "سازنده", "en": "Manufacturer" } },
+            { "name": "parentCode", "type": "text", "maxLength": 40, "title": { "fa": "کد والد", "en": "Parent code" } },
+            { "name": "parent", "type": "number", "title": { "fa": "والد", "en": "Parent" } } ] }
+        """;
+
+    private const string Columns = """
+        "columns": { "Tag": "tag", "Name": "name", "Description": "description", "Type": "type", "Area": "area", "Pid": "pid", "Manufacturer": "manufacturer" }
+        """;
+
+    [Fact]
+    public async Task An_upsert_profile_creates_and_updates_by_tag_and_description()
+    {
+        await using var h = await StagedImportSqlHarness.StartAsync(Tool);
+        await h.InsertAsync(("tag", "T1"), ("description", "Pump"), ("name", "Old name"));
+        var p = h.Profile(Columns + """, "identityKey": ["tag", "description"], "existing": "update" """);
+
+        var batch = await h.StageAsync(p, "Tag,Name,Description\nT1,New name,Pump\nT2,Second,Valve\nT1,Third,Motor\n");
+        var commit = await h.CommitAsync(p, batch);
+
+        Assert.True(commit.Ok);
+        Assert.Equal(("1", "2"), (commit.Returned!["updated"], commit.Returned["created"]));
+        Assert.Equal(["New name", "Second", "Third"], await h.ColumnAsync("name"));
+    }
+
+    [Fact]
+    public async Task A_two_pass_commit_links_children_to_their_new_parent()
+    {
+        await using var h = await StagedImportSqlHarness.StartAsync(Tool);
+        var p = h.Profile(Columns + """
+            , "identityKey": ["tag"], "split": { "field": "tag", "separators": [","], "parent": { "tag": "{area}", "name": "{area}" }, "link": "parentCode" },
+              "commit": { "parentKey": "parent" }
+            """);
+
+        var batch = await h.StageAsync(p, "Tag,Name,Area\n\"A1,A2\",Pump,Unit 85\n");
+        Assert.True((await h.CommitAsync(p, batch)).Ok);
+
+        var ids = await h.ColumnAsync("id");
+        Assert.Equal(["Unit 85", "A1", "A2"], await h.ColumnAsync("tag"));
+        Assert.Equal([null, ids[0], ids[0]], await h.ColumnAsync("parent"));   // the children carry the id of the parent written in the same commit
+    }
+
+    [Fact]
+    public async Task Commit_skips_rows_written_to_the_target_since_staging()
+    {
+        await using var h = await StagedImportSqlHarness.StartAsync(Tool);
+        var p = h.Profile(Columns + """, "identityKey": ["tag"] """);
+        var batch = await h.StageAsync(p, "Tag,Name\nT1,One\nT2,Two\n");
+        await h.InsertAsync(("tag", "T1"), ("name", "Written meanwhile"));
+
+        var commit = await h.CommitAsync(p, batch);
+
+        Assert.Equal(("1", "1"), (commit.Returned!["committed"], commit.Returned["skipped"]));
+        Assert.Equal(["Written meanwhile", "Two"], await h.ColumnAsync("name"));
+    }
+
+    [Fact]
+    public async Task All_or_nothing_writes_nothing_when_one_row_fails()
+    {
+        await using var h = await StagedImportSqlHarness.StartAsync(Tool);
+        var p = h.Profile(Columns + """, "identityKey": ["tag"], "commit": { "mode": "all-or-nothing" } """);
+        var batch = await h.StageAsync(p, "Tag,Name\nT1,One\nT2,\nT3,Three\n");   // T2 has no name
+
+        Assert.False((await h.CommitAsync(p, batch)).Ok);
+        Assert.Empty(await h.ColumnAsync("id"));
+        Assert.Equal("Staged", await h.BatchAsync(batch, "status"));
+    }
+
+    [Fact]
+    public async Task A_partial_commit_leaves_the_batch_in_review_and_reject_closes_rows()
+    {
+        await using var h = await StagedImportSqlHarness.StartAsync(Tool);
+        var p = h.Profile(Columns + """, "identityKey": ["tag"], "commit": { "partial": true } """);
+        var batch = await h.StageAsync(p, "Tag,Name\nT1,One\nT2,Two\nT3,Three\n");
+        var rows = await h.StagedIdsAsync(batch);
+
+        Assert.True((await h.CommitAsync(p, batch, ("rows", rows[0]))).Ok);
+        Assert.Equal(["One"], await h.ColumnAsync("name"));
+        Assert.Equal("InReview", await h.BatchAsync(batch, "status"));
+        Assert.False((await h.DiscardAsync(p, batch)).Ok);   // a partly committed batch is not discarded
+
+        var reject = await h.RunAsync(new StagedImportRejectAction(h.Scopes), p, ("id", batch), ("rows", rows[1] + "," + rows[2]));
+        Assert.True(reject.Ok);
+        Assert.Equal("2", reject.Returned!["rejected"]);
+        Assert.Equal("Committed", await h.BatchAsync(batch, "status"));
+        Assert.Equal(["Rejected", "Rejected"], (await h.StagedAsync(batch, "decision")).Skip(1));
+        Assert.Equal(["One"], await h.ColumnAsync("name"));   // a rejected row is never committed
+    }
+
+    [Fact]
+    public async Task A_commit_step_runs_in_the_transaction_and_its_field_errors_land_on_rows()
+    {
+        var step = new CheckStep();
+        await using var h = await StagedImportSqlHarness.StartAsync(Tool, step);
+        var p = h.Profile(Columns + """, "identityKey": ["tag"], "hooks": { "commit": "qa.check-commit" } """);
+
+        var good = await h.StageAsync(p, "Tag,Name\nT1,One\nT2,Two\n");
+        Assert.True((await h.CommitAsync(p, good)).Ok);
+        Assert.Equal(2, step.Seen);   // the step sees the rows the commit wrote, inside its transaction
+
+        var bad = await h.StageAsync(p, "Tag,Name\nT3,Three\nBAD,Four\n");
+        Assert.False((await h.CommitAsync(p, bad)).Ok);
+        Assert.Equal(2, (await h.ColumnAsync("id")).Count);   // nothing of the second batch stays
+        Assert.Equal(["Valid", "Error"], await h.StagedAsync(bad, "level"));
+        Assert.Equal("tag: This tag is refused.", (await h.StagedAsync(bad, "validationErrors"))[1]);
+        Assert.Equal("Staged", await h.BatchAsync(bad, "status"));
+    }
+
+    [Fact]
+    public async Task A_second_commit_creates_nothing()
+    {
+        await using var h = await StagedImportSqlHarness.StartAsync(Tool);
+        var p = h.Profile(Columns + """, "identityKey": ["tag"] """);
+        var batch = await h.StageAsync(p, "Tag,Name\nT1,One\nT2,Two\n");
+
+        Assert.True((await h.CommitAsync(p, batch)).Ok);
+        var again = await h.CommitAsync(p, batch);
+
+        Assert.True(again.Ok);
+        Assert.Equal("0", again.Returned!["committed"]);
+        Assert.Equal(2, (await h.ColumnAsync("id")).Count);
+    }
+
+    [Fact]
+    public async Task Discard_marks_the_batch_and_keeps_its_rows()
+    {
+        await using var h = await StagedImportSqlHarness.StartAsync(Tool);
+        var p = h.Profile(Columns + """, "identityKey": ["tag"] """);
+        var batch = await h.StageAsync(p, "Tag,Name\nT1,One\nT2,Two\n");
+
+        Assert.True((await h.DiscardAsync(p, batch)).Ok);
+
+        Assert.Equal("Discarded", await h.BatchAsync(batch, "status"));
+        Assert.Equal(2, (await h.StagedIdsAsync(batch)).Count);
+        Assert.False((await h.CommitAsync(p, batch)).Ok);
+        Assert.Empty(await h.ColumnAsync("id"));
+    }
+
+    [Fact]
+    public async Task A_failure_in_the_middle_of_a_commit_leaves_no_target_row_and_the_batch_staged()
+    {
+        await using var h = await StagedImportSqlHarness.StartAsync(Tool);
+        var p = h.Profile(Columns + """, "identityKey": ["tag"] """);
+        var batch = await h.StageAsync(p, "Tag,Name\nT1,Same\nT2,Same\n");
+        await h.ExecuteAsync($"CREATE UNIQUE INDEX [UX_{h.Target.Replace('-', '_')}_name] ON {RecordSql.Quoted(h.Target)} ([name]);");   // the second insert fails in SQL
+
+        await Assert.ThrowsAnyAsync<Exception>(() => h.CommitAsync(p, batch));
+
+        Assert.Empty(await h.ColumnAsync("id"));   // today the first row stayed; the commit is one transaction now
+        Assert.Equal("Staged", await h.BatchAsync(batch, "status"));
+    }
+
+    [Fact]
+    public async Task An_equipment_update_keeps_name_and_type_when_blank_and_clears_area_pid_description_and_manufacturer()
+    {
+        await using var h = await StagedImportSqlHarness.StartAsync(Tool);
+        await h.InsertAsync(("tag", "P-101"), ("name", "Pump"), ("type", "Centrifugal"), ("area", "U85"), ("pid", "D-1"), ("description", "Feed"), ("manufacturer", "Maker"));
+        var p = h.Profile(Columns + """, "identityKey": ["tag"], "existing": { "mode": "update", "keepWhenBlank": ["name", "type"] } """);
+
+        var batch = await h.StageAsync(p, "Tag,Name,Type,Area,Pid,Description,Manufacturer\nP-101,,,,,,\n");
+        Assert.True((await h.CommitAsync(p, batch)).Ok);
+
+        Assert.Equal(["Pump"], await h.ColumnAsync("name"));
+        Assert.Equal(["Centrifugal"], await h.ColumnAsync("type"));
+        foreach (var cleared in new[] { "area", "pid", "description", "manufacturer" })
+            Assert.Equal([null], await h.ColumnAsync(cleared));
+    }
+
+    [Fact]
+    public async Task The_error_report_lists_the_rows_of_a_batch_that_are_not_committed()
+    {
+        await using var h = await StagedImportSqlHarness.StartAsync(Tool);
+        var p = h.Profile(Columns + """, "identityKey": ["tag"] """);
+        var batch = await h.StageAsync(p, "Tag,Name\nT1,One\nT2,\n");   // T2 has no name
+
+        var report = await h.RunAsync(new StagedImportErrorsAction(h.Scopes), p, ("id", batch));
+
+        Assert.True(report.Ok);
+        Assert.Equal($"import-{batch}-errors.xlsx", report.File!.FileName);
+        using var wb = new ClosedXML.Excel.XLWorkbook(new MemoryStream(report.File.Bytes));
+        var ws = Assert.Single(wb.Worksheets);
+        Assert.Equal(2, ws.LastRowUsed()!.RowNumber());   // the header and the one line of T2; the included T1 is not reported
+        Assert.Equal("3", ws.Cell(2, 1).GetString());
+    }
+
+    [Fact]
+    public async Task The_avl_commit_writes_the_same_rows_through_RecordWrites()
+    {
+        // SCRUM-1305 (IA6): the commit writes through the record write pipeline of a form: the field default and the unique field apply, and a refused row is skipped and counted
+        var tool = Tool.Replace("""{ "name": "name", "type": "text", "maxLength": 100, "required": true,""", """{ "name": "name", "type": "text", "maxLength": 100, "required": true, "unique": true,""", StringComparison.Ordinal)
+            .Replace("""{ "name": "type", "type": "text", "maxLength": 40,""", """{ "name": "type", "type": "text", "maxLength": 40, "default": "General",""", StringComparison.Ordinal);
+        await using var h = await StagedImportSqlHarness.StartAsync(tool);
+        var p = h.Profile(Columns + """, "identityKey": ["tag"] """);
+        var batch = await h.StageAsync(p, "Tag,Name\nT1,Same\nT2,Same\nT3,Other\n");
+
+        var commit = await h.CommitAsync(p, batch);
+
+        Assert.True(commit.Ok);
+        Assert.Equal(("2", "1"), (commit.Returned!["committed"], commit.Returned["skipped"]));
+        Assert.Equal(["Same", "Other"], await h.ColumnAsync("name"));
+        Assert.Equal(["General", "General"], await h.ColumnAsync("type"));
+        Assert.Equal("Committed", await h.BatchAsync(batch, "status"));
+    }
+
+    /// <summary>A commit step that counts the target rows it can see and refuses the tag <c>BAD</c>.</summary>
+    private sealed class CheckStep : IImportStep
+    {
+        public int Seen { get; private set; } = -1;
+        public string Name => "qa.check-commit";
+
+        public async Task<ImportStepResult> RunAsync(ImportStepCall call, CancellationToken ct)
+        {
+            var db = call.Services.GetRequiredService<PEMSDbContext>();
+            Seen = await db.Database.SqlQueryRaw<int>($"SELECT COUNT(*) AS [Value] FROM {RecordSql.Quoted(call.Target)}").SingleAsync(ct);
+            return new ImportStepResult(call.Rows.Where(r => Equals(r.Values.GetValueOrDefault("tag"), "BAD"))
+                .Select(r => new ImportStepError(r.StagedRowId, r.SourceRowNumber, "tag", "This tag is refused.", "این برچسب پذیرفته نیست.")).ToList());
+        }
+    }
+}
+
+/// <summary>
+/// SCRUM-1305: a throwaway record type on the regression database for the heavy staged-import tests, with the shipped staged-import-batch and staged-import-row (their tables made or brought
+/// up to the v2 fields), every definition open to the test user, an in-memory file store and the import steps given.
+/// </summary>
+internal sealed class StagedImportSqlHarness : IAsyncDisposable
+{
+    private readonly List<PublishedDefinition> _definitions = [];
+    private readonly ServiceProvider _provider;
+
+    public string Target { get; } = "qa-import-" + Guid.NewGuid().ToString("N")[..10];
+    public IServiceScopeFactory Scopes => _provider.GetRequiredService<IServiceScopeFactory>();
+
+    private sealed class Store(List<PublishedDefinition> definitions) : IDefinitionStore
+    {
+        public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult(definitions.FirstOrDefault(d => d.Kind == kind && d.Key == key));
+        public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<PublishedDefinition>>(definitions.Where(d => d.Kind == kind).ToList());
+    }
+
+    private sealed class Access : IDefinitionAccess
+    {
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(true);
+    }
+
+    private sealed class Guard : IUploadGuard
+    {
+        public Task<UploadCheckResult> CheckAsync(UploadProfile profile, string? fileName, string? declaredContentType, long length, Func<Stream> openRead, CancellationToken cancellationToken = default)
+            => Task.FromResult(UploadCheckResult.Accept(UploadPolicy.SafeFileName(fileName)));
+    }
+
+    private sealed class Files : IFileStorageService
+    {
+        public Task<string> SaveAsync(string logicalFolder, string originalFileName, Stream content) => Task.FromResult(logicalFolder + "/" + Guid.NewGuid().ToString("N"));
+        public Task<Stream> OpenReadAsync(string key) => throw new NotSupportedException();
+        public Task<bool> ExistsAsync(string key) => Task.FromResult(true);
+        public Task DeleteAsync(string key) => Task.CompletedTask;
+    }
+
+    private StagedImportSqlHarness(IImportStep[] steps)
+    {
+        var services = new ServiceCollection()
+            .AddScoped(_ => PemsDbContextFactory.CreateSqlServerOrThrow())
+            .AddSingleton<IDefinitionStore>(new Store(_definitions))
+            .AddSingleton<IDefinitionAccess>(new Access())
+            .AddSingleton<IFileStorageService>(new Files())
+            .AddScoped<RecordTypeRegistry>();
+        foreach (var step in steps) services.AddSingleton(step);
+        _provider = services.BuildServiceProvider();
+    }
+
+    public static async Task<StagedImportSqlHarness> StartAsync(string targetPayload, params IImportStep[] steps)
+    {
+        var h = new StagedImportSqlHarness(steps);
+        foreach (var shipped in new[] { StagedImportStageAction.BatchRecordType, StagedImportStageAction.RowRecordType })
+        {
+            var payload = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "definitions-system", "record-type", "core", shipped + ".json")))!["payload"]!.ToJsonString();
+            h._definitions.Add(new PublishedDefinition("record-type", shipped, "core", 1, payload, "h-" + shipped));
+        }
+        h._definitions.Add(new PublishedDefinition("record-type", h.Target, "core", 1, targetPayload, "h-target"));
+        using var scope = h.Scopes.CreateScope();
+        await RecordSchemaApplier.ApplyAsync(scope.ServiceProvider);   // makes the target table and adds the v2 columns to the staged-import tables
+        return h;
+    }
+
+    /// <summary>The stage parameters of the throwaway target with <paramref name="properties"/> (JSON properties).</summary>
+    public JsonObject Profile(string properties)
+        => JsonNode.Parse($$"""{ "recordType": "{{Target}}", "mappingVersion": "qa-v1", {{properties}} }""")!.AsObject();
+
+    public Task<ActionOutcome> RunAsync(IActionHandler handler, JsonObject parameters, params (string Name, string? Value)[] values)
+        => RunAsync(handler, parameters, null, values);
+
+    private Task<ActionOutcome> RunAsync(IActionHandler handler, JsonObject parameters, IReadOnlyList<UploadedFile>? files, params (string Name, string? Value)[] values)
+        => handler.ExecuteAsync(new ActionInvocation(values.ToDictionary(v => v.Name, v => v.Value, StringComparer.Ordinal), "en", ["Tester"], "tester", (JsonObject)parameters.DeepClone(), Files: files),
+            CancellationToken.None);
+
+    /// <summary>Stages <paramref name="csv"/> and answers the batch id.</summary>
+    public async Task<string> StageAsync(JsonObject profile, string csv)
+    {
+        var bytes = Encoding.UTF8.GetBytes(csv);
+        var outcome = await RunAsync(new StagedImportStageAction(Scopes, new Guard()), profile, [new UploadedFile("file", "rows.csv", "text/csv", bytes.Length, () => new MemoryStream(bytes))]);
+        Assert.True(outcome.Ok);
+        return outcome.Returned!["id"]!;
+    }
+
+    public Task<ActionOutcome> CommitAsync(JsonObject profile, string batch, params (string Name, string? Value)[] values)
+        => RunAsync(new StagedImportCommitAction(Scopes), profile, [("id", batch), .. values]);
+
+    public Task<ActionOutcome> DiscardAsync(JsonObject profile, string batch) => RunAsync(new StagedImportDiscardAction(Scopes), profile, ("id", batch));
+
+    public async Task InsertAsync(params (string Field, string? Value)[] values)
+    {
+        var columns = string.Join(", ", values.Select(v => RecordSql.Column(Type, v.Field)));
+        var texts = string.Join(", ", values.Select((_, i) => "{" + i.ToString(System.Globalization.CultureInfo.InvariantCulture) + "}"));
+        using var scope = Scopes.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        await db.Database.ExecuteSqlRawAsync($"INSERT INTO {RecordSql.Quoted(Target)} ({columns}, [CreatedAtUtc], [CreatedBy]) VALUES ({texts}, SYSUTCDATETIME(), 'tester');",
+            values.Select(v => (object)(v.Value ?? (object)DBNull.Value)).ToArray());
+    }
+
+    private RecordType Type => RecordTypeKind.Parse(Target, (string)_definitions.Single(d => d.Key == Target).PayloadJson);
+
+    public async Task ExecuteAsync(string sql)
+    {
+        using var scope = Scopes.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<PEMSDbContext>().Database.ExecuteSqlRawAsync(sql);
+    }
+
+    /// <summary>The values of one column of the target, in the order of the rows.</summary>
+    public Task<IReadOnlyList<string?>> ColumnAsync(string field)
+        => TextsAsync($"SELECT CAST({RecordSql.Column(Type, field)} AS nvarchar(400)) FROM {RecordSql.Quoted(Target)} ORDER BY [Id];");
+
+    /// <summary>One value of a staged row field, in row order, for the rows of <paramref name="batch"/>.</summary>
+    public Task<IReadOnlyList<string?>> StagedAsync(string batch, string field)
+        => TextsAsync($"SELECT CAST([{field}] AS nvarchar(400)) FROM {RecordSql.Quoted(StagedImportStageAction.RowRecordType)} WHERE [BatchId] = {int.Parse(batch, System.Globalization.CultureInfo.InvariantCulture)} ORDER BY [RowNumber], [Id];");
+
+    public async Task<IReadOnlyList<string>> StagedIdsAsync(string batch) => (await StagedAsync(batch, "id")).Select(id => id!).ToList();
+
+    public async Task<string?> BatchAsync(string batch, string field)
+        => (await TextsAsync($"SELECT CAST([{field}] AS nvarchar(400)) FROM {RecordSql.Quoted(StagedImportStageAction.BatchRecordType)} WHERE [Id] = {int.Parse(batch, System.Globalization.CultureInfo.InvariantCulture)};")).Single();
+
+    private async Task<IReadOnlyList<string?>> TextsAsync(string sql)
+    {
+        using var scope = Scopes.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        await db.Database.OpenConnectionAsync();
+        await using var command = db.Database.GetDbConnection().CreateCommand();
+        command.CommandText = sql;
+        var values = new List<string?>();
+        await using var reader = await command.ExecuteReaderAsync();
+        while (await reader.ReadAsync()) values.Add(reader.IsDBNull(0) ? null : reader.GetString(0));
+        return values;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        using (var scope = Scopes.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+            var batches = $"SELECT [Id] FROM {RecordSql.Quoted(StagedImportStageAction.BatchRecordType)} WHERE [TargetRecordType] = {{0}}";
+            await db.Database.ExecuteSqlRawAsync($"DELETE FROM {RecordSql.Quoted(StagedImportStageAction.RowRecordType)} WHERE [BatchId] IN ({batches});", Target);
+            await db.Database.ExecuteSqlRawAsync($"DELETE FROM {RecordSql.Quoted(StagedImportStageAction.BatchRecordType)} WHERE [TargetRecordType] = {{0}};", Target);
+            await db.Database.ExecuteSqlRawAsync($"DROP TABLE IF EXISTS {RecordSql.Quoted(Target)};");
+        }
+        await _provider.DisposeAsync();
+    }
+}

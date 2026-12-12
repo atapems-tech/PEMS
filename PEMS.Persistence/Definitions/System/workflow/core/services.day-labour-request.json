@@ -1,0 +1,143 @@
+{
+  "kind": "workflow",
+  "key": "services.day-labour-request",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأیید درخواست نیروی روزمزد",
+    "en": "Day-labour request approval"
+  },
+  "description": {
+    "en": "Day-labour request approval: the flow of the model services.day-labour-request, converted from the record workflow services-day-labour-flow (SCRUM-1308). Its records, history and open tasks are cut over once (legacy).",
+    "fa": "تأیید درخواست نیروی روزمزد: گردش کار مدل services.day-labour-request، برگردانده از گردش کار رکورد services-day-labour-flow (SCRUM-1308). رکوردها، تاریخچه و کارهای باز آن یک بار منتقل می‌شوند (legacy)."
+  },
+  "payload": {
+    "slug": "approval",
+    "model": "day-labour-request",
+    "legacy": {
+      "workflow": "services-day-labour-flow",
+      "recordType": "services-day-labour-request",
+      "stages": {
+        "services-approval": "services-approval",
+        "security-approval": "security-approval",
+        "attendance": "attendance"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "services-approval",
+      "cancelled": "rejected"
+    },
+    "statuses": [
+      {
+        "slug": "services-approval",
+        "title": {
+          "fa": "تأیید خدمات",
+          "en": "Services approval"
+        },
+        "initial": true
+      },
+      {
+        "slug": "security-approval",
+        "title": {
+          "fa": "تأیید ورود توسط حراست",
+          "en": "Security approval of entry"
+        }
+      },
+      {
+        "slug": "attendance",
+        "title": {
+          "fa": "حضور و دستمزد",
+          "en": "Attendance and wages"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "approve-services",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approve"
+        },
+        "from": [
+          "services-approval"
+        ],
+        "to": "security-approval",
+        "roles": [
+          "Services.Manager"
+        ]
+      },
+      {
+        "slug": "reject-services",
+        "title": {
+          "fa": "رد",
+          "en": "Reject"
+        },
+        "from": [
+          "services-approval"
+        ],
+        "to": "rejected",
+        "roles": [
+          "Services.Manager"
+        ]
+      },
+      {
+        "slug": "approve-entry",
+        "title": {
+          "fa": "مجوز ورود صادر شد",
+          "en": "Entry approved"
+        },
+        "from": [
+          "security-approval"
+        ],
+        "to": "attendance",
+        "roles": [
+          "Services.Security"
+        ]
+      },
+      {
+        "slug": "refuse-entry",
+        "title": {
+          "fa": "عدم مجوز ورود",
+          "en": "Entry refused"
+        },
+        "from": [
+          "security-approval"
+        ],
+        "to": "rejected",
+        "roles": [
+          "Services.Security"
+        ]
+      },
+      {
+        "slug": "close",
+        "title": {
+          "fa": "تأیید حضور و بستن",
+          "en": "Attendance confirmed, close"
+        },
+        "from": [
+          "attendance"
+        ],
+        "to": "completed",
+        "roles": [
+          "Services.GeneralServicesOfficer"
+        ]
+      }
+    ]
+  }
+}

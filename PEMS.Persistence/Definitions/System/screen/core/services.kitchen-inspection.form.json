@@ -1,0 +1,72 @@
+{
+  "kind": "screen",
+  "key": "services.kitchen-inspection.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بازرسی جدید",
+    "en": "New inspection"
+  },
+  "description": {
+    "en": "New inspection / Edit: Kitchen and dining-hall inspection (one form, create and edit modes)",
+    "fa": "بازرسی جدید / ویرایش: بازرسی آشپزخانه و سالن (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "purpose": "form",
+    "form": {
+      "openIn": "dialog",
+      "columns": 2,
+      "warnOnLeave": true,
+      "fields": [
+        {
+          "name": "inspection-date",
+          "label": {
+            "fa": "تاریخ",
+            "en": "Date"
+          },
+          "kind": "date",
+          "required": true
+        },
+        {
+          "name": "meal",
+          "label": {
+            "fa": "وعده",
+            "en": "Meal"
+          },
+          "kind": "select",
+          "required": true
+        },
+        {
+          "name": "note",
+          "label": {
+            "fa": "توضیح",
+            "en": "Note"
+          },
+          "kind": "text",
+          "maxLength": 400,
+          "span": 2
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "fa": "بازرسی جدید",
+            "en": "New inspection"
+          },
+          "submitLabel": {
+            "fa": "ثبت",
+            "en": "Submit"
+          },
+          "actionKey": "services.kitchen-inspection.create"
+        },
+        "edit": {
+          "title": {
+            "fa": "ویرایش: بازرسی آشپزخانه و سالن",
+            "en": "Edit: Kitchen and dining-hall inspection"
+          },
+          "actionKey": "services.kitchen-inspection.edit"
+        }
+      }
+    }
+  }
+}

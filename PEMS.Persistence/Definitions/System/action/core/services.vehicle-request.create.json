@@ -1,0 +1,54 @@
+{
+  "kind": "action",
+  "key": "services.vehicle-request.create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت: درخواست خودرو",
+    "en": "Create: Vehicle request"
+  },
+  "description": {
+    "fa": "ثبت: درخواست خودرو",
+    "en": "Create: Vehicle request"
+  },
+  "payload": {
+    "kind": "handler",
+    "handler": "action.steps",
+    "parameters": {
+      "steps": [
+        {
+          "handler": "record.create",
+          "as": "row",
+          "parameters": {
+            "recordType": "services.vehicle-request",
+            "map": {
+              "vehicle-type": "vehicle-type",
+              "unit": "unit",
+              "use-from": "use-from",
+              "return-by": "return-by",
+              "origin": "origin",
+              "destination": "destination",
+              "notes": "notes"
+            },
+            "required": [
+              "vehicle-type",
+              "unit",
+              "use-from",
+              "origin",
+              "destination"
+            ],
+            "defaults": {
+              "request-date": "$now",
+              "requester": "$user"
+            }
+          }
+        }
+      ]
+    },
+    "success": {
+      "fa": "ثبت شد.",
+      "en": "Saved."
+    },
+    "redirect": "/services/vehicle-request"
+  }
+}

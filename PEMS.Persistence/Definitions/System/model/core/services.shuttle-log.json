@@ -1,0 +1,152 @@
+{
+  "kind": "model",
+  "key": "services.shuttle-log",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزارش سرویس",
+    "en": "Shuttle log"
+  },
+  "description": {
+    "en": "Shuttle log. Converted from the record type services-shuttle-log (SCRUM-1308): its table [mod].[services_shuttle_log] moves to [services].[shuttle-log] once, with every row.",
+    "fa": "گزارش سرویس. برگردانده از نوع رکورد services-shuttle-log (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[shuttle-log] می‌رود."
+  },
+  "payload": {
+    "titleField": "route",
+    "fields": [
+      {
+        "slug": "log-date",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "required": true,
+        "default": "$now"
+      },
+      {
+        "slug": "route",
+        "type": "text",
+        "title": {
+          "fa": "مسیر",
+          "en": "Route"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "shift",
+        "type": "choice",
+        "title": {
+          "fa": "نوبت",
+          "en": "Shift"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "day",
+            "title": {
+              "fa": "روزکار",
+              "en": "Day work"
+            }
+          },
+          {
+            "slug": "shift",
+            "title": {
+              "fa": "نوبت‌کار",
+              "en": "Shift work"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "vehicle",
+        "type": "text",
+        "title": {
+          "fa": "خودرو",
+          "en": "Vehicle"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "driver",
+        "type": "text",
+        "title": {
+          "fa": "راننده",
+          "en": "Driver"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "planned-time",
+        "type": "text",
+        "title": {
+          "fa": "ساعت برنامه",
+          "en": "Planned time"
+        },
+        "maxLength": 5
+      },
+      {
+        "slug": "departure-time",
+        "type": "text",
+        "title": {
+          "fa": "ساعت حرکت",
+          "en": "Departure time"
+        },
+        "maxLength": 5
+      },
+      {
+        "slug": "passengers",
+        "type": "number",
+        "title": {
+          "fa": "تعداد مسافر",
+          "en": "Passengers"
+        },
+        "min": 0
+      },
+      {
+        "slug": "delay-minutes",
+        "type": "number",
+        "title": {
+          "fa": "تأخیر (دقیقه)",
+          "en": "Delay (minutes)"
+        },
+        "min": 0
+      },
+      {
+        "slug": "problem",
+        "type": "text",
+        "title": {
+          "fa": "مشکل یا علت تأخیر",
+          "en": "Problem or delay reason"
+        },
+        "multiline": true
+      }
+    ],
+    "legacy": {
+      "recordType": "services-shuttle-log",
+      "columns": {
+        "logDate": "log-date",
+        "plannedTime": "planned-time",
+        "departureTime": "departure-time",
+        "delayMinutes": "delay-minutes"
+      },
+      "choices": [
+        {
+          "column": "shiftId",
+          "field": "shift",
+          "recordType": "services-shift",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "services-shuttle-log",
+          "columns": {
+            "shiftName": "shift"
+          }
+        }
+      ]
+    }
+  }
+}

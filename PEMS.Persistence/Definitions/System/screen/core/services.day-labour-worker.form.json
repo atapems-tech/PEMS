@@ -1,0 +1,103 @@
+{
+  "kind": "screen",
+  "key": "services.day-labour-worker.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن ردیف: کارگر روزمزد",
+    "en": "Add a row: Day labourer"
+  },
+  "description": {
+    "en": "Add a row: Day labourer / Edit a row: Day labourer (one form, create and edit modes)",
+    "fa": "افزودن ردیف: کارگر روزمزد / ویرایش ردیف: کارگر روزمزد (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "purpose": "form",
+    "form": {
+      "openIn": "dialog",
+      "columns": 2,
+      "warnOnLeave": true,
+      "fields": [
+        {
+          "name": "request",
+          "label": {
+            "fa": "درخواست نیروی روزمزد",
+            "en": "Day-labour request"
+          },
+          "kind": "number",
+          "required": true,
+          "hidden": true
+        },
+        {
+          "name": "worker-name",
+          "label": {
+            "fa": "کارگر",
+            "en": "Worker"
+          },
+          "kind": "text",
+          "maxLength": 100,
+          "required": true
+        },
+        {
+          "name": "days-worked",
+          "label": {
+            "fa": "روزهای کارکرد",
+            "en": "Days worked"
+          },
+          "kind": "number",
+          "min": 0
+        },
+        {
+          "name": "rate",
+          "label": {
+            "fa": "نرخ روزانه (مصوب)",
+            "en": "Daily rate (approved setting)"
+          },
+          "kind": "money",
+          "min": 0
+        },
+        {
+          "name": "attendance-confirmed",
+          "label": {
+            "fa": "تأیید حضور",
+            "en": "Attendance confirmed"
+          },
+          "kind": "checkbox"
+        },
+        {
+          "name": "note",
+          "label": {
+            "fa": "توضیح",
+            "en": "Note"
+          },
+          "kind": "text",
+          "maxLength": 400,
+          "span": 2
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "fa": "افزودن ردیف: کارگر روزمزد",
+            "en": "Add a row: Day labourer"
+          },
+          "submitLabel": {
+            "fa": "افزودن",
+            "en": "Add"
+          },
+          "actionKey": "services.day-labour-worker.create"
+        },
+        "edit": {
+          "title": {
+            "fa": "ویرایش ردیف: کارگر روزمزد",
+            "en": "Edit a row: Day labourer"
+          },
+          "actionKey": "services.day-labour-worker.edit",
+          "fields": {
+            "request": null
+          }
+        }
+      }
+    }
+  }
+}

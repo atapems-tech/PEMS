@@ -1,0 +1,84 @@
+{
+  "kind": "screen",
+  "key": "services.kitchen-inspection.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بازرسی آشپزخانه و سالن",
+    "en": "Kitchen and dining-hall inspection"
+  },
+  "description": {
+    "fa": "بازرسی آشپزخانه و سالن",
+    "en": "Kitchen and dining-hall inspection"
+  },
+  "payload": {
+    "purpose": "list",
+    "page": {
+      "layout": "list-page",
+      "template": "entity-list",
+      "args": {
+        "url": "/d/services.kitchen-inspection",
+        "viewsKey": "services.kitchen-inspection",
+        "columns": [
+          {
+            "key": "inspection-date",
+            "header": {
+              "fa": "تاریخ",
+              "en": "Date"
+            },
+            "width": 120,
+            "type": "date"
+          },
+          {
+            "key": "meal_label",
+            "header": {
+              "fa": "وعده",
+              "en": "Meal"
+            },
+            "width": 110
+          },
+          {
+            "key": "inspector",
+            "header": {
+              "fa": "بازرس",
+              "en": "Inspector"
+            },
+            "width": 160
+          },
+          {
+            "key": "note",
+            "width": 260
+          },
+          {
+            "key": "_actions",
+            "type": "actions",
+            "width": 220,
+            "sortable": false,
+            "filterable": false,
+            "actions": [
+              {
+                "key": "details",
+                "label": {
+                  "fa": "ردیف‌ها و جمع",
+                  "en": "Rows and totals"
+                },
+                "url": "/services/kitchen-inspection/{id}",
+                "method": "get"
+              },
+              {
+                "key": "edit",
+                "url": "/services/kitchen-inspection/{id}/edit",
+                "method": "get"
+              }
+            ]
+          }
+        ],
+        "newUrl": "/services/kitchen-inspection/new",
+        "newLabel": {
+          "fa": "بازرسی جدید",
+          "en": "New inspection"
+        }
+      }
+    }
+  }
+}

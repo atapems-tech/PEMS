@@ -1,0 +1,37 @@
+{
+  "kind": "data-source",
+  "key": "services.kitchen-inspection-line.kitchen-inspection-results",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نتایج بازرسی",
+    "en": "Inspection results"
+  },
+  "description": {
+    "fa": "نتایج بازرسی",
+    "en": "Inspection results"
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "parameters": {
+      "recordType": "services.kitchen-inspection-line",
+      "groupBy": "result",
+      "measures": [
+        {
+          "name": "items",
+          "fn": "count"
+        },
+        {
+          "name": "share",
+          "fn": "share",
+          "of": "items"
+        }
+      ],
+      "filterable": [
+        "inspection"
+      ]
+    },
+    "permission": "services.kitchen-inspection-line.read"
+  }
+}

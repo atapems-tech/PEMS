@@ -1,0 +1,508 @@
+{
+  "kind": "screen",
+  "key": "services.report",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزارش خدمات و پشتیبانی",
+    "en": "Services and support report"
+  },
+  "description": {
+    "fa": "گزارش خدمات و پشتیبانی",
+    "en": "Services and support report"
+  },
+  "payload": {
+    "purpose": "dashboard",
+    "page": {
+      "layout": "dashboard-page",
+      "permission": "services.report.read",
+      "regions": {
+        "header": [
+          {
+            "id": "period",
+            "component": "page-filters",
+            "inputs": {
+              "id": "services-report-period",
+              "resetUrl": "/p/services-report",
+              "fields": [
+                {
+                  "name": "fromDate",
+                  "label": {
+                    "fa": "از تاریخ",
+                    "en": "From"
+                  },
+                  "kind": "date",
+                  "value": "{{params.fromDate}}"
+                },
+                {
+                  "name": "toDate",
+                  "label": {
+                    "fa": "تا (خود آن روز شامل نمی‌شود)",
+                    "en": "Until (that day not included)"
+                  },
+                  "kind": "date",
+                  "value": "{{params.toDate}}"
+                }
+              ]
+            }
+          },
+          {
+            "id": "period-note",
+            "component": "content-blocks",
+            "inputs": {
+              "id": "period-note",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": {
+                    "fa": "بازه‌ی تاریخ روی ارقام خودرو، هزینه‌ی سفر، روزمزد، پرواز و ورزش اعمال می‌شود؛ ردیف‌های بازرسی، چک‌لیست، وعده، سهمیه و ارزیابی تاریخ جداگانه ندارند و همه‌ی دوره‌ها را نشان می‌دهند.",
+                    "en": "The date range applies to vehicle, travel cost, day-labour, flight and sport figures; inspection, checklist, meal, quota and evaluation rows have no date of their own and show all periods."
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "kpis": [
+          {
+            "id": "vehicle-requests",
+            "component": "kpi-tile",
+            "inputs": {
+              "label": {
+                "fa": "درخواست‌های خودرو",
+                "en": "Vehicle requests"
+              },
+              "icon": "bi-car-front"
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/services.vehicle-request.total-vehicle-requests?f.request-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
+                "first": true,
+                "map": {
+                  "value": "value"
+                }
+              }
+            }
+          },
+          {
+            "id": "travel-cost",
+            "component": "kpi-tile",
+            "inputs": {
+              "label": {
+                "fa": "هزینه‌ی ایاب‌وذهاب",
+                "en": "Travel cost"
+              },
+              "icon": "bi-cash-coin"
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/services.travel-cost-line.total-travel-cost?f.trip-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
+                "first": true,
+                "map": {
+                  "value": "value"
+                }
+              }
+            }
+          },
+          {
+            "id": "cleaning-pct",
+            "component": "kpi-tile",
+            "inputs": {
+              "label": {
+                "fa": "درصد انجام نظافت",
+                "en": "Cleaning done %"
+              },
+              "icon": "bi-percent"
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/services.cleaning-checklist-line.total-cleaning",
+                "first": true,
+                "map": {
+                  "value": "done-pct"
+                }
+              }
+            }
+          },
+          {
+            "id": "pantry-rating",
+            "component": "kpi-tile",
+            "inputs": {
+              "label": {
+                "fa": "میانگین آبدارخانه (از ۴)",
+                "en": "Pantry average (of 4)"
+              },
+              "icon": "bi-cup-hot"
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/services.pantry-checklist-line.total-pantry",
+                "first": true,
+                "map": {
+                  "value": "value"
+                }
+              }
+            }
+          },
+          {
+            "id": "day-labour",
+            "component": "kpi-tile",
+            "inputs": {
+              "label": {
+                "fa": "درخواست‌های روزمزد",
+                "en": "Day-labour requests"
+              },
+              "icon": "bi-people"
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/services.day-labour-request.total-day-labour?f.request-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
+                "first": true,
+                "map": {
+                  "value": "value"
+                }
+              }
+            }
+          },
+          {
+            "id": "welfare-cost",
+            "component": "kpi-tile",
+            "inputs": {
+              "label": {
+                "fa": "هزینه‌ی فعالیت‌های رفاهی",
+                "en": "Welfare activity cost"
+              },
+              "icon": "bi-trophy"
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/services.sport-activity-plan.total-sport?f.activity-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
+                "first": true,
+                "map": {
+                  "value": "cost"
+                }
+              }
+            }
+          }
+        ],
+        "main": [
+          {
+            "id": "kitchen-conformity",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "kitchen-conformity",
+              "title": {
+                "fa": "انطباق بازرسی آشپزخانه",
+                "en": "Kitchen inspection conformity"
+              },
+              "url": "/d/services.kitchen-inspection-line.inspection-conformity",
+              "idField": "result",
+              "columns": [
+                {
+                  "key": "result",
+                  "header": {
+                    "fa": "نتیجه",
+                    "en": "Result"
+                  },
+                  "width": 140
+                },
+                {
+                  "key": "items",
+                  "header": {
+                    "fa": "اقلام",
+                    "en": "Items"
+                  },
+                  "width": 90,
+                  "type": "number"
+                },
+                {
+                  "key": "share",
+                  "header": {
+                    "fa": "سهم از اقلام (۰ تا ۱)",
+                    "en": "Share of items (0 to 1)"
+                  },
+                  "width": 150,
+                  "type": "number"
+                }
+              ]
+            }
+          },
+          {
+            "id": "accommodation-conformity",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "accommodation-conformity",
+              "title": {
+                "fa": "انطباق بازرسی اسکان",
+                "en": "Accommodation inspection conformity"
+              },
+              "url": "/d/services.accommodation-inspection-line.accommodation-conformity",
+              "idField": "result",
+              "columns": [
+                {
+                  "key": "result",
+                  "header": {
+                    "fa": "نتیجه",
+                    "en": "Result"
+                  },
+                  "width": 140
+                },
+                {
+                  "key": "items",
+                  "header": {
+                    "fa": "اقلام",
+                    "en": "Items"
+                  },
+                  "width": 90,
+                  "type": "number"
+                },
+                {
+                  "key": "share",
+                  "header": {
+                    "fa": "سهم از اقلام (۰ تا ۱)",
+                    "en": "Share of items (0 to 1)"
+                  },
+                  "width": 150,
+                  "type": "number"
+                }
+              ]
+            }
+          },
+          {
+            "id": "meals-by-unit",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "meals-by-unit",
+              "title": {
+                "fa": "وعده‌ها به تفکیک واحد",
+                "en": "Meals by unit"
+              },
+              "url": "/d/services.meal-count-line.meals-by-unit",
+              "idField": "unit",
+              "columns": [
+                {
+                  "key": "unit",
+                  "width": 140
+                },
+                {
+                  "key": "days",
+                  "header": {
+                    "fa": "روز",
+                    "en": "Days"
+                  },
+                  "width": 90,
+                  "type": "number"
+                },
+                {
+                  "key": "meals-total",
+                  "header": {
+                    "fa": "وعده",
+                    "en": "Meals"
+                  },
+                  "width": 90,
+                  "type": "number"
+                }
+              ]
+            }
+          }
+        ],
+        "middle": [
+          {
+            "id": "quota-by-item",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "quota-by-item",
+              "title": {
+                "fa": "سهمیه‌ی تحویلی به تفکیک قلم",
+                "en": "Quota delivered by item"
+              },
+              "url": "/d/services.quota-delivery-line.quota-by-item",
+              "idField": "item",
+              "columns": [
+                {
+                  "key": "item",
+                  "header": {
+                    "fa": "قلم",
+                    "en": "Item"
+                  },
+                  "width": 140
+                },
+                {
+                  "key": "deliveries",
+                  "header": {
+                    "fa": "تحویل",
+                    "en": "Deliveries"
+                  },
+                  "width": 90,
+                  "type": "number"
+                },
+                {
+                  "key": "quantity",
+                  "header": {
+                    "fa": "تعداد",
+                    "en": "Quantity"
+                  },
+                  "width": 90,
+                  "type": "number"
+                }
+              ]
+            }
+          },
+          {
+            "id": "staff-by-criterion",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "staff-by-criterion",
+              "title": {
+                "fa": "ارزیابی نیروها به تفکیک معیار",
+                "en": "Staff evaluation by criterion"
+              },
+              "url": "/d/services.staff-evaluation-line.staff-evaluation-by-criterion",
+              "idField": "criterion",
+              "columns": [
+                {
+                  "key": "criterionName",
+                  "header": {
+                    "fa": "معیار",
+                    "en": "Criterion"
+                  },
+                  "width": 140
+                },
+                {
+                  "key": "rows",
+                  "header": {
+                    "fa": "ردیف",
+                    "en": "Rows"
+                  },
+                  "width": 90,
+                  "type": "number"
+                },
+                {
+                  "key": "avgScore",
+                  "header": {
+                    "fa": "میانگین امتیاز",
+                    "en": "Average score"
+                  },
+                  "width": 120,
+                  "type": "number"
+                }
+              ]
+            }
+          },
+          {
+            "id": "labour-by-status",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "labour-by-status",
+              "title": {
+                "fa": "روزمزد به تفکیک وضعیت",
+                "en": "Day-labour requests by status"
+              },
+              "url": "/d/services.day-labour-request.day-labour-by-status?f.request-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
+              "idField": "status",
+              "columns": [
+                {
+                  "key": "status",
+                  "width": 160
+                },
+                {
+                  "key": "requests",
+                  "header": {
+                    "fa": "تعداد",
+                    "en": "Requests"
+                  },
+                  "width": 90,
+                  "type": "number"
+                }
+              ]
+            }
+          }
+        ],
+        "side": [
+          {
+            "id": "sport-by-activity",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "sport-by-activity",
+              "title": {
+                "fa": "فعالیت ورزشی به تفکیک نوع",
+                "en": "Sport activities by type"
+              },
+              "url": "/d/services.sport-activity-plan.sport-by-activity?f.activity-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
+              "idField": "activity",
+              "columns": [
+                {
+                  "key": "activity",
+                  "header": {
+                    "fa": "فعالیت",
+                    "en": "Activity"
+                  },
+                  "width": 120
+                },
+                {
+                  "key": "activities",
+                  "header": {
+                    "fa": "تعداد",
+                    "en": "Activities"
+                  },
+                  "width": 90,
+                  "type": "number"
+                },
+                {
+                  "key": "participants",
+                  "header": {
+                    "fa": "شرکت‌کننده",
+                    "en": "Participants"
+                  },
+                  "width": 90,
+                  "type": "number"
+                },
+                {
+                  "key": "cost",
+                  "header": {
+                    "fa": "هزینه",
+                    "en": "Cost"
+                  },
+                  "width": 110,
+                  "type": "number"
+                }
+              ]
+            }
+          },
+          {
+            "id": "flights-by-result",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "flights-by-result",
+              "title": {
+                "fa": "پروازها به تفکیک نتیجه",
+                "en": "Flights by result"
+              },
+              "url": "/d/services.flight-request.flights-by-result?f.flight-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
+              "idField": "result",
+              "columns": [
+                {
+                  "key": "result",
+                  "header": {
+                    "fa": "نتیجه",
+                    "en": "Result"
+                  },
+                  "width": 120
+                },
+                {
+                  "key": "flights",
+                  "header": {
+                    "fa": "تعداد",
+                    "en": "Flights"
+                  },
+                  "width": 90,
+                  "type": "number"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "kind": "workflow",
+  "key": "services.sport-activity-plan",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه و گزارش فعالیت ورزشی",
+    "en": "Sport activity plan and log"
+  },
+  "description": {
+    "en": "Sport activity plan and log: the flow of the model services.sport-activity-plan, converted from the record workflow services-sport-activity-flow (SCRUM-1308). Its records, history and open tasks are cut over once (legacy).",
+    "fa": "برنامه و گزارش فعالیت ورزشی: گردش کار مدل services.sport-activity-plan، برگردانده از گردش کار رکورد services-sport-activity-flow (SCRUM-1308). رکوردها، تاریخچه و کارهای باز آن یک بار منتقل می‌شوند (legacy)."
+  },
+  "payload": {
+    "slug": "approval",
+    "model": "sport-activity-plan",
+    "legacy": {
+      "workflow": "services-sport-activity-flow",
+      "recordType": "services-sport-activity-plan",
+      "stages": {
+        "plan-approval": "plan-approval",
+        "planned": "planned"
+      },
+      "completed": "completed",
+      "rejected": "rejected",
+      "returned": "plan-approval",
+      "cancelled": "rejected"
+    },
+    "statuses": [
+      {
+        "slug": "plan-approval",
+        "title": {
+          "fa": "تأیید برنامه توسط مدیر خدمات",
+          "en": "Plan approval by the services manager"
+        },
+        "initial": true
+      },
+      {
+        "slug": "planned",
+        "title": {
+          "fa": "برنامه‌ریزی‌شده: ثبت‌نام و اجرا",
+          "en": "Planned: registration and running"
+        }
+      },
+      {
+        "slug": "completed",
+        "title": {
+          "fa": "تکمیل‌شده",
+          "en": "Completed"
+        },
+        "final": true
+      },
+      {
+        "slug": "rejected",
+        "title": {
+          "fa": "ردشده",
+          "en": "Rejected"
+        },
+        "final": true
+      }
+    ],
+    "transitions": [
+      {
+        "slug": "approve-plan",
+        "title": {
+          "fa": "تأیید برنامه",
+          "en": "Approve the plan"
+        },
+        "from": [
+          "plan-approval"
+        ],
+        "to": "planned",
+        "roles": [
+          "Services.Manager"
+        ]
+      },
+      {
+        "slug": "reject-plan",
+        "title": {
+          "fa": "رد برنامه",
+          "en": "Reject the plan"
+        },
+        "from": [
+          "plan-approval"
+        ],
+        "to": "rejected",
+        "roles": [
+          "Services.Manager"
+        ]
+      },
+      {
+        "slug": "done",
+        "title": {
+          "fa": "انجام شد: بسته با شرکت‌کننده و هزینه",
+          "en": "Done: closed with participants and cost"
+        },
+        "from": [
+          "planned"
+        ],
+        "to": "completed",
+        "roles": [
+          "Services.SportOfficer"
+        ]
+      },
+      {
+        "slug": "cancel",
+        "title": {
+          "fa": "لغو شد",
+          "en": "Cancelled"
+        },
+        "from": [
+          "planned"
+        ],
+        "to": "rejected",
+        "roles": [
+          "Services.SportOfficer"
+        ]
+      }
+    ]
+  }
+}

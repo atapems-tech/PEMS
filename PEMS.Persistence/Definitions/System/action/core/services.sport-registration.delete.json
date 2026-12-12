@@ -1,0 +1,22 @@
+{
+  "kind": "action",
+  "key": "services.sport-registration.delete",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "حذف ردیف: ثبت‌نام مسابقات و کلاس‌ها",
+    "en": "Delete a row: Contest and class registration"
+  },
+  "description": {
+    "fa": "حذف ردیف: ثبت‌نام مسابقات و کلاس‌ها",
+    "en": "Delete a row: Contest and class registration"
+  },
+  "payload": {
+    "kind": "convention",
+    "confirm": {
+      "fa": "این ردیف حذف شود؟",
+      "en": "Delete this row?"
+    },
+    "redirectBack": true
+  }
+}

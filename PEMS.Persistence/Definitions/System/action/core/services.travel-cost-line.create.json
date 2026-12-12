@@ -1,0 +1,18 @@
+{
+  "kind": "action",
+  "key": "services.travel-cost-line.create",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "افزودن ردیف هزینه",
+    "en": "Add a travel cost row"
+  },
+  "description": {
+    "fa": "افزودن ردیف هزینه",
+    "en": "Add a travel cost row"
+  },
+  "payload": {
+    "kind": "convention",
+    "redirectBack": true
+  }
+}

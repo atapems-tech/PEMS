@@ -1,0 +1,196 @@
+{
+  "kind": "model",
+  "key": "services.grounds-log",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گزارش روزانه‌ی فضای سبز",
+    "en": "Grounds daily log"
+  },
+  "description": {
+    "en": "Grounds daily log. Converted from the record type services-grounds-log (SCRUM-1308): its table [mod].[services_grounds_log] moves to [services].[grounds-log] once, with every row.",
+    "fa": "گزارش روزانه‌ی فضای سبز. برگردانده از نوع رکورد services-grounds-log (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[grounds-log] می‌رود."
+  },
+  "payload": {
+    "titleField": "area",
+    "fields": [
+      {
+        "slug": "log-date",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "required": true,
+        "default": "$now"
+      },
+      {
+        "slug": "area",
+        "type": "text",
+        "title": {
+          "fa": "محدوده",
+          "en": "Area"
+        },
+        "maxLength": 150,
+        "required": true
+      },
+      {
+        "slug": "activity",
+        "type": "choice",
+        "title": {
+          "fa": "فعالیت",
+          "en": "Activity"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "irrigation",
+            "title": {
+              "fa": "آبیاری",
+              "en": "Irrigation"
+            }
+          },
+          {
+            "slug": "mowing",
+            "title": {
+              "fa": "چمن‌زنی",
+              "en": "Mowing"
+            }
+          },
+          {
+            "slug": "fertilizing",
+            "title": {
+              "fa": "کوددهی",
+              "en": "Fertilizing"
+            }
+          },
+          {
+            "slug": "pruning",
+            "title": {
+              "fa": "هرس",
+              "en": "Pruning"
+            }
+          },
+          {
+            "slug": "planting",
+            "title": {
+              "fa": "کاشت",
+              "en": "Planting"
+            }
+          },
+          {
+            "slug": "cleaning",
+            "title": {
+              "fa": "نظافت محوطه",
+              "en": "Grounds cleaning"
+            }
+          },
+          {
+            "slug": "pest",
+            "title": {
+              "fa": "سم‌پاشی",
+              "en": "Pest control"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "quantity-done",
+        "type": "text",
+        "title": {
+          "fa": "مقدار انجام‌شده",
+          "en": "Quantity done"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "workers",
+        "type": "number",
+        "title": {
+          "fa": "تعداد کارگر",
+          "en": "Workers"
+        },
+        "min": 0
+      },
+      {
+        "slug": "supervisor-check",
+        "type": "choice",
+        "title": {
+          "fa": "کنترل ناظر",
+          "en": "Supervisor check"
+        },
+        "choices": [
+          {
+            "slug": "conform",
+            "title": {
+              "fa": "منطبق",
+              "en": "Conform"
+            }
+          },
+          {
+            "slug": "nonconform",
+            "title": {
+              "fa": "نامنطبق",
+              "en": "Nonconform"
+            }
+          },
+          {
+            "slug": "na",
+            "title": {
+              "fa": "موضوعیت ندارد",
+              "en": "Not applicable"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "officer",
+        "type": "user",
+        "title": {
+          "fa": "مسئول فضای سبز",
+          "en": "Grounds officer"
+        },
+        "default": "$user"
+      },
+      {
+        "slug": "note",
+        "type": "text",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "maxLength": 400
+      }
+    ],
+    "legacy": {
+      "recordType": "services-grounds-log",
+      "columns": {
+        "logDate": "log-date",
+        "quantityDone": "quantity-done"
+      },
+      "choices": [
+        {
+          "column": "activityId",
+          "field": "activity",
+          "recordType": "services-grounds-activity",
+          "value": "code"
+        },
+        {
+          "column": "supervisorCheckId",
+          "field": "supervisor-check",
+          "recordType": "services-conformity",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "services-grounds-log",
+          "columns": {
+            "activityName": "activity",
+            "checkName": "supervisor-check"
+          }
+        }
+      ]
+    }
+  }
+}
