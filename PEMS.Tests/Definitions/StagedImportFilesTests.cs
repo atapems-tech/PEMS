@@ -11,7 +11,7 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>SCRUM-1290 (E2 IA4a): the pure template and error-report builders of the staged import (parity item 26: the template with an example row of
 /// StrategyImportService.BuildTemplate, the error report of BuildErrorReport). Synthetic profiles only.</summary>
-public sealed class StagedImportFilesTests
+public sealed partial class StagedImportFilesTests
 {
     private static XLWorkbook Open(byte[] bytes) => new(new MemoryStream(bytes));
 
@@ -172,6 +172,10 @@ internal static class StagedImportFilesJson
                 break;
         }
     }
+}
+
+public sealed partial class StagedImportFilesTests
+{
 
     // ---- SCRUM-1305 (IA4b): the record.import.template handler (the error report handler reads SQL: StagedImportSqlTests) ----
 
