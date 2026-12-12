@@ -227,6 +227,36 @@ public sealed class ScreenViewsTests
         Assert.Equal(("tree", "parent", 500, (string?)null), (tree.View, tree.Fields.Parent, tree.PageSize, tree.MoveUrl));
     }
 
+    [Fact]
+    public void An_org_chart_view_with_filter_and_summary_expands_to_those_rows_mode_inputs()
+    {
+        var view = View("""
+            { "kind": "org-chart", "parent": "parent", "title": "title", "subtitle": "team-lead", "filter": "priority",
+              "summary": { "vacant": "team-lead", "active": "is-overdue", "where": { "stage": "open" } } }
+            """);
+        var rows = Options<OrgChartOptions>(ScreenViews.Instance(Info(), "desk.ticket.chart", view)).Rows!;
+
+        Assert.Equal("priority_label", rows.Filter);                                   // the filter's choices are the shown values of the rows
+        Assert.Equal(("team-lead", "is-overdue"), (rows.Summary!.Vacant, rows.Summary.Active)); // empty raw value = vacant, false = inactive
+        Assert.Equal("open", rows.Summary.Where!["stage"]);
+
+        Assert.Empty(Validate(new JsonObject { ["purpose"] = "custom", ["view"] = view.DeepClone() }.ToJsonString()));
+        Assert.Contains(Validate("""{ "view": { "kind": "org-chart", "parent": "parent", "title": "title", "summary": { "active": "is-overdue" } } }"""), e => e.Pointer == "/view/summary/vacant");
+        Assert.Contains(Validate("""{ "view": { "kind": "org-chart", "parent": "parent", "title": "title", "summary": { "vacant": "team-lead", "count": "x" } } }"""), e => e.Pointer == "/view/summary/count");
+        Assert.Contains(Validate("""{ "view": { "kind": "org-chart", "parent": "parent", "title": "title", "summary": { "vacant": "team-lead", "where": { "stage": 1 } } } }"""), e => e.Pointer == "/view/summary/where");
+        Assert.Contains(Validate("""{ "view": { "kind": "tree", "parent": "parent", "title": "title", "filter": "priority" } }"""), e => e.Pointer == "/view/filter");   // a chart's key only
+        Assert.Equal(["/view/filter", "/view/summary/vacant", "/view/summary/active", "/view/summary/where/stage"],
+            ScreenFields.References((JsonObject)JsonNode.Parse("""{ "view": { "kind": "org-chart", "filter": "priority", "summary": { "vacant": "team-lead", "active": "is-overdue", "where": { "stage": "open" } } } }""")!, null).Select(r => r.Pointer));
+    }
+
+    [Fact]
+    public void An_org_chart_view_without_them_expands_as_in_IB2()
+    {
+        var rows = Options<OrgChartOptions>(ScreenViews.Instance(Info(), "desk.ticket.chart", View("""{ "kind": "org-chart", "parent": "parent", "title": "title" }"""))).Rows!;
+        Assert.Null(rows.Filter);
+        Assert.Null(rows.Summary);
+    }
+
     [Theory]
     [InlineData("board", "group")]
     [InlineData("calendar", "date")]

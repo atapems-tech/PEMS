@@ -209,6 +209,15 @@ public static class ScreenViews
             if (Shown(model, Str(view["badge"])) is { } badge) rows["badge"] = badge;
             rows["itemUrl"] = itemUrl;
             rows["kind"] = model.Title.DeepClone();
+            // SCRUM-1294 IB8b: the filter (by the shown value of its field) and the staffing summary (raw values: empty is vacant, false inactive, the where values as stored)
+            if (Shown(model, Str(view["filter"])) is { } filter) rows["filter"] = filter;
+            if (view["summary"] is JsonObject summary && Str(summary["vacant"]) is { } vacant)
+            {
+                var counted = new JsonObject { ["vacant"] = vacant };
+                if (Str(summary["active"]) is { } active) counted["active"] = active;
+                if (summary["where"] is JsonObject where) counted["where"] = where.DeepClone();
+                rows["summary"] = counted;
+            }
             options = new JsonObject
             {
                 ["id"] = id,

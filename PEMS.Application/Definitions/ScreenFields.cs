@@ -247,7 +247,7 @@ public static class ScreenFields
         ["gantt"] = new(["date"], [.. Shown, "date", "end", "flags", "filters", "move", "height"]),
         ["cards"] = new([], [.. Shown, "flags", "filters", "height", "pageSize"]),
         ["tree"] = new(["parent", "title"], [.. Shown, "parent", "filters", "height"]),
-        ["org-chart"] = new(["parent", "title"], ["title", "subtitle", "badge", "parent", "filters"]),
+        ["org-chart"] = new(["parent", "title"], ["title", "subtitle", "badge", "parent", "filters", "filter", "summary"]),   // SCRUM-1294 IB8b: filter and summary (rows mode)
     };
 
     /// <summary>SCRUM-1294: the view properties that name a field of the model itself (a move writes them, a board groups by them), never a path through a lookup.</summary>
@@ -305,6 +305,27 @@ public static class ScreenFields
                     if (name != "action") errors.Add(new("/view/move/" + name, "unknown-property", "Def_Err_UnknownProperty", "move has action only."));
             }
         }
+        if (v["filter"] is { } filter && kind.Allowed.Contains("filter") && Str(filter) is null)   // SCRUM-1294 IB8b
+            errors.Add(new("/view/filter", "wrong-type", "Def_Err_Type", "filter is the slug of the field the chart is narrowed by (for example discipline)."));
+        if (v["summary"] is { } summary && kind.Allowed.Contains("summary"))
+        {
+            if (summary is not JsonObject so) errors.Add(new("/view/summary", "wrong-type", "Def_Err_Type", "summary is { vacant, active, where }: the staffing summary of the chart."));
+            else
+            {
+                if (Str(so["vacant"]) is null) errors.Add(new("/view/summary/vacant", "required", "Def_Err_Required", "summary needs vacant: the field that is empty on a vacant row (the holder)."));
+                foreach (var (part, node) in so)
+                {
+                    if (part is "vacant") continue;
+                    if (part is "active") { if (Str(node) is null) errors.Add(new("/view/summary/active", "wrong-type", "Def_Err_Type", "active is the slug of the field that is false on an inactive row.")); }
+                    else if (part is "where")
+                    {
+                        if (node is not JsonObject where || where.Any(w => Str(w.Value) is null))
+                            errors.Add(new("/view/summary/where", "wrong-type", "Def_Err_Type", "where is { field: value }: the values a counted row has."));
+                    }
+                    else errors.Add(new("/view/summary/" + part, "unknown-property", "Def_Err_UnknownProperty", "summary has vacant, active and where."));
+                }
+            }
+        }
         if (v["flags"] is { } flags && kind.Allowed.Contains("flags"))
         {
             if (flags is not JsonObject flagList) { errors.Add(new("/view/flags", "wrong-type", "Def_Err_Type", "flags is { overdue, conflict }.")); return; }
@@ -339,6 +360,14 @@ public static class ScreenFields
             {
                 for (var i = 0; i < filters.Count; i++)
                     if (Str(filters[i]) is { } path) found.Add(($"/view/filters/{i}", path));
+            }
+            else if (name == "filter" && Str(node) is { } filter) found.Add(("/view/filter", filter));   // SCRUM-1294 IB8b
+            else if (name == "summary" && node is JsonObject summary)
+            {
+                foreach (var (part, value) in summary)
+                    if (part is "vacant" or "active" && Str(value) is { } path) found.Add(("/view/summary/" + part, path));
+                    else if (part == "where" && value is JsonObject where)
+                        foreach (var (field, _) in where) found.Add(("/view/summary/where/" + field, field));
             }
             else if (name == "flags" && node is JsonObject flags)
                 foreach (var (flagName, flag) in flags)
