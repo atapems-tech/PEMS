@@ -2607,6 +2607,10 @@
       "table-extraction-review"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/table",
   "menus": {
     "admin.tables": {

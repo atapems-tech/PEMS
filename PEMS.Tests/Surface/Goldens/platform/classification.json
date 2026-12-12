@@ -1122,6 +1122,10 @@
       "classification-review-queue"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/classification",
   "menus": {
     "cmms.classification": {

@@ -16317,6 +16317,10 @@
       "designer-workflow-effects"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/designer",
   "menus": {
     "definition-studio.modules": {

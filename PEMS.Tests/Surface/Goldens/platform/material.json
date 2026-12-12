@@ -4476,6 +4476,10 @@
       "material-requisitions"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/material",
   "menus": {
     "proc.mr": {

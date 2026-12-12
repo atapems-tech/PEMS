@@ -266,6 +266,10 @@
       "crews"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/crews",
   "menus": {
     "cmms.crew": {

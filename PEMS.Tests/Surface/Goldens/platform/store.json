@@ -2581,6 +2581,10 @@
       "store-requisitions"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/store",
   "menus": {
     "proc.wh.sr": {

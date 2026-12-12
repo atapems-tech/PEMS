@@ -488,6 +488,10 @@
       "rel-weibull"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/rel",
   "menus": {},
   "roles": {

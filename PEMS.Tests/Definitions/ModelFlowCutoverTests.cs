@@ -343,7 +343,7 @@ public sealed class ModelFlowCutoverTests : WorkflowPlatformTestBase
 
         Assert.Equal(new[] { (1, "head-approval", assigned.ToUniversalTime(), (string?)"Resolved") }, target.Tasks);
         Assert.Equal(new[] { (1, new FlowCandidate(21, true, "RequesterManager")), (1, new FlowCandidate(22, false, "RequesterManager")) }, target.Candidates);
-        Assert.Empty(target.Statuses);   // the stored name already maps to head-approval: unchanged
+        Assert.Equal(new[] { (1, "head-approval") }, target.Statuses);   // the stored stage name is rewritten as the flow's slug
     }
 
     [Fact]

@@ -2671,6 +2671,10 @@
       "mdb"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/mdb",
   "menus": {
     "eng.mdb": {

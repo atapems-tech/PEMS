@@ -565,6 +565,10 @@
       "qualifications"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/qualifications",
   "menus": {},
   "roles": {

@@ -668,6 +668,10 @@
       "equipments"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/equipments",
   "menus": {
     "cmms.equipment": {

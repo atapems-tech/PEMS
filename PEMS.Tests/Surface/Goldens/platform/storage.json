@@ -3005,6 +3005,10 @@
       "storage-routing"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/storage",
   "menus": {},
   "roles": {

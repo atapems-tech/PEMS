@@ -1387,6 +1387,10 @@
       "reading-import-review"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/reading",
   "menus": {},
   "roles": {

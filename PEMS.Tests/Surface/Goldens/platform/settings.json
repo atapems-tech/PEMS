@@ -54,6 +54,10 @@
       "settings"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/settings",
   "menus": {
     "admin.settings": {

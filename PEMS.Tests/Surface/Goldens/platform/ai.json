@@ -1644,6 +1644,10 @@
       "ai-search"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/ai",
   "menus": {
     "admin.aiextraction": {

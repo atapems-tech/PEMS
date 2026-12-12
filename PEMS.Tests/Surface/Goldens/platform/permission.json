@@ -471,6 +471,10 @@
       "permission-matrix"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/permission",
   "menus": {},
   "roles": {

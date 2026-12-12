@@ -6,6 +6,10 @@
       "platform-reference-data"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/platform",
   "menus": {},
   "roles": {},

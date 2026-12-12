@@ -274,6 +274,10 @@
       "component-catalog"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/component",
   "menus": {
     "definition-studio.components": {

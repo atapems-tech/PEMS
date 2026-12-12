@@ -5186,6 +5186,10 @@
       "workflow-management-access"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/workflow",
   "menus": {
     "admin.workflow": {

@@ -683,6 +683,10 @@
       "roles"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/roles",
   "menus": {
     "admin.roles": {

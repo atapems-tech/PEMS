@@ -1449,6 +1449,10 @@
       "mdr-import-review"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/mdr",
   "menus": {},
   "roles": {

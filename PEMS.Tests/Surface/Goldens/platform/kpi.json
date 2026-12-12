@@ -1145,6 +1145,10 @@
       "kpi-executive"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/kpi",
   "menus": {
     "cmms.kpi": {

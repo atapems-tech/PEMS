@@ -344,6 +344,10 @@
       "security-events"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/security",
   "menus": {},
   "roles": {

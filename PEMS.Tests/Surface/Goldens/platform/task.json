@@ -6388,6 +6388,10 @@
       "task-manager"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/task",
   "menus": {
     "proj.taskmanager": {

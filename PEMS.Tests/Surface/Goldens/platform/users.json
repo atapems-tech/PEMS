@@ -2119,6 +2119,10 @@
       "users"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/users",
   "menus": {
     "admin.users": {

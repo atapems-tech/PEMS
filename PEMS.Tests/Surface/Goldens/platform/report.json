@@ -2429,6 +2429,10 @@
       "report-vdr"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/report",
   "menus": {
     "proj.reports": {

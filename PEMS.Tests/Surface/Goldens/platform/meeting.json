@@ -1709,6 +1709,10 @@
       "meeting-details"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/meeting",
   "menus": {},
   "roles": {

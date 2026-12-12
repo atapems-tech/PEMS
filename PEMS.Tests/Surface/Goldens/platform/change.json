@@ -1343,6 +1343,10 @@
       "change-sets"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/change",
   "menus": {
     "definition-studio.change-sets": {

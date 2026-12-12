@@ -3077,6 +3077,10 @@
       "po-authority"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/po",
   "menus": {
     "admin.poauthority": {

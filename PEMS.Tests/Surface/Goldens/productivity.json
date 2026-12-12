@@ -24979,13 +24979,7 @@
       "sample": "/productivity-working-groups"
     }
   },
-  "appliers": {
-    "permission-set productivity-access: the role 'Admin' does not exist; 'Productivity.Approve' is not granted to it.": true,
-    "permission-set productivity-access: the role 'Admin' does not exist; 'Productivity.Assess' is not granted to it.": true,
-    "permission-set productivity-access: the role 'Admin' does not exist; 'Productivity.Edit' is not granted to it.": true,
-    "permission-set productivity-access: the role 'Admin' does not exist; 'Productivity.Finance' is not granted to it.": true,
-    "permission-set productivity-access: the role 'Admin' does not exist; 'Productivity.View' is not granted to it.": true
-  },
+  "appliers": {},
   "definitions": {
     "action": [
       "productivity-assessment-create",
@@ -25187,6 +25181,1358 @@
       "productivity-project",
       "productivity-saving"
     ]
+  },
+  "facts": {
+    "flows": {
+      "productivity-assessment": {
+        "statuses": {
+          "approval": {
+            "actors": {
+              "roles": [
+                "Productivity.Committee"
+              ]
+            }
+          },
+          "consensus": {
+            "actors": {
+              "roles": [
+                "Productivity.Specialist"
+              ]
+            }
+          },
+          "scoring": {
+            "actors": {
+              "roles": [
+                "Productivity.Assessor"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > scoring": {
+            "from": "(start)",
+            "roles": [],
+            "to": "scoring"
+          },
+          "approval > (completed)": {
+            "forbidInitiator": true,
+            "from": "approval",
+            "permission": true,
+            "roles": [
+              "Productivity.Committee"
+            ],
+            "to": "(completed)"
+          },
+          "approval > consensus": {
+            "from": "approval",
+            "roles": [
+              "Productivity.Committee"
+            ],
+            "to": "consensus"
+          },
+          "consensus > approval": {
+            "from": "consensus",
+            "roles": [
+              "Productivity.Specialist"
+            ],
+            "to": "approval"
+          },
+          "consensus > scoring": {
+            "from": "consensus",
+            "roles": [
+              "Productivity.Specialist"
+            ],
+            "to": "scoring"
+          },
+          "scoring > consensus": {
+            "from": "scoring",
+            "roles": [
+              "Productivity.Assessor"
+            ],
+            "to": "consensus"
+          }
+        }
+      },
+      "productivity-benchmark": {
+        "statuses": {
+          "approval": {
+            "actors": {
+              "roles": [
+                "Productivity.Committee"
+              ]
+            }
+          },
+          "reporting": {
+            "actors": {
+              "roles": [
+                "Productivity.Specialist"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > approval": {
+            "from": "(start)",
+            "roles": [],
+            "to": "approval"
+          },
+          "approval > (rejected)": {
+            "from": "approval",
+            "roles": [
+              "Productivity.Committee"
+            ],
+            "to": "(rejected)"
+          },
+          "approval > reporting": {
+            "from": "approval",
+            "permission": true,
+            "roles": [
+              "Productivity.Committee"
+            ],
+            "to": "reporting"
+          },
+          "reporting > (completed)": {
+            "from": "reporting",
+            "roles": [
+              "Productivity.Specialist"
+            ],
+            "to": "(completed)"
+          }
+        }
+      },
+      "productivity-change-need": {
+        "statuses": {
+          "awaiting-result": {
+            "actors": {
+              "roles": [
+                "Productivity.Specialist"
+              ]
+            }
+          },
+          "referral": {
+            "actors": {
+              "roles": [
+                "Productivity.Specialist"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > referral": {
+            "from": "(start)",
+            "roles": [],
+            "to": "referral"
+          },
+          "awaiting-result > (completed)": {
+            "from": "awaiting-result",
+            "roles": [
+              "Productivity.Specialist"
+            ],
+            "to": "(completed)"
+          },
+          "referral > (rejected)": {
+            "from": "referral",
+            "roles": [
+              "Productivity.Specialist"
+            ],
+            "to": "(rejected)"
+          },
+          "referral > awaiting-result": {
+            "from": "referral",
+            "roles": [
+              "Productivity.Specialist"
+            ],
+            "to": "awaiting-result"
+          }
+        }
+      },
+      "productivity-program": {
+        "statuses": {
+          "approval": {
+            "actors": {
+              "roles": [
+                "Productivity.Committee"
+              ]
+            }
+          },
+          "running": {
+            "actors": {
+              "roles": [
+                "Productivity.Specialist"
+              ]
+            }
+          },
+          "sustaining": {
+            "actors": {
+              "roles": [
+                "Productivity.Specialist"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > approval": {
+            "from": "(start)",
+            "roles": [],
+            "to": "approval"
+          },
+          "approval > (rejected)": {
+            "from": "approval",
+            "roles": [
+              "Productivity.Committee"
+            ],
+            "to": "(rejected)"
+          },
+          "approval > running": {
+            "forbidInitiator": true,
+            "from": "approval",
+            "permission": true,
+            "roles": [
+              "Productivity.Committee"
+            ],
+            "to": "running"
+          },
+          "running > sustaining": {
+            "from": "running",
+            "roles": [
+              "Productivity.Specialist"
+            ],
+            "to": "sustaining"
+          },
+          "sustaining > (completed)": {
+            "from": "sustaining",
+            "roles": [
+              "Productivity.Specialist"
+            ],
+            "to": "(completed)"
+          },
+          "sustaining > running": {
+            "from": "sustaining",
+            "roles": [
+              "Productivity.Specialist"
+            ],
+            "to": "running"
+          }
+        }
+      },
+      "productivity-project": {
+        "statuses": {
+          "charter-review": {
+            "actors": {
+              "roles": [
+                "Productivity.UnitManager"
+              ]
+            }
+          },
+          "closing-review": {
+            "actors": {
+              "roles": [
+                "Productivity.Specialist"
+              ]
+            }
+          },
+          "running": {
+            "actors": {
+              "roles": [
+                "Productivity.ProjectLeader"
+              ]
+            }
+          },
+          "standardization": {
+            "actors": {
+              "roles": [
+                "Productivity.Specialist"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > charter-review": {
+            "from": "(start)",
+            "roles": [],
+            "to": "charter-review"
+          },
+          "charter-review > (rejected)": {
+            "from": "charter-review",
+            "roles": [
+              "Productivity.UnitManager"
+            ],
+            "to": "(rejected)"
+          },
+          "charter-review > running": {
+            "forbidInitiator": true,
+            "from": "charter-review",
+            "roles": [
+              "Productivity.UnitManager"
+            ],
+            "to": "running"
+          },
+          "closing-review > running": {
+            "from": "closing-review",
+            "roles": [
+              "Productivity.Specialist"
+            ],
+            "to": "running"
+          },
+          "closing-review > standardization": {
+            "from": "closing-review",
+            "roles": [
+              "Productivity.Specialist"
+            ],
+            "to": "standardization"
+          },
+          "running > closing-review": {
+            "from": "running",
+            "roles": [
+              "Productivity.ProjectLeader"
+            ],
+            "to": "closing-review"
+          },
+          "standardization > (completed)": {
+            "from": "standardization",
+            "roles": [
+              "Productivity.Specialist"
+            ],
+            "to": "(completed)"
+          }
+        }
+      },
+      "productivity-saving": {
+        "statuses": {
+          "check": {
+            "actors": {
+              "roles": [
+                "Productivity.Specialist"
+              ]
+            }
+          },
+          "finance": {
+            "actors": {
+              "roles": [
+                "Productivity.FinanceReviewer"
+              ]
+            }
+          }
+        },
+        "transitions": {
+          "(start) > check": {
+            "from": "(start)",
+            "roles": [],
+            "to": "check"
+          },
+          "check > (rejected)": {
+            "from": "check",
+            "roles": [
+              "Productivity.Specialist"
+            ],
+            "to": "(rejected)"
+          },
+          "check > finance": {
+            "from": "check",
+            "roles": [
+              "Productivity.Specialist"
+            ],
+            "to": "finance"
+          },
+          "finance > (completed)": {
+            "forbidInitiator": true,
+            "from": "finance",
+            "permission": true,
+            "roles": [
+              "Productivity.FinanceReviewer"
+            ],
+            "to": "(completed)"
+          },
+          "finance > check": {
+            "from": "finance",
+            "roles": [
+              "Productivity.FinanceReviewer"
+            ],
+            "to": "check"
+          }
+        }
+      }
+    },
+    "records": {
+      "productivity-adherence": {
+        "afterSave": "list",
+        "fields": {
+          "method": {},
+          "period": {},
+          "scorePct": {},
+          "surveyRef": {},
+          "valueId": {
+            "choices": [
+              "v1",
+              "v2",
+              "v3"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "write": {
+          "create": "Productivity.Edit",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Edit"
+        }
+      },
+      "productivity-assessment": {
+        "afterSave": "list",
+        "fields": {
+          "assessor1": {},
+          "assessor2": {},
+          "average": {
+            "formula": "round((coalesce(values.s1, 0) + coalesce(values.s2, 0) + coalesce(values.s3, 0) + coalesce(values.s4, 0) + coalesce(values.s5, 0) + coalesce(values.s6, 0)) / 6, 1)"
+          },
+          "code": {
+            "numbering": "EA-{jyyyy}-{seq:3}"
+          },
+          "criterion": {},
+          "criterionPoints": {
+            "formula": "if(values.criterion == 'C1', settings.pointsC1, if(values.criterion == 'C2', settings.pointsC2, if(values.criterion == 'C3', settings.pointsC3, if(values.criterion == 'C4', settings.pointsC4, if(values.criterion == 'C5', settings.pointsC5, if(values.criterion == 'C6', settings.pointsC6, if(values.criterion == 'C7', settings.pointsC7, 0)))))))",
+            "formulaSettings": "productivity-settings"
+          },
+          "e1": {},
+          "e2": {},
+          "e3": {},
+          "e4": {},
+          "e5": {},
+          "e6": {},
+          "finalPct": {
+            "formula": "round(min(values.average, coalesce(values.s1, 0)), 1)"
+          },
+          "period": {},
+          "points": {
+            "formula": "round(values.finalPct * values.criterionPoints / 100, 1)"
+          },
+          "s1": {},
+          "s2": {},
+          "s3": {},
+          "s4": {},
+          "s5": {},
+          "s6": {},
+          "scoringDate": {},
+          "status": {},
+          "workingGroup": {}
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "write": {
+          "create": "Productivity.Edit",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Edit"
+        }
+      },
+      "productivity-assessment-service": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "lastResult": {},
+          "name": {},
+          "nameFa": {},
+          "ownerUnit": {},
+          "serviceStatus": {
+            "choices": [
+              "ability",
+              "awareness",
+              "desire",
+              "knowledge",
+              "reinforcement"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Productivity.Edit",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Edit"
+        }
+      },
+      "productivity-award-decision": {
+        "afterSave": "list",
+        "fields": {
+          "basis": {},
+          "decidedBy": {},
+          "decision": {
+            "choices": [
+              "ability",
+              "awareness",
+              "desire",
+              "knowledge",
+              "reinforcement"
+            ]
+          },
+          "decisionDate": {},
+          "period": {},
+          "targetLevel": {}
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "write": {
+          "create": "Productivity.Approve",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Approve"
+        }
+      },
+      "productivity-behaviour-code": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "statement": {},
+          "statementFa": {},
+          "valueId": {
+            "choices": [
+              "v1",
+              "v2",
+              "v3"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Productivity.Edit",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Edit"
+        }
+      },
+      "productivity-benchmark": {
+        "afterSave": "list",
+        "fields": {
+          "benchmarkType": {
+            "choices": [
+              "ability",
+              "awareness",
+              "desire",
+              "knowledge",
+              "reinforcement"
+            ]
+          },
+          "code": {
+            "numbering": "BM-{seq:3}"
+          },
+          "criterion": {},
+          "findings": {},
+          "lessonRef": {},
+          "partner": {},
+          "plan": {},
+          "status": {},
+          "subject": {},
+          "team": {},
+          "visitDate": {}
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "write": {
+          "create": "Productivity.Edit",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Edit"
+        }
+      },
+      "productivity-change-need": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "numbering": "NT-{seq:3}"
+          },
+          "description": {},
+          "projectId": {
+            "choices": [
+              "demo-bp-001"
+            ]
+          },
+          "recordedDate": {
+            "default": "$now"
+          },
+          "referralDate": {},
+          "referralNo": {},
+          "result": {
+            "choices": [
+              "ability",
+              "awareness",
+              "desire",
+              "knowledge",
+              "reinforcement"
+            ]
+          },
+          "resultDate": {},
+          "sourceRef": {},
+          "sourceType": {
+            "choices": [
+              "ability",
+              "awareness",
+              "desire",
+              "knowledge",
+              "reinforcement"
+            ]
+          },
+          "status": {}
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "write": {
+          "create": "Productivity.Edit",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Edit"
+        }
+      },
+      "productivity-evidence-question": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "criterion": {},
+          "evidenceRef": {},
+          "evidenceState": {
+            "choices": [
+              "ability",
+              "awareness",
+              "desire",
+              "knowledge",
+              "reinforcement"
+            ]
+          },
+          "question": {},
+          "questionFa": {}
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Productivity.Edit",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Edit"
+        }
+      },
+      "productivity-finding": {
+        "afterSave": "list",
+        "fields": {
+          "assessmentId": {
+            "choices": [
+              "demo-ea-001",
+              "demo-ea-002"
+            ]
+          },
+          "code": {
+            "numbering": "OFI-{seq:3}"
+          },
+          "evidence": {},
+          "finding": {},
+          "findingStatus": {
+            "choices": [
+              "ability",
+              "awareness",
+              "desire",
+              "knowledge",
+              "reinforcement"
+            ]
+          },
+          "findingType": {
+            "choices": [
+              "ability",
+              "awareness",
+              "desire",
+              "knowledge",
+              "reinforcement"
+            ]
+          },
+          "linkedAction": {},
+          "proposedAction": {},
+          "route": {
+            "choices": [
+              "ability",
+              "awareness",
+              "desire",
+              "knowledge",
+              "reinforcement"
+            ]
+          },
+          "unit": {}
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "write": {
+          "create": "Productivity.Edit",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Edit"
+        }
+      },
+      "productivity-input": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "numbering": "IN-{seq:3}"
+          },
+          "decision": {},
+          "description": {},
+          "inputDate": {
+            "default": "$now"
+          },
+          "projectId": {
+            "choices": [
+              "demo-bp-001"
+            ]
+          },
+          "reason": {},
+          "source": {
+            "choices": [
+              "ability",
+              "awareness",
+              "desire",
+              "knowledge",
+              "reinforcement"
+            ]
+          },
+          "unit": {}
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "write": {
+          "create": "Productivity.Edit",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Edit"
+        }
+      },
+      "productivity-option": {
+        "afterSave": "list",
+        "fields": {
+          "code": {},
+          "displayOrder": {
+            "default": 0
+          },
+          "list": {},
+          "name": {},
+          "nameFa": {}
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "write": {
+          "create": "Productivity.Approve",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Approve"
+        }
+      },
+      "productivity-program": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "numbering": "TP-{seq:2}"
+          },
+          "fromDate": {},
+          "members": {},
+          "needGoal": {},
+          "owner": {},
+          "programTitle": {},
+          "programType": {
+            "choices": [
+              "ability",
+              "awareness",
+              "desire",
+              "knowledge",
+              "reinforcement"
+            ]
+          },
+          "progress": {},
+          "risks": {},
+          "status": {},
+          "toDate": {}
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "write": {
+          "create": "Productivity.Edit",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Edit"
+        }
+      },
+      "productivity-program-indicator": {
+        "afterSave": "list",
+        "fields": {
+          "baseline": {},
+          "current": {},
+          "indicatorName": {},
+          "programId": {
+            "choices": [
+              "demo-tp-01"
+            ]
+          },
+          "strategicLink": {},
+          "target": {}
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "write": {
+          "create": "Productivity.Edit",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Edit"
+        }
+      },
+      "productivity-program-step": {
+        "afterSave": "list",
+        "fields": {
+          "activity": {},
+          "dueDate": {},
+          "kotterStep": {
+            "choices": [
+              "ability",
+              "awareness",
+              "desire",
+              "knowledge",
+              "reinforcement"
+            ]
+          },
+          "output": {},
+          "owner": {},
+          "programId": {
+            "choices": [
+              "demo-tp-01"
+            ]
+          },
+          "stepStatus": {
+            "choices": [
+              "ability",
+              "awareness",
+              "desire",
+              "knowledge",
+              "reinforcement"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "write": {
+          "create": "Productivity.Edit",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Edit"
+        }
+      },
+      "productivity-project": {
+        "afterSave": "list",
+        "fields": {
+          "actual": {},
+          "actualEnd": {},
+          "approach": {},
+          "attainment": {
+            "formula": "if(values.baseline == values.target, 0, round((values.baseline - coalesce(values.actual, values.baseline)) / (values.baseline - values.target) * 100, 1))"
+          },
+          "baseline": {},
+          "changeNeeded": {},
+          "code": {
+            "numbering": "BP-{seq:3}"
+          },
+          "delayDays": {
+            "formula": "diffDays(values.actualEnd, values.targetDate)"
+          },
+          "indicatorName": {},
+          "inputId": {
+            "choices": [
+              "demo-in-001",
+              "demo-in-002"
+            ]
+          },
+          "leader": {
+            "default": "$user"
+          },
+          "lessons": {},
+          "problem": {},
+          "projectTitle": {},
+          "risks": {},
+          "scope": {},
+          "stageId": {
+            "choices": [
+              "act",
+              "analyse",
+              "check",
+              "control",
+              "define",
+              "do",
+              "improve",
+              "measure",
+              "plan"
+            ]
+          },
+          "status": {},
+          "success": {
+            "formula": "values.attainment >= settings.successPct",
+            "formulaSettings": "productivity-settings"
+          },
+          "target": {},
+          "targetDate": {},
+          "unit": {},
+          "uom": {}
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "write": {
+          "create": "Productivity.Edit",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Edit"
+        }
+      },
+      "productivity-project-member": {
+        "afterSave": "list",
+        "fields": {
+          "member": {},
+          "projectId": {
+            "choices": [
+              "demo-bp-001"
+            ]
+          },
+          "role": {},
+          "tool": {
+            "choices": [
+              "ability",
+              "awareness",
+              "desire",
+              "knowledge",
+              "reinforcement"
+            ]
+          },
+          "unit": {}
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "write": {
+          "create": "Productivity.Edit",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Edit"
+        }
+      },
+      "productivity-project-step": {
+        "afterSave": "list",
+        "fields": {
+          "activity": {},
+          "endDate": {},
+          "owner": {},
+          "projectId": {
+            "choices": [
+              "demo-bp-001"
+            ]
+          },
+          "startDate": {},
+          "stepStatus": {
+            "choices": [
+              "ability",
+              "awareness",
+              "desire",
+              "knowledge",
+              "reinforcement"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "write": {
+          "create": "Productivity.Edit",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Edit"
+        }
+      },
+      "productivity-readiness": {
+        "afterSave": "list",
+        "fields": {
+          "ability": {},
+          "affectedUnits": {},
+          "assessDate": {},
+          "assessor": {},
+          "awareness": {},
+          "code": {
+            "numbering": "RD-{seq:2}"
+          },
+          "desire": {},
+          "evidence": {},
+          "knowledge": {},
+          "mainGap": {
+            "formula": "if(coalesce(values.awareness, 5) <= settings.gapLevel, 'AWARENESS', if(coalesce(values.desire, 5) <= settings.gapLevel, 'DESIRE', if(coalesce(values.knowledge, 5) <= settings.gapLevel, 'KNOWLEDGE', if(coalesce(values.ability, 5) <= settings.gapLevel, 'ABILITY', if(coalesce(values.reinforcement, 5) <= settings.gapLevel, 'REINFORCEMENT', 'NONE')))))",
+            "formulaSettings": "productivity-settings"
+          },
+          "people": {},
+          "programId": {
+            "choices": [
+              "demo-tp-01"
+            ]
+          },
+          "reinforcement": {}
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "write": {
+          "create": "Productivity.Edit",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Edit"
+        }
+      },
+      "productivity-readiness-action": {
+        "afterSave": "list",
+        "fields": {
+          "action": {},
+          "component": {
+            "choices": [
+              "ability",
+              "awareness",
+              "desire",
+              "knowledge",
+              "reinforcement"
+            ]
+          },
+          "dueDate": {},
+          "owner": {},
+          "readinessId": {
+            "choices": [
+              "demo-rd-01"
+            ]
+          },
+          "stepStatus": {
+            "choices": [
+              "ability",
+              "awareness",
+              "desire",
+              "knowledge",
+              "reinforcement"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "write": {
+          "create": "Productivity.Edit",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Edit"
+        }
+      },
+      "productivity-redesign": {
+        "afterSave": "list",
+        "fields": {
+          "decision": {
+            "choices": [
+              "ability",
+              "awareness",
+              "desire",
+              "knowledge",
+              "reinforcement"
+            ]
+          },
+          "effort": {},
+          "gap": {},
+          "note": {},
+          "processName": {},
+          "risk": {},
+          "strategy": {},
+          "total": {
+            "formula": "coalesce(values.strategy, 0) + coalesce(values.gap, 0) + coalesce(values.risk, 0) + coalesce(values.waste, 0) + coalesce(values.effort, 0)"
+          },
+          "waste": {}
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "write": {
+          "create": "Productivity.Edit",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Edit"
+        }
+      },
+      "productivity-saving": {
+        "afterSave": "list",
+        "fields": {
+          "addedBenefit": {},
+          "addedCost": {},
+          "adjusted": {
+            "formula": "round(values.net * values.confidenceFactor, 0)"
+          },
+          "baselinePeriod": {},
+          "baselineSource": {},
+          "code": {
+            "numbering": "SV-{jyyyy}-{seq:3}"
+          },
+          "confidence": {},
+          "confidenceFactor": {
+            "formula": "if(values.confidence == 'CONFIRMED', settings.factorConfirmed, if(values.confidence == 'EXPERT', settings.factorExpert, settings.factorAssumed))",
+            "formulaSettings": "productivity-settings"
+          },
+          "confirmedAmount": {},
+          "evidence": {},
+          "financeDate": {},
+          "financeReason": {},
+          "financeResult": {
+            "choices": [
+              "ability",
+              "awareness",
+              "desire",
+              "knowledge",
+              "reinforcement"
+            ]
+          },
+          "gross": {
+            "formula": "round((coalesce(values.unitCostBefore, 0) - coalesce(values.unitCostAfter, 0)) * coalesce(values.yearlyVolume, 0) + coalesce(values.addedBenefit, 0), 0)"
+          },
+          "horizonSaving": {
+            "formula": "values.adjusted * coalesce(values.horizonYears, settings.horizonYears) - coalesce(values.oneOffCost, 0)",
+            "formulaSettings": "productivity-settings"
+          },
+          "horizonYears": {
+            "default": 3
+          },
+          "net": {
+            "formula": "values.gross - coalesce(values.addedCost, 0)"
+          },
+          "nonFinancial": {},
+          "oneOffCost": {},
+          "paybackMonths": {
+            "formula": "if(values.adjusted > 0, round(coalesce(values.oneOffCost, 0) / (values.adjusted / 12), 1), 0)"
+          },
+          "projectId": {
+            "choices": [
+              "demo-bp-001"
+            ]
+          },
+          "savingType": {
+            "choices": [
+              "ability",
+              "awareness",
+              "desire",
+              "knowledge",
+              "reinforcement"
+            ]
+          },
+          "sourceKind": {
+            "choices": [
+              "ability",
+              "awareness",
+              "desire",
+              "knowledge",
+              "reinforcement"
+            ]
+          },
+          "sourceRef": {},
+          "status": {},
+          "unitCostAfter": {},
+          "unitCostBefore": {},
+          "yearlyVolume": {}
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "write": {
+          "create": "Productivity.Edit",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Edit"
+        }
+      },
+      "productivity-settings": {
+        "afterSave": "list",
+        "fields": {
+          "factorAssumed": {},
+          "factorConfirmed": {},
+          "factorExpert": {},
+          "gapLevel": {},
+          "horizonYears": {},
+          "note": {},
+          "pointsC1": {},
+          "pointsC2": {},
+          "pointsC3": {},
+          "pointsC4": {},
+          "pointsC5": {},
+          "pointsC6": {},
+          "pointsC7": {},
+          "successPct": {},
+          "title": {},
+          "titleFa": {}
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "write": {
+          "create": "Productivity.Approve",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Approve"
+        }
+      },
+      "productivity-stage": {
+        "afterSave": "list",
+        "fields": {
+          "approach": {},
+          "code": {
+            "unique": true
+          },
+          "displayOrder": {},
+          "name": {},
+          "nameFa": {}
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Productivity.Approve",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Approve"
+        }
+      },
+      "productivity-standardization": {
+        "afterSave": "list",
+        "fields": {
+          "action": {},
+          "dueDate": {},
+          "owner": {},
+          "projectId": {
+            "choices": [
+              "demo-bp-001"
+            ]
+          },
+          "stepStatus": {
+            "choices": [
+              "ability",
+              "awareness",
+              "desire",
+              "knowledge",
+              "reinforcement"
+            ]
+          }
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "write": {
+          "create": "Productivity.Edit",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Edit"
+        }
+      },
+      "productivity-value": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "description": {},
+          "descriptionFa": {},
+          "displayOrder": {},
+          "name": {},
+          "nameFa": {}
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Productivity.Edit",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Edit"
+        }
+      },
+      "productivity-working-group": {
+        "afterSave": "list",
+        "fields": {
+          "code": {
+            "unique": true
+          },
+          "criterion": {},
+          "memberUnits": {},
+          "name": {},
+          "nameFa": {},
+          "secretary": {}
+        },
+        "read": {
+          "permission": "Productivity.View"
+        },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This code already exists.",
+              "fa": "این کد قبلاً ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "create": "Productivity.Edit",
+          "delete": "Productivity.Approve",
+          "edit": "Productivity.Edit"
+        }
+      }
+    }
   },
   "group": "productivity",
   "menus": {

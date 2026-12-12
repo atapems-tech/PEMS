@@ -10597,6 +10597,10 @@
       "reliability-trend"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/reliability",
   "menus": {
     "cmms.reliability": {

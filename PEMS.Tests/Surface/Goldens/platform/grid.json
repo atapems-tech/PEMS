@@ -30,6 +30,10 @@
       "grid-views"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/grid",
   "menus": {},
   "roles": {

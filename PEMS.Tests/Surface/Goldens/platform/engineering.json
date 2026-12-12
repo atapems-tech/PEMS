@@ -774,6 +774,10 @@
       "engineering-documents-governance"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/engineering",
   "menus": {
     "eng.dashboard": {

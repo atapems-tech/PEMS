@@ -330,6 +330,10 @@
       "mocs"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/mocs",
   "menus": {
     "quality.moc": {

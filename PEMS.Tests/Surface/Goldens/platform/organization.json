@@ -4318,6 +4318,10 @@
       "organization-readiness"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/organization",
   "menus": {
     "admin.org": {

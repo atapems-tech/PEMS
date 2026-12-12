@@ -894,19 +894,51 @@
         "fa": "صفحه‌ها ذخیره شد."
       }
     },
-    "/a/admin.workflow-history.delete": {
-      "handler": "record.delete",
+    "/a/admin.workflow-candidate.export": {
+      "handler": "file.export",
       "handlerGate": true,
-      "key": "admin.workflow-history.delete",
+      "key": "admin.workflow-candidate.export",
       "kind": "action",
       "parameters": {
-        "recordType": "admin.workflow-history"
+        "columns": [
+          {
+            "field": "task",
+            "header": {
+              "en": "Task",
+              "fa": "کار"
+            }
+          },
+          {
+            "field": "employee",
+            "header": {
+              "en": "Employee",
+              "fa": "کارمند"
+            }
+          },
+          {
+            "field": "selected",
+            "header": {
+              "en": "Selected",
+              "fa": "انتخاب‌شده"
+            }
+          },
+          {
+            "field": "reason",
+            "header": {
+              "en": "Reason",
+              "fa": "دلیل"
+            }
+          }
+        ],
+        "dataSource": "admin.workflow-candidate",
+        "fileName": "admin-workflow-candidate",
+        "format": "xlsx",
+        "title": {
+          "en": "Workflow task candidate",
+          "fa": "نامزد کار گردش‌کار"
+        }
       },
-      "permission": "admin.workflow-history.delete",
-      "success": {
-        "en": "Row deleted.",
-        "fa": "ردیف حذف شد."
-      }
+      "permission": "admin.workflow-candidate.read"
     },
     "/a/admin.workflow-history.export": {
       "handler": "file.export",
@@ -1003,32 +1035,153 @@
       },
       "permission": "admin.workflow-history.read"
     },
-    "/a/admin.workflow-history.save": {
-      "handler": "record.save",
-      "key": "admin.workflow-history.save",
+    "/a/admin.workflow-task.export": {
+      "handler": "file.export",
+      "handlerGate": true,
+      "key": "admin.workflow-task.export",
       "kind": "action",
       "parameters": {
-        "map": {
-          "action": "action",
-          "comment": "comment",
-          "employee": "employee",
-          "from-status": "from-status",
-          "legacy": "legacy",
-          "model": "model",
-          "module": "module",
-          "record": "record",
-          "role": "role",
-          "to-status": "to-status",
-          "transition": "transition"
-        },
-        "recordType": "admin.workflow-history"
+        "columns": [
+          {
+            "field": "module",
+            "header": {
+              "en": "Module",
+              "fa": "ماژول"
+            }
+          },
+          {
+            "field": "model",
+            "header": {
+              "en": "Model",
+              "fa": "مدل"
+            }
+          },
+          {
+            "field": "record",
+            "header": {
+              "en": "Record",
+              "fa": "رکورد"
+            }
+          },
+          {
+            "field": "status",
+            "header": {
+              "en": "Status",
+              "fa": "وضعیت"
+            }
+          },
+          {
+            "field": "entered-at",
+            "header": {
+              "en": "Entered at",
+              "fa": "زمان ورود"
+            }
+          },
+          {
+            "field": "state",
+            "header": {
+              "en": "Resolution state",
+              "fa": "وضعیت حل مسئول"
+            }
+          },
+          {
+            "field": "closed-at",
+            "header": {
+              "en": "Closed at",
+              "fa": "زمان بسته شدن"
+            }
+          }
+        ],
+        "dataSource": "admin.workflow-task",
+        "fileName": "admin-workflow-task",
+        "format": "xlsx",
+        "title": {
+          "en": "Workflow task",
+          "fa": "کار گردش‌کار"
+        }
       },
-      "permission": "admin.workflow-history.write",
-      "redirect": "/admin/workflow-history/{id}",
-      "success": {
-        "en": "Workflow history saved.",
-        "fa": "تاریخچهٔ گردش‌کار ذخیره شد."
-      }
+      "permission": "admin.workflow-task.read"
+    },
+    "/a/admin.workflow-vote.export": {
+      "handler": "file.export",
+      "handlerGate": true,
+      "key": "admin.workflow-vote.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "task",
+            "header": {
+              "en": "Task",
+              "fa": "کار"
+            }
+          },
+          {
+            "field": "module",
+            "header": {
+              "en": "Module",
+              "fa": "ماژول"
+            }
+          },
+          {
+            "field": "model",
+            "header": {
+              "en": "Model",
+              "fa": "مدل"
+            }
+          },
+          {
+            "field": "record",
+            "header": {
+              "en": "Record",
+              "fa": "رکورد"
+            }
+          },
+          {
+            "field": "status",
+            "header": {
+              "en": "Status",
+              "fa": "وضعیت"
+            }
+          },
+          {
+            "field": "participant",
+            "header": {
+              "en": "Participant",
+              "fa": "شرکت‌کننده"
+            }
+          },
+          {
+            "field": "decision",
+            "header": {
+              "en": "Decision",
+              "fa": "تصمیم"
+            }
+          },
+          {
+            "field": "who",
+            "header": {
+              "en": "Voter",
+              "fa": "رأی‌دهنده"
+            }
+          },
+          {
+            "field": "when",
+            "header": {
+              "en": "Voted at",
+              "fa": "زمان رأی"
+            }
+          }
+        ],
+        "dataSource": "admin.workflow-vote",
+        "fileName": "admin-workflow-vote",
+        "format": "xlsx",
+        "title": {
+          "en": "Workflow vote",
+          "fa": "رأی گردش‌کار"
+        }
+      },
+      "permission": "admin.workflow-vote.read"
     },
     "/a/admin.workflow.delete": {
       "handler": "record.delete",
@@ -1600,6 +1753,42 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/admin.workflow-candidate": {
+      "key": "admin.workflow-candidate",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "task",
+          "employee",
+          "selected",
+          "reason",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [],
+        "recordType": "admin.workflow-candidate",
+        "search": [
+          "reason"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "admin.workflow-candidate.read",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/admin.workflow-candidate.options": {
+      "key": "admin.workflow-candidate.options",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "admin.workflow-candidate"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/d/admin.workflow-history": {
       "key": "admin.workflow-history",
       "kind": "data-source",
@@ -1645,6 +1834,98 @@
       "kind": "data-source",
       "parameters": {
         "recordType": "admin.workflow-history"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/admin.workflow-task": {
+      "key": "admin.workflow-task",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "module",
+          "model",
+          "record",
+          "status",
+          "entered-at",
+          "state",
+          "details",
+          "closed-at",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [],
+        "recordType": "admin.workflow-task",
+        "search": [
+          "module",
+          "model",
+          "status",
+          "state",
+          "details"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "admin.workflow-task.read",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/admin.workflow-task.options": {
+      "key": "admin.workflow-task.options",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "admin.workflow-task"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/admin.workflow-vote": {
+      "key": "admin.workflow-vote",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "task",
+          "module",
+          "model",
+          "record",
+          "status",
+          "participant",
+          "decision",
+          "comment",
+          "who",
+          "when",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [],
+        "recordType": "admin.workflow-vote",
+        "search": [
+          "module",
+          "model",
+          "status",
+          "participant",
+          "decision",
+          "comment",
+          "who"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "admin.workflow-vote.read",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/admin.workflow-vote.options": {
+      "key": "admin.workflow-vote.options",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "admin.workflow-vote"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -6110,580 +6391,6 @@
         "fa": "ثبت گردش‌کارها"
       }
     },
-    "/f/admin.workflow-history": {
-      "fieldOrder": [
-        "module",
-        "model",
-        "record",
-        "transition",
-        "from-status",
-        "to-status",
-        "comment",
-        "role",
-        "employee",
-        "legacy",
-        "action"
-      ],
-      "fields": {
-        "action": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Old action",
-            "fa": "اقدام قدیم"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "action",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "comment": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Comment",
-            "fa": "توضیح"
-          },
-          "labelHidden": false,
-          "maxLength": 2000,
-          "multiple": false,
-          "name": "comment",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "employee": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Employee",
-            "fa": "کارمند"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "employee",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "from-status": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "From status",
-            "fa": "از وضعیت"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "from-status",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "legacy": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "switch",
-          "label": {
-            "en": "Carried over from the old engine",
-            "fa": "منتقل‌شده از موتور قدیم"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "legacy",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "model": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Model",
-            "fa": "مدل"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "model",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "module": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Module",
-            "fa": "ماژول"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "module",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "record": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Record",
-            "fa": "رکورد"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "record",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "role": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Role",
-            "fa": "نقش"
-          },
-          "labelHidden": false,
-          "maxLength": 256,
-          "multiple": false,
-          "name": "role",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "to-status": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "To status",
-            "fa": "به وضعیت"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "to-status",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "transition": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Transition",
-            "fa": "گذار"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "transition",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        }
-      },
-      "key": "admin.workflow-history",
-      "kind": "form",
-      "mode": "create",
-      "permission": "admin.workflow-history.write",
-      "submits": "/a/admin.workflow-history.save",
-      "title": {
-        "en": "New Workflow history",
-        "fa": "ثبت تاریخچهٔ گردش‌کار"
-      }
-    },
-    "/f/admin.workflow-history/{id}": {
-      "fieldOrder": [
-        "module",
-        "model",
-        "record",
-        "transition",
-        "from-status",
-        "to-status",
-        "comment",
-        "role",
-        "employee",
-        "legacy",
-        "action"
-      ],
-      "fields": {
-        "action": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Old action",
-            "fa": "اقدام قدیم"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "action",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "comment": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Comment",
-            "fa": "توضیح"
-          },
-          "labelHidden": false,
-          "maxLength": 2000,
-          "multiple": false,
-          "name": "comment",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "employee": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Employee",
-            "fa": "کارمند"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "employee",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "from-status": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "From status",
-            "fa": "از وضعیت"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "from-status",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "legacy": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "switch",
-          "label": {
-            "en": "Carried over from the old engine",
-            "fa": "منتقل‌شده از موتور قدیم"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "legacy",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "model": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Model",
-            "fa": "مدل"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "model",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "module": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Module",
-            "fa": "ماژول"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "module",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "record": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Record",
-            "fa": "رکورد"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "record",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "role": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Role",
-            "fa": "نقش"
-          },
-          "labelHidden": false,
-          "maxLength": 256,
-          "multiple": false,
-          "name": "role",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "to-status": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "To status",
-            "fa": "به وضعیت"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "to-status",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        },
-        "transition": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Transition",
-            "fa": "گذار"
-          },
-          "labelHidden": false,
-          "maxLength": 60,
-          "multiple": false,
-          "name": "transition",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false
-        }
-      },
-      "key": "admin.workflow-history",
-      "kind": "form",
-      "mode": "edit",
-      "permission": "admin.workflow-history.write",
-      "submits": "/a/admin.workflow-history.save",
-      "title": {
-        "en": "Edit Workflow history",
-        "fa": "ویرایش تاریخچهٔ گردش‌کار"
-      }
-    },
     "/f/admin.workflow/{id}": {
       "fieldOrder": [
         "slug",
@@ -10072,12 +9779,214 @@
         "fa": "گردش‌کارها"
       }
     },
+    "/p/admin.workflow-candidate": {
+      "key": "admin.workflow-candidate",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "task",
+            "employee",
+            "selected",
+            "reason",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "permission": "admin.workflow-candidate.read",
+                  "tone": "secondary",
+                  "url": "/admin/workflow-candidate/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "employee": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Employee",
+                "fa": "کارمند"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "employee",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "reason": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reason",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "selected": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Selected",
+                "fa": "انتخاب‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "selected",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 140
+            },
+            "task": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Task",
+                "fa": "کار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "task",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/admin/workflow-candidate/export",
+            "url": "/d/admin.workflow-candidate"
+          }
+        }
+      },
+      "permission": "admin.workflow-candidate.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Workflow task candidate",
+        "fa": "نامزد کار گردش‌کار"
+      }
+    },
+    "/p/admin.workflow-candidate._detail": {
+      "key": "admin.workflow-candidate._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/admin/workflow-candidate"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "task",
+            "employee",
+            "selected",
+            "reason"
+          ],
+          "fields": {
+            "employee": {
+              "key": "employee",
+              "label": {
+                "en": "Employee",
+                "fa": "کارمند"
+              },
+              "type": "number"
+            },
+            "reason": {
+              "key": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "type": "text"
+            },
+            "selected": {
+              "key": "selected",
+              "label": {
+                "en": "Selected",
+                "fa": "انتخاب‌شده"
+              },
+              "type": "bool"
+            },
+            "task": {
+              "key": "task",
+              "label": {
+                "en": "Task",
+                "fa": "کار"
+              },
+              "type": "number"
+            }
+          }
+        }
+      },
+      "permission": "admin.workflow-candidate.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Workflow task candidate",
+        "fa": "نامزد کار گردش‌کار"
+      }
+    },
     "/p/admin.workflow-history": {
       "key": "admin.workflow-history",
       "kind": "page",
       "layout": "list-page",
       "partOrder": [
-        "new",
         "grid"
       ],
       "parts": {
@@ -10109,34 +10018,6 @@
                   "permission": "admin.workflow-history.read",
                   "tone": "secondary",
                   "url": "/admin/workflow-history/{id}",
-                  "values": {}
-                },
-                {
-                  "key": "edit",
-                  "label": {
-                    "en": "Edit",
-                    "fa": "ویرایش"
-                  },
-                  "method": "get",
-                  "permission": "admin.workflow-history.write",
-                  "tone": "secondary",
-                  "url": "/admin/workflow-history/{id}/edit",
-                  "values": {}
-                },
-                {
-                  "confirm": {
-                    "en": "Delete this Workflow history row?",
-                    "fa": "این ردیف «تاریخچهٔ گردش‌کار» حذف شود؟"
-                  },
-                  "key": "delete",
-                  "label": {
-                    "en": "Delete",
-                    "fa": "حذف"
-                  },
-                  "method": "post",
-                  "permission": "admin.workflow-history.delete",
-                  "tone": "danger",
-                  "url": "/a/admin.workflow-history.delete",
                   "values": {}
                 }
               ],
@@ -10348,17 +10229,6 @@
             "exportUrl": "/api/admin/workflow-history/export",
             "url": "/d/admin.workflow-history"
           }
-        },
-        "new": {
-          "component": "button",
-          "label": {
-            "en": "New",
-            "fa": "جدید"
-          },
-          "links": {
-            "href": "/admin/workflow-history/new"
-          },
-          "permission": "admin.workflow-history.write"
         }
       },
       "permission": "admin.workflow-history.read",
@@ -10374,7 +10244,6 @@
       "layout": "detail-page",
       "partOrder": [
         "back",
-        "edit-at",
         "record"
       ],
       "parts": {
@@ -10387,17 +10256,6 @@
           "links": {
             "href": "/admin/workflow-history"
           }
-        },
-        "edit-at": {
-          "component": "button",
-          "label": {
-            "en": "Edit",
-            "fa": "ویرایش"
-          },
-          "links": {
-            "href": "/admin/workflow-history/{{params.id|url}}/edit"
-          },
-          "permission": "admin.workflow-history.write"
         },
         "record": {
           "component": "record-view",
@@ -10514,6 +10372,648 @@
       "title": {
         "en": "Workflow history",
         "fa": "تاریخچهٔ گردش‌کار"
+      }
+    },
+    "/p/admin.workflow-task": {
+      "key": "admin.workflow-task",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "module",
+            "model",
+            "record",
+            "status",
+            "entered-at",
+            "state",
+            "closed-at",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "permission": "admin.workflow-task.read",
+                  "tone": "secondary",
+                  "url": "/admin/workflow-task/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "closed-at": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Closed at",
+                "fa": "زمان بسته شدن"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "closed-at",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 140
+            },
+            "entered-at": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Entered at",
+                "fa": "زمان ورود"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "entered-at",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 140
+            },
+            "model": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "model",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "module": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "module",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "record": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Record",
+                "fa": "رکورد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "record",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "state": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Resolution state",
+                "fa": "وضعیت حل مسئول"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "state",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/admin/workflow-task/export",
+            "url": "/d/admin.workflow-task"
+          }
+        }
+      },
+      "permission": "admin.workflow-task.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Workflow task",
+        "fa": "کار گردش‌کار"
+      }
+    },
+    "/p/admin.workflow-task._detail": {
+      "key": "admin.workflow-task._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/admin/workflow-task"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "module",
+            "model",
+            "record",
+            "status",
+            "entered-at",
+            "state",
+            "details",
+            "closed-at"
+          ],
+          "fields": {
+            "closed-at": {
+              "key": "closed-at",
+              "label": {
+                "en": "Closed at",
+                "fa": "زمان بسته شدن"
+              },
+              "type": "datetime"
+            },
+            "details": {
+              "key": "details",
+              "label": {
+                "en": "Resolution details",
+                "fa": "جزئیات حل مسئول"
+              },
+              "type": "text",
+              "wide": true
+            },
+            "entered-at": {
+              "key": "entered-at",
+              "label": {
+                "en": "Entered at",
+                "fa": "زمان ورود"
+              },
+              "type": "datetime"
+            },
+            "model": {
+              "key": "model",
+              "label": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "type": "text"
+            },
+            "module": {
+              "key": "module",
+              "label": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "type": "text"
+            },
+            "record": {
+              "key": "record",
+              "label": {
+                "en": "Record",
+                "fa": "رکورد"
+              },
+              "type": "number"
+            },
+            "state": {
+              "key": "state",
+              "label": {
+                "en": "Resolution state",
+                "fa": "وضعیت حل مسئول"
+              },
+              "type": "text"
+            },
+            "status": {
+              "key": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "type": "text"
+            }
+          }
+        }
+      },
+      "permission": "admin.workflow-task.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Workflow task",
+        "fa": "کار گردش‌کار"
+      }
+    },
+    "/p/admin.workflow-vote": {
+      "key": "admin.workflow-vote",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "task",
+            "module",
+            "model",
+            "record",
+            "status",
+            "participant",
+            "decision",
+            "who",
+            "when",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "permission": "admin.workflow-vote.read",
+                  "tone": "secondary",
+                  "url": "/admin/workflow-vote/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "decision": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Decision",
+                "fa": "تصمیم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "decision",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "model": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "model",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "module": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "module",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "participant": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Participant",
+                "fa": "شرکت‌کننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "participant",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "record": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Record",
+                "fa": "رکورد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "record",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "task": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Task",
+                "fa": "کار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "task",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "when": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Voted at",
+                "fa": "زمان رأی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "when",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 140
+            },
+            "who": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Voter",
+                "fa": "رأی‌دهنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "who",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/admin/workflow-vote/export",
+            "url": "/d/admin.workflow-vote"
+          }
+        }
+      },
+      "permission": "admin.workflow-vote.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Workflow vote",
+        "fa": "رأی گردش‌کار"
+      }
+    },
+    "/p/admin.workflow-vote._detail": {
+      "key": "admin.workflow-vote._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/admin/workflow-vote"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "task",
+            "module",
+            "model",
+            "record",
+            "status",
+            "participant",
+            "decision",
+            "comment",
+            "who",
+            "when"
+          ],
+          "fields": {
+            "comment": {
+              "key": "comment",
+              "label": {
+                "en": "Comment",
+                "fa": "توضیح"
+              },
+              "type": "text",
+              "wide": true
+            },
+            "decision": {
+              "key": "decision",
+              "label": {
+                "en": "Decision",
+                "fa": "تصمیم"
+              },
+              "type": "text"
+            },
+            "model": {
+              "key": "model",
+              "label": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "type": "text"
+            },
+            "module": {
+              "key": "module",
+              "label": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "type": "text"
+            },
+            "participant": {
+              "key": "participant",
+              "label": {
+                "en": "Participant",
+                "fa": "شرکت‌کننده"
+              },
+              "type": "text"
+            },
+            "record": {
+              "key": "record",
+              "label": {
+                "en": "Record",
+                "fa": "رکورد"
+              },
+              "type": "number"
+            },
+            "status": {
+              "key": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "type": "text"
+            },
+            "task": {
+              "key": "task",
+              "label": {
+                "en": "Task",
+                "fa": "کار"
+              },
+              "type": "number"
+            },
+            "when": {
+              "key": "when",
+              "label": {
+                "en": "Voted at",
+                "fa": "زمان رأی"
+              },
+              "type": "datetime"
+            },
+            "who": {
+              "key": "who",
+              "label": {
+                "en": "Voter",
+                "fa": "رأی‌دهنده"
+              },
+              "type": "text"
+            }
+          }
+        }
+      },
+      "permission": "admin.workflow-vote.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Workflow vote",
+        "fa": "رأی گردش‌کار"
       }
     },
     "/p/admin.workflow._detail": {
@@ -10670,10 +11170,6 @@
       "kind": "api",
       "runs": "/a/admin.screen.delete"
     },
-    "DELETE /api/admin/workflow-history/{id}": {
-      "kind": "api",
-      "runs": "/a/admin.workflow-history.delete"
-    },
     "DELETE /api/admin/workflow/{id}": {
       "kind": "api",
       "runs": "/a/admin.workflow.delete"
@@ -10778,6 +11274,18 @@
       "kind": "api",
       "runs": "/d/admin.workflow"
     },
+    "GET /api/admin/workflow-candidate": {
+      "kind": "api",
+      "runs": "/d/admin.workflow-candidate"
+    },
+    "GET /api/admin/workflow-candidate/export": {
+      "kind": "api",
+      "runs": "/a/admin.workflow-candidate.export"
+    },
+    "GET /api/admin/workflow-candidate/{id}": {
+      "kind": "api",
+      "runs": "/d/admin.workflow-candidate"
+    },
     "GET /api/admin/workflow-history": {
       "kind": "api",
       "runs": "/d/admin.workflow-history"
@@ -10789,6 +11297,30 @@
     "GET /api/admin/workflow-history/{id}": {
       "kind": "api",
       "runs": "/d/admin.workflow-history"
+    },
+    "GET /api/admin/workflow-task": {
+      "kind": "api",
+      "runs": "/d/admin.workflow-task"
+    },
+    "GET /api/admin/workflow-task/export": {
+      "kind": "api",
+      "runs": "/a/admin.workflow-task.export"
+    },
+    "GET /api/admin/workflow-task/{id}": {
+      "kind": "api",
+      "runs": "/d/admin.workflow-task"
+    },
+    "GET /api/admin/workflow-vote": {
+      "kind": "api",
+      "runs": "/d/admin.workflow-vote"
+    },
+    "GET /api/admin/workflow-vote/export": {
+      "kind": "api",
+      "runs": "/a/admin.workflow-vote.export"
+    },
+    "GET /api/admin/workflow-vote/{id}": {
+      "kind": "api",
+      "runs": "/d/admin.workflow-vote"
     },
     "GET /api/admin/workflow/export": {
       "kind": "api",
@@ -10834,10 +11366,6 @@
       "kind": "api",
       "runs": "/a/admin.workflow.save"
     },
-    "POST /api/admin/workflow-history": {
-      "kind": "api",
-      "runs": "/a/admin.workflow-history.save"
-    },
     "PUT /api/admin/change-set/{id}": {
       "kind": "api",
       "runs": "/a/admin.change-set.save"
@@ -10870,10 +11398,6 @@
       "kind": "api",
       "runs": "/a/admin.screen.save"
     },
-    "PUT /api/admin/workflow-history/{id}": {
-      "kind": "api",
-      "runs": "/a/admin.workflow-history.save"
-    },
     "PUT /api/admin/workflow/{id}": {
       "kind": "api",
       "runs": "/a/admin.workflow.save"
@@ -10891,11 +11415,374 @@
       "admin.schema-ledger",
       "admin.screen",
       "admin.workflow",
-      "admin.workflow-history"
+      "admin.workflow-candidate",
+      "admin.workflow-history",
+      "admin.workflow-task",
+      "admin.workflow-vote"
     ],
     "module": [
       "admin"
     ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {
+      "admin.change-set": {
+        "afterSave": "detail",
+        "fields": {
+          "description": {},
+          "name": {},
+          "owner": {},
+          "published-at": {},
+          "published-by": {},
+          "status": {
+            "choices": [
+              "open",
+              "published",
+              "ready",
+              "undone"
+            ]
+          }
+        },
+        "read": {
+          "permission": "admin.change-set.read"
+        },
+        "write": {
+          "create": "admin.change-set.write",
+          "delete": "admin.change-set.delete",
+          "edit": "admin.change-set.write"
+        }
+      },
+      "admin.definition-grant": {
+        "afterSave": "detail",
+        "fields": {
+          "effect": {
+            "choices": [
+              "allow",
+              "deny"
+            ]
+          },
+          "kind": {
+            "choices": [
+              "model",
+              "module",
+              "screen",
+              "workflow"
+            ]
+          },
+          "model": {},
+          "module": {},
+          "reason": {},
+          "role": {},
+          "slug": {}
+        },
+        "read": {
+          "permission": "admin.definition-grant.read"
+        },
+        "write": {
+          "create": "admin.definition-grant.write",
+          "delete": "admin.definition-grant.delete",
+          "edit": "admin.definition-grant.write"
+        }
+      },
+      "admin.definition-reference": {
+        "afterSave": "detail",
+        "fields": {
+          "kind": {
+            "choices": [
+              "model",
+              "module",
+              "screen",
+              "workflow"
+            ]
+          },
+          "model": {},
+          "module": {},
+          "role": {},
+          "slug": {},
+          "to-key": {},
+          "to-kind": {},
+          "version": {}
+        },
+        "read": {
+          "permission": "admin.definition-reference.read"
+        },
+        "write": {
+          "create": "admin.definition-reference.write",
+          "delete": "admin.definition-reference.delete",
+          "edit": "admin.definition-reference.write"
+        }
+      },
+      "admin.definition-version": {
+        "afterSave": "detail",
+        "fields": {
+          "change-set": {},
+          "hash": {},
+          "kind": {
+            "choices": [
+              "model",
+              "module",
+              "screen",
+              "workflow"
+            ]
+          },
+          "model": {},
+          "module": {},
+          "payload": {},
+          "published-at": {},
+          "published-by": {},
+          "slug": {},
+          "status": {
+            "choices": [
+              "draft",
+              "published",
+              "retired"
+            ]
+          },
+          "summary": {},
+          "version": {}
+        },
+        "read": {
+          "permission": "admin.definition-version.read"
+        },
+        "write": {
+          "create": "admin.definition-version.write",
+          "delete": "admin.definition-version.delete",
+          "edit": "admin.definition-version.write"
+        }
+      },
+      "admin.model": {
+        "afterSave": "detail",
+        "fields": {
+          "is-customized": {},
+          "module": {},
+          "origin": {
+            "choices": [
+              "customer",
+              "system"
+            ]
+          },
+          "payload": {},
+          "slug": {},
+          "title": {},
+          "version": {},
+          "workflow": {}
+        },
+        "read": {
+          "permission": "admin.model.read"
+        },
+        "write": {
+          "create": "admin.model.write",
+          "delete": "admin.model.delete",
+          "edit": "admin.model.write"
+        }
+      },
+      "admin.module": {
+        "afterSave": "detail",
+        "fields": {
+          "is-customized": {},
+          "is-enabled": {},
+          "license": {},
+          "module": {},
+          "order": {},
+          "origin": {
+            "choices": [
+              "customer",
+              "system"
+            ]
+          },
+          "payload": {},
+          "slug": {},
+          "title": {},
+          "version": {}
+        },
+        "read": {
+          "permission": "admin.module.read"
+        },
+        "write": {
+          "create": "admin.module.write",
+          "delete": "admin.module.delete",
+          "edit": "admin.module.write"
+        }
+      },
+      "admin.schema-ledger": {
+        "afterSave": "detail",
+        "fields": {
+          "change": {
+            "choices": [
+              "add-column",
+              "add-index",
+              "create-schema",
+              "create-table",
+              "widen-column"
+            ]
+          },
+          "change-set": {},
+          "error": {},
+          "model": {},
+          "module": {},
+          "result": {
+            "choices": [
+              "applied",
+              "failed"
+            ]
+          },
+          "sql": {},
+          "target": {},
+          "version": {}
+        },
+        "read": {
+          "permission": "admin.schema-ledger.read"
+        },
+        "write": {
+          "create": "admin.schema-ledger.write",
+          "delete": "admin.schema-ledger.delete",
+          "edit": "admin.schema-ledger.write"
+        }
+      },
+      "admin.screen": {
+        "afterSave": "detail",
+        "fields": {
+          "is-customized": {},
+          "model": {},
+          "module": {},
+          "origin": {
+            "choices": [
+              "customer",
+              "system"
+            ]
+          },
+          "payload": {},
+          "purpose": {
+            "choices": [
+              "custom",
+              "dashboard",
+              "detail",
+              "form",
+              "list"
+            ]
+          },
+          "slug": {},
+          "title": {},
+          "version": {}
+        },
+        "read": {
+          "permission": "admin.screen.read"
+        },
+        "write": {
+          "create": "admin.screen.write",
+          "delete": "admin.screen.delete",
+          "edit": "admin.screen.write"
+        }
+      },
+      "admin.workflow": {
+        "afterSave": "detail",
+        "fields": {
+          "is-customized": {},
+          "model": {},
+          "module": {},
+          "origin": {
+            "choices": [
+              "customer",
+              "system"
+            ]
+          },
+          "payload": {},
+          "slug": {},
+          "title": {},
+          "version": {}
+        },
+        "read": {
+          "permission": "admin.workflow.read"
+        },
+        "write": {
+          "create": "admin.workflow.write",
+          "delete": "admin.workflow.delete",
+          "edit": "admin.workflow.write"
+        }
+      },
+      "admin.workflow-candidate": {
+        "fields": {
+          "employee": {},
+          "reason": {},
+          "selected": {},
+          "task": {}
+        },
+        "read": {
+          "permission": "admin.workflow-candidate.read"
+        },
+        "write": {
+          "create": "admin.workflow-candidate.write",
+          "delete": "admin.workflow-candidate.delete",
+          "edit": "admin.workflow-candidate.write"
+        }
+      },
+      "admin.workflow-history": {
+        "fields": {
+          "action": {},
+          "comment": {},
+          "employee": {},
+          "from-status": {},
+          "legacy": {},
+          "model": {},
+          "module": {},
+          "record": {},
+          "role": {},
+          "to-status": {},
+          "transition": {}
+        },
+        "read": {
+          "permission": "admin.workflow-history.read"
+        },
+        "write": {
+          "create": "admin.workflow-history.write",
+          "delete": "admin.workflow-history.delete",
+          "edit": "admin.workflow-history.write"
+        }
+      },
+      "admin.workflow-task": {
+        "fields": {
+          "closed-at": {},
+          "details": {},
+          "entered-at": {},
+          "model": {},
+          "module": {},
+          "record": {},
+          "state": {},
+          "status": {}
+        },
+        "read": {
+          "permission": "admin.workflow-task.read"
+        },
+        "write": {
+          "create": "admin.workflow-task.write",
+          "delete": "admin.workflow-task.delete",
+          "edit": "admin.workflow-task.write"
+        }
+      },
+      "admin.workflow-vote": {
+        "fields": {
+          "comment": {},
+          "decision": {},
+          "model": {},
+          "module": {},
+          "participant": {},
+          "record": {},
+          "status": {},
+          "task": {},
+          "when": {},
+          "who": {}
+        },
+        "read": {
+          "permission": "admin.workflow-vote.read"
+        },
+        "write": {
+          "create": "admin.workflow-vote.write",
+          "delete": "admin.workflow-vote.delete",
+          "edit": "admin.workflow-vote.write"
+        }
+      }
+    }
   },
   "group": "admin",
   "menus": {
@@ -10962,9 +11849,10 @@
         "/a/admin.screen.delete": true,
         "/a/admin.screen.export": true,
         "/a/admin.screen.save": true,
-        "/a/admin.workflow-history.delete": true,
+        "/a/admin.workflow-candidate.export": true,
         "/a/admin.workflow-history.export": true,
-        "/a/admin.workflow-history.save": true,
+        "/a/admin.workflow-task.export": true,
+        "/a/admin.workflow-vote.export": true,
         "/a/admin.workflow.delete": true,
         "/a/admin.workflow.export": true,
         "/a/admin.workflow.save": true,
@@ -10985,8 +11873,14 @@
         "/d/admin.screen": true,
         "/d/admin.screen.options": true,
         "/d/admin.workflow": true,
+        "/d/admin.workflow-candidate": true,
+        "/d/admin.workflow-candidate.options": true,
         "/d/admin.workflow-history": true,
         "/d/admin.workflow-history.options": true,
+        "/d/admin.workflow-task": true,
+        "/d/admin.workflow-task.options": true,
+        "/d/admin.workflow-vote": true,
+        "/d/admin.workflow-vote.options": true,
         "/d/admin.workflow.options": true,
         "/f/admin.change-set": true,
         "/f/admin.change-set/{id}": true,
@@ -11005,8 +11899,6 @@
         "/f/admin.screen": true,
         "/f/admin.screen/{id}": true,
         "/f/admin.workflow": true,
-        "/f/admin.workflow-history": true,
-        "/f/admin.workflow-history/{id}": true,
         "/f/admin.workflow/{id}": true,
         "/p/admin.change-set": true,
         "/p/admin.change-set._detail": true,
@@ -11025,8 +11917,14 @@
         "/p/admin.screen": true,
         "/p/admin.screen._detail": true,
         "/p/admin.workflow": true,
+        "/p/admin.workflow-candidate": true,
+        "/p/admin.workflow-candidate._detail": true,
         "/p/admin.workflow-history": true,
         "/p/admin.workflow-history._detail": true,
+        "/p/admin.workflow-task": true,
+        "/p/admin.workflow-task._detail": true,
+        "/p/admin.workflow-vote": true,
+        "/p/admin.workflow-vote._detail": true,
         "/p/admin.workflow._detail": true,
         "DELETE /api/admin/change-set/{id}": true,
         "DELETE /api/admin/definition-grant/{id}": true,
@@ -11036,7 +11934,6 @@
         "DELETE /api/admin/module/{id}": true,
         "DELETE /api/admin/schema-ledger/{id}": true,
         "DELETE /api/admin/screen/{id}": true,
-        "DELETE /api/admin/workflow-history/{id}": true,
         "DELETE /api/admin/workflow/{id}": true,
         "GET /api/admin/change-set": true,
         "GET /api/admin/change-set/export": true,
@@ -11063,9 +11960,18 @@
         "GET /api/admin/screen/export": true,
         "GET /api/admin/screen/{id}": true,
         "GET /api/admin/workflow": true,
+        "GET /api/admin/workflow-candidate": true,
+        "GET /api/admin/workflow-candidate/export": true,
+        "GET /api/admin/workflow-candidate/{id}": true,
         "GET /api/admin/workflow-history": true,
         "GET /api/admin/workflow-history/export": true,
         "GET /api/admin/workflow-history/{id}": true,
+        "GET /api/admin/workflow-task": true,
+        "GET /api/admin/workflow-task/export": true,
+        "GET /api/admin/workflow-task/{id}": true,
+        "GET /api/admin/workflow-vote": true,
+        "GET /api/admin/workflow-vote/export": true,
+        "GET /api/admin/workflow-vote/{id}": true,
         "GET /api/admin/workflow/export": true,
         "GET /api/admin/workflow/{id}": true,
         "POST /api/admin/change-set": true,
@@ -11077,7 +11983,6 @@
         "POST /api/admin/schema-ledger": true,
         "POST /api/admin/screen": true,
         "POST /api/admin/workflow": true,
-        "POST /api/admin/workflow-history": true,
         "PUT /api/admin/change-set/{id}": true,
         "PUT /api/admin/definition-grant/{id}": true,
         "PUT /api/admin/definition-reference/{id}": true,
@@ -11086,7 +11991,6 @@
         "PUT /api/admin/module/{id}": true,
         "PUT /api/admin/schema-ledger/{id}": true,
         "PUT /api/admin/screen/{id}": true,
-        "PUT /api/admin/workflow-history/{id}": true,
         "PUT /api/admin/workflow/{id}": true
       },
       "menu": {
@@ -11208,17 +12112,40 @@
           },
           "new": true
         },
+        "/p/admin.workflow-candidate": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/admin.workflow-candidate._detail": {
+          "back": true,
+          "record": true
+        },
         "/p/admin.workflow-history": {
           "grid": {
-            "delete": true,
-            "edit": true,
             "open": true
-          },
-          "new": true
+          }
         },
         "/p/admin.workflow-history._detail": {
           "back": true,
-          "edit-at": true,
+          "record": true
+        },
+        "/p/admin.workflow-task": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/admin.workflow-task._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/admin.workflow-vote": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/admin.workflow-vote._detail": {
+          "back": true,
           "record": true
         },
         "/p/admin.workflow._detail": {

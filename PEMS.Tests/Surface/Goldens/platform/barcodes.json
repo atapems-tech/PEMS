@@ -216,6 +216,10 @@
       "barcodes"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/barcodes",
   "menus": {
     "cmms.barcode": {

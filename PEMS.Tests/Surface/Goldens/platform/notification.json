@@ -131,6 +131,10 @@
       "notification-unread-count"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/notification",
   "menus": {},
   "roles": {

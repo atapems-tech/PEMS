@@ -184,6 +184,10 @@
       "quick-setup"
     ]
   },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
   "group": "platform/quick",
   "menus": {
     "quicksetup": {
