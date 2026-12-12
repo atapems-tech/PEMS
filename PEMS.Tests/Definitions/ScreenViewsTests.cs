@@ -349,4 +349,138 @@ public sealed class ScreenViewsTests
         Assert.Empty(Validate("""{ "purpose": "list", "fields": [ "title" ], "sort": "-created-at" }"""));
         Assert.Empty(ScreenFields.References((JsonObject)JsonNode.Parse("""{ "purpose": "custom" }""")!, null));
     }
+
+    // ---- SCRUM-1294 (IB6b): the preview of a record's file with its comment pins (synthetic desk models)
+
+    /// <summary>The eng-doc shape: the newest pdf of the record, the pins of every file of the record.</summary>
+    private static JsonObject DocPreview() => View("""
+        { "kind": "preview",
+          "file": { "model": "desk.file", "owner": "ticket", "where": { "extension": { "eq-ci": ".pdf" } }, "order": "-uploaded-at" },
+          "pins": { "model": "desk.comment", "owner": "ticket", "page": "page-number", "x": "pin-x", "y": "pin-y", "label": "{comment-no}: {comment-text}", "note": "comment-text" },
+          "save": { "permission": "owner-edit", "action": "desk-comment-pin" } }
+        """);
+
+    /// <summary>The VDR shape: the highest revision with a file, only the pins of that submission.</summary>
+    private static JsonObject SubmissionPreview() => View("""
+        { "kind": "preview",
+          "file": { "model": "desk.submission", "owner": "ticket", "src": "attachment", "where": { "attachment": { "not": null } }, "order": "-revision-no" },
+          "pins": { "model": "desk.comment", "owner": "ticket", "file": "submission", "page": "page-number", "x": "pin-x", "y": "pin-y", "label": "{comment-no}: {comment-text}", "note": "comment-text" },
+          "save": { "permission": "owner-edit" } }
+        """);
+
+    private static Dictionary<string, object?> Row(params (string Key, object? Value)[] cells) => cells.ToDictionary(c => c.Key, c => c.Value, StringComparer.Ordinal);
+
+    private static Dictionary<string, object?> Doc(int id, string extension, string uploaded) => Row(("id", id), ("ticket", 7), ("extension", extension), ("uploaded-at", uploaded));
+
+    private static Dictionary<string, object?> Submission(int id, int revision, int? attachment, string uploaded)
+        => Row(("id", id), ("ticket", 7), ("revision-no", revision), ("attachment", attachment), ("extension", ".docx"), ("uploaded-at", uploaded));
+
+    private static Dictionary<string, object?> Pin(int id, int? page, int? submission, int no = 1)
+        => Row(("id", id), ("ticket", 7), ("submission", submission), ("page-number", page), ("pin-x", 10.5m), ("pin-y", 20m), ("comment-no", no), ("comment-text", "Check the flange"));
+
+    [Fact]
+    public void The_newest_pdf_of_the_record_is_previewed()
+    {
+        var file = (JsonObject)DocPreview()["file"]!;
+        var rows = new[] { Doc(1, ".pdf", "2026-01-01T09:00:00"), Doc(2, ".pdf", "2026-03-01T09:00:00"), Doc(3, ".docx", "2026-05-01T09:00:00") };
+        Assert.Equal(2, ScreenViews.PreviewedFile(file, rows)!["id"]);   // a newer .docx is not previewed
+        Assert.Null(ScreenViews.PreviewedFile(file, [Doc(3, ".docx", "2026-05-01T09:00:00")]));
+    }
+
+    [Fact]
+    public void The_extension_filter_ignores_case()
+        => Assert.Equal(4, ScreenViews.PreviewedFile((JsonObject)DocPreview()["file"]!, [Doc(1, ".pdf", "2026-01-01T09:00:00"), Doc(4, ".PDF", "2026-02-01T09:00:00")])!["id"]);
+
+    [Fact]
+    public void The_highest_revision_with_a_file_is_previewed_whatever_its_extension_or_upload_date()
+    {
+        var file = (JsonObject)SubmissionPreview()["file"]!;
+        var rows = new[] { Submission(1, 0, 11, "2026-06-01T09:00:00"), Submission(2, 2, 12, "2026-01-01T09:00:00"), Submission(3, 3, null, "2026-07-01T09:00:00") };
+        Assert.Equal(2, ScreenViews.PreviewedFile(file, rows)!["id"]);   // revision 3 has no file; revision 2 wins over a newer upload of revision 0
+    }
+
+    [Fact]
+    public void Without_pins_file_the_pins_of_every_file_of_the_owner_show()
+    {
+        var pins = ScreenViews.Pins((JsonObject)DocPreview()["pins"]!, [Pin(1, 1, 21), Pin(2, 3, 22), Pin(3, null, 21)], previewedId: 21);
+        Assert.Equal([1, 2], pins.Select(p => (int)p["id"]!));   // both files; a comment without a page is no pin
+    }
+
+    [Fact]
+    public void With_pins_file_only_the_pins_of_the_previewed_submission_show()
+    {
+        var pins = ScreenViews.Pins((JsonObject)SubmissionPreview()["pins"]!, [Pin(1, 1, 2), Pin(2, 1, 1), Pin(3, 2, 2)], previewedId: 2);
+        Assert.Equal([1, 3], pins.Select(p => (int)p["id"]!));   // the pin of the older revision is not shown
+    }
+
+    [Fact]
+    public void Pins_carry_their_label()
+    {
+        var pin = Assert.Single(ScreenViews.Pins((JsonObject)DocPreview()["pins"]!, [Pin(1, 2, 21, no: 5)], 21));
+        Assert.Equal((2, 10.5m, 20m, "5: Check the flange"), ((int)pin["page"]!, (decimal)pin["x"]!, (decimal)pin["y"]!, (string)pin["note"]!));
+    }
+
+    private static readonly Dictionary<string, string?> Posted = new() { ["id"] = null, ["fileId"] = "2", ["page"] = "3", ["x"] = "40.5", ["y"] = "12", ["note"] = "Torque value" };
+
+    [Fact]
+    public void The_save_sets_owner_and_submission_from_the_previewed_file()
+    {
+        var submission = Submission(2, 2, 12, "2026-01-01T09:00:00");
+        var (values, refusal) = ScreenViews.PinSave(SubmissionPreview(), submission, submission, ownerEdit: true, Posted);
+        Assert.Null(refusal);
+        Assert.Equal(7, values!["ticket"]);
+        Assert.Equal(2, values["submission"]);
+        Assert.Equal(("3", "40.5", "12", "Torque value"), ((string?)values["page-number"], (string?)values["pin-x"], (string?)values["pin-y"], (string?)values["comment-text"]));
+    }
+
+    [Fact]
+    public void A_file_that_is_not_the_previewed_file_of_the_owner_is_refused_on_save()
+    {
+        var older = Submission(1, 0, 11, "2026-06-01T09:00:00");
+        var previewed = Submission(2, 2, 12, "2026-01-01T09:00:00");
+        var (values, refusal) = ScreenViews.PinSave(SubmissionPreview(), older, previewed, ownerEdit: true, Posted);
+        Assert.Null(values);
+        Assert.Equal("A pin is placed only on the previewed file of the record.", DefaultTexts.In(refusal!, "en"));
+        Assert.Equal(ScreenViews.PinOffPreview, ScreenViews.PinSave(SubmissionPreview(), null, previewed, ownerEdit: true, Posted).Refusal);   // an unknown file
+    }
+
+    [Fact]
+    public void A_user_without_the_owner_edit_right_cannot_save_a_pin()
+    {
+        // the right is the record's write right (owner-edit), checked first; the pin model's own create right does not stand in for it
+        var submission = Submission(2, 2, 12, "2026-01-01T09:00:00");
+        var (values, refusal) = ScreenViews.PinSave(SubmissionPreview(), submission, submission, ownerEdit: false, Posted);
+        Assert.Null(values);
+        Assert.Equal(ScreenViews.PinNotAllowed, refusal);
+        Assert.Equal("اجازه‌ی تغییر این رکورد را ندارید.", DefaultTexts.In(refusal!, "fa"));
+    }
+
+    [Fact]
+    public void A_save_action_is_used_as_the_save_url()
+    {
+        var inputs = ScreenViews.Instance(Info(), "desk.ticket.files", DocPreview())["inputs"]!;
+        Assert.Equal("/a/desk-comment-pin", (string?)inputs["saveUrl"]);
+        Assert.Null(ScreenViews.Instance(Info(), "desk.ticket.files", SubmissionPreview())["inputs"]!["saveUrl"]);   // no save action: read-only pins until the derived pin save lands
+    }
+
+    [Fact]
+    public void The_view_expands_to_the_entity_file_preview_template_with_its_inputs()
+    {
+        var instance = ScreenViews.Instance(Info(), "desk.ticket.files", DocPreview());
+        Assert.Equal("def:entity-file-preview", (string?)instance["component"]);
+        var inputs = instance["inputs"]!;
+        Assert.Equal(("desk-ticket-files-preview", "/d/desk.ticket.files?f.id={{params.id|url}}&f.part=file", "id", "src", "title", "/d/desk.ticket.files?f.id={{params.id|url}}&f.part=pins"),
+            ((string?)inputs["id"], (string?)inputs["url"], (string?)inputs["idField"], (string?)inputs["srcField"], (string?)inputs["titleField"], (string?)inputs["annotationsUrl"]));
+        Assert.Null(instance["settings"]);
+
+        // the view's shape is checked: file is required, the save takes owner-edit only, the parts name fields by slug
+        Assert.Empty(Validate(new JsonObject { ["purpose"] = "custom", ["view"] = DocPreview() }.ToJsonString()));
+        Assert.Empty(Validate(new JsonObject { ["purpose"] = "custom", ["view"] = SubmissionPreview() }.ToJsonString()));
+        Assert.Contains(Validate("""{ "view": { "kind": "preview", "pins": { "model": "desk.comment", "owner": "ticket", "page": "p", "x": "x", "y": "y" } } }"""), e => e.Pointer == "/view/file");
+        Assert.Contains(Validate("""{ "view": { "kind": "preview", "file": { "model": "desk.file", "owner": "ticket" }, "save": { "permission": "pin-create" } } }"""), e => e.Pointer == "/view/save/permission");
+        Assert.Contains(Validate("""{ "view": { "kind": "preview", "file": { "model": "desk", "owner": "Ticket", "where": { "extension": { "like": "%.pdf" } } } } }"""),
+            e => e.Pointer == "/view/file/where");
+        Assert.Equal(["/view/file/owner", "/view/file/order", "/view/file/where/extension", "/view/pins/owner", "/view/pins/page", "/view/pins/x", "/view/pins/y", "/view/pins/note"],
+            ScreenFields.PreviewReferences(new JsonObject { ["view"] = DocPreview() }).Select(r => r.Pointer));
+    }
 }

@@ -271,7 +271,7 @@ public static class ModelDefaults
     /// <summary>The label column of a lookup, choice or status field in the grid rows (an underscore never occurs in a slug, so it never meets a field).</summary>
     public static string LabelColumn(string slug) => slug + "_label";
 
-    private static bool HasLabel(ModelFieldInfo f) => f.Type is "lookup" or "choice" or "status";
+    private static bool HasLabel(ModelFieldInfo f) => f.Type is "lookup" or "choice" or "status" or ModelReferences.Type;
 
     private static string ColumnType(string type) => type switch
     {
@@ -294,6 +294,7 @@ public static class ModelDefaults
         {
             var lookup = new JsonObject { ["name"] = LabelColumn(f.Slug), ["field"] = f.Slug };
             // SCRUM-1302 (E1-A9 part a): a lookup to a platform entity is labelled by its targetLabel, read through the catalog with the entity's own read rights (RecordLookups)
+            if (f.Type == ModelReferences.Type && f.TargetLabel is { } entityLabel) lookup["label"] = entityLabel;   // SCRUM-1302 (A8): a model target is labelled by its own title field
             if (f.Type == "lookup") lookup["label"] = f.TargetLabel ?? (f.Target is not null && targetTitles?.GetValueOrDefault(f.Target) is { } title ? title : null) ?? "id";
             lookups.Add(lookup);
         }
@@ -491,7 +492,7 @@ public static class ModelDefaults
     /// <summary>The input of a field in the derived form of the model <paramref name="model"/> (<c>m.x</c>; it names the derived options of a lookup to a platform entity).</summary>
     public static JsonObject? FormField(ModelFieldInfo f, string? model)
     {
-        if (f.Type is "status" or "file") return null;
+        if (f.Type is "status" or "file" or ModelReferences.Type) return null;   // SCRUM-1302 (A8): a reference is set by the screen or engine that knows its target
         var field = new JsonObject { ["name"] = f.Slug, ["label"] = f.Label.DeepClone() };
         switch (f.Type)
         {
@@ -781,6 +782,7 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
             ("page", modelKey), ("page", modelKey + "." + ModelDefaults.DetailSuffix), ("form", modelKey),
             ("data-source", modelKey), ("data-source", modelKey + "." + ModelDefaults.OptionsSuffix), ("data-source", modelKey + "." + ModelDefaults.WorkflowSuffix),
             ("data-source", modelKey + "." + ModelDefaults.OptionsGridSuffix),   // SCRUM-1302: only while a cascading lookup points to the model
+            ("action", modelKey + "." + ModelDefaults.ImageSuffix),   // SCRUM-1302 (A13): only while a rich-text field takes pictures
             .. ModelDefaults.Actions.Append(ModelDefaults.TransitionSuffix).Select(verb => ("action", modelKey + "." + verb)),
         ];
 
@@ -824,6 +826,8 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
             }
             case "data-source" when last == ModelDefaults.WorkflowSuffix:   // SCRUM-1264
                 return await HasWorkflowAsync(model, appKey, ct) ? Make(kind, key, ModelDefaults.WorkflowSource(model), model, model.Title) : null;
+            case "action" when last == ModelDefaults.ImageSuffix:   // SCRUM-1302 (A13, E2 IB7): the pictures of the rich-text editor, under the model's write permission
+                return model.Fields.Any(f => RecordHtml.IsHtml(f.Format) && f.Images) ? Make(kind, key, EditorImageAction.Definition(model.Module, model.Slug), model, model.Title) : null;
             case "action" when last == ModelDefaults.TransitionSuffix:   // SCRUM-1264
                 return await HasWorkflowAsync(model, appKey, ct) ? Make(kind, key, ModelDefaults.TransitionAction(model), model, model.Title) : null;
             case "action" when last is "save":   // SCRUM-1270: only the fields and modes the forms of the model offer

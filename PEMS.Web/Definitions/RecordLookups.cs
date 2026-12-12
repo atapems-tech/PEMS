@@ -123,6 +123,28 @@ public static class RecordLookups
                 foreach (var row in rows) row[column] = Labelled(row.GetValueOrDefault(source.Name), texts);
                 continue;
             }
+            if (source is { Type: ModelReferences.Type })
+            {
+                // SCRUM-1302 (A8): a polymorphic reference, one read per target: a model by its title field (its own read rights and row access), a platform entity by label (the catalog's rights)
+                var texts = new Dictionary<string, object?>(StringComparer.Ordinal);
+                foreach (var (target, targetIds) in ModelReferences.Group(rows.Select(r => r.GetValueOrDefault(source.Name))))
+                {
+                    var readIds = targetIds.Take(MaxIds).ToList();
+                    Dictionary<int, object?>? found = null;
+                    if (RecordEntityLookups.EntityName(target) is { } referencedEntity)
+                    {
+                        if (label.Length > 0) found = await RecordEntityLookups.LabelsAsync(services, referencedEntity, label, readIds, roles, ct);
+                    }
+                    else if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(target, ct) is { } referenced && await RecordAccess.CanReadAsync(services, referenced, roles, ct))
+                    {
+                        var title = referenced.TitleField ?? "id";
+                        if (referenced.Field(title)?.CanRead(roles) != false) found = await LabelsAsync(db, referenced, title, readIds, roles, userName, culture, ct);
+                    }
+                    foreach (var (id, text) in found ?? new Dictionary<int, object?>()) texts[new ReferenceValue(target, id).ToString()] = text;
+                }
+                foreach (var row in rows) row[column] = row.GetValueOrDefault(source.Name) is string value ? texts.GetValueOrDefault(value) : null;
+                continue;
+            }
             if (source?.Type != "lookup" || label.Length == 0) throw new GridQueryException($"The lookup '{column}' is not set up.");
             var ids = rows.Select(r => Id(r.GetValueOrDefault(source.Name))).OfType<int>().Distinct().Take(MaxIds).ToList();
             Dictionary<int, object?>? labels;
