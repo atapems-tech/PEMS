@@ -106,6 +106,110 @@
           "fa": "شناسه رکورد ثبت‌شده",
           "en": "Committed record ID"
         }
+      },
+      {
+        "name": "level",
+        "type": "text",
+        "title": {
+          "fa": "سطح",
+          "en": "Level"
+        },
+        "maxLength": 10
+      },
+      {
+        "name": "rowStatus",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت ردیف",
+          "en": "Row status"
+        },
+        "maxLength": 40
+      },
+      {
+        "name": "rowAction",
+        "type": "text",
+        "title": {
+          "fa": "اقدام",
+          "en": "Action"
+        },
+        "maxLength": 30
+      },
+      {
+        "name": "sourceRowNumber",
+        "type": "number",
+        "title": {
+          "fa": "شماره ردیف در فایل",
+          "en": "Source row number"
+        }
+      },
+      {
+        "name": "sheetName",
+        "type": "text",
+        "title": {
+          "fa": "برگه",
+          "en": "Sheet"
+        },
+        "maxLength": 100
+      },
+      {
+        "name": "targetRecordId",
+        "type": "number",
+        "title": {
+          "fa": "شناسه رکورد موجود",
+          "en": "Existing record ID"
+        }
+      },
+      {
+        "name": "replaceExisting",
+        "type": "bool",
+        "title": {
+          "fa": "جایگزینی مقدار موجود",
+          "en": "Replace the existing value"
+        }
+      },
+      {
+        "name": "groupKey",
+        "type": "text",
+        "title": {
+          "fa": "کلید گروه",
+          "en": "Group key"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "resolvedJson",
+        "type": "text",
+        "title": {
+          "fa": "نتیجه‌ی تطبیق",
+          "en": "Resolved data"
+        },
+        "multiline": true
+      },
+      {
+        "name": "reviewedBy",
+        "type": "user",
+        "title": {
+          "fa": "بازبین",
+          "en": "Reviewed by"
+        }
+      },
+      {
+        "name": "reviewedAt",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان بازبینی",
+          "en": "Reviewed at"
+        }
+      }
+    ],
+    "rules": [
+      {
+        "when": "values.decision == 'Include' && values.level == 'Error'",
+        "field": "decision",
+        "message": {
+          "fa": "ردیفی که خطا دارد برای ثبت نهایی انتخاب نمی‌شود؛ فایل را اصلاح و دوباره بارگذاری کنید.",
+          "en": "A row with errors cannot be included for commit; fix the file and stage it again."
+        }
       }
     ]
   }
