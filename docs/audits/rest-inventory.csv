@@ -33,6 +33,7 @@ area,controller,action,verb,route,returns,kind,class,operation,target,permission
 ,ModelApi,Update,PUT,{id:int:min(1)},Task<IActionResult>,json,JSON endpoint,update,page (form),none,yes,no,yes,"W5 operations, production, organization, other",PEMS.Web/Controllers/ModelApiController.cs
 ,NavigationBadge,Counts,GET,,Task<IActionResult>,json,JSON endpoint,query,GET /navigation-badges/counts,attribute,no,no,no,"W5 operations, production, organization, other",PEMS.Web/Controllers/NavigationBadgeController.cs
 ,PageHost,Index,ANY,,Task<IActionResult>,page,view-only MVC,,page (stays MVC),anonymous,no,no,no,"W5 operations, production, organization, other",PEMS.Web/Controllers/PageHostController.cs
+,RecordFiles,Get,GET,,Task<IActionResult>,json+file,JSON endpoint,read,GET /record-fileses/{id},inline,no,no,no,"W5 operations, production, organization, other",PEMS.Web/Controllers/RecordFilesController.cs
 ,RecoveryCodes,Generate,POST,,Task<IActionResult>,page,form post,action,POST /recovery-codeses/{id}/actions/generate,attribute,yes,no,no,"W5 operations, production, organization, other",PEMS.Web/Controllers/RecoveryCodesController.cs
 ,RecoveryCodes,Index,GET,,Task<IActionResult>,page,view-only MVC,,page (stays MVC),attribute,no,no,no,"W5 operations, production, organization, other",PEMS.Web/Controllers/RecoveryCodesController.cs
 ,SearchApi,Entities,GET,,IActionResult,json,JSON endpoint,query,GET /search-apis/entities,none,no,no,no,"W5 operations, production, organization, other",PEMS.Web/Controllers/SearchApiController.cs

@@ -2,7 +2,7 @@
 @attribute [PEMS.UI.Rendering.PemsComponent("pems-org-chart", Category = "content", Icon = "bi-diagram-3")]
 @inject IPemsLocale Locale
 @* SCRUM-841: the organization chart. The markup is the shell of the old Team/OrganizationChart view; pems-org-chart.js (read the tree, draw it, filter, zoom) and pems-org-chart.css belong to the component. *@
-@{ var t = Options.Texts; string X(PEMS.UI.Abstractions.TranslatableText x) => Locale.Text(x); var rows = RowsSource; var presentation = Options.Presentation ?? new(); }
+@{ var t = Options.Texts; string X(PEMS.UI.Abstractions.TranslatableText x) => Locale.Text(x); var rows = RowsSource; var rowsFilter = FilterOf(rows); var presentation = Options.Presentation ?? new(); }
 <div @attributes="Options.Attributes" class="@Join("pems-orgchart-page", Options.Css)" id="pemsOrgChartRoot"
      data-tree-url="@(rows is null ? Options.TreeUrl : null)" data-disciplines-url="@(rows is null ? Options.DisciplinesUrl : null)" data-rows-url="@rows?.Url" data-rows="@RowsJson(rows)" data-details-url-template="@Options.DetailsUrl"
      data-presentation="@PresentationJson(presentation)"
@@ -13,8 +13,8 @@
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <div class="d-flex align-items-center gap-2 flex-wrap">
             <a class="btn btn-sm btn-outline-secondary" href="@Options.BackUrl"><i class="bi bi-arrow-return-@(Locale.IsRightToLeft ? "right" : "left")" aria-hidden="true"></i> @X(t.Back)</a>
-            <input class="form-control form-control-sm pems-w-170" type="search" id="orgChartDisciplineSearch" hidden="@(rows is not null)" placeholder="@X(t.SearchDiscipline)" aria-label="@X(t.SearchDiscipline)" autocomplete="off" />
-            <select class="form-select form-select-sm pems-minw-200" id="orgChartDisciplineFilter" hidden="@(rows is not null)" aria-label="@X(t.Discipline)" data-pems-select="off">
+            <input class="form-control form-control-sm pems-w-170" type="search" id="orgChartDisciplineSearch" hidden="@(rows is not null && rowsFilter is null)" placeholder="@X(t.SearchDiscipline)" aria-label="@X(t.SearchDiscipline)" autocomplete="off" />
+            <select class="form-select form-select-sm pems-minw-200" id="orgChartDisciplineFilter" hidden="@(rows is not null && rowsFilter is null)" aria-label="@X(t.Discipline)" data-pems-select="off">
                 <option value="">@X(t.AllDisciplines)</option>
             </select>
         </div>
@@ -103,12 +103,27 @@
 
     /// <summary>SCRUM-1016: the rows source only as a data source of this site (<c>/d/</c>), the item link only as a path of this site.</summary>
     private OrgChartRows? RowsSource => Options.Rows is { } r && r.Url.StartsWith("/d/", StringComparison.Ordinal) && !string.IsNullOrWhiteSpace(r.Title) ? r : null;
-    private string? RowsJson(OrgChartRows? r) => r is null ? null : System.Text.Json.JsonSerializer.Serialize(new
+    /// <summary>SCRUM-1299 (E2 IB8a): <c>filter</c> and <c>summary</c> are written only when named, so a rows chart that names neither writes the element it wrote before.</summary>
+    private string? RowsJson(OrgChartRows? r)
     {
-        id = r.Id, parent = r.Parent, title = r.Title, subtitle = r.Subtitle, badge = r.Badge,
-        itemUrl = r.ItemUrl is { Length: > 1 } u && u[0] == '/' && u[1] != '/' && u[1] != '\\' ? u : null,
-        kind = r.Kind is null ? null : Locale.Text(r.Kind)
-    });
+        if (r is null) return null;
+        var json = new Dictionary<string, object?>
+        {
+            ["id"] = r.Id, ["parent"] = r.Parent, ["title"] = r.Title, ["subtitle"] = r.Subtitle, ["badge"] = r.Badge,
+            ["itemUrl"] = r.ItemUrl is { Length: > 1 } u && u[0] == '/' && u[1] != '/' && u[1] != '\\' ? u : null,
+            ["kind"] = r.Kind is null ? null : Locale.Text(r.Kind)
+        };
+        if (FilterOf(r) is { } filter) json["filter"] = filter;
+        if (r.Summary is { } s && !string.IsNullOrWhiteSpace(s.Vacant))
+            json["summary"] = new
+            {
+                vacant = s.Vacant.Trim(),
+                active = string.IsNullOrWhiteSpace(s.Active) ? null : s.Active.Trim(),
+                where = s.Where?.Where(w => !string.IsNullOrWhiteSpace(w.Key)).GroupBy(w => w.Key.Trim()).ToDictionary(g => g.Key, g => g.Last().Value ?? "")
+            };
+        return System.Text.Json.JsonSerializer.Serialize(json);
+    }
+    private static string? FilterOf(OrgChartRows? r) => string.IsNullOrWhiteSpace(r?.Filter) ? null : r.Filter.Trim();
     private static string PresentationJson(OrgChartPresentation p) => System.Text.Json.JsonSerializer.Serialize(new
     {
         layout = p.Layout is "top" or "bottom" or "left" or "right" ? p.Layout : "top",
