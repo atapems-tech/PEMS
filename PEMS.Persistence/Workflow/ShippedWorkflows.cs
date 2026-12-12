@@ -61,7 +61,8 @@ public sealed class ShippedResponsible
     public string? Problem() => Kind switch
     {
         RequesterManager => Level is null or (>= 1 and <= 3) && Field is null ? null : "A requester-manager owner has a level from 1 to 3 and no field.",
-        RecordField => Field is not null && FieldName.IsMatch(Field) && Level is null ? null : "A record-field owner names a field of the record (small letters and digits) and no level.",
+        // SCRUM-1304 (E1-B2): a model field is named by its slug (requested-by), so a slug is accepted too
+        RecordField => Field is not null && (FieldName.IsMatch(Field) || PEMS.Application.Definitions.Slug.IsValid(Field)) && Level is null ? null : "A record-field owner names a field of the record (small letters and digits) and no level.",
         _ => $"responsible.kind is {RequesterManager} or {RecordField}.",
     };
 }

@@ -94,6 +94,15 @@ public class EngineRegistrationsTests
         return services.Skip(before).Select(Describe).ToList();
     }
 
+    /// <summary>The engine registrations added after the move, each by its slice (not lines of Program.cs).</summary>
+    private static readonly string[] NewSinceTheMove =
+    [
+        "Scoped PEMS.Application.Definitions.IDefinitionKeyedCheck -> PEMS.Web.Definitions.ModelFlowKeyedCheck",              // SCRUM-1304 (E1-B2)
+        "Scoped PEMS.Application.Definitions.IDefinitionPublished -> PEMS.Web.Definitions.ModelFlowResponsiblesOnPublish",    // SCRUM-1304 (E1-B2)
+        "Singleton PEMS.Web.Definitions.IGridDataProvider -> PEMS.Web.Definitions.ModelViewProvider",                         // SCRUM-1294 (IB1b), met in the merge of stream A
+        "Singleton PEMS.Web.Definitions.IActionHandler -> PEMS.Web.Definitions.WorkflowMoveAction",                            // SCRUM-1294 (IB1b), met in the merge of stream A
+    ];
+
     [Fact]
     public void The_moved_registrations_resolve_the_same_types()
     {
@@ -101,7 +110,9 @@ public class EngineRegistrationsTests
 
         var engines = Added(BeforeEngines);
         Assert.Equal(19, engines.Count);
-        Assert.Equal(engines, Added(s => EngineRegistrations.AddModelEngines(s)));
+        var seamEngines = Added(s => EngineRegistrations.AddModelEngines(s));
+        Assert.Equal(engines, seamEngines.Where(d => !NewSinceTheMove.Contains(d)).ToList());   // the moved lines, unchanged and in their order
+        Assert.All(NewSinceTheMove, d => Assert.Contains(d, seamEngines));
 
         var search = Added(BeforeSearch);
         Assert.Single(search);

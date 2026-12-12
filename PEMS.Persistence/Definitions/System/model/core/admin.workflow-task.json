@@ -1,0 +1,101 @@
+{
+  "kind": "model",
+  "key": "admin.workflow-task",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کار گردش‌کار",
+    "en": "Workflow task"
+  },
+  "description": {
+    "fa": "هر ورود یک رکورد مدل به یک وضعیت گردش‌کار: مدل، رکورد، وضعیت، زمان ورود، وضعیت و جزئیات حل مسئول، و زمان بسته شدن هنگام خروج از وضعیت.",
+    "en": "Each entry of a model record into a workflow status: model, record, status, when it entered, the state and details of the owner's resolution, and when it closed on leaving the status."
+  },
+  "payload": {
+    "fields": [
+      {
+        "slug": "module",
+        "type": "text",
+        "title": {
+          "fa": "ماژول",
+          "en": "Module"
+        },
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "slug": "model",
+        "type": "text",
+        "title": {
+          "fa": "مدل",
+          "en": "Model"
+        },
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "slug": "record",
+        "type": "number",
+        "title": {
+          "fa": "رکورد",
+          "en": "Record"
+        },
+        "required": true
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "maxLength": 60,
+        "required": true
+      },
+      {
+        "slug": "entered-at",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان ورود",
+          "en": "Entered at"
+        },
+        "required": true
+      },
+      {
+        "slug": "state",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت حل مسئول",
+          "en": "Resolution state"
+        },
+        "maxLength": 60
+      },
+      {
+        "slug": "details",
+        "type": "text",
+        "title": {
+          "fa": "جزئیات حل مسئول",
+          "en": "Resolution details"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "closed-at",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان بسته شدن",
+          "en": "Closed at"
+        }
+      }
+    ],
+    "indexes": [
+      {
+        "fields": [
+          "module",
+          "model",
+          "record"
+        ]
+      }
+    ]
+  }
+}
