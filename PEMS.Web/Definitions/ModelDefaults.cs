@@ -71,6 +71,12 @@ public sealed record ModelFieldInfo(string Slug, string Type, JsonObject Label, 
     /// <summary>SCRUM-1260: the engine writes the field (a formula or a rollup), never a form.</summary>
     public bool ByEngine => Formula is not null || Rollup;
 
+    /// <summary>
+    /// SCRUM-1284: the number pattern of a numbered text field (<see cref="RecordNumbering"/>): the engine gives the number on save when the field is empty, so the derived form shows it read-only and
+    /// not required; the save still carries it, so a number a form of its own posts is kept.
+    /// </summary>
+    public string? Numbering { get; init; }
+
     /// <summary>SCRUM-1263: the roles that may read the field (null = all who read the model); the form hides it from the others.</summary>
     public IReadOnlyList<string>? ReadRoles { get; init; }
 
@@ -130,7 +136,7 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
             var defaultText = field.Default is JsonValue dv && dv.GetValueKind() is not JsonValueKind.Null && EntityJson.Str(dv) is not ("$now" or "$utcnow" or "$user")
                 ? (EntityJson.Str(dv) ?? dv.ToJsonString()) : null;
             fields.Add(new ModelFieldInfo(field.Name, field.Type, ModelTexts.Text(fieldKey, node["title"], field.Name, lookup), help, field.Required, field.MaxLength, field.Multiline, field.Scale,
-                field.Target, choices, field.Min, field.Max, defaultText) { Formula = field.Compute, Rollup = field.Rollup is not null, ReadRoles = field.ReadRoles?.ToList(), WriteRoles = field.WriteRoles?.ToList(), ShortLabel = shortLabel });
+                field.Target, choices, field.Min, field.Max, defaultText) { Formula = field.Compute, Rollup = field.Rollup is not null, Numbering = field.Numbering, ReadRoles = field.ReadRoles?.ToList(), WriteRoles = field.WriteRoles?.ToList(), ShortLabel = shortLabel });
         }
         var title = ModelTexts.Text(key, ModelTexts.Parse(model.TitleJson), slug, lookup);
         var titleField = EntityJson.Str(root["titleField"]);
@@ -450,15 +456,16 @@ public static class ModelDefaults
                 field["maxLength"] = 256;
                 break;
         }
-        if (f.Required && !f.ByEngine) field["required"] = true;
+        if (f.Required && !f.ByEngine && f.Numbering is null) field["required"] = true;   // SCRUM-1284: a numbered field is given on save
         if (f.Min is { } min) field["min"] = min;
         if (f.Max is { } max) field["max"] = max;
         if (f.Help is { } help) field["helpText"] = help.DeepClone();
+        else if (f.Numbering is not null) field["helpText"] = T("Given on save", "هنگام ذخیره داده می‌شود");   // SCRUM-1284
         if (f.Default is { } d) field["default"] = d;
         // SCRUM-1263: a formula is the engine's, shown read-only; the field roles hide the field from who may not read it and lock it for who may not write it (the record engine refuses either way)
-        if (f.ByEngine) field["readOnly"] = true;   // SCRUM-1260: a rollup too
+        if (f.ByEngine || f.Numbering is not null) field["readOnly"] = true;   // SCRUM-1260: a rollup too; SCRUM-1284: a numbered field, given on save
         if (f.ReadRoles is { Count: > 0 } read) field["visible"] = AnyRole(read);
-        if (!f.ByEngine && (f.WriteRoles ?? f.ReadRoles) is { Count: > 0 } write) field["readOnlyWhen"] = "not (" + AnyRole(write) + ")";
+        if (!f.ByEngine && f.Numbering is null && (f.WriteRoles ?? f.ReadRoles) is { Count: > 0 } write) field["readOnlyWhen"] = "not (" + AnyRole(write) + ")";
         return field;
     }
 
