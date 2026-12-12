@@ -100,6 +100,9 @@ public sealed record ModelFieldInfo(string Slug, string Type, JsonObject Label, 
 
     /// <inheritdoc cref="Format"/>
     public bool Images { get; init; }
+
+    /// <summary>SCRUM-1302 (A11, A13): a lookup marked <c>tree</c> (<see cref="RecordField.TreeDepth"/>): the parent field of the model's tree.</summary>
+    public bool Tree { get; init; }
 }
 
 /// <summary>
@@ -167,7 +170,7 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
                 ? (EntityJson.Str(dv) ?? dv.ToJsonString()) : null;
             fields.Add(new ModelFieldInfo(field.Name, field.Type, ModelTexts.Text(fieldKey, node["title"], field.Name, lookup), help, field.Required, field.MaxLength, field.Multiline, field.Scale,
                 field.Target, choices, field.Min, field.Max, defaultText) { Formula = field.Compute, Rollup = field.Rollup is not null, Numbering = field.Numbering, ReadRoles = field.ReadRoles?.ToList(), WriteRoles = field.WriteRoles?.ToList(), ShortLabel = shortLabel,
-                    Filter = field.Filter, TargetLabel = field.TargetLabel, Format = field.Format, Images = field.Images });
+                    Filter = field.Filter, TargetLabel = field.TargetLabel, Format = field.Format, Images = field.Images, Tree = field.TreeDepth is not null });
         }
         var title = ModelTexts.Text(key, ModelTexts.Parse(model.TitleJson), slug, lookup);
         var titleField = EntityJson.Str(root["titleField"]);
@@ -276,6 +279,8 @@ public static class ModelDefaults
     public const string OptionsGridSuffix = "options-grid";
     /// <summary>SCRUM-1302 (A13, E2 IB7): the action <c>m.x.image</c> the editor of a rich-text field with <c>images</c> posts its pictures to (handler <c>editor.image</c>, IB7b).</summary>
     public const string ImageSuffix = "image";
+    /// <summary>SCRUM-1302 (A13): the grid source <c>m.x.tree-nodes</c> the tree picker of the model's own tree lookup reads one level at a time (<see cref="TreeNodes"/>).</summary>
+    public const string TreeNodesSuffix = "tree-nodes";
 
     /// <summary>SCRUM-1302: the last slug of a model's active switch <c>m.x.toggle</c> (<see cref="ToggleAction"/>).</summary>
     public const string ToggleSuffix = "toggle";
@@ -371,6 +376,36 @@ public static class ModelDefaults
             ["label"] = label,
         };
         if (label != "id") parameters["sort"] = new JsonArray((JsonNode?)label);
+        return new JsonObject
+        {
+            ["kind"] = "grid",
+            ["provider"] = "record",
+            ["permission"] = ModelRecords.Permission(model.Module, model.Slug, "read"),
+            ["parameters"] = parameters,
+        };
+    }
+
+    /// <summary>SCRUM-1302 (A13): the parent field of the model's tree, the first lookup of the model to itself marked <c>tree</c>; null when the model has none.</summary>
+    public static ModelFieldInfo? TreeParent(ModelInfo model) => model.Fields.FirstOrDefault(f => f.Type == "lookup" && f.Tree && f.Target == model.Key);
+
+    /// <summary>
+    /// SCRUM-1302 (A13): the grid source <c>m.x.tree-nodes</c> of a model with a tree (<paramref name="parent"/>, its tree lookup): its active rows one level at a time, as the tree picker
+    /// (pems-tree-select) asks them: <c>GET /d/m.x.tree-nodes?parentId=&amp;q=&amp;page=</c> answers <c>items[].value</c> (the id), <c>text</c> (the title field), <c>hasChildren</c> and
+    /// <c>hasMore</c> (provider <c>record</c>, parameter <c>nodes</c>). It reads with <c>m.x.read</c> and the model's row access, as the model's grid.
+    /// </summary>
+    public static JsonObject TreeNodes(ModelInfo model, ModelFieldInfo parent)
+    {
+        var label = model.TitleField is { } t && (model.Field(t) is not null || RecordSql.ModelSystemColumns.Contains(t, StringComparer.Ordinal)) ? t : "id";
+        var fields = new[] { label, parent.Slug }.Where(n => n != "id").Distinct(StringComparer.Ordinal).Select(n => (JsonNode?)n).ToArray();
+        var parameters = new JsonObject
+        {
+            ["recordType"] = model.Key,
+            ["fields"] = new JsonArray(fields),
+            ["where"] = new JsonObject { ["is-active"] = true },
+            ["nodes"] = new JsonObject { ["parent"] = parent.Slug, ["label"] = label },
+        };
+        if (label != "id") parameters["sort"] = new JsonArray((JsonNode?)label);
+        if (model.Field(label) is { Type: "text" }) parameters["search"] = new JsonArray((JsonNode?)label);
         return new JsonObject
         {
             ["kind"] = "grid",
@@ -565,6 +600,9 @@ public static class ModelDefaults
                     field["dependsSource"] = f.Target + "." + OptionsGridSuffix;
                     field["dependsArg"] = targetField;
                 }
+                // SCRUM-1302 (A13): the model's own tree lookup picks its parent in the tree picker, one level at a time from m.x.tree-nodes (the options still label the chosen value)
+                else if (f.Tree && model is not null && f.Target == model)
+                    field["tree"] = new JsonObject { ["source"] = "/d/" + model + "." + TreeNodesSuffix };
                 break;
             default:   // user
                 field["kind"] = "text";
@@ -829,6 +867,7 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
             ("page", modelKey), ("page", modelKey + "." + ModelDefaults.DetailSuffix), ("form", modelKey),
             ("data-source", modelKey), ("data-source", modelKey + "." + ModelDefaults.OptionsSuffix), ("data-source", modelKey + "." + ModelDefaults.WorkflowSuffix),
             ("data-source", modelKey + "." + ModelDefaults.OptionsGridSuffix),   // SCRUM-1302: only while a cascading lookup points to the model
+            ("data-source", modelKey + "." + ModelDefaults.TreeNodesSuffix),   // SCRUM-1302 (A13): only while the model has a tree lookup
             ("action", modelKey + "." + ModelDefaults.ImageSuffix),   // SCRUM-1302 (A13): only while a rich-text field takes pictures
             ("action", modelKey + "." + ModelDefaults.ToggleSuffix),   // SCRUM-1302: only while a screen names the active switch
             .. ModelDefaults.Actions.Append(ModelDefaults.TransitionSuffix).Select(verb => ("action", modelKey + "." + verb)),
@@ -872,6 +911,8 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
                 var filterFields = await FilteredByAsync(model, appKey, ct);
                 return filterFields.Count == 0 ? null : Make(kind, key, ModelDefaults.OptionsGrid(model, filterFields), model, model.Title);
             }
+            case "data-source" when last == ModelDefaults.TreeNodesSuffix:   // SCRUM-1302 (A13)
+                return ModelDefaults.TreeParent(model) is { } treeParent ? Make(kind, key, ModelDefaults.TreeNodes(model, treeParent), model, model.Title) : null;
             case "data-source" when last == ModelDefaults.WorkflowSuffix:   // SCRUM-1264
                 return await HasWorkflowAsync(model, appKey, ct) ? Make(kind, key, ModelDefaults.WorkflowSource(model), model, model.Title) : null;
             case "action" when last == ModelDefaults.ImageSuffix:   // SCRUM-1302 (A13, E2 IB7): the pictures of the rich-text editor, under the model's write permission
