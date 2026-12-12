@@ -9,6 +9,7 @@ namespace PEMS.Web.Definitions;
 /// The model owns every fact about the data; a screen only arranges it. SCRUM-1259: a field may also carry <c>formula</c> (a computed field) and <c>read</c> and <c>write</c> (the roles that may read or
 /// write it), edited by the model designer. SCRUM-1270: a field's <c>shortTitle</c> (fa and en, the header of its list column; the title otherwise), <c>rowAccess</c> (the rows each role sees, as a record type's) and <c>legacy</c> (the record type it was converted from, <see cref="ModelLegacy"/>).
 /// SCRUM-1284: a field's <c>unique</c> and <c>numbering</c>, and the model's <c>unique</c> rules over several fields, checked and read as a record type's.
+/// SCRUM-1302 (E1-A9 part a): a lookup may point to a platform entity, <c>"target": "entity:Name"</c>, with <c>targetLabel</c>, the entity property that labels it.
 /// SCRUM-1302 (E1-A8): a lookup's <c>filter</c>, <c>{ "&lt;target-field&gt;": "&lt;own-field&gt;" }</c> (1 to 3): the looked-up row must match the record's own fields (a cascading lookup).
 /// </summary>
 public sealed class ModelDefinitionKind : IDefinitionKind
@@ -19,7 +20,7 @@ public sealed class ModelDefinitionKind : IDefinitionKind
 
     private static readonly HashSet<string> Properties = new(StringComparer.Ordinal) { "fields", "indexes", "titleField", "workflow", "rules", "search", "reminders", "rowAccess", "legacy", "unique" };
     private static readonly HashSet<string> FieldProperties = new(StringComparer.Ordinal)
-        { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup", "unique", "numbering", "filter" };
+        { "slug", "type", "title", "shortTitle", "help", "maxLength", "multiline", "precision", "scale", "required", "default", "choices", "target", "retired", "min", "max", "formula", "settings", "read", "write", "rollup", "unique", "numbering", "filter", "targetLabel" };
     private static readonly HashSet<string> ChoiceProperties = new(StringComparer.Ordinal) { "slug", "title" };
     private static readonly HashSet<string> IndexProperties = new(StringComparer.Ordinal) { "fields", "unique" };
 
@@ -59,8 +60,14 @@ public sealed class ModelDefinitionKind : IDefinitionKind
             var precision = Int(f["precision"]) ?? 18;
             var scale = Int(f["scale"]) ?? 2;
             if (precision is < 1 or > 38 || scale < 0 || scale > precision) errors.Add(new(at + "/precision", "range", "Def_Err_Type", "precision is 1 to 38 and scale 0 to precision."));
-            if (type == "lookup" && !Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(f["target"]), out _, out _, out _))
-                errors.Add(new(at + "/target", "required", "Def_Err_Required", "A lookup names the model it points to as module.model (slugs)."));
+            // SCRUM-1302 (E1-A9 part a): or a platform entity of the catalog, entity:{Name}, labelled by one of its readable properties (targetLabel); the catalog is checked at start
+            var entityTarget = type == "lookup" && RecordEntityLookups.EntityTarget.IsMatch(KindChecks.Str(f["target"]) ?? "");
+            if (type == "lookup" && !entityTarget && !Slug.TryParseKey(SlugKinds.Model, KindChecks.Str(f["target"]), out _, out _, out _))
+                errors.Add(new(at + "/target", "required", "Def_Err_Required", Both("A lookup names the model it points to as module.model (slugs), or a platform entity as entity:{Name}.", "فیلد ارجاعی مدل مقصد را به شکل module.model، یا موجودیت سامانه را به شکل entity:{Name} نام می‌برد.")));
+            if (entityTarget && f["targetLabel"] is null)
+                errors.Add(new(at + "/targetLabel", "required", "Def_Err_Required", Both("A lookup to a platform entity names the property that labels it (targetLabel).", "ارجاع به موجودیت سامانه ویژگی برچسب آن را نام می‌برد (targetLabel).")));
+            else if (f["targetLabel"] is { } targetLabel && (!entityTarget || !RecordLookups.Label.IsMatch(KindChecks.Str(targetLabel) ?? "")))
+                errors.Add(new(at + "/targetLabel", "wrong-type", "Def_Err_Type", Both("targetLabel is a property name of the platform entity a lookup points to (entity:{Name}).", "targetLabel نام ویژگی موجودیت سامانه‌ای است که فیلد ارجاعی به آن اشاره می‌کند.")));
             // SCRUM-1259 (W2-B): a computed field's formula, and the roles that may read or write the field (the model owns them, design §3.1a)
             if (f["formula"] is { } formula && KindChecks.Str(formula) is not { Length: > 0 and <= 2000 }) errors.Add(new(at + "/formula", "wrong-type", "Def_Err_Type", "formula is a text of at most 2000 characters."));
             // SCRUM-1263: the engine works the formula out on every write (root values: the row; a slug with a dash is read as values['due-date']), so it compiles and fits a field it can fill
@@ -147,9 +154,9 @@ public sealed class ModelDefinitionKind : IDefinitionKind
     /// </summary>
     private static void ValidateFilter(JsonObject field, JsonNode node, string at, IReadOnlySet<string> slugs, List<DefinitionFieldError> errors)
     {
-        if (KindChecks.Str(field["type"]) != "lookup" || node is not JsonObject filter || filter.Count == 0)
+        if (KindChecks.Str(field["type"]) != "lookup" || RecordEntityLookups.EntityName(KindChecks.Str(field["target"])) is not null || node is not JsonObject filter || filter.Count == 0)
         {
-            errors.Add(new(at, "wrong-type", "Def_Err_Type", Both("filter is for a lookup field: { target field: own field }, 1 to 3 entries.", "filter برای فیلد ارجاعی است: { فیلد مقصد: فیلد خود }، 1 تا 3 مورد.")));
+            errors.Add(new(at, "wrong-type", "Def_Err_Type", Both("filter is for a lookup field to a model: { target field: own field }, 1 to 3 entries.", "filter برای فیلد ارجاعی به یک مدل است: { فیلد مقصد: فیلد خود }، 1 تا 3 مورد.")));
             return;
         }
         if (filter.Count > MaxFilters) errors.Add(new(at, "too-many", "Def_Err_Range", Both($"A filter has at most {MaxFilters} entries.", $"filter حداکثر {MaxFilters} مورد دارد.")));
@@ -166,12 +173,12 @@ public sealed class ModelDefinitionKind : IDefinitionKind
     /// <summary>SCRUM-1302: a definition message in en and then fa (every user-visible text is in both), as the record type kind writes them.</summary>
     private static string Both(string en, string fa) => en + " | " + fa;
 
-    /// <summary>The models the lookups point to.</summary>
+    /// <summary>The models the lookups point to (SCRUM-1302: a platform entity, entity:{Name}, is no definition).</summary>
     public IReadOnlyList<DefinitionRef> References(string payloadJson)
     {
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [];
         return (root["fields"] as JsonArray ?? []).OfType<JsonObject>()
-            .Where(f => KindChecks.Str(f["type"]) == "lookup" && KindChecks.Str(f["target"]) is not null)
+            .Where(f => KindChecks.Str(f["type"]) == "lookup" && KindChecks.Str(f["target"]) is { } target && RecordEntityLookups.EntityName(target) is null)
             .Select(f => new DefinitionRef(Kind, KindChecks.Str(f["target"])!, "lookup")).Distinct().ToList();
     }
 }

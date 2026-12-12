@@ -88,6 +88,12 @@ public sealed record ModelFieldInfo(string Slug, string Type, JsonObject Label, 
 
     /// <summary>SCRUM-1302 (E1-A8): a cascading lookup, target field to own field (<see cref="RecordField.Filter"/>); null = not filtered.</summary>
     public IReadOnlyDictionary<string, string>? Filter { get; init; }
+
+    /// <summary>SCRUM-1302 (E1-A9 part a): the property that labels a lookup to a platform entity (<c>entity:Name</c>, <see cref="RecordField.TargetLabel"/>); null otherwise.</summary>
+    public string? TargetLabel { get; init; }
+
+    /// <summary>SCRUM-1302: the platform entity a lookup points to (<c>entity:Name</c>); null for a lookup to a model.</summary>
+    public string? TargetEntity => RecordEntityLookups.EntityName(Target);
 }
 
 /// <summary>
@@ -140,7 +146,7 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
                 ? (EntityJson.Str(dv) ?? dv.ToJsonString()) : null;
             fields.Add(new ModelFieldInfo(field.Name, field.Type, ModelTexts.Text(fieldKey, node["title"], field.Name, lookup), help, field.Required, field.MaxLength, field.Multiline, field.Scale,
                 field.Target, choices, field.Min, field.Max, defaultText) { Formula = field.Compute, Rollup = field.Rollup is not null, Numbering = field.Numbering, ReadRoles = field.ReadRoles?.ToList(), WriteRoles = field.WriteRoles?.ToList(), ShortLabel = shortLabel,
-                    Filter = field.Filter });
+                    Filter = field.Filter, TargetLabel = field.TargetLabel });
         }
         var title = ModelTexts.Text(key, ModelTexts.Parse(model.TitleJson), slug, lookup);
         var titleField = EntityJson.Str(root["titleField"]);
@@ -275,7 +281,8 @@ public static class ModelDefaults
         foreach (var f in model.Fields.Where(HasLabel))
         {
             var lookup = new JsonObject { ["name"] = LabelColumn(f.Slug), ["field"] = f.Slug };
-            if (f.Type == "lookup") lookup["label"] = (f.Target is not null && targetTitles?.GetValueOrDefault(f.Target) is { } title ? title : null) ?? "id";
+            // SCRUM-1302 (E1-A9 part a): a lookup to a platform entity is labelled by its targetLabel, read through the catalog with the entity's own read rights (RecordLookups)
+            if (f.Type == "lookup") lookup["label"] = f.TargetLabel ?? (f.Target is not null && targetTitles?.GetValueOrDefault(f.Target) is { } title ? title : null) ?? "id";
             lookups.Add(lookup);
         }
         var sort = list?.Sort is { } s && model.Field(s.TrimStart('-')) is not null ? s : "-created-at";
@@ -301,6 +308,18 @@ public static class ModelDefaults
         var parameters = new JsonObject { ["recordType"] = model.Key };
         if (model.TitleField is { } title) parameters["label"] = title;
         return new JsonObject { ["kind"] = "provider", ["provider"] = "record-options", ["parameters"] = parameters };
+    }
+
+    /// <summary>
+    /// SCRUM-1302 (E1-A9 part a): the option source <c>m.x.f.options</c> of the lookup <paramref name="field"/> to a platform entity (<c>entity:Name</c>): provider <c>entity-options</c>, value the
+    /// entity's key in the catalog, label the field's <c>targetLabel</c>, active rows only when the entity has a readable <c>IsActive</c>. Null when the catalog has no such entity.
+    /// </summary>
+    public static JsonObject? EntityOptions(ModelFieldInfo field, EntityCatalog catalog)
+    {
+        if (field.TargetEntity is not { } name || catalog.Get(name) is not { } entity || field.TargetLabel is not { } label) return null;
+        var parameters = new JsonObject { ["entity"] = entity.Name, ["value"] = entity.KeyProperty, ["label"] = label };
+        if (entity.Readable.Contains("IsActive")) parameters["active"] = "IsActive";
+        return new JsonObject { ["kind"] = "provider", ["provider"] = "entity-options", ["parameters"] = parameters };
     }
 
     /// <summary>
@@ -455,7 +474,10 @@ public static class ModelDefaults
     };
 
     /// <summary>The input of a field in the derived form; null for a field the form does not write (a status belongs to its workflow, a file to an upload action).</summary>
-    public static JsonObject? FormField(ModelFieldInfo f)
+    public static JsonObject? FormField(ModelFieldInfo f) => FormField(f, null);
+
+    /// <summary>The input of a field in the derived form of the model <paramref name="model"/> (<c>m.x</c>; it names the derived options of a lookup to a platform entity).</summary>
+    public static JsonObject? FormField(ModelFieldInfo f, string? model)
     {
         if (f.Type is "status" or "file") return null;
         var field = new JsonObject { ["name"] = f.Slug, ["label"] = f.Label.DeepClone() };
@@ -482,7 +504,8 @@ public static class ModelDefaults
                 break;
             case "lookup":
                 field["kind"] = "select";
-                field["optionsFrom"] = f.Target + "." + OptionsSuffix;
+                // SCRUM-1302 (E1-A9 part a): a lookup to a platform entity takes its options from the derived source m.x.<field>.options (entity-options, EntityOptions)
+                field["optionsFrom"] = f.TargetEntity is not null ? model + "." + f.Slug + "." + OptionsSuffix : f.Target + "." + OptionsSuffix;
                 // SCRUM-1302 (E1-A8): a cascading lookup reloads its choices when its first own field changes (FormEngine dependsOn); the save rule checks every entry
                 if (f.Filter is { Count: > 0 } filter)
                 {
@@ -536,7 +559,7 @@ public static class ModelDefaults
     public static JsonObject Form(ModelInfo model, ScreenArrangement? arrangement = null, string? id = null)
     {
         arrangement ??= ScreenArrangement.None;
-        var fields = new JsonArray(arrangement.Pick(model).Select(FormField).OfType<JsonObject>().Select(f => (JsonNode?)f).ToArray());
+        var fields = new JsonArray(arrangement.Pick(model).Select(f => FormField(f, model.Key)).OfType<JsonObject>().Select(f => (JsonNode?)f).ToArray());
         var shown = fields.OfType<JsonObject>().Select(f => EntityJson.Str(f["name"])).ToHashSet(StringComparer.Ordinal);
         // SCRUM-1302: a cascading lookup whose own field the arrangement leaves out keeps its full list (the save rule still checks it)
         foreach (var cascading in fields.OfType<JsonObject>().Where(c => c["dependsOn"] is not null && !shown.Contains(EntityJson.Str(c["dependsOn"]))))
@@ -713,9 +736,13 @@ public static class ModelDefaults
 /// Lists hold the stored definitions only. <paramref name="lookup"/> gives the text resources of the text keys <c>m.x.f</c>. SCRUM-1277: <paramref name="offers"/> holds the index that
 /// <c>OfferedAsync</c> reads (<see cref="OfferCache"/>); null for the one the process shares.
 /// </summary>
-public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, string, string?>? lookup = null, DerivedModelStore.OfferCache? offers = null) : IDefinitionStore
+public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, string, string?>? lookup = null, DerivedModelStore.OfferCache? offers = null, EntityCatalog? catalog = null) : IDefinitionStore
 {
     private readonly OfferCache _offers = offers ?? OfferCache.Shared;
+
+    /// <summary>SCRUM-1302: the entity catalog the options of a lookup to a platform entity are read from (<paramref name="catalog"/>, else the platform's own, <see cref="EntityCatalog.Default"/>).</summary>
+    private static readonly Lazy<EntityCatalog> PlatformCatalog = new(EntityCatalog.Default);
+    private EntityCatalog Catalog => catalog ?? PlatformCatalog.Value;
 
     public async Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
     {
@@ -743,6 +770,12 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
     private async Task<PublishedDefinition?> DeriveAsync(string kind, string key, string appKey, CancellationToken ct)
     {
         var parts = key.Split('.');
+        // SCRUM-1302 (E1-A9 part a): m.x.f.options, the options of the lookup f of m.x to a platform entity
+        if (parts.Length == 4 && kind == "data-source" && parts[3] == ModelDefaults.OptionsSuffix && Slug.IsValid(parts[0]) && Slug.IsValid(parts[1]) && Slug.IsValid(parts[2]))
+            return await ModelAsync(parts[0], parts[1], appKey, ct) is { } owner && owner.Field(parts[2]) is { Type: "lookup", TargetEntity: not null } entityLookup
+                   && ModelDefaults.EntityOptions(entityLookup, Catalog) is { } entityOptions
+                ? Make(kind, key, entityOptions, owner, owner.Title)
+                : null;
         if (parts.Length is < 2 or > 3 || !Slug.IsValid(parts[0]) || !Slug.IsValid(parts[1])) return null;
         var last = parts.Length == 3 ? parts[2] : null;
         if (last is not null && last != ModelDefaults.DetailSuffix && !Slug.IsValid(last)) return null;
@@ -760,7 +793,7 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
             case "data-source" when last is null:
             {
                 var titles = new Dictionary<string, string?>(StringComparer.Ordinal);
-                foreach (var target in model.Fields.Where(f => f.Type == "lookup" && f.Target is not null).Select(f => f.Target!).Distinct(StringComparer.Ordinal))
+                foreach (var target in model.Fields.Where(f => f.Type == "lookup" && f.Target is not null && f.TargetEntity is null).Select(f => f.Target!).Distinct(StringComparer.Ordinal))   // SCRUM-1302: an entity is labelled by targetLabel
                     titles[target] = RecordSql.IsModelKey(target, out var tm, out var tx) && await ModelAsync(tm, tx, appKey, ct) is { } t ? t.TitleField : null;
                 return Make(kind, key, ModelDefaults.Grid(model, await ArrangementAsync(model, "list", appKey, ct), titles), model, model.Title);
             }

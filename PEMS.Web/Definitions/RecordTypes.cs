@@ -67,6 +67,12 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     /// </summary>
     public IReadOnlyDictionary<string, string>? Filter { get; init; }
 
+    /// <summary>
+    /// SCRUM-1302 (E1-A9 part a): the property of the platform entity a model lookup points to (<c>"target": "entity:Meeting"</c>) that labels its rows in the lists, the detail and the options
+    /// (<c>Title</c>); null for a lookup to a model or a record type (a record type names the label in its data source).
+    /// </summary>
+    public string? TargetLabel { get; init; }
+
     public bool CanRead(IReadOnlyCollection<string> roles) => ReadRoles is null || ReadRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
 
     public bool CanWrite(IReadOnlyCollection<string> roles) => CanRead(roles) && (WriteRoles is null || WriteRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase)));
@@ -636,6 +642,7 @@ public static class ModelRecords
                     Rollup = RecordRollups.Parse(f["rollup"]),   // SCRUM-1260: a total of the child rows of a model or record type, written by the engine
                     // SCRUM-1284: a numbered text field, filled inside the insert as a record type's (RecordNumbering); a pattern that does not validate is never read, so the insert never works out a wrong prefix
                     Numbering = type == "text" && EntityJson.Str(f["numbering"]) is { } numbering && RecordNumbering.Pattern.IsMatch(numbering) ? numbering : null,
+                    TargetLabel = type == "lookup" && RecordEntityLookups.EntityName(EntityJson.Str(f["target"])) is not null ? EntityJson.Str(f["targetLabel"]) : null,   // SCRUM-1302 (E1-A9 part a)
                     // SCRUM-1302 (E1-A8): a cascading lookup (target field to own field); the own fields are checked below
                     Filter = type == "lookup" && f["filter"] is JsonObject filter
                         ? filter.Where(e => Slug.IsValid(e.Key) && Slug.IsValid(EntityJson.Str(e.Value)) && EntityJson.Str(e.Value) != slug).Take(ModelDefinitionKind.MaxFilters)
