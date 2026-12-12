@@ -33,5 +33,301 @@
     "reason": "Owner decision 2026-12-11: the grants to the role 'Admin', which does not exist, go to SystemAdmin. SystemAdmin already passes every permission, so no role gains or loses access; the applier no longer reports the dead grant.",
     "jira": "SCRUM-1303",
     "kind": "improvement"
+  },
+  {
+    "pointer": "/menus/productivity/rule",
+    "old": "Perm:Productivity.View",
+    "new": "Perm:productivity.dashboard.read",
+    "reason": "R1 conversion: the section shows on the dashboard read permission, which the permission set grants to every role that had Productivity.View; same roles see it.",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-assessments/url",
+    "old": "/p/productivity-assessments",
+    "new": "/productivity/assessment",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-assessments/rule",
+    "old": "Perm:Productivity.View",
+    "new": "Perm:productivity.assessment.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Productivity.View.",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-awards/url",
+    "old": "/p/productivity-award-decisions",
+    "new": "/productivity/award-decision",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-awards/rule",
+    "old": "Perm:Productivity.View",
+    "new": "Perm:productivity.award-decision.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Productivity.View.",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-benchmarks/url",
+    "old": "/p/productivity-benchmarks",
+    "new": "/productivity/benchmark",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-benchmarks/rule",
+    "old": "Perm:Productivity.View",
+    "new": "Perm:productivity.benchmark.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Productivity.View.",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-changes/url",
+    "old": "/p/productivity-change-needs",
+    "new": "/productivity/change-need",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-changes/rule",
+    "old": "Perm:Productivity.View",
+    "new": "Perm:productivity.change-need.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Productivity.View.",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-dashboard/url",
+    "old": "/p/productivity-dashboard",
+    "new": "/productivity/dashboard",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-dashboard/rule",
+    "old": "Perm:Productivity.View",
+    "new": "Perm:productivity.dashboard.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Productivity.View.",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-evidence/url",
+    "old": "/p/productivity-evidence-questions",
+    "new": "/productivity/evidence-question",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-evidence/rule",
+    "old": "Perm:Productivity.View",
+    "new": "Perm:productivity.evidence-question.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Productivity.View.",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-findings/url",
+    "old": "/p/productivity-findings",
+    "new": "/productivity/finding",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-findings/rule",
+    "old": "Perm:Productivity.View",
+    "new": "Perm:productivity.finding.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Productivity.View.",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-groups/url",
+    "old": "/p/productivity-working-groups",
+    "new": "/productivity/working-group",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-groups/rule",
+    "old": "Perm:Productivity.View",
+    "new": "Perm:productivity.working-group.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Productivity.View.",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-inputs/url",
+    "old": "/p/productivity-inputs",
+    "new": "/productivity/input",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-inputs/rule",
+    "old": "Perm:Productivity.View",
+    "new": "Perm:productivity.input.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Productivity.View.",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-programs/url",
+    "old": "/p/productivity-programs",
+    "new": "/productivity/program",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-programs/rule",
+    "old": "Perm:Productivity.View",
+    "new": "Perm:productivity.program.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Productivity.View.",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-projects/url",
+    "old": "/p/productivity-projects",
+    "new": "/productivity/project",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-projects/rule",
+    "old": "Perm:Productivity.View",
+    "new": "Perm:productivity.project.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Productivity.View.",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-readiness/url",
+    "old": "/p/productivity-readiness",
+    "new": "/productivity/readiness",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-readiness/rule",
+    "old": "Perm:Productivity.View",
+    "new": "Perm:productivity.readiness.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Productivity.View.",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-redesign/url",
+    "old": "/p/productivity-redesigns",
+    "new": "/productivity/redesign",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-redesign/rule",
+    "old": "Perm:Productivity.View",
+    "new": "Perm:productivity.redesign.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Productivity.View.",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-savings/url",
+    "old": "/p/productivity-savings",
+    "new": "/productivity/saving",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-savings/rule",
+    "old": "Perm:Productivity.View",
+    "new": "Perm:productivity.saving.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Productivity.View.",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-services/url",
+    "old": "/p/productivity-assessment-services",
+    "new": "/productivity/assessment-service",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-services/rule",
+    "old": "Perm:Productivity.View",
+    "new": "Perm:productivity.assessment-service.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Productivity.View.",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-settings/url",
+    "old": "/p/productivity-settings",
+    "new": "/productivity/settings",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-settings/rule",
+    "old": "Perm:Productivity.Approve",
+    "new": "Perm:productivity.settings.write",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Productivity.Approve.",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-stages/url",
+    "old": "/p/productivity-stages",
+    "new": "/productivity/stage",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-stages/rule",
+    "old": "Perm:Productivity.View",
+    "new": "Perm:productivity.stage.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Productivity.View.",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-values/url",
+    "old": "/p/productivity-values",
+    "new": "/productivity/value",
+    "reason": "R1 conversion: the link opens the model address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1307",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/productivity-values/rule",
+    "old": "Perm:Productivity.View",
+    "new": "Perm:productivity.value.read",
+    "reason": "R1 conversion: the link shows on the model's derived permission, which the permission set grants to exactly the roles that had Productivity.View.",
+    "jira": "SCRUM-1307",
+    "kind": "change"
   }
 ]
