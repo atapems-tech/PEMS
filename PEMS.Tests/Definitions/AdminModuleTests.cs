@@ -68,7 +68,7 @@ public sealed class AdminModuleTests
         var fields = Tables()["workflow-history"].Fields.Select(f => f.Slug).Concat(Slug.SystemColumns).ToHashSet(StringComparer.Ordinal);
         var insert = Regex.Match(ModelFlows.HistoryInsert, @"INSERT INTO \[admin\]\.\[workflow-history\] \(([^)]*)\)").Groups[1].Value;
         var columns = insert.Split(',').Select(c => c.Trim().Trim('[', ']')).ToList();
-        Assert.Equal(9, columns.Count);
+        Assert.Equal(10, columns.Count);   // SCRUM-1287: the actor's employee too
         Assert.All(columns, c => Assert.Contains(c, fields));
         foreach (Match m in Regex.Matches(ModelFlows.HistorySelect, @"\[([a-z-]+)\]"))
             if (m.Groups[1].Value != "admin") Assert.Contains(m.Groups[1].Value, fields.Append("workflow-history"));
