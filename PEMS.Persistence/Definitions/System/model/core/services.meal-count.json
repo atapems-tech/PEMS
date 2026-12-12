@@ -1,0 +1,58 @@
+{
+  "kind": "model",
+  "key": "services.meal-count",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "آمار روزانه‌ی غذا",
+    "en": "Daily meal count"
+  },
+  "description": {
+    "en": "Daily meal count. Converted from the record type services-meal-count (SCRUM-1308): its table [mod].[services_meal_count] moves to [services].[meal-count] once, with every row.",
+    "fa": "آمار روزانه‌ی غذا. برگردانده از نوع رکورد services-meal-count (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[meal-count] می‌رود."
+  },
+  "payload": {
+    "titleField": "count-date",
+    "fields": [
+      {
+        "slug": "count-date",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "required": true,
+        "unique": true
+      },
+      {
+        "slug": "supervisor",
+        "type": "user",
+        "title": {
+          "fa": "ناظر",
+          "en": "Supervisor"
+        },
+        "default": "$user"
+      },
+      {
+        "slug": "note",
+        "type": "text",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "maxLength": 400
+      }
+    ],
+    "legacy": {
+      "recordType": "services-meal-count",
+      "columns": {
+        "countDate": "count-date"
+      },
+      "views": [
+        {
+          "key": "services-meal-count"
+        }
+      ]
+    }
+  }
+}

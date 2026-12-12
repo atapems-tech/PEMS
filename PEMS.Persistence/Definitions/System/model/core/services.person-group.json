@@ -1,0 +1,79 @@
+{
+  "kind": "model",
+  "key": "services.person-group",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گروه پرسنلی (سهمیه)",
+    "en": "Person groups (quota)"
+  },
+  "description": {
+    "en": "Person groups (quota). Converted from the record type services-person-group (SCRUM-1308): its table [mod].[services_person_group] moves to [services].[person-group] once, with every row.",
+    "fa": "گروه پرسنلی (سهمیه). برگردانده از نوع رکورد services-person-group (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[person-group] می‌رود."
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "required": true,
+        "unique": true
+      },
+      {
+        "slug": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "title-fa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "display-order",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        }
+      },
+      {
+        "slug": "flight-quota-per-year",
+        "type": "number",
+        "title": {
+          "fa": "سهمیه‌ی پرواز هر نفر در سال (خالی: تنظیمات خدمات)",
+          "en": "Flights per person per year (empty: the services setting)"
+        },
+        "min": 0
+      }
+    ],
+    "legacy": {
+      "recordType": "services-person-group",
+      "columns": {
+        "titleFa": "title-fa",
+        "displayOrder": "display-order",
+        "flightQuotaPerYear": "flight-quota-per-year"
+      },
+      "views": [
+        {
+          "key": "services-person-group"
+        }
+      ]
+    }
+  }
+}

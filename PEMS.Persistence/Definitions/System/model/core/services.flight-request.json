@@ -1,0 +1,242 @@
+{
+  "kind": "model",
+  "key": "services.flight-request",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت پرواز",
+    "en": "Flight register"
+  },
+  "description": {
+    "en": "Flight register. Converted from the record type services-flight-request (SCRUM-1308): its table [mod].[services_flight_request] moves to [services].[flight-request] once, with every row.",
+    "fa": "ثبت پرواز. برگردانده از نوع رکورد services-flight-request (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[flight-request] می‌رود."
+  },
+  "payload": {
+    "titleField": "person",
+    "fields": [
+      {
+        "slug": "register-date",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ ثبت",
+          "en": "Register date"
+        },
+        "default": "$now"
+      },
+      {
+        "slug": "person",
+        "type": "text",
+        "title": {
+          "fa": "شخص",
+          "en": "Person"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "person-group",
+        "type": "lookup",
+        "title": {
+          "fa": "گروه پرسنلی",
+          "en": "Person group"
+        },
+        "required": true,
+        "target": "services.person-group"
+      },
+      {
+        "slug": "traveller",
+        "type": "choice",
+        "title": {
+          "fa": "مسافر",
+          "en": "Traveller"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "self",
+            "title": {
+              "fa": "خود",
+              "en": "Self"
+            }
+          },
+          {
+            "slug": "spouse",
+            "title": {
+              "fa": "همسر",
+              "en": "Spouse"
+            }
+          },
+          {
+            "slug": "child",
+            "title": {
+              "fa": "فرزند",
+              "en": "Child"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "route",
+        "type": "text",
+        "title": {
+          "fa": "مسیر",
+          "en": "Route"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "flight-date",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ پرواز",
+          "en": "Flight date"
+        },
+        "required": true
+      },
+      {
+        "slug": "external-request-no",
+        "type": "text",
+        "title": {
+          "fa": "شماره‌ی درخواست (سامانه‌ی منابع انسانی یا سفر)",
+          "en": "Request number (HR or travel system)"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "result",
+        "type": "choice",
+        "title": {
+          "fa": "نتیجه",
+          "en": "Result"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "approved",
+            "title": {
+              "fa": "تأیید",
+              "en": "Approved"
+            }
+          },
+          {
+            "slug": "rejected",
+            "title": {
+              "fa": "رد",
+              "en": "Rejected"
+            }
+          },
+          {
+            "slug": "quota-used",
+            "title": {
+              "fa": "اتمام سهمیه",
+              "en": "Quota used up"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "quota-period",
+        "type": "text",
+        "title": {
+          "fa": "سال سهمیه",
+          "en": "Quota year"
+        },
+        "maxLength": 20,
+        "formula": "text(jalaliYear(values['flight-date']))"
+      },
+      {
+        "slug": "notes",
+        "type": "text",
+        "title": {
+          "fa": "توضیحات",
+          "en": "Notes"
+        },
+        "multiline": true
+      }
+    ],
+    "rules": [
+      {
+        "when": "values.result == 'approved' && lookups.group['flight-quota-per-year'] != null && counts.used >= lookups.group['flight-quota-per-year']",
+        "field": "result",
+        "lookups": {
+          "group": "person-group"
+        },
+        "counts": {
+          "used": {
+            "recordType": "services.flight-request",
+            "match": {
+              "person": "person",
+              "quota-period": "quota-period"
+            },
+            "where": {
+              "result": "approved"
+            }
+          }
+        },
+        "message": {
+          "fa": "سهمیه‌ی پرواز سالانه‌ی این شخص تمام شده است؛ تأیید پرواز دیگر مجاز نیست.",
+          "en": "This person has used the flight quota of the year: approving one more flight is not allowed."
+        }
+      },
+      {
+        "when": "values.result == 'approved' && lookups.group['flight-quota-per-year'] == null && settings['flight-quota-per-year'] != null && counts.used >= settings['flight-quota-per-year']",
+        "field": "result",
+        "settings": "services.settings",
+        "lookups": {
+          "group": "person-group"
+        },
+        "counts": {
+          "used": {
+            "recordType": "services.flight-request",
+            "match": {
+              "person": "person",
+              "quota-period": "quota-period"
+            },
+            "where": {
+              "result": "approved"
+            }
+          }
+        },
+        "message": {
+          "fa": "سهمیه‌ی پرواز سالانه‌ی این شخص تمام شده است؛ تأیید پرواز دیگر مجاز نیست.",
+          "en": "This person has used the flight quota of the year: approving one more flight is not allowed."
+        }
+      }
+    ],
+    "legacy": {
+      "recordType": "services-flight-request",
+      "columns": {
+        "registerDate": "register-date",
+        "personGroupId": "person-group",
+        "flightDate": "flight-date",
+        "externalRequestNo": "external-request-no",
+        "quotaPeriod": "quota-period"
+      },
+      "choices": [
+        {
+          "column": "travellerId",
+          "field": "traveller",
+          "recordType": "services-traveller",
+          "value": "code"
+        },
+        {
+          "column": "resultId",
+          "field": "result",
+          "recordType": "services-flight-result",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "services-flight-request",
+          "columns": {
+            "personGroupName": "person-group",
+            "travellerName": "traveller",
+            "resultName": "result"
+          }
+        }
+      ]
+    }
+  }
+}

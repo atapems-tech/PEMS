@@ -1,0 +1,156 @@
+{
+  "kind": "model",
+  "key": "services.menu-plan",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه‌ی غذایی",
+    "en": "Menu plan"
+  },
+  "description": {
+    "en": "Menu plan. Converted from the record type services-menu-plan (SCRUM-1308): its table [mod].[services_menu_plan] moves to [services].[menu-plan] once, with every row.",
+    "fa": "برنامه‌ی غذایی. برگردانده از نوع رکورد services-menu-plan (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[menu-plan] می‌رود."
+  },
+  "payload": {
+    "titleField": "menu",
+    "fields": [
+      {
+        "slug": "menu-date",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "required": true
+      },
+      {
+        "slug": "meal",
+        "type": "choice",
+        "title": {
+          "fa": "وعده",
+          "en": "Meal"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "breakfast",
+            "title": {
+              "fa": "صبحانه",
+              "en": "Breakfast"
+            }
+          },
+          {
+            "slug": "lunch",
+            "title": {
+              "fa": "ناهار",
+              "en": "Lunch"
+            }
+          },
+          {
+            "slug": "dinner",
+            "title": {
+              "fa": "شام",
+              "en": "Dinner"
+            }
+          },
+          {
+            "slug": "night",
+            "title": {
+              "fa": "وعده‌ی شب",
+              "en": "Night meal"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "menu",
+        "type": "text",
+        "title": {
+          "fa": "منو",
+          "en": "Menu"
+        },
+        "maxLength": 300,
+        "required": true
+      },
+      {
+        "slug": "approval",
+        "type": "choice",
+        "title": {
+          "fa": "تأیید",
+          "en": "Approval"
+        },
+        "choices": [
+          {
+            "slug": "pending",
+            "title": {
+              "fa": "در انتظار",
+              "en": "Pending"
+            }
+          },
+          {
+            "slug": "approved",
+            "title": {
+              "fa": "تأیید",
+              "en": "Approved"
+            }
+          },
+          {
+            "slug": "needs-change",
+            "title": {
+              "fa": "نیاز به اصلاح",
+              "en": "Needs change"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "note",
+        "type": "text",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "maxLength": 400
+      },
+      {
+        "slug": "prepared-by",
+        "type": "user",
+        "title": {
+          "fa": "تهیه‌کننده",
+          "en": "Prepared by"
+        },
+        "default": "$user"
+      }
+    ],
+    "legacy": {
+      "recordType": "services-menu-plan",
+      "columns": {
+        "menuDate": "menu-date",
+        "preparedBy": "prepared-by"
+      },
+      "choices": [
+        {
+          "column": "mealId",
+          "field": "meal",
+          "recordType": "services-meal",
+          "value": "code"
+        },
+        {
+          "column": "approvalId",
+          "field": "approval",
+          "recordType": "services-menu-approval",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "services-menu-plan",
+          "columns": {
+            "mealName": "meal",
+            "approvalName": "approval"
+          }
+        }
+      ]
+    }
+  }
+}

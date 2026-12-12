@@ -1,0 +1,69 @@
+{
+  "kind": "model",
+  "key": "services.kitchen-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقلام چک‌لیست آشپزخانه و سالن",
+    "en": "Kitchen and dining-hall checklist items"
+  },
+  "description": {
+    "en": "Kitchen and dining-hall checklist items. Converted from the record type services-kitchen-item (SCRUM-1308): its table [mod].[services_kitchen_item] moves to [services].[kitchen-item] once, with every row.",
+    "fa": "اقلام چک‌لیست آشپزخانه و سالن. برگردانده از نوع رکورد services-kitchen-item (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[kitchen-item] می‌رود."
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "required": true,
+        "unique": true
+      },
+      {
+        "slug": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "title-fa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "display-order",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        }
+      }
+    ],
+    "legacy": {
+      "recordType": "services-kitchen-item",
+      "columns": {
+        "titleFa": "title-fa",
+        "displayOrder": "display-order"
+      },
+      "views": [
+        {
+          "key": "services-kitchen-item"
+        }
+      ]
+    }
+  }
+}

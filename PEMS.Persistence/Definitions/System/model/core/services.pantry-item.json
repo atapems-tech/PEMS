@@ -1,0 +1,122 @@
+{
+  "kind": "model",
+  "key": "services.pantry-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقلام خدمات آبدارخانه",
+    "en": "Pantry service items"
+  },
+  "description": {
+    "en": "Pantry service items. Converted from the record type services-pantry-item (SCRUM-1308): its table [mod].[services_pantry_item] moves to [services].[pantry-item] once, with every row.",
+    "fa": "اقلام خدمات آبدارخانه. برگردانده از نوع رکورد services-pantry-item (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[pantry-item] می‌رود."
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "required": true,
+        "unique": true
+      },
+      {
+        "slug": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "title-fa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "display-order",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        }
+      },
+      {
+        "slug": "frequency",
+        "type": "choice",
+        "title": {
+          "fa": "تناوب معمول",
+          "en": "Usual frequency"
+        },
+        "choices": [
+          {
+            "slug": "daily",
+            "title": {
+              "fa": "روزانه",
+              "en": "Daily"
+            }
+          },
+          {
+            "slug": "weekly",
+            "title": {
+              "fa": "هفتگی",
+              "en": "Weekly"
+            }
+          },
+          {
+            "slug": "monthly",
+            "title": {
+              "fa": "ماهانه",
+              "en": "Monthly"
+            }
+          },
+          {
+            "slug": "yearly",
+            "title": {
+              "fa": "سالانه",
+              "en": "Yearly"
+            }
+          },
+          {
+            "slug": "ad-hoc",
+            "title": {
+              "fa": "موردی",
+              "en": "Ad hoc"
+            }
+          }
+        ]
+      }
+    ],
+    "legacy": {
+      "recordType": "services-pantry-item",
+      "columns": {
+        "titleFa": "title-fa",
+        "displayOrder": "display-order"
+      },
+      "choices": [
+        {
+          "column": "frequencyId",
+          "field": "frequency",
+          "recordType": "services-frequency",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "services-pantry-item"
+        }
+      ]
+    }
+  }
+}

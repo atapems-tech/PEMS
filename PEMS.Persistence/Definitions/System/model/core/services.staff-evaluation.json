@@ -1,0 +1,120 @@
+{
+  "kind": "model",
+  "key": "services.staff-evaluation",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزیابی ماهانه‌ی نیروی خدماتی",
+    "en": "Service-staff monthly evaluation"
+  },
+  "description": {
+    "en": "Service-staff monthly evaluation. Converted from the record type services-staff-evaluation (SCRUM-1308): its table [mod].[services_staff_evaluation] moves to [services].[staff-evaluation] once, with every row.",
+    "fa": "ارزیابی ماهانه‌ی نیروی خدماتی. برگردانده از نوع رکورد services-staff-evaluation (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[staff-evaluation] می‌رود."
+  },
+  "payload": {
+    "titleField": "number",
+    "fields": [
+      {
+        "slug": "number",
+        "type": "text",
+        "title": {
+          "fa": "شماره",
+          "en": "Number"
+        },
+        "maxLength": 30,
+        "numbering": "SE-{jyyyy}-{seq:4}"
+      },
+      {
+        "slug": "period",
+        "type": "text",
+        "title": {
+          "fa": "ماه (yyyy-mm)",
+          "en": "Month (yyyy-mm)"
+        },
+        "maxLength": 7,
+        "required": true
+      },
+      {
+        "slug": "staff-name",
+        "type": "text",
+        "title": {
+          "fa": "نیروی خدماتی",
+          "en": "Staff member"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "position",
+        "type": "choice",
+        "title": {
+          "fa": "سمت",
+          "en": "Position"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "cleaner",
+            "title": {
+              "fa": "نظافت",
+              "en": "Cleaner"
+            }
+          },
+          {
+            "slug": "pantry",
+            "title": {
+              "fa": "آبدارخانه",
+              "en": "Pantry"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "evaluator",
+        "type": "user",
+        "title": {
+          "fa": "ارزیاب",
+          "en": "Evaluator"
+        },
+        "default": "$user"
+      },
+      {
+        "slug": "note",
+        "type": "text",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "maxLength": 400
+      },
+      {
+        "slug": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        }
+      }
+    ],
+    "workflow": "approval",
+    "legacy": {
+      "recordType": "services-staff-evaluation",
+      "columns": {
+        "staffName": "staff-name"
+      },
+      "choices": [
+        {
+          "column": "positionId",
+          "field": "position",
+          "recordType": "services-staff-position",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "services-staff-evaluation"
+        }
+      ]
+    }
+  }
+}

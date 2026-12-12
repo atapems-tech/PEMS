@@ -1,0 +1,155 @@
+{
+  "kind": "model",
+  "key": "services.meal-count-line",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "آمار غذای واحد",
+    "en": "Meal count of a unit"
+  },
+  "description": {
+    "en": "Meal count of a unit. Converted from the record type services-meal-count-line (SCRUM-1308): its table [mod].[services_meal_count_line] moves to [services].[meal-count-line] once, with every row.",
+    "fa": "آمار غذای واحد. برگردانده از نوع رکورد services-meal-count-line (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[meal-count-line] می‌رود."
+  },
+  "payload": {
+    "titleField": "unit",
+    "fields": [
+      {
+        "slug": "count",
+        "type": "lookup",
+        "title": {
+          "fa": "آمار روزانه",
+          "en": "Daily meal count"
+        },
+        "required": true,
+        "target": "services.meal-count"
+      },
+      {
+        "slug": "unit",
+        "type": "text",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "headcount",
+        "type": "number",
+        "title": {
+          "fa": "تعداد نفرات",
+          "en": "Headcount"
+        },
+        "min": 0
+      },
+      {
+        "slug": "site-breakfast",
+        "type": "number",
+        "title": {
+          "fa": "صبحانه‌ی سایت",
+          "en": "Site breakfast"
+        },
+        "default": 0,
+        "min": 0
+      },
+      {
+        "slug": "site-lunch",
+        "type": "number",
+        "title": {
+          "fa": "ناهار سایت",
+          "en": "Site lunch"
+        },
+        "default": 0,
+        "min": 0
+      },
+      {
+        "slug": "site-dinner",
+        "type": "number",
+        "title": {
+          "fa": "شام سایت",
+          "en": "Site dinner"
+        },
+        "default": 0,
+        "min": 0
+      },
+      {
+        "slug": "site-night",
+        "type": "number",
+        "title": {
+          "fa": "وعده‌ی شب سایت",
+          "en": "Site night meal"
+        },
+        "default": 0,
+        "min": 0
+      },
+      {
+        "slug": "acc-breakfast",
+        "type": "number",
+        "title": {
+          "fa": "صبحانه‌ی اسکان",
+          "en": "Accommodation breakfast"
+        },
+        "default": 0,
+        "min": 0
+      },
+      {
+        "slug": "acc-lunch",
+        "type": "number",
+        "title": {
+          "fa": "ناهار اسکان",
+          "en": "Accommodation lunch"
+        },
+        "default": 0,
+        "min": 0
+      },
+      {
+        "slug": "acc-dinner",
+        "type": "number",
+        "title": {
+          "fa": "شام اسکان",
+          "en": "Accommodation dinner"
+        },
+        "default": 0,
+        "min": 0
+      },
+      {
+        "slug": "meals-total",
+        "type": "number",
+        "title": {
+          "fa": "جمع وعده‌ها",
+          "en": "Meals in total"
+        },
+        "formula": "coalesce(values['site-breakfast'], 0) + coalesce(values['site-lunch'], 0) + coalesce(values['site-dinner'], 0) + coalesce(values['site-night'], 0) + coalesce(values['acc-breakfast'], 0) + coalesce(values['acc-lunch'], 0) + coalesce(values['acc-dinner'], 0)"
+      },
+      {
+        "slug": "note",
+        "type": "text",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "maxLength": 400
+      }
+    ],
+    "legacy": {
+      "recordType": "services-meal-count-line",
+      "columns": {
+        "countId": "count",
+        "siteBreakfast": "site-breakfast",
+        "siteLunch": "site-lunch",
+        "siteDinner": "site-dinner",
+        "siteNight": "site-night",
+        "accBreakfast": "acc-breakfast",
+        "accLunch": "acc-lunch",
+        "accDinner": "acc-dinner",
+        "mealsTotal": "meals-total"
+      },
+      "views": [
+        {
+          "key": "services-meal-count-line"
+        }
+      ]
+    }
+  }
+}

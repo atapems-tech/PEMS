@@ -1,0 +1,78 @@
+{
+  "kind": "model",
+  "key": "services.cleaning-checklist",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "چک‌لیست نظافت",
+    "en": "Cleaning checklist"
+  },
+  "description": {
+    "en": "Cleaning checklist. Converted from the record type services-cleaning-checklist (SCRUM-1308): its table [mod].[services_cleaning_checklist] moves to [services].[cleaning-checklist] once, with every row.",
+    "fa": "چک‌لیست نظافت. برگردانده از نوع رکورد services-cleaning-checklist (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[cleaning-checklist] می‌رود."
+  },
+  "payload": {
+    "titleField": "area",
+    "fields": [
+      {
+        "slug": "week-start",
+        "type": "date",
+        "title": {
+          "fa": "شروع هفته",
+          "en": "Week start"
+        },
+        "required": true
+      },
+      {
+        "slug": "staff-name",
+        "type": "text",
+        "title": {
+          "fa": "نیروی نظافت",
+          "en": "Cleaning staff"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "area",
+        "type": "text",
+        "title": {
+          "fa": "محدوده",
+          "en": "Area"
+        },
+        "maxLength": 150,
+        "required": true
+      },
+      {
+        "slug": "officer",
+        "type": "user",
+        "title": {
+          "fa": "مسئول خدمات عمومی",
+          "en": "General services officer"
+        },
+        "default": "$user"
+      },
+      {
+        "slug": "note",
+        "type": "text",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "maxLength": 400
+      }
+    ],
+    "legacy": {
+      "recordType": "services-cleaning-checklist",
+      "columns": {
+        "weekStart": "week-start",
+        "staffName": "staff-name"
+      },
+      "views": [
+        {
+          "key": "services-cleaning-checklist"
+        }
+      ]
+    }
+  }
+}

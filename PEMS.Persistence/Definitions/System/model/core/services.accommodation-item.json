@@ -1,0 +1,69 @@
+{
+  "kind": "model",
+  "key": "services.accommodation-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقلام بازرسی اسکان",
+    "en": "Accommodation inspection items"
+  },
+  "description": {
+    "en": "Accommodation inspection items. Converted from the record type services-accommodation-item (SCRUM-1308): its table [mod].[services_accommodation_item] moves to [services].[accommodation-item] once, with every row.",
+    "fa": "اقلام بازرسی اسکان. برگردانده از نوع رکورد services-accommodation-item (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[accommodation-item] می‌رود."
+  },
+  "payload": {
+    "titleField": "title",
+    "fields": [
+      {
+        "slug": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "required": true,
+        "unique": true
+      },
+      {
+        "slug": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "title-fa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "display-order",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        }
+      }
+    ],
+    "legacy": {
+      "recordType": "services-accommodation-item",
+      "columns": {
+        "titleFa": "title-fa",
+        "displayOrder": "display-order"
+      },
+      "views": [
+        {
+          "key": "services-accommodation-item"
+        }
+      ]
+    }
+  }
+}

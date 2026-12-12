@@ -1,0 +1,145 @@
+{
+  "kind": "model",
+  "key": "services.travel-cost-claim",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هزینه‌ی ایاب‌وذهاب",
+    "en": "Travel cost claim"
+  },
+  "description": {
+    "en": "Travel cost claim. Converted from the record type services-travel-cost-claim (SCRUM-1308): its table [mod].[services_travel_cost_claim] moves to [services].[travel-cost-claim] once, with every row.",
+    "fa": "هزینه‌ی ایاب‌وذهاب. برگردانده از نوع رکورد services-travel-cost-claim (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[travel-cost-claim] می‌رود."
+  },
+  "payload": {
+    "titleField": "number",
+    "fields": [
+      {
+        "slug": "number",
+        "type": "text",
+        "title": {
+          "fa": "شماره",
+          "en": "Number"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "TC-{jyyyy}-{seq:4}"
+      },
+      {
+        "slug": "claim-date",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Claim date"
+        },
+        "default": "$now"
+      },
+      {
+        "slug": "unit",
+        "type": "text",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "travel-kind",
+        "type": "choice",
+        "title": {
+          "fa": "نوع سفر",
+          "en": "Travel kind"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "air",
+            "title": {
+              "fa": "هوایی",
+              "en": "Air"
+            }
+          },
+          {
+            "slug": "land",
+            "title": {
+              "fa": "زمینی",
+              "en": "Land"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "payee",
+        "type": "text",
+        "title": {
+          "fa": "دریافت‌کننده",
+          "en": "Payee"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "requester",
+        "type": "user",
+        "title": {
+          "fa": "درخواست‌کننده",
+          "en": "Requester"
+        },
+        "default": "$user"
+      },
+      {
+        "slug": "notes",
+        "type": "text",
+        "title": {
+          "fa": "توضیحات",
+          "en": "Notes"
+        },
+        "multiline": true
+      },
+      {
+        "slug": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        }
+      }
+    ],
+    "workflow": "approval",
+    "rowAccess": {
+      "default": "all",
+      "rules": [
+        {
+          "roles": [
+            "Services.Requester"
+          ],
+          "where": {
+            "requester": "$user"
+          }
+        }
+      ]
+    },
+    "legacy": {
+      "recordType": "services-travel-cost-claim",
+      "columns": {
+        "claimDate": "claim-date"
+      },
+      "choices": [
+        {
+          "column": "travelKindId",
+          "field": "travel-kind",
+          "recordType": "services-travel-kind",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "services-travel-cost-claim",
+          "columns": {
+            "travelKindName": "travel-kind"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "kind": "model",
+  "key": "services.cleaning-checklist-line",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مورد نظافت هفته",
+    "en": "Cleaning item of the week"
+  },
+  "description": {
+    "en": "Cleaning item of the week. Converted from the record type services-cleaning-checklist-line (SCRUM-1308): its table [mod].[services_cleaning_checklist_line] moves to [services].[cleaning-checklist-line] once, with every row.",
+    "fa": "مورد نظافت هفته. برگردانده از نوع رکورد services-cleaning-checklist-line (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[cleaning-checklist-line] می‌رود."
+  },
+  "payload": {
+    "titleField": "remarks",
+    "fields": [
+      {
+        "slug": "checklist",
+        "type": "lookup",
+        "title": {
+          "fa": "چک‌لیست نظافت",
+          "en": "Cleaning checklist"
+        },
+        "required": true,
+        "target": "services.cleaning-checklist"
+      },
+      {
+        "slug": "item",
+        "type": "lookup",
+        "title": {
+          "fa": "مورد خدمت",
+          "en": "Service item"
+        },
+        "required": true,
+        "target": "services.cleaning-item"
+      },
+      {
+        "slug": "sat",
+        "type": "bool",
+        "title": {
+          "fa": "شنبه",
+          "en": "Sat"
+        },
+        "default": false
+      },
+      {
+        "slug": "sun",
+        "type": "bool",
+        "title": {
+          "fa": "یکشنبه",
+          "en": "Sun"
+        },
+        "default": false
+      },
+      {
+        "slug": "mon",
+        "type": "bool",
+        "title": {
+          "fa": "دوشنبه",
+          "en": "Mon"
+        },
+        "default": false
+      },
+      {
+        "slug": "tue",
+        "type": "bool",
+        "title": {
+          "fa": "سه‌شنبه",
+          "en": "Tue"
+        },
+        "default": false
+      },
+      {
+        "slug": "wed",
+        "type": "bool",
+        "title": {
+          "fa": "چهارشنبه",
+          "en": "Wed"
+        },
+        "default": false
+      },
+      {
+        "slug": "thu",
+        "type": "bool",
+        "title": {
+          "fa": "پنجشنبه",
+          "en": "Thu"
+        },
+        "default": false
+      },
+      {
+        "slug": "fri",
+        "type": "bool",
+        "title": {
+          "fa": "جمعه",
+          "en": "Fri"
+        },
+        "default": false
+      },
+      {
+        "slug": "done-days",
+        "type": "number",
+        "title": {
+          "fa": "روزهای انجام‌شده",
+          "en": "Days done"
+        },
+        "formula": "if(values.sat == true, 1, 0) + if(values.sun == true, 1, 0) + if(values.mon == true, 1, 0) + if(values.tue == true, 1, 0) + if(values.wed == true, 1, 0) + if(values.thu == true, 1, 0) + if(values.fri == true, 1, 0)"
+      },
+      {
+        "slug": "done-pct",
+        "type": "decimal",
+        "title": {
+          "fa": "درصد انجام",
+          "en": "Done %"
+        },
+        "precision": 5,
+        "scale": 1,
+        "formula": "round((if(values.sat == true, 1, 0) + if(values.sun == true, 1, 0) + if(values.mon == true, 1, 0) + if(values.tue == true, 1, 0) + if(values.wed == true, 1, 0) + if(values.thu == true, 1, 0) + if(values.fri == true, 1, 0)) * 100 / 7, 1)"
+      },
+      {
+        "slug": "remarks",
+        "type": "text",
+        "title": {
+          "fa": "ملاحظات",
+          "en": "Remarks"
+        },
+        "maxLength": 400
+      },
+      {
+        "slug": "item-order",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب در فهرست",
+          "en": "Order in the list"
+        }
+      }
+    ],
+    "legacy": {
+      "recordType": "services-cleaning-checklist-line",
+      "columns": {
+        "checklistId": "checklist",
+        "itemId": "item",
+        "doneDays": "done-days",
+        "donePct": "done-pct",
+        "itemOrder": "item-order"
+      },
+      "views": [
+        {
+          "key": "services-cleaning-checklist-line",
+          "columns": {
+            "itemName": "item"
+          }
+        }
+      ]
+    }
+  }
+}

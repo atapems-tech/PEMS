@@ -1,0 +1,112 @@
+{
+  "kind": "model",
+  "key": "services.accommodation-inspection-line",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مورد بازرسی اسکان",
+    "en": "Accommodation inspection item"
+  },
+  "description": {
+    "en": "Accommodation inspection item. Converted from the record type services-accommodation-inspection-line (SCRUM-1308): its table [mod].[services_accommodation_inspection_line] moves to [services].[accommodation-inspection-line] once, with every row.",
+    "fa": "مورد بازرسی اسکان. برگردانده از نوع رکورد services-accommodation-inspection-line (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[accommodation-inspection-line] می‌رود."
+  },
+  "payload": {
+    "titleField": "note",
+    "fields": [
+      {
+        "slug": "inspection",
+        "type": "lookup",
+        "title": {
+          "fa": "بازرسی",
+          "en": "Inspection"
+        },
+        "required": true,
+        "target": "services.accommodation-inspection"
+      },
+      {
+        "slug": "item",
+        "type": "lookup",
+        "title": {
+          "fa": "مورد",
+          "en": "Item"
+        },
+        "required": true,
+        "target": "services.accommodation-item"
+      },
+      {
+        "slug": "result",
+        "type": "choice",
+        "title": {
+          "fa": "نتیجه",
+          "en": "Result"
+        },
+        "choices": [
+          {
+            "slug": "conform",
+            "title": {
+              "fa": "منطبق",
+              "en": "Conform"
+            }
+          },
+          {
+            "slug": "nonconform",
+            "title": {
+              "fa": "نامنطبق",
+              "en": "Nonconform"
+            }
+          },
+          {
+            "slug": "na",
+            "title": {
+              "fa": "موضوعیت ندارد",
+              "en": "Not applicable"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "note",
+        "type": "text",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "maxLength": 400
+      },
+      {
+        "slug": "item-order",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب در فهرست",
+          "en": "Order in the list"
+        }
+      }
+    ],
+    "legacy": {
+      "recordType": "services-accommodation-inspection-line",
+      "columns": {
+        "inspectionId": "inspection",
+        "itemId": "item",
+        "itemOrder": "item-order"
+      },
+      "choices": [
+        {
+          "column": "resultId",
+          "field": "result",
+          "recordType": "services-conformity",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "services-accommodation-inspection-line",
+          "columns": {
+            "resultName": "result",
+            "itemName": "item"
+          }
+        }
+      ]
+    }
+  }
+}

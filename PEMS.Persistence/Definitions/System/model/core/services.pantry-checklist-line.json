@@ -1,0 +1,136 @@
+{
+  "kind": "model",
+  "key": "services.pantry-checklist-line",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مورد چک‌لیست آبدارخانه",
+    "en": "Pantry checklist item"
+  },
+  "description": {
+    "en": "Pantry checklist item. Converted from the record type services-pantry-checklist-line (SCRUM-1308): its table [mod].[services_pantry_checklist_line] moves to [services].[pantry-checklist-line] once, with every row.",
+    "fa": "مورد چک‌لیست آبدارخانه. برگردانده از نوع رکورد services-pantry-checklist-line (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[pantry-checklist-line] می‌رود."
+  },
+  "payload": {
+    "titleField": "remarks",
+    "fields": [
+      {
+        "slug": "checklist",
+        "type": "lookup",
+        "title": {
+          "fa": "چک‌لیست آبدارخانه",
+          "en": "Pantry checklist"
+        },
+        "required": true,
+        "target": "services.pantry-checklist"
+      },
+      {
+        "slug": "item",
+        "type": "lookup",
+        "title": {
+          "fa": "مورد خدمت",
+          "en": "Service item"
+        },
+        "required": true,
+        "target": "services.pantry-item"
+      },
+      {
+        "slug": "frequency",
+        "type": "choice",
+        "title": {
+          "fa": "تناوب",
+          "en": "Frequency"
+        },
+        "choices": [
+          {
+            "slug": "daily",
+            "title": {
+              "fa": "روزانه",
+              "en": "Daily"
+            }
+          },
+          {
+            "slug": "weekly",
+            "title": {
+              "fa": "هفتگی",
+              "en": "Weekly"
+            }
+          },
+          {
+            "slug": "monthly",
+            "title": {
+              "fa": "ماهانه",
+              "en": "Monthly"
+            }
+          },
+          {
+            "slug": "yearly",
+            "title": {
+              "fa": "سالانه",
+              "en": "Yearly"
+            }
+          },
+          {
+            "slug": "ad-hoc",
+            "title": {
+              "fa": "موردی",
+              "en": "Ad hoc"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "rating",
+        "type": "number",
+        "title": {
+          "fa": "امتیاز (۱ ضعیف تا ۴ عالی)",
+          "en": "Rating (1 poor to 4 excellent)"
+        },
+        "min": 1,
+        "max": 4
+      },
+      {
+        "slug": "remarks",
+        "type": "text",
+        "title": {
+          "fa": "ملاحظات",
+          "en": "Remarks"
+        },
+        "maxLength": 400
+      },
+      {
+        "slug": "item-order",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب در فهرست",
+          "en": "Order in the list"
+        }
+      }
+    ],
+    "legacy": {
+      "recordType": "services-pantry-checklist-line",
+      "columns": {
+        "checklistId": "checklist",
+        "itemId": "item",
+        "itemOrder": "item-order"
+      },
+      "choices": [
+        {
+          "column": "frequencyId",
+          "field": "frequency",
+          "recordType": "services-frequency",
+          "value": "code"
+        }
+      ],
+      "views": [
+        {
+          "key": "services-pantry-checklist-line",
+          "columns": {
+            "itemName": "item",
+            "frequencyName": "frequency"
+          }
+        }
+      ]
+    }
+  }
+}
