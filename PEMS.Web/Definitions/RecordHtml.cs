@@ -84,13 +84,17 @@ public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore i
 
     /// <summary>
     /// The derived action <c>m.x.image</c> of a model with a rich-text field with <c>images: true</c> (the field's <c>uploadUrl</c> is <c>/a/m.x.image</c>): this handler with the image
-    /// profile and the letter editor's 10 MB, gated by the model's write permission (only who may save the record adds a picture to it).
+    /// profile and the letter editor's 10 MB, gated by the model's edit permission (only who may change the record adds a picture to it): <c>m.x.edit</c> when the model lists
+    /// <c>"rights": ["create", "edit"]</c> or edit alone (SCRUM-1302 G-CE), else <c>m.x.write</c>.
     /// </summary>
-    public static JsonObject Definition(string module, string model) => new()
+    public static JsonObject Definition(ModelInfo model) => Definition(model.Module, model.Slug, model.Rights);
+
+    /// <summary>The derived <c>m.x.image</c> of the model <c>module.model</c> with the verbs it gives their own permission (<see cref="ModelRights"/>; none: <c>m.x.write</c>).</summary>
+    public static JsonObject Definition(string module, string model, IReadOnlyList<string>? rights = null) => new()
     {
         ["kind"] = "handler",
         ["handler"] = HandlerKey,
-        ["permission"] = ModelRecords.Permission(module, model, "write"),
+        ["permission"] = ModelRights.Permission(module, model, ModelRights.Edit, rights ?? []),
         ["parameters"] = new JsonObject { ["upload"] = new JsonObject { ["profile"] = "image", ["maxFileMb"] = MaxFileMb } },
         ["success"] = new JsonObject { ["en"] = "The picture was stored.", ["fa"] = "تصویر ذخیره شد." },
     };

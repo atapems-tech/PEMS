@@ -233,6 +233,8 @@ public class RecordHtmlTests
         Assert.Empty(action.ValidateParameters(null));
         var derived = EditorImageAction.Definition("desk", "ticket");   // the derived m.x.image
         Assert.Equal(("editor.image", "desk.ticket.write"), ((string?)derived["handler"], (string?)derived["permission"]));
+        Assert.Equal("desk.ticket.edit", (string?)EditorImageAction.Definition("desk", "ticket", ["create", "edit"])["permission"]);   // G-CE: split rights, the edit right
+        Assert.Equal("desk.ticket.write", (string?)EditorImageAction.Definition("desk", "ticket", ["create"])["permission"]);           // edit not split: still write
         Assert.Empty(action.ValidateParameters(derived["parameters"]!.AsObject()));
         Assert.Equal(["/upload/profile", "/upload/maxFileMb", "/field"],
             action.ValidateParameters(JsonNode.Parse("""{ "upload": { "profile": "attachment", "maxFileMb": 50 }, "field": "x" }""")!.AsObject()).Select(e => e.Pointer).Order(StringComparer.Ordinal).Reverse());
