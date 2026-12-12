@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
+using PEMS.Application.Interfaces;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Application.Grids;
@@ -491,5 +493,153 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : IGridDataPr
         if (flags is not null)
             for (var i = 0; i < rows.Count; i++) rows[i]["flags"] = flags[i];
         return (rows.Cast<object>().ToList(), total);
+    }
+}
+
+/// <summary>
+/// SCRUM-1294 (E2 IB1c): <c>view.move</c>, a field move of a screen's view (<see cref="ScreenViews.MoveAction"/>): a calendar day (<c>mode: day</c>, posts <c>{ id, date, version }</c>; the time of
+/// day and the duration kept), a timeline span (<c>span</c>, <c>{ id, start, end, version }</c>) or a lane (<c>lane</c>, <c>{ id, to, version }</c>). A record write (the edit permission before the
+/// run), then the checks in the scheduler's order (<see cref="ModelViews.MoveSteps"/>, ruling 2): <c>sectionGuard</c> (OperationSectionGuard, as operation.invoke asks it, the guard logging its
+/// own refusal), the duration and the row, <c>deny</c>, <c>guards</c> (B5's shape through RecordRules), <c>check</c> (a B6 named check), then the write through
+/// <see cref="RecordWrites.UpdateAsync"/> with the posted version (stale: refused, nothing written) and the section audit.
+/// </summary>
+public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAction(scopes, ScreenViews.MoveHandler)
+{
+    protected override string? PermissionOf(RecordType t) => t.EditPermission;
+    protected override bool NeedsMap => false;
+
+    private static readonly string[] Modes = ["day", "span", "lane"];
+
+    private static bool IsSource(string s) => s.StartsWith("field:", StringComparison.Ordinal) && s.Length > 6 || s.StartsWith("literal:", StringComparison.Ordinal)
+        || s.StartsWith("context:", StringComparison.Ordinal) && s[8..] is "employeeId" or "roles" or "userName" or "culture";
+
+    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    {
+        var errors = base.ValidateParameters(parameters).ToList();
+        var mode = EntityJson.Str(parameters?["mode"]);
+        if (mode is null || !Modes.Contains(mode)) errors.Add(new("/mode", "required", "Def_Err_Required", "mode is day (a calendar day), span (a timeline span) or lane (a column or lane)."));
+        foreach (var (name, needed) in new[] { ("start", mode is "day" or "span"), ("end", false), ("lane", mode == "lane") })
+            if (parameters?[name] is { } node ? !Slug.IsValid(EntityJson.Str(node)) : needed)
+                errors.Add(new("/" + name, "required", "Def_Err_Required", $"{name} is the slug of the field the move writes."));
+        if (parameters?["guards"] is { } guards && RecordRules.Parse(guards) is null)
+            errors.Add(new("/guards", "wrong-type", "Def_Err_Type", "guards is a list of rules { when, message }: one that holds refuses the move with its message."));
+        if (parameters?["check"] is { } check && EntityJson.Str(check) is not { Length: > 0 })
+            errors.Add(new("/check", "wrong-type", "Def_Err_Type", "check is the name of a named function (module.name) that decides the move."));
+        if (parameters?["sectionGuard"] is { } guard)
+        {
+            if (guard is JsonObject sectionGuard) errors.AddRange(OperationSectionGuard.Validate(sectionGuard, IsSource));
+            else errors.Add(new("/sectionGuard", "wrong-type", "Def_Err_Type", "sectionGuard is { section, action, workOrderId, audit }."));
+        }
+        return errors;
+    }
+
+    /// <summary>
+    /// The B6 named check <paramref name="name"/> of a move: not registered is not set up; a refusal refuses with its reason; a function that fails refuses with the generic reason (fail closed,
+    /// logged), as a transition's check does.
+    /// </summary>
+    public static async Task<TranslatableText?> NamedCheckAsync(IServiceProvider services, string name, NamedFunctionCall call, CancellationToken ct)
+    {
+        if (services.GetServices<INamedFunction>().FirstOrDefault(f => string.Equals(f.Name, name, StringComparison.Ordinal)) is not { } function) return Msg("The action is not set up.", "کنش درست تنظیم نشده است.");
+        NamedFunctionResult result;
+        try { result = await function.RunAsync(call with { Check = true }, ct); }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            services.GetService<ILoggerFactory>()?.CreateLogger("PEMS.Web.Definitions.ViewMoveAction").LogError(e, "The check {Function} of a view move failed; the move is refused.", name);
+            return Msg("The move was refused.", "جابه‌جایی پذیرفته نشد.");
+        }
+        return result.Ok ? null : Msg(result.ReasonEn ?? result.ReasonFa ?? "The move was refused.", result.ReasonFa ?? result.ReasonEn ?? "جابه‌جایی پذیرفته نشد.");
+    }
+
+    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
+    {
+        var mode = EntityJson.Str(p["mode"]);
+        var steps = ModelViews.MoveSteps(mode);
+        var startField = EntityJson.Str(p["start"]);
+        var endField = EntityJson.Str(p["end"]) ?? startField;   // without an end the start alone moves
+        var laneField = EntityJson.Str(p["lane"]);
+        if (steps.Count == 0 || (mode != "lane" && (startField is null || type.Field(startField) is null || type.Field(endField!) is null))
+            || (mode == "lane" && (laneField is null || type.Field(laneField) is null))) return NotSetUp();
+
+        var values = invocation.Values;
+        int id = 0;
+        Dictionary<string, object?>? row = null;
+        ViewMove? moved = null;
+        ActionOutcome? stopped = null;
+        SectionGuardPlan? plan = null;
+        WoCaller? caller = null;
+        TranslatableText? Stop(ActionOutcome outcome) { stopped = outcome; return outcome.FormError ?? outcome.FieldErrors?.Values.FirstOrDefault() ?? Msg("The move was refused.", "جابه‌جایی پذیرفته نشد."); }
+
+        async Task<TranslatableText?> Step(string step)
+        {
+            switch (step)
+            {
+                case "section-guard":
+                    if (p["sectionGuard"] is not JsonObject sectionGuard) return null;
+                    var identity = invocation.UserName is null ? null
+                        : await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => new { u.Id, u.EmployeeId }).FirstOrDefaultAsync(ct);
+                    var context = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
+                        { ["employeeId"] = identity?.EmployeeId, ["roles"] = invocation.Roles.ToList(), ["userName"] = invocation.UserName, ["culture"] = invocation.Culture };
+                    string? Resolve(string? source) => source is null ? null : source.StartsWith("literal:", StringComparison.Ordinal) ? source[8..]
+                        : source.StartsWith("context:", StringComparison.Ordinal) ? EntityJson.Show(context.GetValueOrDefault(source[8..])) : values.GetValueOrDefault(source[6..]);
+                    caller = new WoCaller(identity?.Id, invocation.UserName, identity?.EmployeeId, invocation.Roles.ToList(), invocation.IpAddress);
+                    var (guardRefusal, guardPlan) = await OperationSectionGuard.AuthorizeAsync(services, sectionGuard, Resolve, invocation.Culture, caller);
+                    if (guardRefusal is not null) return Stop(guardRefusal);
+                    plan = guardPlan;
+                    return null;
+                case "row":
+                    if (Id(invocation) is not { } rowId || await RecordFields.RowAsync(db, type, rowId, ct) is not { } current
+                        || !await RecordRowAccess.CanSeeAsync(db, type, rowId, invocation.Roles, invocation.UserName, ct)) return Stop(NotFound());
+                    (id, row) = (rowId, current);
+                    return null;
+                case "duration":
+                    moved = mode == "day"
+                        ? ModelViews.Time(values.GetValueOrDefault("date")) is { } date
+                            ? ModelViews.DayMove(ModelViews.Time(row!.GetValueOrDefault(startField!)), ModelViews.Time(row.GetValueOrDefault(endField!)), date)
+                            : ViewMove.Refused(ModelViews.NoSpan)
+                        : endField == startField   // a span of one field: the posted start alone
+                            ? ModelViews.Time(values.GetValueOrDefault("start")) is { } only ? new ViewMove(only, only, null) : ViewMove.Refused(ModelViews.NoSpan)
+                            : ModelViews.SpanMove(ModelViews.Time(values.GetValueOrDefault("start")), ModelViews.Time(values.GetValueOrDefault("end")));
+                    return moved.Refusal;
+                case "deny":
+                    return EntityJson.Denied(p["deny"], Shown(row!), values, invocation.UserName, invocation.Roles);
+                case "guards":
+                    if (RecordRules.Parse(p["guards"]) is not { Count: > 0 } guards) return null;
+                    return await RecordRules.CheckAsync(services, db, type with { Rules = guards }, row!, id, invocation.UserName, ct) is { } held ? RecordRules.MessageOf(held) : null;
+                case "check":
+                    if (EntityJson.Str(p["check"]) is not { } name) return null;
+                    var status = ModelFlow.StatusField(type) is { } statusField ? row!.GetValueOrDefault(statusField.Name) as string : null;
+                    return await NamedCheckAsync(services, name, new NamedFunctionCall(type.Key, id, new Dictionary<string, object?>(row!, StringComparer.Ordinal), ScreenViews.MoveHandler, status,
+                        status ?? "", invocation.UserName, invocation.Roles, services), ct);
+                default:
+                    return null;   // the write runs after the checks
+            }
+        }
+
+        var (_, refusal) = await ModelViews.RunStepsAsync(steps.Where(s => s != "write").ToList(), Step);
+        if (refusal is not null) return stopped ?? ActionOutcome.Refused(refusal);
+
+        var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
+        if (mode == "lane")
+        {
+            var value = string.IsNullOrWhiteSpace(values.GetValueOrDefault("to")) ? null : RecordValues.Convert(RecordFields.Of(type, laneField!)!, values.GetValueOrDefault("to"), invocation.UserName);
+            if (value is EntityJson.NotConvertible) return ActionOutcome.Refused("to", Msg("The value is not valid.", "مقدار معتبر نیست."));
+            changes[laneField!] = value;
+        }
+        else
+        {
+            changes[startField!] = moved!.Start;
+            if (endField != startField) changes[endField!] = moved.End;
+            if (mode == "day" && laneField is not null && values.ContainsKey("to"))   // a calendar with lanes: the drop names the lane too
+            {
+                var lane = string.IsNullOrWhiteSpace(values.GetValueOrDefault("to")) ? null : RecordValues.Convert(RecordFields.Of(type, laneField)!, values.GetValueOrDefault("to"), invocation.UserName);
+                if (lane is EntityJson.NotConvertible) return ActionOutcome.Refused("to", Msg("The value is not valid.", "مقدار معتبر نیست."));
+                changes[laneField] = lane;
+            }
+        }
+        var version = values.GetValueOrDefault("version") is { Length: > 0 } posted ? posted : null;
+        if (await RecordWrites.UpdateAsync(services, db, type, id, row!, changes, invocation.UserName, ct, p, version) is { } unwritten) return unwritten;
+        if (plan is not null && caller is not null)
+            await OperationSectionGuard.RecordAsync(services, plan, caller, values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal));
+        return ActionOutcome.Done();
     }
 }
