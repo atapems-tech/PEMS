@@ -66,18 +66,16 @@ public sealed class ModelFlowActorChainSqlTests
             .AddSingleton(db)
             .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("workflow", "buy.order", "core", 1, Workflow, "w1")))
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
+            .AddSingleton(sp => new RecordTypeRegistry(sp.GetRequiredService<IDefinitionStore>()))   // SCRUM-1304 (B4): a move refreshes the rollups
             .AddSingleton<IWorkflowActorResolutionHook>(new ActorResolutionWorkflowHook(new Resolver()))
             .BuildServiceProvider();
         var type = ModelRecords.Parse("buy", "order", ModelPayload);
-        var flow = ModelFlow.Parse("buy.order", Workflow)!;
         var invocation = new ActionInvocation(new Dictionary<string, string?>(), "en", ["Buy.Clerk"], "buy.clerk");
 
         foreach (var (amount, approver) in new[] { (2_000_000_000m, 901), (5_000m, 902) })
         {
             var row = new Dictionary<string, object?>(StringComparer.Ordinal) { ["title"] = "Pumps", ["amount"] = amount };
-            ModelFlows.SetInitial(flow, type, row);
-            await RecordCreateAction.InsertAsync(db, type, row, "buy.clerk", default);
-            Assert.Null(await ModelFlows.StartedAsync(services, db, flow, type, row, invocation, default));
+            Assert.Null(await RecordWrites.CreateAsync(services, db, type, row, "buy.clerk", ["Buy.Clerk"], null, default));   // the row and its start
             var id = Convert.ToInt32(row["id"], CultureInfo.InvariantCulture);
             Assert.True((await ModelFlows.MoveAsync(services, type, id, "submit", null, invocation, default)).Ok);
             Assert.Equal(1, await sql.ScalarIntAsync("""

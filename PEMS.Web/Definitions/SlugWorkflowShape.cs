@@ -29,7 +29,7 @@ public static class SlugWorkflowShape
     // SCRUM-1287: legacy is the map of a flow converted from an old workflow (its content is the cut-over's keyed check)
     private static readonly HashSet<string> Root = new(StringComparer.Ordinal) { "slug", "model", "statuses", "transitions", "legacy" };
     // SCRUM-1304 (E1-B2): responsible (the owner of the status as the old responsibility stage has it; only its candidates act)
-    private static readonly HashSet<string> Status = new(StringComparer.Ordinal) { "slug", "title", "initial", "final", "retired", "responsible", "slaHours", "escalationRole" };   // SCRUM-1304 B3: the SLA
+    private static readonly HashSet<string> Status = new(StringComparer.Ordinal) { "slug", "title", "initial", "final", "retired", "responsible", "slaHours", "escalationRole", "vote" };   // SCRUM-1304 B3: the SLA; B11: vote
     // SCRUM-1287: forbidInitiator (separation of duties, the old ForbidInitiator) and start (the step starts the flow again; its actor becomes the initiator)
     // SCRUM-1304: requirePermission (the old RequiredPermission: m.x.<transition> is checked on a responsible status too)
     private static readonly HashSet<string> Transition = new(StringComparer.Ordinal) { "slug", "title", "from", "to", "roles", "condition", "effects", "retired", "forbidInitiator", "start", "requirePermission", "guards", "check" };   // SCRUM-1304 B5: guards (record rules over the record); B6: check (a named function that allows the step)
@@ -66,6 +66,7 @@ public static class SlugWorkflowShape
         var statuses = new HashSet<string>(StringComparer.Ordinal);
         var responsible = new HashSet<string>(StringComparer.Ordinal);                         // SCRUM-1304: the responsible statuses
         var skips = new List<(string Status, string Skip, string At)>();                       // and the skip transition each names
+        var voteSteps = new List<(string Status, string Step, string At)>();                   // SCRUM-1304 (E1-B11): the approve and reject steps of each vote
         if (root["statuses"] is not JsonArray statusList || statusList.Count == 0) errors.Add(new("/statuses", "required", "Def_Err_Required", "statuses lists the statuses of the model's records (one or more)."));
         else
         {
@@ -89,6 +90,11 @@ public static class SlugWorkflowShape
                     var slug = KindChecks.Str(s["slug"]) ?? "";
                     responsible.Add(slug);
                     Owner(owner, at + "/responsible", slug, skips, errors);
+                }
+                if (s["vote"] is { } vote)   // SCRUM-1304 (E1-B11)
+                {
+                    if (s["responsible"] is not null) errors.Add(new(at + "/vote", "responsible", "Def_Err_Type", "A status has either responsible or vote, not both."));
+                    Vote(vote, at + "/vote", KindChecks.Str(s["slug"]) ?? "", voteSteps, errors);
                 }
             }
             if (initial > 1) errors.Add(new("/statuses", "initial", "Def_Err_Type", "One status at most is the initial one (none: the first status)."));
@@ -132,6 +138,9 @@ public static class SlugWorkflowShape
         foreach (var (status, skip, at) in skips)
             if (!leaves.TryGetValue(skip, out var from) || !from.Contains(status, StringComparer.Ordinal))
                 errors.Add(new(at, "unknown-transition", "Def_Err_UnknownField", $"skip is the slug of a transition that leaves the status '{status}'."));
+        foreach (var (status, step, at) in voteSteps)   // SCRUM-1304 (E1-B11)
+            if (!leaves.TryGetValue(step, out var from) || !from.Contains(status, StringComparer.Ordinal))
+                errors.Add(new(at, "unknown-transition", "Def_Err_UnknownField", $"approve and reject are slugs of transitions that leave the status '{status}'."));
         return errors;
     }
 
@@ -165,6 +174,34 @@ public static class SlugWorkflowShape
         if (KindChecks.Str(r["skip"]) is not { Length: > 0 } skip)
             errors.Add(new(at + "/skip", "required", "Def_Err_Required", "skip names the transition taken when no one is responsible here (the old stage's Approve); it leaves this status."));
         else skips.Add((status, skip, at + "/skip"));
+    }
+
+    private static readonly HashSet<string> VoteProperties = new(StringComparer.Ordinal) { "participants", "strategy", "minimum", "approve", "reject" };
+
+    /// <summary>SCRUM-1304 (E1-B11): the vote strategies, as the old ApprovalStrategy (all: AllApprovalsRequired, any: FirstResponse, minimum: MinimumCount).</summary>
+    public static readonly IReadOnlyList<string> VoteStrategies = ["all", "any", "minimum"];
+
+    /// <summary>
+    /// SCRUM-1304 (E1-B11): a status's parallel vote: its participants (roles, a field of user names, or a function returning employees), its strategy and minimum, and the steps taken when the
+    /// votes approve or reject.
+    /// </summary>
+    private static void Vote(JsonNode node, string at, string status, List<(string Status, string Step, string At)> steps, List<DefinitionFieldError> errors)
+    {
+        if (node is not JsonObject v) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "vote is { participants, strategy, minimum, approve, reject }.")); return; }
+        KindChecks.UnknownProperties(v, at, VoteProperties, errors);
+        int? roles = null;
+        if (v["participants"] is not JsonObject p || p.Count != 1) errors.Add(new(at + "/participants", "required", "Def_Err_Required", "participants is one of { roles }, { field } or { function }."));
+        else if (p["roles"] is { } r) { Roles(r, at + "/participants/roles", errors); roles = (r as JsonArray)?.Count; }
+        else if (p["field"] is { } f) { if (!Slug.IsValid(KindChecks.Str(f))) errors.Add(new(at + "/participants/field", "invalid-name", "Def_Err_Key", "field is the slug of a field of user names.")); }
+        else if (!(KindChecks.Str(p["function"]) is { } fn && FunctionName.IsMatch(fn))) errors.Add(new(at + "/participants", "required", "Def_Err_Required", "participants is one of { roles }, { field } or { function }."));
+        var strategy = KindChecks.Str(v["strategy"]);
+        if (strategy is null || !VoteStrategies.Contains(strategy)) errors.Add(new(at + "/strategy", "unknown-kind", "Def_Err_Type", "strategy is one of " + string.Join(", ", VoteStrategies) + "."));
+        int? minimum = v["minimum"] is JsonValue mv && mv.TryGetValue<int>(out var m) ? m : null;
+        if (strategy == "minimum" && minimum is not (>= 1 and <= 100)) errors.Add(new(at + "/minimum", "range", "Def_Err_Range", "minimum is a whole number from 1 to 100."));
+        else if (minimum is { } min && roles is { } count && min > count) errors.Add(new(at + "/minimum", "range", "Def_Err_Range", "minimum is at most the number of participants."));
+        foreach (var name in new[] { "approve", "reject" })
+            if (KindChecks.Str(v[name]) is { Length: > 0 } step) steps.Add((status, step, $"{at}/{name}"));
+            else errors.Add(new($"{at}/{name}", "required", "Def_Err_Required", $"{name} names the transition taken when the votes {name}."));
     }
 
     /// <summary>The models a workflow's effects create records of.</summary>

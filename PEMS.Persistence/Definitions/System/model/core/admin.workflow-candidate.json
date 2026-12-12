@@ -12,6 +12,7 @@
     "en": "The candidates of a task of a responsible status, written once on entry and never changed: task, employee, selected and reason. Only a selected candidate acts."
   },
   "payload": {
+    "system": true,
     "fields": [
       {
         "slug": "task",
