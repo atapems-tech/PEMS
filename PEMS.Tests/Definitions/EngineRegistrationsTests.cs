@@ -108,9 +108,13 @@ public class EngineRegistrationsTests
 
         var engines = Added(BeforeEngines);
         Assert.Equal(19, engines.Count);
+        // SCRUM-1303 (main session ruling): the seam may grow (stream partials add their engines), so the 19 moved descriptors must all be there, in the same relative order
         var seamEngines = Added(s => EngineRegistrations.AddModelEngines(s));
-        Assert.Equal(engines, seamEngines.Where(d => !NewSinceTheMove.Contains(d)).ToList());   // the moved lines, unchanged and in their order
-        Assert.All(NewSinceTheMove, d => Assert.Contains(d, seamEngines));
+        var found = 0;
+        foreach (var d in seamEngines)
+            if (found < engines.Count && d == engines[found]) found++;
+        Assert.True(found == engines.Count, $"AddModelEngines lacks, or reorders, the moved registration '{(found < engines.Count ? engines[found] : "")}'.");
+        Assert.All(NewSinceTheMove, d => Assert.Contains(d, seamEngines));   // SCRUM-1304: the flow stream's own registrations are there
 
         var search = Added(BeforeSearch);
         Assert.Single(search);

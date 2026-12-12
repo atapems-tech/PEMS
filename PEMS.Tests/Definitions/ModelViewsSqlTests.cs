@@ -43,12 +43,13 @@ public sealed class ModelViewsSqlTests
         var type = ModelRecords.Parse("desk", "ticket", ModelPayload);
         var flow = ModelFlow.Parse("desk.ticket", Workflow)!;
         var id = await sql.ScalarIntAsync("INSERT INTO [desk].[ticket] ([title], [status], [created-by]) VALUES (N'Printer', N'open', N'desk.agent'); SELECT CAST(SCOPE_IDENTITY() AS int);");
-        await ModelFlows.StartedAsync(db, flow, type, id, "desk.agent", default);
         var services = new ServiceCollection()
             .AddSingleton(db)
             .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("workflow", "desk.ticket", "core", 1, Workflow, "w1")))
             .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
             .BuildServiceProvider();
+        await ModelFlows.StartedAsync(services, db, flow, type, new Dictionary<string, object?> { ["id"] = id, ["title"] = "Printer", ["status"] = "open" },
+            new ActionInvocation(new Dictionary<string, string?>(), "en", [], "desk.agent"), default);   // SCRUM-1304: the start takes the row and the invocation
         return (type, id, services);
     }
 
