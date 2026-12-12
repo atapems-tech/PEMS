@@ -25,7 +25,7 @@ public sealed class ModelReferenceFieldTests
         Assert.Empty(Check(Attachment));
         Assert.Equal(["desk.ticket", "work.order", "entity:Meeting"], Owner().Targets);
         Assert.Equal("nvarchar(160)", Owner().SqlType);
-        Assert.Equal(["desk.ticket", "work.order"], new ModelDefinitionKind().References(Attachment).Select(r => r.Key));
+        Assert.Equal(["desk.ticket", "work.order"], new ModelDefinitionKind().References(Attachment).Select(r => r.ToKey));
     }
 
     public static TheoryData<string, string> BadTargets => new()

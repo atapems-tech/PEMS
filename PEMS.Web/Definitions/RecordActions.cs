@@ -399,7 +399,7 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
         }
         // a row another record type points to (a lookup) is in use: there are no foreign keys between record tables, so the engine checks (SCRUM-1258: a model's lookups too)
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        var pointing = type.IsModel ? await registry.ModelsAsync(ct) : await registry.AllAsync(ct);
+        var pointing = (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct));   // SCRUM-1302 (G-LK): a record type may point to a model, and a model to a record type
         foreach (var other in pointing)
             foreach (var f in other.Fields.Where(f => f.Type == "lookup" && f.Target == type.Key))
                 if (Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {RecordSql.Quoted(other.Key)} WHERE {RecordSql.Column(other, f.Name)} = @p0) THEN 1 ELSE 0 END;", [id], ct), CultureInfo.InvariantCulture) == 1)
