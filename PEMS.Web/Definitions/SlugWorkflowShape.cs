@@ -7,9 +7,9 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>
 /// SCRUM-1255, SCRUM-1259 (W2-B of SCRUM-1250, design §3.1, §3.4d): the workflow of the redesign, the status lifecycle of ONE model (key <c>module.model</c>, one workflow per model):
-/// <code>{ "slug": "approval", "model": "order",
+/// <code>{ "slug": "approval", "model": "order", "legacy": { ... },
 ///   "statuses": [ { "slug": "draft", "title": { "en", "fa" }, "initial": true }, { "slug": "done", "title": {...}, "final": true } ],
-///   "transitions": [ { "slug": "finish", "title": {...}, "from": [ "draft" ], "to": "done", "roles": [ "Shop.Manager" ], "condition": "record.total &gt; 0",
+///   "transitions": [ { "slug": "finish", "title": {...}, "from": [ "draft" ], "to": "done", "roles": [ "Shop.Manager" ], "condition": "record.total &gt; 0", "forbidInitiator": true, "start": false,
 ///                      "effects": [ { "kind": "set-field", "field": "closed-at", "value": "now" }, { "kind": "notify", "roles": [...], "text": {...} },
 ///                                   { "kind": "create-record", "model": "shop.invoice" }, { "kind": "call", "function": "shop.close-order" } ] } ] }</code>
 /// Statuses and transitions are named by slug, each unique within the workflow; a status may be retired, never removed once published. The old workflow document (module, context, stages)
@@ -22,9 +22,11 @@ public static class SlugWorkflowShape
     /// <summary>The roots a transition condition may read: the record (its fields by slug, <c>record["due-date"]</c>) and the user.</summary>
     public static readonly string[] ConditionRoots = ["record", "user"];
 
-    private static readonly HashSet<string> Root = new(StringComparer.Ordinal) { "slug", "model", "statuses", "transitions" };
+    // SCRUM-1287: legacy is the map of a flow converted from an old workflow (its content is the cut-over's keyed check)
+    private static readonly HashSet<string> Root = new(StringComparer.Ordinal) { "slug", "model", "statuses", "transitions", "legacy" };
     private static readonly HashSet<string> Status = new(StringComparer.Ordinal) { "slug", "title", "initial", "final", "retired" };
-    private static readonly HashSet<string> Transition = new(StringComparer.Ordinal) { "slug", "title", "from", "to", "roles", "condition", "effects", "retired" };
+    // SCRUM-1287: forbidInitiator (separation of duties, the old ForbidInitiator) and start (the step starts the flow again; its actor becomes the initiator)
+    private static readonly HashSet<string> Transition = new(StringComparer.Ordinal) { "slug", "title", "from", "to", "roles", "condition", "effects", "retired", "forbidInitiator", "start" };
     private static readonly HashSet<string> Effect = new(StringComparer.Ordinal) { "kind", "field", "value", "model", "roles", "text", "function" };
     private static readonly Regex FunctionName = new(@"^[a-z][a-z0-9]*(-[a-z0-9]+)*(\.[a-z][a-z0-9]*(-[a-z0-9]+)*){0,3}$", RegexOptions.Compiled);
 
@@ -37,6 +39,7 @@ public static class SlugWorkflowShape
         KindChecks.UnknownProperties(root, "", Root, errors);
         if (!Slug.IsValid(KindChecks.Str(root["slug"]))) errors.Add(new("/slug", "slug", "Def_Err_Type", "slug is the workflow's slug: lowercase letters, digits and single dashes, a letter first, at most 60 characters."));
         if (!Slug.IsValid(KindChecks.Str(root["model"]))) errors.Add(new("/model", "required", "Def_Err_Required", "model is the slug of the one model this workflow belongs to."));
+        if (root["legacy"] is { } legacy && legacy is not JsonObject) errors.Add(new("/legacy", "wrong-type", "Def_Err_Type", "legacy is an object: the map of the old workflow this flow replaces."));
 
         var statuses = new HashSet<string>(StringComparer.Ordinal);
         if (root["statuses"] is not JsonArray statusList || statusList.Count == 0) errors.Add(new("/statuses", "required", "Def_Err_Required", "statuses lists the statuses of the model's records (one or more)."));
@@ -75,7 +78,8 @@ public static class SlugWorkflowShape
                     Roles(t["roles"], at + "/roles", errors);
                     if (t["condition"] is { } condition) Condition(condition, at + "/condition", errors);
                     if (t["effects"] is { } effects) Effects(effects, at + "/effects", errors);
-                    if (t["retired"] is { } r && !(r is JsonValue rb && rb.TryGetValue<bool>(out _))) errors.Add(new(at + "/retired", "wrong-type", "Def_Err_Type", "retired is true or false."));
+                    foreach (var flag in new[] { "retired", "forbidInitiator", "start" })
+                        if (t[flag] is { } v && !(v is JsonValue b && b.TryGetValue<bool>(out _))) errors.Add(new(at + "/" + flag, "wrong-type", "Def_Err_Type", flag + " is true or false."));
                 }
         }
         return errors;
