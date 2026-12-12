@@ -13,6 +13,10 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1032: "$userDepartment" is the department of the signed-in user's employee (a lookup or number field holding a department id; no employee = no row), and the object form
 //   "rowAccess": { "default": "all", "rules": [ { "roles": ["UnitUser"], "where": { "unitId": "$userDepartment" } } ] }
 // opens every row to a role that no rule names ("default": "none", the array form's behaviour, keeps such a role out).
+// SCRUM-1302 (E1-A2): "$userDisciplines" is the discipline of the signed-in user's employee (as "$userDepartment"), and the reserved where key "exists" is a membership in a member model:
+//   { "roles": ["Docs.Reader"], "where": { "exists": { "model": "docs.recipient", "match": { "letter": "id" }, "user": "user", "where": { "role": "Lead" } } } }
+// a row is seen when a row of docs.recipient points to it (each match entry: member field = this row's field), names the user in its user field (a user field: the user name) and, with the
+// optional where (E2 IB3's rank gate), holds those values. No user, or a member model that is missing at start (Problems), sees no row.
 
 /// <summary>One row access rule: the roles it is for, and the condition (field to value, "$user", or { "in": [...] }); no condition = every row.</summary>
 public sealed record RowAccessRule(IReadOnlyList<string> Roles, JsonObject? Where);
@@ -23,6 +27,9 @@ public static class RecordRowAccess
     public const int MaxInValues = 50;
     public const string User = "$user";
     public const string UserDepartment = "$userDepartment";
+    public const string UserDisciplines = "$userDisciplines";
+    public const string Exists = "exists";
+    public const int MaxMatch = 3;
 
     /// <summary>SCRUM-1032: the rules of the array form, or the "rules" of the object form.</summary>
     private static JsonNode? RulesNode(JsonNode? node) => node is JsonObject o ? o["rules"] : node;
@@ -60,19 +67,80 @@ public static class RecordRowAccess
             if (rule["where"] is not JsonObject where) { errors.Add(new($"{at}/where", "wrong-type", "Def_Err_Type", "where is an object: field to value.")); continue; }
             foreach (var (name, value) in where)
             {
+                if (name == Exists) { ValidateExists(value, type, $"{at}/where/{Exists}", errors); continue; }   // SCRUM-1302 (E1-A2)
                 if (RecordFields.Of(type, name) is not { } field) { errors.Add(new($"{at}/where/{name}", "unknown-field", "Def_Err_UnknownField", $"'{name}' is not a field of the record type.")); continue; }
-                if (EntityJson.Str(value) is UserDepartment)   // SCRUM-1032: compared with a department id
+                if (EntityJson.Str(value) is UserDepartment or UserDisciplines)   // SCRUM-1032: compared with a department id; SCRUM-1302: a discipline id
                 {
-                    if (field.Type is not ("lookup" or "number")) errors.Add(new($"{at}/where/{name}", "wrong-type", "Def_Err_Type", "$userDepartment fits a lookup or number field that holds a department id."));
+                    if (field.Type is not ("lookup" or "number")) errors.Add(new($"{at}/where/{name}", "wrong-type", "Def_Err_Type", $"{EntityJson.Str(value)} fits a lookup or number field that holds an id."));
                     continue;
                 }
                 foreach (var v in Values(value))
                     if (v is JsonObject or JsonArray || (EntityJson.Str(v) is not User && v is not null && RecordValues.Convert(field, EntityJson.Str(v) ?? v.ToJsonString(), null) is EntityJson.NotConvertible))
-                        errors.Add(new($"{at}/where/{name}", "wrong-type", "Def_Err_Type", "A value is a value of the field, \"$user\", \"$userDepartment\", null or { \"in\": [ ... ] }."));
+                        errors.Add(new($"{at}/where/{name}", "wrong-type", "Def_Err_Type", "A value is a value of the field, \"$user\", \"$userDepartment\", \"$userDisciplines\", null or { \"in\": [ ... ] }."));
                 if (value is JsonObject o && (o.Count != 1 || o["in"] is not JsonArray list || list.Count is 0 or > MaxInValues))
                     errors.Add(new($"{at}/where/{name}", "wrong-type", "Def_Err_Type", $"An in list is {{ \"in\": [ 1 to {MaxInValues} values ] }}."));
             }
         }
+    }
+
+    /// <summary>
+    /// SCRUM-1302 (E1-A2): the check of an <c>exists</c> membership: <c>model</c> a model key m.y, <c>match</c> 1 to 3 entries member field (a slug) to a field of this type, <c>user</c> the
+    /// member's user field, and an optional <c>where</c> of member fields (slugs) to plain values. Whether m.y has these fields is checked at start (<see cref="Problems"/>).
+    /// </summary>
+    private static void ValidateExists(JsonNode? node, RecordType type, string at, List<DefinitionFieldError> errors)
+    {
+        if (node is not JsonObject e) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "exists is { model, match, user, where }.")); return; }
+        foreach (var p in e) if (p.Key is not ("model" or "match" or "user" or "where")) errors.Add(new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of exists."));
+        if (!Slug.TryParseKey(SlugKinds.Model, EntityJson.Str(e["model"]), out _, out _, out _)) errors.Add(new($"{at}/model", "required", "Def_Err_Required", "model names the member model as module.model."));
+        if (e["match"] is not JsonObject match || match.Count is 0 or > MaxMatch) errors.Add(new($"{at}/match", "wrong-type", "Def_Err_Type", $"match is 1 to {MaxMatch} entries {{ member field: field of this record }}."));
+        else
+            foreach (var (member, own) in match)
+                if (!Slug.IsValid(member) || RecordFields.Of(type, EntityJson.Str(own)) is null) errors.Add(new($"{at}/match/{member}", "unknown-field", "Def_Err_UnknownField", "A match entry is { member field: field of this record }."));
+        if (!Slug.IsValid(EntityJson.Str(e["user"]))) errors.Add(new($"{at}/user", "required", "Def_Err_Required", "user names the member model's user field."));
+        if (e["where"] is { } whereNode && (whereNode is not JsonObject memberWhere || memberWhere.Any(w => !Slug.IsValid(w.Key) || w.Value is JsonObject or JsonArray)))
+            errors.Add(new($"{at}/where", "wrong-type", "Def_Err_Type", "where is { member field: value }."));
+    }
+
+    /// <summary>
+    /// SCRUM-1302 (E1-A2): the start check of the memberships of <paramref name="type"/>'s row access: the member model exists among <paramref name="types"/> and has the match, user and where
+    /// fields (a missing one would give no row; it is reported, not hidden).
+    /// </summary>
+    public static IEnumerable<string> Problems(RecordType type, IReadOnlyDictionary<string, RecordType> types)
+    {
+        foreach (var rule in type.RowAccess ?? [])
+        {
+            if (rule.Where?[Exists] is not JsonObject e) continue;
+            var modelKey = EntityJson.Str(e["model"]) ?? "";
+            if (!types.TryGetValue(modelKey, out var member)) { yield return $"{(type.IsModel ? "model" : "record-type")} {type.Key}: rowAccess exists names '{modelKey}', which is not a model."; continue; }
+            var names = (e["match"] as JsonObject ?? []).Select(m => m.Key).Append(EntityJson.Str(e["user"]) ?? "").Concat((e["where"] as JsonObject ?? []).Select(w => w.Key));
+            foreach (var name in names.Where(n => RecordFields.Of(member, n) is null).Distinct(StringComparer.Ordinal))
+                yield return $"{(type.IsModel ? "model" : "record-type")} {type.Key}: rowAccess exists: '{name}' is not a field of {modelKey}.";
+        }
+    }
+
+    /// <summary>
+    /// SCRUM-1302 (E1-A2; E2 IB3's rank gate builds its membership with it): the SQL condition of an <c>exists</c> membership on rows of <paramref name="type"/> read from its own table (no
+    /// alias): a row of the member model matches the row, names <paramref name="userName"/> in its user field and holds the <c>where</c> values. "1 = 0" without a user or for a membership
+    /// that does not check (fail closed).
+    /// </summary>
+    public static string ExistsCondition(RecordType type, JsonObject? exists, string? userName, Func<object?, string> param)
+    {
+        if (userName is null || exists is null || EntityJson.Str(exists["model"]) is not { } modelKey || !Slug.TryParseKey(SlugKinds.Model, modelKey, out _, out _, out _)
+            || EntityJson.Str(exists["user"]) is not { } user || !Slug.IsValid(user) || exists["match"] is not JsonObject { Count: > 0 } match) return "1 = 0";
+        var conditions = new List<string>();
+        foreach (var (member, own) in match)
+        {
+            if (!Slug.IsValid(member) || EntityJson.Str(own) is not { } ownName || RecordFields.Of(type, ownName) is null) return "1 = 0";
+            conditions.Add($"a_m.{ModelSql.Name(member)} = {RecordSql.Quoted(type.Key)}.{RecordSql.Column(type, ownName)}");
+        }
+        conditions.Add($"a_m.{ModelSql.Name(user)} = {param(userName)}");
+        foreach (var (member, value) in exists["where"] as JsonObject ?? [])
+        {
+            if (!Slug.IsValid(member) || value is JsonObject or JsonArray) return "1 = 0";
+            object? plain = value is JsonValue v ? (v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d : EntityJson.Str(v)) : null;
+            conditions.Add(plain is null ? $"a_m.{ModelSql.Name(member)} IS NULL" : $"a_m.{ModelSql.Name(member)} = {param(plain)}");
+        }
+        return $"EXISTS (SELECT 1 FROM {RecordSql.Quoted(modelKey)} a_m WHERE {string.Join(" AND ", conditions)})";
     }
 
     private static IEnumerable<JsonNode?> Values(JsonNode? value) => value is JsonObject o && o["in"] is JsonArray list ? list.ToList() : value is JsonObject ? new List<JsonNode?>() : new List<JsonNode?> { value };   // not a JsonArray: a node keeps its one parent
@@ -93,6 +161,7 @@ public static class RecordRowAccess
             var all = new List<string>();
             foreach (var (name, value) in rule.Where!)
             {
+                if (name == Exists) { all.Add(ExistsCondition(type, value as JsonObject, userName, param)); continue; }   // SCRUM-1302 (E1-A2): a membership
                 var field = RecordFields.Of(type, name);
                 if (field is null) { all.Add("1 = 0"); continue; }
                 var column = RecordSql.Column(type, name);
@@ -101,6 +170,12 @@ public static class RecordRowAccess
                 {
                     all.Add(userName is null ? "1 = 0"
                         : $"{column} IN (SELECT e.[DepartmentId] FROM [Employees] e INNER JOIN [AspNetUsers] u ON u.[EmployeeId] = e.[EmployeeId] WHERE u.[UserName] = {param(userName)})");
+                    continue;
+                }
+                if (EntityJson.Str(value) is UserDisciplines)   // SCRUM-1302 (E1-A2): the discipline of the user's employee; no user or no employee = no row
+                {
+                    all.Add(userName is null ? "1 = 0"
+                        : $"{column} IN (SELECT e.[DisciplineId] FROM [Employees] e INNER JOIN [AspNetUsers] u ON u.[EmployeeId] = e.[EmployeeId] WHERE u.[UserName] = {param(userName)})");
                     continue;
                 }
                 var converted = new List<object?>();
