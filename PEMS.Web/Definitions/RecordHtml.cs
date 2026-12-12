@@ -1,4 +1,8 @@
+using System.Text.Json.Nodes;
+using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
+using PEMS.Application.Uploads;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
@@ -9,8 +13,8 @@ namespace PEMS.Web.Definitions;
 // mailto and relative addresses only, only the ql-* editor classes, noopener on links that open a new window). An editor with no text and no picture
 // ("<p><br></p>") is stored as empty, so a required check sees it as missing: the rule of FormValueSanitizer. A relative /Files/Image/... address (the GET
 // address of an editor image, as letters embed it) stays. Every other field is stored exactly as posted. The grid shows the plain text of the value.
-// Pure: nothing is registered here. RecordWrites calls Clean and ModelDefaults.Grid calls PlainText through the binding PR (A13); the editor.image
-// handler is IB7b.
+// RecordWrites calls Clean and ModelDefaults.Grid calls PlainText through the binding PR (A13). SCRUM-1294 (IB7b): the editor.image handler below stores
+// a picture of the editor as a letter picture is stored, and is registered in EngineRegistrations.Components.cs.
 
 /// <summary>The rich-text step of a model record write: sanitize a <c>format: html</c> field, apply the empty-editor rule, and give its plain text.</summary>
 public static class RecordHtml
@@ -57,5 +61,67 @@ public static class RecordHtml
     {
         ArgumentNullException.ThrowIfNull(sanitizer);
         return sanitizer.ToPlainText(sanitizer.Sanitize(html));
+    }
+}
+
+/// <summary>
+/// SCRUM-1294 (E2 IB7b): <c>editor.image</c>, the picture button of a rich-text field with <c>images: true</c> (the derived <c>m.x.image</c>,
+/// <c>{ "upload": { "profile": "image", "maxFileMb": 10 } }</c>). The posted picture (form field <c>file</c>, as pems-rte.js posts it) is checked by
+/// <see cref="IUploadGuard"/> with the image profile and the size limit, stored by <see cref="IProtectedImageStore"/> in the editor-picture folder of letters
+/// (<see cref="ProtectedImageStore.LetterImages"/>), and its signed-in GET address (<c>/Files/Image/letter-images/...</c>) is returned as <c>result</c>,
+/// which <c>/a/{key}</c> passes on and the editor embeds: what <c>LetterCompose.EditorImage</c> does. No record is read or written; the definition's
+/// permission gates the run.
+/// </summary>
+public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore images) : IActionHandler
+{
+    public const string HandlerKey = "editor.image";
+
+    /// <summary>The form field the editor posts the picture in.</summary>
+    public const string Field = "file";
+
+    /// <summary>The size limit when the definition names none, and the largest it may name (the letter editor's 10 MB).</summary>
+    public const int MaxFileMb = 10;
+
+    public string Key => HandlerKey;
+    public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    private static TranslatableText Text(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
+
+    /// <summary>No picture was posted (the words of <c>LetterCompose.EditorImage</c>).</summary>
+    public static readonly TranslatableText NoPicture = Text("Choose a picture.", "یک تصویر انتخاب کنید.");
+
+    /// <summary>The posted file is not a picture the editor can show (or its content does not match its type, or the scan refused it).</summary>
+    public static readonly TranslatableText NotAPicture = Text("This file is not a picture that can be shown in the text.", "این فایل تصویری نیست که در متن نشان داده شود.");
+
+    /// <summary>The posted picture is larger than the limit.</summary>
+    public static TranslatableText TooLarge(int mb) => Text($"The picture is larger than {mb} MB.", $"حجم تصویر بیش از {mb} مگابایت است.");
+
+    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    {
+        var errors = new List<DefinitionFieldError>();
+        foreach (var (name, _) in parameters ?? [])
+            if (name != "upload") errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a setting of editor.image; it takes upload."));
+        if (parameters?["upload"] is not { } upload) return errors;
+        if (upload is not JsonObject u) { errors.Add(new("/upload", "wrong-type", "Def_Err_Type", "upload is { \"profile\": \"image\", \"maxFileMb\": 10 }.")); return errors; }
+        foreach (var (name, node) in u)
+        {
+            if (name == "profile") { if (EntityJson.Str(node) != "image") errors.Add(new("/upload/profile", "unknown-profile", "Def_Err_Type", "profile is image: the editor shows pictures only.")); }
+            else if (name == "maxFileMb") { if (!(node is JsonValue v && v.TryGetValue<int>(out var mb) && mb is >= 1 and <= MaxFileMb)) errors.Add(new("/upload/maxFileMb", "range", "Def_Err_Range", $"maxFileMb is a whole number from 1 to {MaxFileMb}.")); }
+            else errors.Add(new("/upload/" + name, "unknown-property", "Def_Err_UnknownProperty", "upload has profile and maxFileMb."));
+        }
+        return errors;
+    }
+
+    public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
+    {
+        var file = invocation.Files?.FirstOrDefault(f => f.Field == Field);
+        if (file is null || file.Length == 0) return ActionOutcome.Refused(Field, NoPicture);
+        var limitMb = invocation.Parameters?["upload"]?["maxFileMb"] is JsonValue mv && mv.TryGetValue<int>(out var mb) ? mb : MaxFileMb;
+        if (file.Length > limitMb * 1024L * 1024L) return ActionOutcome.Refused(Field, TooLarge(limitMb));
+        var check = await guard.CheckAsync(UploadProfile.Image, file.FileName, file.ContentType, file.Length, file.Open, ct);
+        if (!check.Ok) return ActionOutcome.Refused(Field, check.Error == UploadErrors.TooLarge ? TooLarge(limitMb) : NotAPicture);
+        await using var content = file.Open();
+        var address = await images.SaveAsync(ProtectedImageStore.LetterImages, check.FileName ?? file.FileName, content);
+        return ActionOutcome.Done(returned: new Dictionary<string, string?> { ["result"] = address });
     }
 }
