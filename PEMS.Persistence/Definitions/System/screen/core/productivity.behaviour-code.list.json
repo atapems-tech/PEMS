@@ -1,0 +1,33 @@
+{
+  "kind": "screen",
+  "key": "productivity.behaviour-code.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کدهای رفتاری",
+    "en": "Behaviour codes"
+  },
+  "description": {
+    "en": "List of behaviour codes (page definition)",
+    "fa": "فهرست کدهای رفتاری (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "buttons": [
+      "new",
+      "export",
+      "edit"
+    ],
+    "fields": [
+      "value",
+      "code",
+      "statement",
+      "display-order"
+    ],
+    "sort": "-value",
+    "newLabel": {
+      "fa": "کد رفتاری جدید",
+      "en": "New behaviour code"
+    }
+  }
+}

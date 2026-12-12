@@ -1,0 +1,44 @@
+{
+  "kind": "data-source",
+  "key": "productivity.assessment.by-criterion",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Self-assessment score by criterion",
+    "fa": "امتیاز خودارزیابی به تفکیک معیار"
+  },
+  "description": {
+    "en": "Self-assessment score by criterion (dashboard).",
+    "fa": "امتیاز خودارزیابی به تفکیک معیار (داشبورد)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "permission": "productivity.assessment.read",
+    "parameters": {
+      "recordType": "productivity.assessment",
+      "groupBy": "criterion",
+      "measures": [
+        {
+          "name": "finalPct",
+          "fn": "avg",
+          "field": "final-pct"
+        },
+        {
+          "name": "points",
+          "fn": "sum",
+          "field": "points"
+        }
+      ],
+      "where": {
+        "is-active": true
+      },
+      "lookups": [
+        {
+          "name": "criterionName",
+          "field": "criterion"
+        }
+      ]
+    }
+  }
+}

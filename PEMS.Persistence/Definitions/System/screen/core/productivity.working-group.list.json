@@ -1,0 +1,33 @@
+{
+  "kind": "screen",
+  "key": "productivity.working-group.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کارگروه‌های تعالی",
+    "en": "Excellence working groups"
+  },
+  "description": {
+    "en": "List of excellence working groups (page definition)",
+    "fa": "فهرست کارگروه‌های تعالی (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "buttons": [
+      "new",
+      "export",
+      "edit"
+    ],
+    "fields": [
+      "code",
+      "name",
+      "criterion",
+      "secretary"
+    ],
+    "sort": "-code",
+    "newLabel": {
+      "fa": "کارگروه تعالی جدید",
+      "en": "New excellence working group"
+    }
+  }
+}

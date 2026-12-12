@@ -1,0 +1,475 @@
+{
+  "kind": "screen",
+  "key": "productivity.project.detail",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "پروژه‌ی بهبود",
+    "en": "Improvement project"
+  },
+  "description": {
+    "en": "Details of a improvement project (page definition)",
+    "fa": "جزئیات پروژه‌ی بهبود (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "detail",
+    "page": {
+      "layout": "detail-page",
+      "regions": {
+        "content": [
+          {
+            "id": "record",
+            "component": "record-view",
+            "inputs": {
+              "id": "productivity-project-record",
+              "fields": [
+                {
+                  "key": "code",
+                  "label": {
+                    "en": "Number",
+                    "fa": "شماره"
+                  }
+                },
+                {
+                  "key": "project-title",
+                  "label": {
+                    "en": "Title",
+                    "fa": "عنوان"
+                  }
+                },
+                {
+                  "key": "unit",
+                  "label": {
+                    "en": "Unit",
+                    "fa": "واحد"
+                  }
+                },
+                {
+                  "key": "leader",
+                  "label": {
+                    "en": "Project leader",
+                    "fa": "رهبر پروژه"
+                  }
+                },
+                {
+                  "key": "input_label",
+                  "label": {
+                    "en": "Source input",
+                    "fa": "ورودی منبع"
+                  }
+                },
+                {
+                  "key": "approach_label",
+                  "label": {
+                    "en": "Approach",
+                    "fa": "رویکرد"
+                  }
+                },
+                {
+                  "key": "stage_label",
+                  "label": {
+                    "en": "Current stage",
+                    "fa": "مرحله‌ی جاری"
+                  }
+                },
+                {
+                  "key": "problem",
+                  "label": {
+                    "en": "Problem and goal",
+                    "fa": "مسئله و هدف"
+                  }
+                },
+                {
+                  "key": "scope",
+                  "label": {
+                    "en": "Scope",
+                    "fa": "دامنه"
+                  }
+                },
+                {
+                  "key": "indicator-name",
+                  "label": {
+                    "en": "Target indicator",
+                    "fa": "شاخص هدف"
+                  }
+                },
+                {
+                  "key": "uom",
+                  "label": {
+                    "en": "Unit of measure",
+                    "fa": "واحد اندازه"
+                  }
+                },
+                {
+                  "key": "baseline",
+                  "label": {
+                    "en": "Baseline",
+                    "fa": "مقدار مبنا"
+                  }
+                },
+                {
+                  "key": "target",
+                  "label": {
+                    "en": "Target",
+                    "fa": "مقدار هدف"
+                  }
+                },
+                {
+                  "key": "target-date",
+                  "label": {
+                    "en": "Target date",
+                    "fa": "تاریخ هدف"
+                  }
+                },
+                {
+                  "key": "actual",
+                  "label": {
+                    "en": "Actual",
+                    "fa": "مقدار واقعی"
+                  }
+                },
+                {
+                  "key": "attainment",
+                  "label": {
+                    "en": "Target attainment (%)",
+                    "fa": "تحقق هدف (٪)"
+                  }
+                },
+                {
+                  "key": "success",
+                  "label": {
+                    "en": "Target reached (80 % or more)",
+                    "fa": "هدف محقق شد (۸۰٪ یا بیشتر)"
+                  }
+                },
+                {
+                  "key": "risks",
+                  "label": {
+                    "en": "Risks",
+                    "fa": "ریسک‌ها"
+                  }
+                },
+                {
+                  "key": "actual-end",
+                  "label": {
+                    "en": "Actual end",
+                    "fa": "تاریخ پایان واقعی"
+                  }
+                },
+                {
+                  "key": "delay-days",
+                  "label": {
+                    "en": "Delay (days)",
+                    "fa": "تأخیر (روز)"
+                  }
+                },
+                {
+                  "key": "change-needed",
+                  "label": {
+                    "en": "Organizational change needed",
+                    "fa": "نیاز به تغییر سازمانی"
+                  }
+                },
+                {
+                  "key": "lessons",
+                  "label": {
+                    "en": "Lessons learned",
+                    "fa": "درس‌آموخته‌ها"
+                  }
+                },
+                {
+                  "key": "status_label",
+                  "label": {
+                    "en": "Status",
+                    "fa": "وضعیت"
+                  }
+                }
+              ]
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/productivity.project",
+                "idField": "id",
+                "id": "{{params.id}}"
+              }
+            }
+          },
+          {
+            "id": "actions",
+            "component": "content-blocks",
+            "inputs": {
+              "id": "actions",
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/productivity/project/{{params.id}}/edit",
+                  "text": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  }
+                },
+                {
+                  "type": "link",
+                  "href": "/productivity/project",
+                  "text": {
+                    "en": "Back to the list",
+                    "fa": "بازگشت به فهرست"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "workflow",
+            "component": "def:entity-workflow",
+            "inputs": {
+              "id": "productivity-project-workflow",
+              "url": "/d/productivity.project.workflow?f.id={{params.id|url}}",
+              "action": "/a/productivity.project.transition",
+              "history": true
+            }
+          },
+          {
+            "id": "productivity-project-member",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "productivity-project-member",
+              "title": {
+                "en": "Team",
+                "fa": "تیم"
+              },
+              "url": "/d/productivity.project-member?f.project={{params.id|url}}",
+              "idField": "id",
+              "columns": [
+                {
+                  "key": "member",
+                  "header": {
+                    "en": "Member",
+                    "fa": "عضو"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "role",
+                  "header": {
+                    "en": "Role",
+                    "fa": "نقش"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "unit",
+                  "width": 160
+                },
+                {
+                  "key": "tool-choice_label",
+                  "header": {
+                    "en": "Tool or stage responsible",
+                    "fa": "ابزار یا مرحله‌ی مسئول"
+                  },
+                  "width": 160
+                }
+              ]
+            }
+          },
+          {
+            "id": "productivity-project-step",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "productivity-project-step",
+              "title": {
+                "en": "Stages and schedule",
+                "fa": "مراحل و زمان‌بندی"
+              },
+              "url": "/d/productivity.project-step?f.project={{params.id|url}}",
+              "idField": "id",
+              "columns": [
+                {
+                  "key": "activity",
+                  "header": {
+                    "en": "Stage or activity",
+                    "fa": "مرحله یا فعالیت"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "owner",
+                  "header": {
+                    "en": "Owner",
+                    "fa": "مسئول"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "start-date",
+                  "header": {
+                    "en": "Start",
+                    "fa": "شروع"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "end-date",
+                  "header": {
+                    "en": "End",
+                    "fa": "پایان"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "step-status_label",
+                  "header": {
+                    "en": "State",
+                    "fa": "وضعیت"
+                  },
+                  "width": 160
+                }
+              ]
+            }
+          },
+          {
+            "id": "productivity-standardization",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "productivity-standardization",
+              "title": {
+                "en": "Standardization",
+                "fa": "استانداردسازی"
+              },
+              "url": "/d/productivity.standardization?f.project={{params.id|url}}",
+              "idField": "id",
+              "columns": [
+                {
+                  "key": "action",
+                  "header": {
+                    "en": "Action",
+                    "fa": "اقدام"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "owner",
+                  "header": {
+                    "en": "Owner",
+                    "fa": "مسئول"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "due-date",
+                  "header": {
+                    "en": "Due date",
+                    "fa": "مهلت"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "step-status_label",
+                  "header": {
+                    "en": "State",
+                    "fa": "وضعیت"
+                  },
+                  "width": 160
+                }
+              ]
+            }
+          },
+          {
+            "id": "productivity-saving",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "productivity-saving",
+              "title": {
+                "en": "Saving estimates",
+                "fa": "برآوردهای صرفه"
+              },
+              "url": "/d/productivity.saving?f.project={{params.id|url}}",
+              "idField": "id",
+              "columns": [
+                {
+                  "key": "code",
+                  "header": {
+                    "en": "Number",
+                    "fa": "شماره"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "adjusted",
+                  "header": {
+                    "en": "Adjusted net saving",
+                    "fa": "صرفه‌ی خالص تعدیل‌شده"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "finance-result_label",
+                  "header": {
+                    "en": "Finance result",
+                    "fa": "نتیجه‌ی مالی"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "confirmed-amount",
+                  "header": {
+                    "en": "Confirmed amount",
+                    "fa": "مبلغ تأییدشده"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "status_label",
+                  "width": 160
+                }
+              ]
+            }
+          },
+          {
+            "id": "productivity-change-need",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "productivity-change-need",
+              "title": {
+                "en": "Change needs",
+                "fa": "نیازهای تغییر"
+              },
+              "url": "/d/productivity.change-need?f.project={{params.id|url}}",
+              "idField": "id",
+              "columns": [
+                {
+                  "key": "code",
+                  "header": {
+                    "en": "Number",
+                    "fa": "شماره"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "description",
+                  "header": {
+                    "en": "Description",
+                    "fa": "شرح"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "result-choice_label",
+                  "header": {
+                    "en": "Result",
+                    "fa": "نتیجه"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "status_label",
+                  "width": 160
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

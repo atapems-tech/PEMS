@@ -1,0 +1,92 @@
+{
+  "kind": "screen",
+  "key": "productivity.standardization.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقدام استانداردسازی جدید",
+    "en": "New standardization action"
+  },
+  "description": {
+    "en": "New standardization action / Edit standardization action (one form, create and edit modes)",
+    "fa": "اقدام استانداردسازی جدید / ویرایش اقدام استانداردسازی (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "purpose": "form",
+    "afterSave": "list",
+    "form": {
+      "id": "productivity.standardization.form",
+      "openIn": "dialog",
+      "columns": 2,
+      "fields": [
+        {
+          "name": "project",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "kind": "select",
+          "required": true,
+          "optionsFrom": "productivity.project.options"
+        },
+        {
+          "name": "action",
+          "label": {
+            "en": "Action",
+            "fa": "اقدام"
+          },
+          "kind": "text",
+          "required": true,
+          "maxLength": 300
+        },
+        {
+          "name": "owner",
+          "label": {
+            "en": "Owner",
+            "fa": "مسئول"
+          },
+          "kind": "text",
+          "maxLength": 256
+        },
+        {
+          "name": "due-date",
+          "label": {
+            "en": "Due date",
+            "fa": "مهلت"
+          },
+          "kind": "date"
+        },
+        {
+          "name": "step-status",
+          "label": {
+            "en": "State",
+            "fa": "وضعیت"
+          },
+          "kind": "select"
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "en": "New standardization action",
+            "fa": "اقدام استانداردسازی جدید"
+          },
+          "submitLabel": {
+            "en": "Save",
+            "fa": "ثبت"
+          },
+          "actionKey": "productivity.standardization.save"
+        },
+        "edit": {
+          "title": {
+            "en": "Edit standardization action",
+            "fa": "ویرایش اقدام استانداردسازی"
+          },
+          "actionKey": "productivity.standardization.save",
+          "warnOnLeave": true
+        }
+      },
+      "cancelUrl": "/productivity/standardization"
+    }
+  }
+}

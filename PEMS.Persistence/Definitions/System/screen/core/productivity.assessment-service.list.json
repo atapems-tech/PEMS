@@ -1,0 +1,34 @@
+{
+  "kind": "screen",
+  "key": "productivity.assessment-service.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "سرویس‌های ارزیابی",
+    "en": "Assessment services"
+  },
+  "description": {
+    "en": "List of assessment services (page definition)",
+    "fa": "فهرست سرویس‌های ارزیابی (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "buttons": [
+      "new",
+      "export",
+      "edit"
+    ],
+    "fields": [
+      "code",
+      "name",
+      "owner-unit",
+      "service-status",
+      "last-result"
+    ],
+    "sort": "-code",
+    "newLabel": {
+      "fa": "سرویس ارزیابی جدید",
+      "en": "New assessment service"
+    }
+  }
+}

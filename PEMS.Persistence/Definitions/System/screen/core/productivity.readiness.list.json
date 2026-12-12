@@ -1,0 +1,35 @@
+{
+  "kind": "screen",
+  "key": "productivity.readiness.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزیابی‌های آمادگی",
+    "en": "Readiness assessments"
+  },
+  "description": {
+    "en": "List of readiness assessments (page definition)",
+    "fa": "فهرست ارزیابی‌های آمادگی (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "buttons": [
+      "new",
+      "export",
+      "open",
+      "edit"
+    ],
+    "fields": [
+      "code",
+      "program",
+      "assess-date",
+      "people",
+      "main-gap"
+    ],
+    "sort": "-code",
+    "newLabel": {
+      "fa": "ارزیابی آمادگی جدید",
+      "en": "New readiness assessment"
+    }
+  }
+}

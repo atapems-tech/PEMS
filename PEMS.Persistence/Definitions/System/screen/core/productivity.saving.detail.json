@@ -1,0 +1,272 @@
+{
+  "kind": "screen",
+  "key": "productivity.saving.detail",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "صرفه",
+    "en": "Saving"
+  },
+  "description": {
+    "en": "Details of a saving and its workflow (page definition)",
+    "fa": "جزئیات صرفه و گردش‌کار آن (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "detail",
+    "page": {
+      "layout": "detail-page",
+      "regions": {
+        "content": [
+          {
+            "id": "record",
+            "component": "record-view",
+            "inputs": {
+              "id": "productivity-saving-record",
+              "fields": [
+                {
+                  "key": "code",
+                  "label": {
+                    "en": "Number",
+                    "fa": "شماره"
+                  }
+                },
+                {
+                  "key": "source-kind_label",
+                  "label": {
+                    "en": "Source",
+                    "fa": "منبع"
+                  }
+                },
+                {
+                  "key": "project_label",
+                  "label": {
+                    "en": "Project",
+                    "fa": "پروژه"
+                  }
+                },
+                {
+                  "key": "source-ref",
+                  "label": {
+                    "en": "Suggestion reference",
+                    "fa": "ارجاع پیشنهاد"
+                  }
+                },
+                {
+                  "key": "baseline-source",
+                  "label": {
+                    "en": "Baseline source",
+                    "fa": "منبع مبنا"
+                  }
+                },
+                {
+                  "key": "baseline-period",
+                  "label": {
+                    "en": "Baseline period",
+                    "fa": "دوره‌ی مبنا"
+                  }
+                },
+                {
+                  "key": "unit-cost-before",
+                  "label": {
+                    "en": "A: unit cost before",
+                    "fa": "A: هزینه‌ی واحد پیش از اجرا"
+                  }
+                },
+                {
+                  "key": "unit-cost-after",
+                  "label": {
+                    "en": "B: unit cost after",
+                    "fa": "B: هزینه‌ی واحد پس از اجرا"
+                  }
+                },
+                {
+                  "key": "yearly-volume",
+                  "label": {
+                    "en": "Q: yearly volume",
+                    "fa": "Q: حجم سالانه"
+                  }
+                },
+                {
+                  "key": "added-benefit",
+                  "label": {
+                    "en": "R: added yearly benefit",
+                    "fa": "R: منفعت افزوده‌ی سالانه"
+                  }
+                },
+                {
+                  "key": "added-cost",
+                  "label": {
+                    "en": "C: added yearly running cost",
+                    "fa": "C: هزینه‌ی جاری افزوده‌ی سالانه"
+                  }
+                },
+                {
+                  "key": "one-off-cost",
+                  "label": {
+                    "en": "I: one-off cost",
+                    "fa": "I: هزینه‌ی یک‌باره"
+                  }
+                },
+                {
+                  "key": "confidence_label",
+                  "label": {
+                    "en": "Confidence",
+                    "fa": "اطمینان"
+                  }
+                },
+                {
+                  "key": "confidence-factor",
+                  "label": {
+                    "en": "Confidence factor",
+                    "fa": "ضریب اطمینان"
+                  }
+                },
+                {
+                  "key": "gross",
+                  "label": {
+                    "en": "Gross yearly saving",
+                    "fa": "صرفه‌ی ناخالص سالانه"
+                  }
+                },
+                {
+                  "key": "net",
+                  "label": {
+                    "en": "Net yearly saving",
+                    "fa": "صرفه‌ی خالص سالانه"
+                  }
+                },
+                {
+                  "key": "adjusted",
+                  "label": {
+                    "en": "Adjusted net saving",
+                    "fa": "صرفه‌ی خالص تعدیل‌شده"
+                  }
+                },
+                {
+                  "key": "payback-months",
+                  "label": {
+                    "en": "Payback (months)",
+                    "fa": "بازگشت سرمایه (ماه)"
+                  }
+                },
+                {
+                  "key": "horizon-years",
+                  "label": {
+                    "en": "Horizon years (max 3)",
+                    "fa": "سال‌های افق (حداکثر ۳)"
+                  }
+                },
+                {
+                  "key": "horizon-saving",
+                  "label": {
+                    "en": "Horizon saving",
+                    "fa": "صرفه‌ی افق"
+                  }
+                },
+                {
+                  "key": "saving-type_label",
+                  "label": {
+                    "en": "Saving type",
+                    "fa": "نوع صرفه"
+                  }
+                },
+                {
+                  "key": "non-financial",
+                  "label": {
+                    "en": "Non-financial effect",
+                    "fa": "اثر غیرمالی"
+                  }
+                },
+                {
+                  "key": "finance-result_label",
+                  "label": {
+                    "en": "Finance result",
+                    "fa": "نتیجه‌ی مالی"
+                  }
+                },
+                {
+                  "key": "confirmed-amount",
+                  "label": {
+                    "en": "Confirmed amount",
+                    "fa": "مبلغ تأییدشده"
+                  }
+                },
+                {
+                  "key": "finance-reason",
+                  "label": {
+                    "en": "Reason or correction",
+                    "fa": "دلیل یا اصلاح"
+                  }
+                },
+                {
+                  "key": "finance-date",
+                  "label": {
+                    "en": "Finance answer date",
+                    "fa": "تاریخ پاسخ مالی"
+                  }
+                },
+                {
+                  "key": "status_label",
+                  "label": {
+                    "en": "Status",
+                    "fa": "وضعیت"
+                  }
+                }
+              ]
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/productivity.saving",
+                "idField": "id",
+                "id": "{{params.id}}"
+              }
+            }
+          },
+          {
+            "id": "actions",
+            "component": "content-blocks",
+            "inputs": {
+              "id": "actions",
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/productivity/saving/{{params.id}}/edit",
+                  "text": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  }
+                },
+                {
+                  "type": "link",
+                  "href": "/f/productivity.saving.finance/{{params.id}}",
+                  "text": {
+                    "en": "Finance result",
+                    "fa": "نتیجه‌ی مالی"
+                  }
+                },
+                {
+                  "type": "link",
+                  "href": "/productivity/saving",
+                  "text": {
+                    "en": "Back to the list",
+                    "fa": "بازگشت به فهرست"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "workflow",
+            "component": "def:entity-workflow",
+            "inputs": {
+              "id": "productivity-saving-workflow",
+              "url": "/d/productivity.saving.workflow?f.id={{params.id|url}}",
+              "action": "/a/productivity.saving.transition",
+              "history": true
+            }
+          }
+        ]
+      }
+    }
+  }
+}

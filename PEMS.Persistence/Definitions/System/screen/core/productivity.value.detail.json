@@ -1,0 +1,181 @@
+{
+  "kind": "screen",
+  "key": "productivity.value.detail",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزش سازمانی",
+    "en": "Organizational value"
+  },
+  "description": {
+    "en": "Details of a organizational value (page definition)",
+    "fa": "جزئیات ارزش سازمانی (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "detail",
+    "page": {
+      "layout": "detail-page",
+      "regions": {
+        "content": [
+          {
+            "id": "record",
+            "component": "record-view",
+            "inputs": {
+              "id": "productivity-value-record",
+              "fields": [
+                {
+                  "key": "code",
+                  "label": {
+                    "en": "Code",
+                    "fa": "کد"
+                  }
+                },
+                {
+                  "key": "name",
+                  "label": {
+                    "en": "Value",
+                    "fa": "ارزش"
+                  }
+                },
+                {
+                  "key": "name-fa",
+                  "label": {
+                    "en": "Value (Persian)",
+                    "fa": "ارزش (فارسی)"
+                  }
+                },
+                {
+                  "key": "description",
+                  "label": {
+                    "en": "Description",
+                    "fa": "شرح"
+                  }
+                },
+                {
+                  "key": "description-fa",
+                  "label": {
+                    "en": "Description (Persian)",
+                    "fa": "شرح (فارسی)"
+                  }
+                },
+                {
+                  "key": "display-order",
+                  "label": {
+                    "en": "Order",
+                    "fa": "ترتیب"
+                  }
+                }
+              ]
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/productivity.value",
+                "idField": "id",
+                "id": "{{params.id}}"
+              }
+            }
+          },
+          {
+            "id": "actions",
+            "component": "content-blocks",
+            "inputs": {
+              "id": "actions",
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/productivity/value/{{params.id}}/edit",
+                  "text": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  }
+                },
+                {
+                  "type": "link",
+                  "href": "/productivity/value",
+                  "text": {
+                    "en": "Back to the list",
+                    "fa": "بازگشت به فهرست"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "productivity-behaviour-code",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "productivity-behaviour-code",
+              "title": {
+                "en": "Behaviour codes",
+                "fa": "کدهای رفتاری"
+              },
+              "url": "/d/productivity.behaviour-code?f.value={{params.id|url}}",
+              "idField": "id",
+              "columns": [
+                {
+                  "key": "code",
+                  "width": 160
+                },
+                {
+                  "key": "statement",
+                  "header": {
+                    "en": "Behaviour",
+                    "fa": "رفتار"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "display-order",
+                  "header": {
+                    "en": "Order",
+                    "fa": "ترتیب"
+                  },
+                  "width": 160
+                }
+              ]
+            }
+          },
+          {
+            "id": "productivity-adherence",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "productivity-adherence",
+              "title": {
+                "en": "Adherence",
+                "fa": "پایبندی"
+              },
+              "url": "/d/productivity.adherence?f.value={{params.id|url}}",
+              "idField": "id",
+              "columns": [
+                {
+                  "key": "period",
+                  "header": {
+                    "en": "Period",
+                    "fa": "دوره"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "score-pct",
+                  "header": {
+                    "en": "Adherence (%)",
+                    "fa": "پایبندی (٪)"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "method",
+                  "header": {
+                    "en": "Method",
+                    "fa": "روش"
+                  },
+                  "width": 160
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "kind": "screen",
+  "key": "productivity.adherence.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نتایج پایبندی",
+    "en": "Adherence results"
+  },
+  "description": {
+    "en": "List of adherence results (page definition)",
+    "fa": "فهرست نتایج پایبندی (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "buttons": [
+      "new",
+      "export",
+      "edit"
+    ],
+    "fields": [
+      "value",
+      "period",
+      "score-pct",
+      "method"
+    ],
+    "sort": "-value",
+    "newLabel": {
+      "fa": "نتیجه‌ی پایبندی جدید",
+      "en": "New adherence result"
+    }
+  }
+}

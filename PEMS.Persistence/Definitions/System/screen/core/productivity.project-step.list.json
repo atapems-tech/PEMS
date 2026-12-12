@@ -1,0 +1,35 @@
+{
+  "kind": "screen",
+  "key": "productivity.project-step.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فعالیت‌های پروژه",
+    "en": "Project activities"
+  },
+  "description": {
+    "en": "List of project activities (page definition)",
+    "fa": "فهرست فعالیت‌های پروژه (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "buttons": [
+      "new",
+      "export",
+      "edit"
+    ],
+    "fields": [
+      "project",
+      "activity",
+      "owner",
+      "start-date",
+      "end-date",
+      "step-status"
+    ],
+    "sort": "-project",
+    "newLabel": {
+      "fa": "فعالیت پروژه جدید",
+      "en": "New project activity"
+    }
+  }
+}

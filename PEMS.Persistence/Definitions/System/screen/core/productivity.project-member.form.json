@@ -1,0 +1,93 @@
+{
+  "kind": "screen",
+  "key": "productivity.project-member.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "عضو پروژه جدید",
+    "en": "New project member"
+  },
+  "description": {
+    "en": "New project member / Edit project member (one form, create and edit modes)",
+    "fa": "عضو پروژه جدید / ویرایش عضو پروژه (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "purpose": "form",
+    "afterSave": "list",
+    "form": {
+      "id": "productivity.project-member.form",
+      "openIn": "dialog",
+      "columns": 2,
+      "fields": [
+        {
+          "name": "project",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "kind": "select",
+          "required": true,
+          "optionsFrom": "productivity.project.options"
+        },
+        {
+          "name": "member",
+          "label": {
+            "en": "Member",
+            "fa": "عضو"
+          },
+          "kind": "text",
+          "required": true,
+          "maxLength": 256
+        },
+        {
+          "name": "role",
+          "label": {
+            "en": "Role",
+            "fa": "نقش"
+          },
+          "kind": "text",
+          "maxLength": 100
+        },
+        {
+          "name": "unit",
+          "label": {
+            "en": "Unit",
+            "fa": "واحد"
+          },
+          "kind": "text",
+          "maxLength": 100
+        },
+        {
+          "name": "tool-choice",
+          "label": {
+            "en": "Tool or stage responsible",
+            "fa": "ابزار یا مرحله‌ی مسئول"
+          },
+          "kind": "select"
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "en": "New project member",
+            "fa": "عضو پروژه جدید"
+          },
+          "submitLabel": {
+            "en": "Save",
+            "fa": "ثبت"
+          },
+          "actionKey": "productivity.project-member.save"
+        },
+        "edit": {
+          "title": {
+            "en": "Edit project member",
+            "fa": "ویرایش عضو پروژه"
+          },
+          "actionKey": "productivity.project-member.save",
+          "warnOnLeave": true
+        }
+      },
+      "cancelUrl": "/productivity/project-member"
+    }
+  }
+}

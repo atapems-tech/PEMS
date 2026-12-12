@@ -1,0 +1,32 @@
+{
+  "kind": "data-source",
+  "key": "productivity.input.total",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Improvement input count",
+    "fa": "تعداد ورودی‌های بهبود"
+  },
+  "description": {
+    "en": "Improvement input count (dashboard).",
+    "fa": "تعداد ورودی‌های بهبود (داشبورد)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "permission": "productivity.input.read",
+    "parameters": {
+      "recordType": "productivity.input",
+      "groupBy": "is-active",
+      "measures": [
+        {
+          "name": "value",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "is-active": true
+      }
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "kind": "screen",
+  "key": "productivity.change-need.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نیاز به تغییر جدید",
+    "en": "New change need"
+  },
+  "description": {
+    "en": "New change need / Edit change need (one form, create and edit modes)",
+    "fa": "نیاز به تغییر جدید / ویرایش نیاز به تغییر (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "purpose": "form",
+    "afterSave": "list",
+    "form": {
+      "id": "productivity.change-need.form",
+      "openIn": "dialog",
+      "columns": 2,
+      "fields": [
+        {
+          "name": "source-type",
+          "label": {
+            "en": "Source type",
+            "fa": "نوع منبع"
+          },
+          "kind": "select",
+          "required": true
+        },
+        {
+          "name": "project",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "kind": "select",
+          "optionsFrom": "productivity.project.options"
+        },
+        {
+          "name": "source-ref",
+          "label": {
+            "en": "Other source reference",
+            "fa": "ارجاع منبع دیگر"
+          },
+          "kind": "text",
+          "maxLength": 60
+        },
+        {
+          "name": "description",
+          "label": {
+            "en": "Description",
+            "fa": "شرح"
+          },
+          "kind": "textarea",
+          "required": true,
+          "span": 2
+        },
+        {
+          "name": "recorded-date",
+          "label": {
+            "en": "Recorded on",
+            "fa": "تاریخ ثبت"
+          },
+          "kind": "date"
+        },
+        {
+          "name": "referral-date",
+          "label": {
+            "en": "Referred on",
+            "fa": "تاریخ ارجاع"
+          },
+          "kind": "date"
+        },
+        {
+          "name": "referral-no",
+          "label": {
+            "en": "Change request number",
+            "fa": "شماره‌ی درخواست تغییر"
+          },
+          "kind": "text",
+          "maxLength": 60
+        },
+        {
+          "name": "result-choice",
+          "label": {
+            "en": "Result",
+            "fa": "نتیجه"
+          },
+          "kind": "select"
+        },
+        {
+          "name": "result-date",
+          "label": {
+            "en": "Result date",
+            "fa": "تاریخ نتیجه"
+          },
+          "kind": "date"
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "en": "New change need",
+            "fa": "نیاز به تغییر جدید"
+          },
+          "submitLabel": {
+            "en": "Save",
+            "fa": "ثبت"
+          },
+          "actionKey": "productivity.change-need.save"
+        },
+        "edit": {
+          "title": {
+            "en": "Edit change need",
+            "fa": "ویرایش نیاز به تغییر"
+          },
+          "actionKey": "productivity.change-need.save",
+          "warnOnLeave": true
+        }
+      },
+      "cancelUrl": "/productivity/change-need"
+    }
+  }
+}

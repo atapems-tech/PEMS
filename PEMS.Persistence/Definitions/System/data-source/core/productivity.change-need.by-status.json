@@ -1,0 +1,38 @@
+{
+  "kind": "data-source",
+  "key": "productivity.change-need.by-status",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Change needs by status",
+    "fa": "نیازهای تغییر به تفکیک وضعیت"
+  },
+  "description": {
+    "en": "Change needs by status (dashboard).",
+    "fa": "نیازهای تغییر به تفکیک وضعیت (داشبورد)."
+  },
+  "payload": {
+    "kind": "grid",
+    "provider": "record-aggregate",
+    "permission": "productivity.change-need.read",
+    "parameters": {
+      "recordType": "productivity.change-need",
+      "groupBy": "status",
+      "measures": [
+        {
+          "name": "changes",
+          "fn": "count"
+        }
+      ],
+      "where": {
+        "is-active": true
+      },
+      "lookups": [
+        {
+          "name": "statusName",
+          "field": "status"
+        }
+      ]
+    }
+  }
+}

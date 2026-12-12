@@ -1,0 +1,130 @@
+{
+  "kind": "screen",
+  "key": "productivity.program.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه‌ی تحول جدید",
+    "en": "New transformation program"
+  },
+  "description": {
+    "en": "New transformation program / Edit transformation program (one form, create and edit modes)",
+    "fa": "برنامه‌ی تحول جدید / ویرایش برنامه‌ی تحول (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "purpose": "form",
+    "afterSave": "list",
+    "form": {
+      "id": "productivity.program.form",
+      "openIn": "dialog",
+      "columns": 2,
+      "fields": [
+        {
+          "name": "program-title",
+          "label": {
+            "en": "Title",
+            "fa": "عنوان"
+          },
+          "kind": "text",
+          "required": true,
+          "maxLength": 300
+        },
+        {
+          "name": "owner",
+          "label": {
+            "en": "Program owner",
+            "fa": "مالک برنامه"
+          },
+          "kind": "text",
+          "required": true,
+          "maxLength": 256
+        },
+        {
+          "name": "members",
+          "label": {
+            "en": "Members",
+            "fa": "همکاران"
+          },
+          "kind": "text",
+          "maxLength": 500
+        },
+        {
+          "name": "program-type",
+          "label": {
+            "en": "Type",
+            "fa": "نوع"
+          },
+          "kind": "select",
+          "required": true
+        },
+        {
+          "name": "from-date",
+          "label": {
+            "en": "From",
+            "fa": "از"
+          },
+          "kind": "date"
+        },
+        {
+          "name": "to-date",
+          "label": {
+            "en": "To",
+            "fa": "تا"
+          },
+          "kind": "date"
+        },
+        {
+          "name": "need-goal",
+          "label": {
+            "en": "Need and goal (steps 1-3)",
+            "fa": "ضرورت و هدف (گام ۱ تا ۳)"
+          },
+          "kind": "textarea",
+          "required": true,
+          "span": 2
+        },
+        {
+          "name": "risks",
+          "label": {
+            "en": "Risks and links to projects and changes",
+            "fa": "ریسک‌ها و پیوند با پروژه‌ها و تغییرها"
+          },
+          "kind": "textarea",
+          "span": 2
+        },
+        {
+          "name": "progress",
+          "label": {
+            "en": "Progress (%)",
+            "fa": "پیشرفت (٪)"
+          },
+          "kind": "number",
+          "min": 0,
+          "max": 100
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "en": "New transformation program",
+            "fa": "برنامه‌ی تحول جدید"
+          },
+          "submitLabel": {
+            "en": "Save",
+            "fa": "ثبت"
+          },
+          "actionKey": "productivity.program.save"
+        },
+        "edit": {
+          "title": {
+            "en": "Edit transformation program",
+            "fa": "ویرایش برنامه‌ی تحول"
+          },
+          "actionKey": "productivity.program.save",
+          "warnOnLeave": true
+        }
+      },
+      "cancelUrl": "/productivity/program"
+    }
+  }
+}

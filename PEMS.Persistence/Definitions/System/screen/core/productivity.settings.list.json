@@ -1,0 +1,43 @@
+{
+  "kind": "screen",
+  "key": "productivity.settings.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تنظیمات بهره‌وری",
+    "en": "Productivity settings"
+  },
+  "description": {
+    "en": "Criterion points, confidence factors and thresholds used by the productivity computations (page definition)",
+    "fa": "امتیاز معیارها، ضریب‌های اطمینان و آستانه‌های محاسبات بهره‌وری (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "buttons": [
+      "new",
+      "export",
+      "edit"
+    ],
+    "fields": [
+      "title",
+      "points-c1",
+      "points-c2",
+      "points-c3",
+      "points-c4",
+      "points-c5",
+      "points-c6",
+      "points-c7",
+      "success-pct",
+      "factor-confirmed",
+      "factor-expert",
+      "factor-assumed",
+      "horizon-years",
+      "gap-level"
+    ],
+    "sort": "title",
+    "newLabel": {
+      "fa": "ردیف تنظیمات جدید",
+      "en": "New settings row"
+    }
+  }
+}

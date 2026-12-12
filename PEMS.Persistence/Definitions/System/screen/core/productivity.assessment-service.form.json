@@ -1,0 +1,102 @@
+{
+  "kind": "screen",
+  "key": "productivity.assessment-service.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "سرویس ارزیابی جدید",
+    "en": "New assessment service"
+  },
+  "description": {
+    "en": "New assessment service / Edit assessment service (one form, create and edit modes)",
+    "fa": "سرویس ارزیابی جدید / ویرایش سرویس ارزیابی (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "purpose": "form",
+    "afterSave": "list",
+    "form": {
+      "id": "productivity.assessment-service.form",
+      "openIn": "dialog",
+      "columns": 2,
+      "fields": [
+        {
+          "name": "code",
+          "label": {
+            "en": "Code",
+            "fa": "کد"
+          },
+          "kind": "text",
+          "required": true,
+          "maxLength": 10
+        },
+        {
+          "name": "name",
+          "label": {
+            "en": "Name",
+            "fa": "نام"
+          },
+          "kind": "text",
+          "required": true,
+          "maxLength": 200
+        },
+        {
+          "name": "name-fa",
+          "label": {
+            "en": "Name (Persian)",
+            "fa": "نام (فارسی)"
+          },
+          "kind": "text",
+          "maxLength": 200
+        },
+        {
+          "name": "owner-unit",
+          "label": {
+            "en": "Owner unit",
+            "fa": "واحد مالک"
+          },
+          "kind": "text",
+          "maxLength": 100
+        },
+        {
+          "name": "service-status",
+          "label": {
+            "en": "State",
+            "fa": "وضعیت"
+          },
+          "kind": "select"
+        },
+        {
+          "name": "last-result",
+          "label": {
+            "en": "Last result",
+            "fa": "آخرین نتیجه"
+          },
+          "kind": "text",
+          "maxLength": 300
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "en": "New assessment service",
+            "fa": "سرویس ارزیابی جدید"
+          },
+          "submitLabel": {
+            "en": "Save",
+            "fa": "ثبت"
+          },
+          "actionKey": "productivity.assessment-service.save"
+        },
+        "edit": {
+          "title": {
+            "en": "Edit assessment service",
+            "fa": "ویرایش سرویس ارزیابی"
+          },
+          "actionKey": "productivity.assessment-service.save",
+          "warnOnLeave": true
+        }
+      },
+      "cancelUrl": "/productivity/assessment-service"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "kind": "screen",
+  "key": "productivity.redesign.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اولویت بازطراحی فرآیندها",
+    "en": "Process redesign priority"
+  },
+  "description": {
+    "en": "List of process redesign priority (page definition)",
+    "fa": "فهرست اولویت بازطراحی فرآیندها (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "buttons": [
+      "new",
+      "export",
+      "edit"
+    ],
+    "fields": [
+      "process-name",
+      "total",
+      "decision-choice"
+    ],
+    "sort": "-process-name",
+    "newLabel": {
+      "fa": "نامزد بازطراحی جدید",
+      "en": "New redesign candidate"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "kind": "screen",
+  "key": "productivity.project-member.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اعضای پروژه",
+    "en": "Project members"
+  },
+  "description": {
+    "en": "List of project members (page definition)",
+    "fa": "فهرست اعضای پروژه (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "buttons": [
+      "new",
+      "export",
+      "edit"
+    ],
+    "fields": [
+      "project",
+      "member",
+      "role",
+      "unit",
+      "tool-choice"
+    ],
+    "sort": "-project",
+    "newLabel": {
+      "fa": "عضو پروژه جدید",
+      "en": "New project member"
+    }
+  }
+}

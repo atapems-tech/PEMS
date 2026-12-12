@@ -1,0 +1,188 @@
+{
+  "kind": "screen",
+  "key": "productivity.saving.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برآورد صرفه جدید",
+    "en": "New saving estimate"
+  },
+  "description": {
+    "en": "New saving estimate / Edit saving estimate (one form, create and edit modes)",
+    "fa": "برآورد صرفه جدید / ویرایش برآورد صرفه (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "purpose": "form",
+    "afterSave": "list",
+    "form": {
+      "id": "productivity.saving.form",
+      "openIn": "dialog",
+      "columns": 2,
+      "fields": [
+        {
+          "name": "source-kind",
+          "label": {
+            "en": "Source",
+            "fa": "منبع"
+          },
+          "kind": "select",
+          "required": true
+        },
+        {
+          "name": "project",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "kind": "select",
+          "optionsFrom": "productivity.project.options"
+        },
+        {
+          "name": "source-ref",
+          "label": {
+            "en": "Suggestion reference",
+            "fa": "ارجاع پیشنهاد"
+          },
+          "kind": "text",
+          "maxLength": 60
+        },
+        {
+          "name": "baseline-source",
+          "label": {
+            "en": "Baseline source",
+            "fa": "منبع مبنا"
+          },
+          "kind": "text",
+          "maxLength": 300
+        },
+        {
+          "name": "baseline-period",
+          "label": {
+            "en": "Baseline period",
+            "fa": "دوره‌ی مبنا"
+          },
+          "kind": "text",
+          "maxLength": 60
+        },
+        {
+          "name": "unit-cost-before",
+          "label": {
+            "en": "A: unit cost before",
+            "fa": "A: هزینه‌ی واحد پیش از اجرا"
+          },
+          "kind": "number"
+        },
+        {
+          "name": "unit-cost-after",
+          "label": {
+            "en": "B: unit cost after",
+            "fa": "B: هزینه‌ی واحد پس از اجرا"
+          },
+          "kind": "number"
+        },
+        {
+          "name": "yearly-volume",
+          "label": {
+            "en": "Q: yearly volume",
+            "fa": "Q: حجم سالانه"
+          },
+          "kind": "number"
+        },
+        {
+          "name": "added-benefit",
+          "label": {
+            "en": "R: added yearly benefit",
+            "fa": "R: منفعت افزوده‌ی سالانه"
+          },
+          "kind": "number"
+        },
+        {
+          "name": "added-cost",
+          "label": {
+            "en": "C: added yearly running cost",
+            "fa": "C: هزینه‌ی جاری افزوده‌ی سالانه"
+          },
+          "kind": "number"
+        },
+        {
+          "name": "one-off-cost",
+          "label": {
+            "en": "I: one-off cost",
+            "fa": "I: هزینه‌ی یک‌باره"
+          },
+          "kind": "number"
+        },
+        {
+          "name": "confidence",
+          "label": {
+            "en": "Confidence",
+            "fa": "اطمینان"
+          },
+          "kind": "select",
+          "required": true
+        },
+        {
+          "name": "horizon-years",
+          "label": {
+            "en": "Horizon years (max 3)",
+            "fa": "سال‌های افق (حداکثر ۳)"
+          },
+          "kind": "number",
+          "min": 1,
+          "max": 3
+        },
+        {
+          "name": "saving-type",
+          "label": {
+            "en": "Saving type",
+            "fa": "نوع صرفه"
+          },
+          "kind": "select",
+          "required": true
+        },
+        {
+          "name": "non-financial",
+          "label": {
+            "en": "Non-financial effect",
+            "fa": "اثر غیرمالی"
+          },
+          "kind": "textarea",
+          "span": 2
+        },
+        {
+          "name": "evidence",
+          "label": {
+            "en": "Evidence",
+            "fa": "شاهد"
+          },
+          "kind": "file"
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "en": "New saving estimate",
+            "fa": "برآورد صرفه جدید"
+          },
+          "submitLabel": {
+            "en": "Save",
+            "fa": "ثبت"
+          },
+          "actionKey": "productivity.saving.save"
+        },
+        "edit": {
+          "title": {
+            "en": "Edit saving estimate",
+            "fa": "ویرایش برآورد صرفه"
+          },
+          "actionKey": "productivity.saving.save",
+          "warnOnLeave": true,
+          "fields": {
+            "evidence": null
+          }
+        }
+      },
+      "cancelUrl": "/productivity/saving"
+    }
+  }
+}

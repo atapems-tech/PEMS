@@ -1,0 +1,38 @@
+{
+  "kind": "screen",
+  "key": "productivity.program.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه‌های تحول",
+    "en": "Transformation programs"
+  },
+  "description": {
+    "en": "List of transformation programs (page definition)",
+    "fa": "فهرست برنامه‌های تحول (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "list",
+    "buttons": [
+      "new",
+      "export",
+      "open",
+      "edit"
+    ],
+    "fields": [
+      "code",
+      "program-title",
+      "owner",
+      "program-type",
+      "from-date",
+      "to-date",
+      "progress",
+      "status"
+    ],
+    "sort": "-code",
+    "newLabel": {
+      "fa": "برنامه‌ی تحول جدید",
+      "en": "New transformation program"
+    }
+  }
+}

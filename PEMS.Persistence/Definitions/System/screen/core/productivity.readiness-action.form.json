@@ -1,0 +1,100 @@
+{
+  "kind": "screen",
+  "key": "productivity.readiness-action.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقدام آمادگی جدید",
+    "en": "New readiness action"
+  },
+  "description": {
+    "en": "New readiness action / Edit readiness action (one form, create and edit modes)",
+    "fa": "اقدام آمادگی جدید / ویرایش اقدام آمادگی (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "purpose": "form",
+    "afterSave": "list",
+    "form": {
+      "id": "productivity.readiness-action.form",
+      "openIn": "dialog",
+      "columns": 2,
+      "fields": [
+        {
+          "name": "readiness",
+          "label": {
+            "en": "Readiness assessment",
+            "fa": "ارزیابی آمادگی"
+          },
+          "kind": "select",
+          "required": true,
+          "optionsFrom": "productivity.readiness.options"
+        },
+        {
+          "name": "action",
+          "label": {
+            "en": "Action",
+            "fa": "اقدام"
+          },
+          "kind": "text",
+          "required": true,
+          "maxLength": 300
+        },
+        {
+          "name": "component-choice",
+          "label": {
+            "en": "ADKAR component",
+            "fa": "مؤلفه‌ی ADKAR"
+          },
+          "kind": "select"
+        },
+        {
+          "name": "owner",
+          "label": {
+            "en": "Owner",
+            "fa": "مسئول"
+          },
+          "kind": "text",
+          "maxLength": 256
+        },
+        {
+          "name": "due-date",
+          "label": {
+            "en": "Due date",
+            "fa": "مهلت"
+          },
+          "kind": "date"
+        },
+        {
+          "name": "step-status",
+          "label": {
+            "en": "State",
+            "fa": "وضعیت"
+          },
+          "kind": "select"
+        }
+      ],
+      "modes": {
+        "create": {
+          "title": {
+            "en": "New readiness action",
+            "fa": "اقدام آمادگی جدید"
+          },
+          "submitLabel": {
+            "en": "Save",
+            "fa": "ثبت"
+          },
+          "actionKey": "productivity.readiness-action.save"
+        },
+        "edit": {
+          "title": {
+            "en": "Edit readiness action",
+            "fa": "ویرایش اقدام آمادگی"
+          },
+          "actionKey": "productivity.readiness-action.save",
+          "warnOnLeave": true
+        }
+      },
+      "cancelUrl": "/productivity/readiness-action"
+    }
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "kind": "screen",
+  "key": "productivity.benchmark.detail",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هم‌طرازی",
+    "en": "Benchmarking"
+  },
+  "description": {
+    "en": "Details of a benchmarking and its workflow (page definition)",
+    "fa": "جزئیات هم‌طرازی و گردش‌کار آن (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "detail",
+    "page": {
+      "layout": "detail-page",
+      "regions": {
+        "content": [
+          {
+            "id": "record",
+            "component": "record-view",
+            "inputs": {
+              "id": "productivity-benchmark-record",
+              "fields": [
+                {
+                  "key": "code",
+                  "label": {
+                    "en": "Number",
+                    "fa": "شماره"
+                  }
+                },
+                {
+                  "key": "visit-date",
+                  "label": {
+                    "en": "Date",
+                    "fa": "تاریخ"
+                  }
+                },
+                {
+                  "key": "partner",
+                  "label": {
+                    "en": "Partner",
+                    "fa": "شریک هم‌طرازی"
+                  }
+                },
+                {
+                  "key": "benchmark-type_label",
+                  "label": {
+                    "en": "Type",
+                    "fa": "نوع"
+                  }
+                },
+                {
+                  "key": "subject",
+                  "label": {
+                    "en": "Subject",
+                    "fa": "موضوع"
+                  }
+                },
+                {
+                  "key": "criterion_label",
+                  "label": {
+                    "en": "EFQM criterion",
+                    "fa": "معیار EFQM"
+                  }
+                },
+                {
+                  "key": "team",
+                  "label": {
+                    "en": "Team",
+                    "fa": "اعضای هیئت"
+                  }
+                },
+                {
+                  "key": "plan",
+                  "label": {
+                    "en": "Plan: goal, questions, base opportunity",
+                    "fa": "برنامه: هدف، پرسش‌ها، فرصت مبنا"
+                  }
+                },
+                {
+                  "key": "findings",
+                  "label": {
+                    "en": "Findings",
+                    "fa": "یافته‌ها"
+                  }
+                },
+                {
+                  "key": "lesson-ref",
+                  "label": {
+                    "en": "Lesson learned reference",
+                    "fa": "ارجاع درس‌آموخته"
+                  }
+                },
+                {
+                  "key": "status_label",
+                  "label": {
+                    "en": "Status",
+                    "fa": "وضعیت"
+                  }
+                }
+              ]
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/productivity.benchmark",
+                "idField": "id",
+                "id": "{{params.id}}"
+              }
+            }
+          },
+          {
+            "id": "actions",
+            "component": "content-blocks",
+            "inputs": {
+              "id": "actions",
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/productivity/benchmark/{{params.id}}/edit",
+                  "text": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  }
+                },
+                {
+                  "type": "link",
+                  "href": "/productivity/benchmark",
+                  "text": {
+                    "en": "Back to the list",
+                    "fa": "بازگشت به فهرست"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "workflow",
+            "component": "def:entity-workflow",
+            "inputs": {
+              "id": "productivity-benchmark-workflow",
+              "url": "/d/productivity.benchmark.workflow?f.id={{params.id|url}}",
+              "action": "/a/productivity.benchmark.transition",
+              "history": true
+            }
+          }
+        ]
+      }
+    }
+  }
+}

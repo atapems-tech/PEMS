@@ -1,0 +1,348 @@
+{
+  "kind": "screen",
+  "key": "productivity.program.detail",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "برنامه‌ی تحول",
+    "en": "Transformation program"
+  },
+  "description": {
+    "en": "Details of a transformation program (page definition)",
+    "fa": "جزئیات برنامه‌ی تحول (تعریف صفحه)"
+  },
+  "payload": {
+    "purpose": "detail",
+    "page": {
+      "layout": "detail-page",
+      "regions": {
+        "content": [
+          {
+            "id": "record",
+            "component": "record-view",
+            "inputs": {
+              "id": "productivity-program-record",
+              "fields": [
+                {
+                  "key": "code",
+                  "label": {
+                    "en": "Number",
+                    "fa": "شماره"
+                  }
+                },
+                {
+                  "key": "program-title",
+                  "label": {
+                    "en": "Title",
+                    "fa": "عنوان"
+                  }
+                },
+                {
+                  "key": "owner",
+                  "label": {
+                    "en": "Program owner",
+                    "fa": "مالک برنامه"
+                  }
+                },
+                {
+                  "key": "members",
+                  "label": {
+                    "en": "Members",
+                    "fa": "همکاران"
+                  }
+                },
+                {
+                  "key": "program-type_label",
+                  "label": {
+                    "en": "Type",
+                    "fa": "نوع"
+                  }
+                },
+                {
+                  "key": "from-date",
+                  "label": {
+                    "en": "From",
+                    "fa": "از"
+                  }
+                },
+                {
+                  "key": "to-date",
+                  "label": {
+                    "en": "To",
+                    "fa": "تا"
+                  }
+                },
+                {
+                  "key": "need-goal",
+                  "label": {
+                    "en": "Need and goal (steps 1-3)",
+                    "fa": "ضرورت و هدف (گام ۱ تا ۳)"
+                  }
+                },
+                {
+                  "key": "risks",
+                  "label": {
+                    "en": "Risks and links to projects and changes",
+                    "fa": "ریسک‌ها و پیوند با پروژه‌ها و تغییرها"
+                  }
+                },
+                {
+                  "key": "progress",
+                  "label": {
+                    "en": "Progress (%)",
+                    "fa": "پیشرفت (٪)"
+                  }
+                },
+                {
+                  "key": "status_label",
+                  "label": {
+                    "en": "Status",
+                    "fa": "وضعیت"
+                  }
+                }
+              ]
+            },
+            "bindings": {
+              "record": {
+                "source": "/d/productivity.program",
+                "idField": "id",
+                "id": "{{params.id}}"
+              }
+            }
+          },
+          {
+            "id": "actions",
+            "component": "content-blocks",
+            "inputs": {
+              "id": "actions",
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/productivity/program/{{params.id}}/edit",
+                  "text": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  }
+                },
+                {
+                  "type": "link",
+                  "href": "/productivity/program",
+                  "text": {
+                    "en": "Back to the list",
+                    "fa": "بازگشت به فهرست"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "workflow",
+            "component": "def:entity-workflow",
+            "inputs": {
+              "id": "productivity-program-workflow",
+              "url": "/d/productivity.program.workflow?f.id={{params.id|url}}",
+              "action": "/a/productivity.program.transition",
+              "history": true
+            }
+          },
+          {
+            "id": "productivity-program-step",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "productivity-program-step",
+              "title": {
+                "en": "Kotter steps",
+                "fa": "گام‌های کاتر"
+              },
+              "url": "/d/productivity.program-step?f.program={{params.id|url}}",
+              "idField": "id",
+              "columns": [
+                {
+                  "key": "kotter-step_label",
+                  "header": {
+                    "en": "Kotter step",
+                    "fa": "گام کاتر"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "activity",
+                  "header": {
+                    "en": "Activity",
+                    "fa": "فعالیت"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "owner",
+                  "header": {
+                    "en": "Owner",
+                    "fa": "مسئول"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "due-date",
+                  "header": {
+                    "en": "Time",
+                    "fa": "زمان"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "step-status_label",
+                  "header": {
+                    "en": "State",
+                    "fa": "وضعیت"
+                  },
+                  "width": 160
+                }
+              ]
+            }
+          },
+          {
+            "id": "productivity-program-indicator",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "productivity-program-indicator",
+              "title": {
+                "en": "Indicators",
+                "fa": "شاخص‌ها"
+              },
+              "url": "/d/productivity.program-indicator?f.program={{params.id|url}}",
+              "idField": "id",
+              "columns": [
+                {
+                  "key": "indicator-name",
+                  "header": {
+                    "en": "Indicator",
+                    "fa": "شاخص"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "baseline",
+                  "header": {
+                    "en": "Baseline",
+                    "fa": "مبنا"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "target",
+                  "header": {
+                    "en": "Target",
+                    "fa": "هدف"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "current",
+                  "header": {
+                    "en": "Current value",
+                    "fa": "مقدار فعلی"
+                  },
+                  "width": 160
+                }
+              ]
+            }
+          },
+          {
+            "id": "adkar",
+            "component": "def:entity-chart",
+            "inputs": {
+              "url": "/d/productivity.readiness?f.program={{params.id|url}}",
+              "labelField": "code",
+              "series": [
+                {
+                  "field": "awareness",
+                  "name": {
+                    "en": "Awareness",
+                    "fa": "آگاهی"
+                  }
+                },
+                {
+                  "field": "desire",
+                  "name": {
+                    "en": "Desire",
+                    "fa": "تمایل"
+                  }
+                },
+                {
+                  "field": "knowledge",
+                  "name": {
+                    "en": "Knowledge",
+                    "fa": "دانش"
+                  }
+                },
+                {
+                  "field": "ability",
+                  "name": {
+                    "en": "Ability",
+                    "fa": "توانایی"
+                  }
+                },
+                {
+                  "field": "reinforcement",
+                  "name": {
+                    "en": "Reinforcement",
+                    "fa": "تقویت"
+                  }
+                }
+              ],
+              "kind": "bar",
+              "ariaLabel": {
+                "en": "ADKAR scores of this program's readiness assessments",
+                "fa": "امتیازهای ADKAR ارزیابی‌های آمادگی این برنامه"
+              },
+              "emptyText": {
+                "en": "No data yet",
+                "fa": "هنوز داده‌ای نیست"
+              },
+              "sort": "code"
+            }
+          },
+          {
+            "id": "productivity-readiness",
+            "component": "def:related-table",
+            "inputs": {
+              "id": "productivity-readiness",
+              "title": {
+                "en": "Readiness",
+                "fa": "آمادگی"
+              },
+              "url": "/d/productivity.readiness?f.program={{params.id|url}}",
+              "idField": "id",
+              "columns": [
+                {
+                  "key": "code",
+                  "header": {
+                    "en": "Number",
+                    "fa": "شماره"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "assess-date",
+                  "header": {
+                    "en": "Date",
+                    "fa": "تاریخ"
+                  },
+                  "width": 160
+                },
+                {
+                  "key": "main-gap_label",
+                  "header": {
+                    "en": "Main gap",
+                    "fa": "شکاف اصلی"
+                  },
+                  "width": 160
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}
