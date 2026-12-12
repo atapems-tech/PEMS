@@ -732,7 +732,9 @@ public static class ModelRecords
         // SCRUM-1260: the save rules, the global search and the daily reminders of a model, as a record type's; a hit and a reminder open the model's detail /m/x/{id} unless they say otherwise
         var detail = Address(module, model) + "/{id}";
         // SCRUM-1270: a model deletes with its own permission m.x.delete, and limits the rows a role sees with rowAccess, as a record type does
-        return new RecordType(Slug.Address(module, model), fields, titleField, read, write, write, Permission(module, model, "delete"), null, null)
+        var rights = ModelRights.Of(root);   // SCRUM-1302 (G-CE): create and edit may have their own permissions
+        return new RecordType(Slug.Address(module, model), fields, titleField, read, ModelRights.Permission(module, model, ModelRights.Create, rights), ModelRights.Permission(module, model, ModelRights.Edit, rights),
+            Permission(module, model, "delete"), null, null)
         {
             Module = module,
             Adopt = ModelAdoption.Parse(root["adopt"]),   // SCRUM-1302 (A7)
