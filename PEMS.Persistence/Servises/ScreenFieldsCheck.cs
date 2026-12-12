@@ -43,6 +43,16 @@ public sealed class ScreenFieldsCheck(PEMSDbContext db) : IDefinitionKeyedCheck
             problems.AddRange(ScreenFields.RepeatedChoices(screen, own));   // SCRUM-1270: the choices are the model's
             problems.AddRange(ScreenFields.ViewOnModel(screen, slug, Slug.Address(module, model), own));   // SCRUM-1294: the view's field types, a self lookup, the screen's slug
         }
+        // SCRUM-1294 IB6b: the fields a preview names on its file and pin models, each against its own model
+        foreach (var group in ScreenFields.PreviewReferences(screen).GroupBy(r => r.ModelKey, StringComparer.Ordinal))
+        {
+            var refs = group.ToList();
+            var named = new JsonObject { ["fields"] = new JsonArray(refs.Select(r => (JsonNode?)r.Path).ToArray()) };
+            foreach (var e in await ScreenFields.UnknownAsync(named, group.Key, k => ModelAsync(app, k, ct)))
+                problems.Add(e.Pointer.StartsWith("/fields/", StringComparison.Ordinal) && int.TryParse(e.Pointer["/fields/".Length..], out var i) && i < refs.Count
+                    ? e with { Pointer = refs[i].Pointer }
+                    : e with { Pointer = "/view/" + (refs[0].Pointer.Split('/')[2]) + "/model" });
+        }
         return problems;
     }
 
