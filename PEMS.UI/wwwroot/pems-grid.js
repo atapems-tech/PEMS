@@ -917,7 +917,8 @@
                 if (id !== null && selection[id]) { row.classList.add('is-selected'); row.setAttribute('aria-selected', 'true'); }
                 if (item && cfg.emphasisField && item[cfg.emphasisField]) row.classList.add('is-emphasis');   // SCRUM-845: e.g. an unread letter
                 if (item && cfg.rowToneField && item[cfg.rowToneField]) {
-                    var rt = String(item[cfg.rowToneField]).toLowerCase();
+                    var rawTone = item[cfg.rowToneField];
+                    var rt = rawTone === true ? 'warning' : String(rawTone).toLowerCase();
                     if (/^(danger|warning|muted|strikethrough)$/.test(rt)) row.classList.add('pems-grid__row--' + rt);
                 }
                 if (paneActiveId !== null && id === paneActiveId) row.classList.add('is-pane-active');

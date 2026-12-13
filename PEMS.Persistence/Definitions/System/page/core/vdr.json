@@ -220,22 +220,6 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/vdr-create",
-                "text": {
-                  "en": "New vendor document",
-                  "fa": "مدرک فروشنده جدید"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/x/vdr-export?projectId={{params.projectId|url}}&vendorId={{params.vendorId|url}}&status={{params.status|url}}&search={{params.search|url}}",
-                "text": {
-                  "en": "Export to Excel",
-                  "fa": "خروجی Excel"
-                }
-              },
-              {
-                "type": "link",
                 "href": "/p/vdr-import",
                 "text": {
                   "en": "Import",
@@ -253,6 +237,20 @@
             "url": "/d/vdr-list?f.projectId={{params.projectId|url}}&f.vendorId={{params.vendorId|url}}&f.status={{params.status|url}}&f.search={{params.search|url}}",
             "idField": "id",
             "viewsKey": "vdr",
+            "rowToneField": "overdue",
+            "newUrl": "/f/vdr-create",
+            "newLabel": {
+              "en": "New vendor document",
+              "fa": "مدرک فروشنده جدید"
+            },
+            "exportUrl": "/x/vdr-export?projectId={{params.projectId|url}}&vendorId={{params.vendorId|url}}&status={{params.status|url}}&search={{params.search|url}}",
+            "dockLinks": {
+              "from": "actions",
+              "to": "toolbar",
+              "icons": [
+                "bi-upload"
+              ]
+            },
             "columns": [
               {
                 "key": "documentNumber",
@@ -310,12 +308,11 @@
               },
               {
                 "key": "overdue",
-                "hidden": true,
-                "width": 90,
+                "width": 95,
                 "type": "bool",
                 "header": {
                   "en": "Overdue",
-                  "fa": "عقب‌افتاده"
+                  "fa": "تأخیر"
                 }
               },
               {
