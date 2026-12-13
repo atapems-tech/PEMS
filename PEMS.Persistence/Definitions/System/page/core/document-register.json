@@ -20,11 +20,19 @@
           "id": "nav",
           "component": "content-blocks",
           "settings": {
-            "variant": "strip"
+            "variant": "floating-strip"
           },
           "inputs": {
             "id": "nav",
             "blocks": [
+              {
+                "type": "link",
+                "href": "/p/eng-docs",
+                "text": {
+                  "en": "Documents",
+                  "fa": "اسناد"
+                }
+              },
               {
                 "type": "link",
                 "href": "/p/document-register",
@@ -47,14 +55,6 @@
                 "text": {
                   "en": "Transmittals",
                   "fa": "ترنسمیتال‌ها"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/p/eng-docs",
-                "text": {
-                  "en": "Engineering documents",
-                  "fa": "مدارک مهندسی"
                 }
               }
             ]
