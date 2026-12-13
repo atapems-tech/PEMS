@@ -20,7 +20,7 @@
           "id": "nav",
           "component": "content-blocks",
           "settings": {
-            "variant": "floating-strip"
+            "variant": "toolbar-strip"
           },
           "inputs": {
             "id": "nav",

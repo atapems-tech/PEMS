@@ -47,7 +47,7 @@ public sealed record ContentBlocksOptions : FrameOptions
     public string? Id { get; init; }
     public string? Css { get; init; }
     public IReadOnlyList<ContentBlock> Blocks { get; init; } = [];
-    /// <summary>Typed Baseline (SCRUM-1024: variant): null or <c>default</c> draws a run of two or more link blocks as tabs (the baseline module navigation); <c>buttons</c> draws it as a row of buttons (the baseline quick actions of a report); the root carries it as <c>data-pems-variant</c>, so <c>strip</c> and <c>minimal</c> are CSS only.</summary>
+    /// <summary>Typed Baseline (SCRUM-1024: variant): null or <c>default</c> draws a run of two or more link blocks as tabs (the baseline module navigation); <c>buttons</c> draws it as a row of buttons (the baseline quick actions of a report); the root carries it as <c>data-pems-variant</c>, so <c>strip</c>, <c>minimal</c>, <c>floating-strip</c> (top-end floating pill) and <c>toolbar-strip</c> (docked into the start of the grid toolbar) are CSS/script variants.</summary>
     public string? Variant { get; init; }
     public TranslatableText Empty { get; init; } = TranslatableText.Of(("en", "Nothing to show"), ("fa", "موردی برای نمایش نیست"));
 }

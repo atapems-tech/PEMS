@@ -1285,12 +1285,9 @@ aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty
     display: flex;
 }
 
-/* SCRUM-1249: floating top-end navigation strip (top-right in LTR English, top-left in RTL Persian) */
-.pems-content-blocks[data-pems-variant="floating-strip"] {
-    position: fixed;
-    inset-block-start: calc(var(--pems-topbar-h, 58px) + .6rem);
-    inset-inline-end: 1.25rem;
-    z-index: 1025;
+/* SCRUM-1249: floating top-end navigation strip (top-right in LTR English, top-left in RTL Persian)
+   and toolbar-strip variant (docked into the inline-start of the grid toolbar: right in RTL, left in LTR) */
+:is(.pems-content-blocks[data-pems-variant="floating-strip"], .pems-content-blocks[data-pems-variant="toolbar-strip"]) {
     display: inline-flex;
     flex-wrap: nowrap;
     align-items: center;
@@ -1299,15 +1296,32 @@ aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty
     border-radius: 999px;
     background: var(--pems-surface);
     border: 1px solid var(--pems-surface-border);
-    box-shadow: 0 8px 24px var(--pems-shadow, rgba(15, 23, 42, .14));
     max-inline-size: calc(100vw - 2.5rem);
     overflow-x: auto;
     scrollbar-width: none;
 }
-.pems-content-blocks[data-pems-variant="floating-strip"]::-webkit-scrollbar {
+.pems-content-blocks[data-pems-variant="floating-strip"] {
+    position: fixed;
+    inset-block-start: calc(var(--pems-topbar-h, 58px) + .6rem);
+    inset-inline-end: 1.25rem;
+    z-index: 1025;
+    box-shadow: 0 8px 24px var(--pems-shadow, rgba(15, 23, 42, .14));
+}
+.pems-content-blocks[data-pems-variant="floating-strip"] ~ .pems-grid[data-pems-variant="minimal"] {
+    margin-block-start: 2.75rem;
+}
+.pems-content-blocks[data-pems-variant="toolbar-strip"] {
+    position: static;
+    margin-inline-end: auto;
+    padding: .18rem .25rem;
+    box-shadow: none;
+    background: var(--bs-tertiary-bg, var(--pems-surface));
+    max-inline-size: 100%;
+}
+:is(.pems-content-blocks[data-pems-variant="floating-strip"], .pems-content-blocks[data-pems-variant="toolbar-strip"])::-webkit-scrollbar {
     display: none;
 }
-.pems-content-blocks[data-pems-variant="floating-strip"] .pems-content-blocks__tabs {
+:is(.pems-content-blocks[data-pems-variant="floating-strip"], .pems-content-blocks[data-pems-variant="toolbar-strip"]) .pems-content-blocks__tabs {
     display: inline-flex;
     flex-wrap: nowrap;
     align-items: center;
@@ -1316,8 +1330,8 @@ aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty
     padding: 0;
     border: 0;
 }
-.pems-content-blocks[data-pems-variant="floating-strip"] a,
-.pems-content-blocks[data-pems-variant="floating-strip"] .nav-link {
+:is(.pems-content-blocks[data-pems-variant="floating-strip"], .pems-content-blocks[data-pems-variant="toolbar-strip"]) a,
+:is(.pems-content-blocks[data-pems-variant="floating-strip"], .pems-content-blocks[data-pems-variant="toolbar-strip"]) .nav-link {
     display: inline-flex;
     align-items: center;
     gap: .3rem;
@@ -1334,19 +1348,16 @@ aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty
     text-decoration: none;
     transition: background-color 140ms ease, color 140ms ease;
 }
-.pems-content-blocks[data-pems-variant="floating-strip"] a:hover,
-.pems-content-blocks[data-pems-variant="floating-strip"] .nav-link:hover {
+:is(.pems-content-blocks[data-pems-variant="floating-strip"], .pems-content-blocks[data-pems-variant="toolbar-strip"]) a:hover,
+:is(.pems-content-blocks[data-pems-variant="floating-strip"], .pems-content-blocks[data-pems-variant="toolbar-strip"]) .nav-link:hover {
     background: color-mix(in srgb, var(--pems-primary) 12%, transparent);
     color: var(--pems-primary);
     border: 0;
 }
-.pems-content-blocks[data-pems-variant="floating-strip"] a[aria-current="page"],
-.pems-content-blocks[data-pems-variant="floating-strip"] .nav-link.active {
+:is(.pems-content-blocks[data-pems-variant="floating-strip"], .pems-content-blocks[data-pems-variant="toolbar-strip"]) a[aria-current="page"],
+:is(.pems-content-blocks[data-pems-variant="floating-strip"], .pems-content-blocks[data-pems-variant="toolbar-strip"]) .nav-link.active {
     background: var(--pems-primary);
     color: var(--pems-surface);
     font-weight: 600;
     border: 0;
-}
-.pems-content-blocks[data-pems-variant="floating-strip"] ~ .pems-grid[data-pems-variant="minimal"] {
-    margin-block-start: 2.75rem;
 }
