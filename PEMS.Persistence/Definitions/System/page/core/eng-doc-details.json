@@ -658,7 +658,8 @@
                   "fa": "بازبینی کارفرما"
                 }
               }
-            ]
+            ],
+            "density": "compact"
           },
           "tab": {
             "key": "revisions",
@@ -746,7 +747,8 @@
                   "fa": "ویرایش"
                 }
               }
-            ]
+            ],
+            "density": "compact"
           },
           "tab": {
             "key": "transmittals",
@@ -925,7 +927,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "density": "compact"
           },
           "tab": {
             "key": "comments",
@@ -1027,7 +1030,8 @@
                   "fa": "نظر"
                 }
               }
-            ]
+            ],
+            "density": "compact"
           },
           "tab": {
             "key": "workflow",
@@ -1121,7 +1125,8 @@
                   "fa": "دلیل آزادسازی"
                 }
               }
-            ]
+            ],
+            "density": "compact"
           },
           "tab": {
             "key": "workflow",
@@ -1200,7 +1205,8 @@
                   "fa": "پاسخ‌داده‌شده"
                 }
               }
-            ]
+            ],
+            "density": "compact"
           },
           "tab": {
             "key": "idc",
@@ -1285,7 +1291,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "density": "compact"
           },
           "tab": {
             "key": "correspondence",

@@ -123,6 +123,9 @@
                 "valueField": "value"
               }
             ]
+          },
+          "settings": {
+            "variant": "minimal"
           }
         },
         {
@@ -261,7 +264,11 @@
                 },
                 "formUrl": "/x/document-register-export-selected"
               }
-            ]
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact",
+            "bulkPosition": "bottom"
           }
         }
       ]

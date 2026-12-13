@@ -21,7 +21,8 @@
           "component": "data-grid",
           "settings": {
             "pageSize": 1,
-            "height": 90
+            "height": 90,
+            "variant": "collapsible"
           },
           "inputs": {
             "id": "eng-intel-counts",
@@ -105,7 +106,8 @@
                 "width": 100,
                 "type": "number"
               }
-            ]
+            ],
+            "density": "compact"
           }
         },
         {
@@ -202,7 +204,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "density": "compact"
           }
         }
       ]
