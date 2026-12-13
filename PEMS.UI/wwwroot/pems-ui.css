@@ -1166,14 +1166,14 @@ aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty
 .pems-upload__preview-fallback { display: flex; flex-direction: column; align-items: center; gap: .6rem; padding: 2rem 1rem; text-align: center; color: var(--pems-text-muted); }
 .pems-upload__preview-fallback .bi { font-size: 2.5rem; color: var(--pems-primary); }
 
-/* SCRUM-1249: floating pill back/nav button (zero header height footprint) */
+/* SCRUM-1249: floating pill back/nav button (anchored to outer bottom corner, never behind sidebar) */
 .pems-btn--floating {
     position: fixed;
-    inset-block-end: .95rem;
-    inset-inline-start: 1.15rem;
-    z-index: 44;
+    inset-block-end: 1.1rem;
+    inset-inline-end: 1.25rem;
+    z-index: 1030;
     border-radius: 999px;
-    padding: .36rem .85rem;
+    padding: .38rem .9rem;
     font-size: .78rem;
     font-weight: 600;
     background: var(--pems-surface);
@@ -1187,6 +1187,102 @@ aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty
     border-color: var(--pems-primary);
     color: var(--pems-primary);
     transform: translateY(-1px);
+}
+
+/* SCRUM-1249: floating workflow stepper layer (top-left in RTL Persian, top-right in LTR English) */
+.pems-stepper[data-pems-variant="floating"] {
+    position: fixed;
+    inset-block-start: calc(var(--pems-topbar-h, 58px) + .65rem);
+    inset-inline-end: 1.25rem;
+    z-index: 1025;
+    max-inline-size: min(92vw, 680px);
+    padding-block: .35rem;
+    padding-inline: .65rem;
+    border: 1px solid var(--pems-surface-border);
+    border-radius: 999px;
+    background: var(--pems-surface);
+    box-shadow: 0 8px 24px var(--pems-shadow, rgba(15, 23, 42, .14));
+    transition: border-radius 160ms ease, padding 160ms ease, box-shadow 160ms ease;
+}
+.pems-stepper[data-pems-variant="floating"] .pems-stepper__list {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: .35rem;
+}
+.pems-stepper[data-pems-variant="floating"] .pems-stepper__step {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    font-size: .76rem;
+    white-space: nowrap;
+}
+.pems-stepper[data-pems-variant="floating"] .pems-stepper__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.35rem;
+    block-size: 1.35rem;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    border: 1.5px solid var(--pems-surface-border);
+    background: var(--pems-surface);
+    color: var(--pems-text-muted);
+    font-size: .75rem;
+}
+.pems-stepper[data-pems-variant="floating"] .pems-stepper__step--done .pems-stepper__mark {
+    border-color: var(--bs-success, var(--pems-chart-positive-text));
+    background: var(--bs-success, var(--pems-chart-positive-text));
+    color: var(--pems-surface);
+}
+.pems-stepper[data-pems-variant="floating"] .pems-stepper__step--current .pems-stepper__mark {
+    border-color: var(--pems-primary);
+    background: var(--pems-primary);
+    color: var(--pems-surface);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--pems-primary) 22%, transparent);
+}
+.pems-stepper[data-pems-variant="floating"] .pems-stepper__step--rejected .pems-stepper__mark {
+    border-color: var(--bs-danger, var(--pems-chart-negative-text));
+    background: var(--bs-danger, var(--pems-chart-negative-text));
+    color: var(--pems-surface);
+}
+.pems-stepper[data-pems-variant="floating"] .pems-stepper__text {
+    display: none;
+    flex-direction: column;
+    line-height: 1.25;
+}
+.pems-stepper[data-pems-variant="floating"] .pems-stepper__step--current .pems-stepper__text {
+    display: flex;
+}
+.pems-stepper[data-pems-variant="floating"] .pems-stepper__step--current .pems-stepper__detail {
+    display: none;
+}
+.pems-stepper[data-pems-variant="floating"] .pems-stepper__label {
+    font-weight: 600;
+    color: var(--pems-text);
+}
+.pems-stepper[data-pems-variant="floating"] .pems-stepper__detail {
+    font-size: .68rem;
+    color: var(--pems-text-muted);
+}
+.pems-stepper[data-pems-variant="floating"]:hover,
+.pems-stepper[data-pems-variant="floating"]:focus-within {
+    border-radius: 14px;
+    padding-block: .65rem;
+    padding-inline: .85rem;
+    box-shadow: 0 14px 36px var(--pems-shadow, rgba(15, 23, 42, .22));
+}
+.pems-stepper[data-pems-variant="floating"]:hover .pems-stepper__list,
+.pems-stepper[data-pems-variant="floating"]:focus-within .pems-stepper__list {
+    flex-wrap: wrap;
+    gap: .55rem .9rem;
+}
+.pems-stepper[data-pems-variant="floating"]:hover .pems-stepper__text,
+.pems-stepper[data-pems-variant="floating"]:focus-within .pems-stepper__text,
+.pems-stepper[data-pems-variant="floating"]:hover .pems-stepper__step--current .pems-stepper__detail,
+.pems-stepper[data-pems-variant="floating"]:focus-within .pems-stepper__step--current .pems-stepper__detail {
+    display: flex;
 }
 
 /* SCRUM-1249: floating centered navigation strip (zero top header footprint) */

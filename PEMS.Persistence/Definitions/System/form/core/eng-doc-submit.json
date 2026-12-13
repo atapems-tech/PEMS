@@ -23,7 +23,7 @@
       "fa": "ارسال برای بازبینی"
     },
     "actionKey": "eng-doc-submit",
-    "columns": 2,
+    "columns": 1,
     "fields": [
       {
         "name": "id",
@@ -42,11 +42,11 @@
           "fa": "دیسیپلین‌های بازبین (IDC)؛ بدون انتخاب بعد از Check مستقیم به تأیید نهایی می‌رود"
         },
         "kind": "multiSelect",
+        "searchable": true,
         "optionsFrom": "eng-doc-submit-disciplines-opts",
         "optionsArgs": {
           "id": "id"
         },
-        "span": 2,
         "helpText": {
           "en": "Select the disciplines that must review this document during IDC.",
           "fa": "دیسیپلین‌هایی که باید این مدرک را در مرحله IDC بازبینی کنند انتخاب کنید."
@@ -59,7 +59,7 @@
           "fa": "توضیح"
         },
         "kind": "textArea",
-        "span": 2
+        "rows": 3
       }
     ]
   }
