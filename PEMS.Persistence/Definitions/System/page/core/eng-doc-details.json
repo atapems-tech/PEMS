@@ -1646,7 +1646,7 @@
           "id": "stepper",
           "component": "stepper",
           "settings": {
-            "variant": "icons"
+            "variant": "floating"
           },
           "inputs": {
             "label": {

@@ -167,6 +167,7 @@ public static class StepperVariants
     public static readonly IReadOnlyDictionary<string, Look> All = new Dictionary<string, Look>(StringComparer.Ordinal)
     {
         ["icons"] = new(Marks: true),
+        ["floating"] = new(Marks: true),
     };
 
     private static readonly Look Plain = new(Marks: false);
