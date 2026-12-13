@@ -129,23 +129,6 @@
           }
         },
         {
-          "id": "exports",
-          "component": "content-blocks",
-          "inputs": {
-            "id": "exports",
-            "blocks": [
-              {
-                "type": "link",
-                "href": "/x/document-register-export?project={{params.project|url}}&disciplines={{params.disciplines|url}}&status={{params.status|url}}&q={{params.q|url}}",
-                "text": {
-                  "en": "Export to Excel",
-                  "fa": "خروجی Excel"
-                }
-              }
-            ]
-          }
-        },
-        {
           "id": "list",
           "component": "def:entity-list",
           "inputs": {
@@ -268,7 +251,8 @@
             "variant": "minimal",
             "fit": "viewport",
             "density": "compact",
-            "bulkPosition": "bottom"
+            "bulkPosition": "bottom",
+            "exportUrl": "/x/document-register-export?project={{params.project|url}}&disciplines={{params.disciplines|url}}&status={{params.status|url}}&q={{params.q|url}}"
           }
         }
       ]

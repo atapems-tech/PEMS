@@ -186,7 +186,8 @@
           "id": "vdr-vendor-risk",
           "component": "kpi-tile",
           "settings": {
-            "tone": "danger"
+            "tone": "danger",
+            "variant": "floating"
           },
           "inputs": {
             "label": {
