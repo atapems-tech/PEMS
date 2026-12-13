@@ -194,7 +194,8 @@
 .pems-grid__row.is-emphasis .pems-grid__cell { font-weight: 600; }
 .pems-grid__row--danger { --_row-bg: color-mix(in srgb, var(--bs-danger) 8%, var(--pems-surface)); }
 .pems-grid__row--danger:hover { --_row-bg: color-mix(in srgb, var(--bs-danger) 13%, var(--pems-surface)); }
-.pems-grid__row--warning { --_row-bg: color-mix(in srgb, var(--bs-warning) 10%, var(--pems-surface)); }
+.pems-grid__row--warning { --_row-bg: color-mix(in srgb, var(--bs-warning) 10%, var(--pems-surface)); border-inline-start: 3px solid var(--bs-warning); }
+.pems-grid__row--warning:hover { --_row-bg: color-mix(in srgb, var(--bs-warning) 16%, var(--pems-surface)); }
 .pems-grid__row--muted { opacity: .72; }
 .pems-grid__row--strikethrough .pems-grid__cell { text-decoration: line-through; opacity: .68; }
 .pems-grid__row.is-pane-active { --_row-bg: color-mix(in srgb, var(--pems-primary) 10%, var(--pems-surface)); box-shadow: inset 3px 0 0 var(--pems-primary); }

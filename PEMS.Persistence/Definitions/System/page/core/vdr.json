@@ -20,11 +20,19 @@
           "id": "nav",
           "component": "content-blocks",
           "settings": {
-            "variant": "strip"
+            "variant": "toolbar-strip"
           },
           "inputs": {
             "id": "nav",
             "blocks": [
+              {
+                "type": "link",
+                "href": "/p/eng-docs",
+                "text": {
+                  "en": "Documents",
+                  "fa": "اسناد"
+                }
+              },
               {
                 "type": "link",
                 "href": "/p/document-register",
@@ -47,14 +55,6 @@
                 "text": {
                   "en": "Transmittals",
                   "fa": "ترنسمیتال‌ها"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/p/eng-docs",
-                "text": {
-                  "en": "Engineering documents",
-                  "fa": "مدارک مهندسی"
                 }
               }
             ]
@@ -125,6 +125,9 @@
                 "valueField": "value"
               }
             ]
+          },
+          "settings": {
+            "variant": "minimal"
           }
         },
         {
@@ -132,7 +135,8 @@
           "component": "data-grid",
           "settings": {
             "pageSize": 1,
-            "height": 90
+            "height": 90,
+            "variant": "collapsible"
           },
           "inputs": {
             "id": "vdr-counts",
@@ -182,7 +186,8 @@
           "id": "vdr-vendor-risk",
           "component": "kpi-tile",
           "settings": {
-            "tone": "danger"
+            "tone": "danger",
+            "variant": "floating"
           },
           "inputs": {
             "label": {
@@ -215,22 +220,6 @@
             "blocks": [
               {
                 "type": "link",
-                "href": "/f/vdr-create",
-                "text": {
-                  "en": "New vendor document",
-                  "fa": "مدرک فروشنده جدید"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/x/vdr-export?projectId={{params.projectId|url}}&vendorId={{params.vendorId|url}}&status={{params.status|url}}&search={{params.search|url}}",
-                "text": {
-                  "en": "Export to Excel",
-                  "fa": "خروجی Excel"
-                }
-              },
-              {
-                "type": "link",
                 "href": "/p/vdr-import",
                 "text": {
                   "en": "Import",
@@ -248,6 +237,20 @@
             "url": "/d/vdr-list?f.projectId={{params.projectId|url}}&f.vendorId={{params.vendorId|url}}&f.status={{params.status|url}}&f.search={{params.search|url}}",
             "idField": "id",
             "viewsKey": "vdr",
+            "rowToneField": "overdue",
+            "newUrl": "/f/vdr-create",
+            "newLabel": {
+              "en": "New vendor document",
+              "fa": "مدرک فروشنده جدید"
+            },
+            "exportUrl": "/x/vdr-export?projectId={{params.projectId|url}}&vendorId={{params.vendorId|url}}&status={{params.status|url}}&search={{params.search|url}}",
+            "dockLinks": {
+              "from": "actions",
+              "to": "toolbar",
+              "icons": [
+                "bi-upload"
+              ]
+            },
             "columns": [
               {
                 "key": "documentNumber",
@@ -305,12 +308,11 @@
               },
               {
                 "key": "overdue",
-                "hidden": true,
-                "width": 90,
+                "width": 95,
                 "type": "bool",
                 "header": {
                   "en": "Overdue",
-                  "fa": "عقب‌افتاده"
+                  "fa": "تأخیر"
                 }
               },
               {
@@ -331,7 +333,10 @@
                   }
                 ]
               }
-            ]
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       ]

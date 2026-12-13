@@ -20,11 +20,19 @@
           "id": "nav",
           "component": "content-blocks",
           "settings": {
-            "variant": "strip"
+            "variant": "toolbar-strip"
           },
           "inputs": {
             "id": "nav",
             "blocks": [
+              {
+                "type": "link",
+                "href": "/p/eng-docs",
+                "text": {
+                  "en": "Documents",
+                  "fa": "اسناد"
+                }
+              },
               {
                 "type": "link",
                 "href": "/p/document-register",
@@ -43,10 +51,10 @@
               },
               {
                 "type": "link",
-                "href": "/p/eng-docs",
+                "href": "/p/transmittals",
                 "text": {
-                  "en": "Engineering documents",
-                  "fa": "مدارک مهندسی"
+                  "en": "Transmittals",
+                  "fa": "ترنسمیتال‌ها"
                 }
               }
             ]
@@ -149,7 +157,10 @@
                   }
                 ]
               }
-            ]
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       ]

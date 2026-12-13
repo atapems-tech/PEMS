@@ -655,6 +655,17 @@
                 toolbarEl.insertBefore(segNav, toolsBoxSeg);
             }
         }
+        // SCRUM-1249: dock a preceding toolbar-strip navigation bar into the top-start of the grid toolbar (right in RTL, left in LTR)
+        if (!singleRow) {
+            var navToolbar = shell.querySelector('.pems-grid__toolbar');
+            var navScope = root.closest('.pems-mailbox__main, main') || document;
+            var navStrip = navScope.querySelector('.pems-content-blocks[data-pems-variant="toolbar-strip"]:not([data-pems-docked])');
+            if (navToolbar && navStrip && (navStrip.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+                navStrip.setAttribute('data-pems-docked', '1');
+                navStrip.classList.add('pems-grid__nav-strip');
+                navToolbar.insertBefore(navStrip, navToolbar.firstChild);
+            }
+        }
         var offsets = {};
         function pinCell(el, col, extra) {
             if (col && col.pinned) {
@@ -906,7 +917,8 @@
                 if (id !== null && selection[id]) { row.classList.add('is-selected'); row.setAttribute('aria-selected', 'true'); }
                 if (item && cfg.emphasisField && item[cfg.emphasisField]) row.classList.add('is-emphasis');   // SCRUM-845: e.g. an unread letter
                 if (item && cfg.rowToneField && item[cfg.rowToneField]) {
-                    var rt = String(item[cfg.rowToneField]).toLowerCase();
+                    var rawTone = item[cfg.rowToneField];
+                    var rt = rawTone === true ? 'warning' : String(rawTone).toLowerCase();
                     if (/^(danger|warning|muted|strikethrough)$/.test(rt)) row.classList.add('pems-grid__row--' + rt);
                 }
                 if (paneActiveId !== null && id === paneActiveId) row.classList.add('is-pane-active');

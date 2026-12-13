@@ -20,11 +20,19 @@
           "id": "nav",
           "component": "content-blocks",
           "settings": {
-            "variant": "strip"
+            "variant": "toolbar-strip"
           },
           "inputs": {
             "id": "nav",
             "blocks": [
+              {
+                "type": "link",
+                "href": "/p/eng-docs",
+                "text": {
+                  "en": "Documents",
+                  "fa": "اسناد"
+                }
+              },
               {
                 "type": "link",
                 "href": "/p/document-register",
@@ -47,14 +55,6 @@
                 "text": {
                   "en": "Transmittals",
                   "fa": "ترنسمیتال‌ها"
-                }
-              },
-              {
-                "type": "link",
-                "href": "/p/eng-docs",
-                "text": {
-                  "en": "Engineering documents",
-                  "fa": "مدارک مهندسی"
                 }
               }
             ]
@@ -123,23 +123,9 @@
                 "valueField": "value"
               }
             ]
-          }
-        },
-        {
-          "id": "exports",
-          "component": "content-blocks",
-          "inputs": {
-            "id": "exports",
-            "blocks": [
-              {
-                "type": "link",
-                "href": "/x/document-register-export?project={{params.project|url}}&disciplines={{params.disciplines|url}}&status={{params.status|url}}&q={{params.q|url}}",
-                "text": {
-                  "en": "Export to Excel",
-                  "fa": "خروجی Excel"
-                }
-              }
-            ]
+          },
+          "settings": {
+            "variant": "minimal"
           }
         },
         {
@@ -261,7 +247,12 @@
                 },
                 "formUrl": "/x/document-register-export-selected"
               }
-            ]
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact",
+            "bulkPosition": "bottom",
+            "exportUrl": "/x/document-register-export?project={{params.project|url}}&disciplines={{params.disciplines|url}}&status={{params.status|url}}&q={{params.q|url}}"
           }
         }
       ]
