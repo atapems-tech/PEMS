@@ -23,7 +23,7 @@
       "fa": "ثبت پاسخ کارفرما"
     },
     "actionKey": "eng-doc-client-response",
-    "columns": 2,
+    "columns": 1,
     "fields": [
       {
         "name": "id",
@@ -93,8 +93,7 @@
           "en": "Comment",
           "fa": "توضیح"
         },
-        "kind": "textArea",
-        "span": 2
+        "kind": "textArea"
       }
     ]
   }

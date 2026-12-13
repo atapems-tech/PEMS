@@ -38,14 +38,28 @@
         return null;
     }
     // a page of this site shown in a frame (the form dialog, the reading pane) without its own header, side bar and footer
-    function plainFrame(frame) {
+    function plainFrame(frame, isFormModal) {
         try {
             var doc = frame.contentDocument;
             if (!doc) return;
             doc.querySelectorAll('header, .pems-topbar, .pems-sidebar, aside.pems-sidebar, footer').forEach(function (el) { el.style.display = 'none'; });
+            if (isFormModal) {
+                doc.querySelectorAll('main > h1, main > h2, main > .pems-form__title, .pems-form-page > h1, .pems-form-page > h2, #pemsMainContent > h1, #pemsMainContent > h2, .pems-form__title').forEach(function (el) { el.style.display = 'none'; });
+            }
             var mainEl = doc.querySelector('main');
-            if (mainEl) { mainEl.style.margin = '0'; mainEl.style.padding = '1rem'; mainEl.style.maxWidth = '100%'; }
+            if (mainEl) { mainEl.style.margin = '0'; mainEl.style.padding = '1rem 1.25rem'; mainEl.style.maxWidth = '100%'; }
             if (doc.body) { doc.body.style.paddingTop = '0'; }
+            if (isFormModal) {
+                var card = frame.closest('.pems-grid__modal-card');
+                if (card) {
+                    var fit = function () {
+                        var h = (mainEl ? mainEl.scrollHeight : (doc.body ? doc.body.scrollHeight : 0)) + 68;
+                        if (h > 180) card.style.blockSize = Math.min(Math.max(h, 240), Math.floor(window.innerHeight * 0.88)) + 'px';
+                    };
+                    setTimeout(fit, 80);
+                    setTimeout(fit, 320);
+                }
+            }
         } catch (e) { }
     }
     function token() { var el = document.querySelector('input[name="__RequestVerificationToken"]'); return el ? el.value : ''; }
@@ -1046,7 +1060,7 @@
             });
         }
         // the icon of an action: its own icon, else the one of its key (the words every list uses); no icon: the text button
-        var KEY_ICONS = { edit: 'bi-pencil', change: 'bi-pencil-square', follow: 'bi-bookmark', view: 'bi-eye', details: 'bi-eye', open: 'bi-box-arrow-up-right', show: 'bi-eye', delete: 'bi-trash', remove: 'bi-trash', discard: 'bi-trash', download: 'bi-download', preview: 'bi-eye', history: 'bi-clock-history', pdf: 'bi-file-earmark-pdf', approve: 'bi-check-lg', reject: 'bi-x-lg', activate: 'bi-toggle-on', deactivate: 'bi-toggle-off', toggle: 'bi-toggle-on', archive: 'bi-archive', reply: 'bi-reply', send: 'bi-send', submit: 'bi-send-check', refer: 'bi-share', 'refer-compose': 'bi-forward', sign: 'bi-pen', response: 'bi-calendar-event', return: 'bi-arrow-return-left', issue: 'bi-patch-check', close: 'bi-check2-circle', 'add-recipient': 'bi-person-plus', tag: 'bi-tag', remind: 'bi-bell', comment: 'bi-chat', add: 'bi-plus-lg', create: 'bi-plus-lg', assign: 'bi-person-plus', print: 'bi-printer', upload: 'bi-upload', link: 'bi-link-45deg', copy: 'bi-files' };
+        var KEY_ICONS = { edit: 'bi-pencil', change: 'bi-pencil-square', follow: 'bi-bookmark', view: 'bi-eye', details: 'bi-eye', open: 'bi-box-arrow-up-right', show: 'bi-eye', delete: 'bi-trash', remove: 'bi-trash', discard: 'bi-trash', download: 'bi-download', preview: 'bi-eye', history: 'bi-clock-history', pdf: 'bi-file-earmark-pdf', approve: 'bi-check-lg', check: 'bi-check2-square', reject: 'bi-x-lg', activate: 'bi-toggle-on', deactivate: 'bi-toggle-off', toggle: 'bi-toggle-on', archive: 'bi-archive', reply: 'bi-reply', send: 'bi-send', submit: 'bi-send-check', refer: 'bi-share', 'refer-compose': 'bi-forward', sign: 'bi-pen', response: 'bi-calendar-event', return: 'bi-arrow-return-left', revise: 'bi-arrow-repeat', issue: 'bi-patch-check', close: 'bi-check2-circle', 'add-recipient': 'bi-person-plus', tag: 'bi-tag', remind: 'bi-bell', 'idc-approve': 'bi-check-circle', 'idc-comment': 'bi-chat-dots', 'idc-reject': 'bi-x-circle', 'client-reply': 'bi-envelope-check', 'client-response': 'bi-envelope-check', 'new-revision': 'bi-file-earmark-plus', revision: 'bi-file-earmark-plus', freeze: 'bi-snow', unfreeze: 'bi-sun', hold: 'bi-pause-circle', release: 'bi-play-circle', 'release-hold': 'bi-play-circle', analyze: 'bi-stars', ai: 'bi-stars', reanalyze: 'bi-arrow-clockwise', 'ai-data': 'bi-cpu', intelligence: 'bi-lightbulb', comment: 'bi-chat', 'add-comment': 'bi-chat-left-text', add: 'bi-plus-lg', create: 'bi-plus-lg', assign: 'bi-person-plus', print: 'bi-printer', upload: 'bi-upload', link: 'bi-link-45deg', copy: 'bi-files' };
         function iconOf(a) { return a.icon || KEY_ICONS[a.key] || null; }
         // a row opens its details like the old lists: the view/details/open action of the row (a link), when the grid has one
         var ROW_KEYS = ['view', 'details', 'open', 'show'];
@@ -1086,7 +1100,7 @@
                     node.setAttribute('href', url);
                     node.addEventListener('click', function (ev) {
                         ev.preventDefault();
-                        openFormModal(url, (item && item.file) ? String(item.file) : a.label, node);
+                        openFormModal(url, (item && (item.file || item.fileName)) ? String(item.file || item.fileName) : a.label, node);
                     });
                 } else node.setAttribute('href', url);
                 container.appendChild(el);
@@ -1680,7 +1694,7 @@
             try {
                 var loc = frame.contentWindow.location.pathname;
                 if (isFormModal && loc && loc.indexOf('/f/') !== 0) { if (!followRedirect(frame)) closeModal(); return; }
-                plainFrame(frame);
+                plainFrame(frame, isFormModal);
             } catch (e) { }
         });
         document.body.appendChild(modal);

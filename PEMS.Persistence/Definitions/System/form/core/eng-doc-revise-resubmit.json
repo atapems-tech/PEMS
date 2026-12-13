@@ -23,7 +23,7 @@
       "fa": "اصلاح و ارسال مجدد"
     },
     "actionKey": "eng-doc-revise-resubmit",
-    "columns": 2,
+    "columns": 1,
     "fields": [
       {
         "name": "id",

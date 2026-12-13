@@ -23,7 +23,7 @@
       "fa": "پاسخ به نظر"
     },
     "actionKey": "eng-doc-comment-reply",
-    "columns": 2,
+    "columns": 1,
     "fields": [
       {
         "name": "documentId",
@@ -52,7 +52,10 @@
           "fa": "پاسخ"
         },
         "kind": "textArea",
-        "span": 2
+        "helpText": {
+          "en": "Write your reply or attach a response file.",
+          "fa": "پاسخ خود را بنویسید یا فایل پاسخ را پیوست کنید."
+        }
       },
       {
         "name": "replyAttachment",
@@ -61,7 +64,9 @@
           "fa": "یا پیوست پاسخ"
         },
         "kind": "file",
-        "span": 2
+        "upload": {
+          "maxMb": 25
+        }
       }
     ]
   }

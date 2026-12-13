@@ -20,7 +20,8 @@
           "id": "back",
           "component": "button",
           "settings": {
-            "tone": "neutral"
+            "tone": "neutral",
+            "css": "pems-btn--floating"
           },
           "inputs": {
             "label": {
@@ -341,20 +342,27 @@
           }
         },
         {
-          "id": "h-viewer",
-          "component": "content-blocks",
+          "id": "viewer",
+          "component": "file-preview",
+          "settings": {
+            "variant": "modal"
+          },
           "inputs": {
-            "id": "h-viewer",
-            "blocks": [
-              {
-                "type": "heading",
-                "level": 6,
-                "text": {
-                  "en": "Document viewer (click a page to pin a comment)",
-                  "fa": "نمایشگر مدرک (برای پین نظر روی صفحه کلیک کنید)"
-                }
+            "id": "eng-doc-viewer",
+            "annotationsUrl": "/d/eng-doc-pins?f.id={{params.id|url}}",
+            "saveUrl": "/a/eng-doc-comment-pin"
+          },
+          "bindings": {
+            "record": {
+              "source": "/d/eng-doc-preview?f.id={{params.id|url}}",
+              "idField": "id",
+              "id": "{{params.id}}",
+              "map": {
+                "src": "src",
+                "title": "title",
+                "fileId": "id"
               }
-            ]
+            }
           },
           "tab": {
             "key": "files",
@@ -364,52 +372,6 @@
             },
             "icon": "bi-paperclip",
             "showCount": true
-          }
-        },
-        {
-          "id": "viewer",
-          "component": "def:entity-file-preview",
-          "inputs": {
-            "id": "eng-doc-viewer",
-            "url": "/d/eng-doc-preview?f.id={{params.id|url}}",
-            "idField": "id",
-            "srcField": "src",
-            "titleField": "title",
-            "annotationsUrl": "/d/eng-doc-pins?f.id={{params.id|url}}",
-            "saveUrl": "/a/eng-doc-comment-pin"
-          },
-          "tab": {
-            "key": "files",
-            "label": {
-              "en": "Files",
-              "fa": "فایل‌ها"
-            },
-            "icon": "bi-paperclip"
-          }
-        },
-        {
-          "id": "h-files",
-          "component": "content-blocks",
-          "inputs": {
-            "id": "h-files",
-            "blocks": [
-              {
-                "type": "heading",
-                "level": 6,
-                "text": {
-                  "en": "Files",
-                  "fa": "فایل‌ها"
-                }
-              }
-            ]
-          },
-          "tab": {
-            "key": "files",
-            "label": {
-              "en": "Files",
-              "fa": "فایل‌ها"
-            },
-            "icon": "bi-paperclip"
           }
         },
         {
@@ -488,10 +450,19 @@
               {
                 "key": "_actions",
                 "type": "actions",
-                "width": 520,
+                "width": 220,
                 "sortable": false,
                 "filterable": false,
                 "actions": [
+                  {
+                    "key": "preview",
+                    "url": "/Files/Preview/{id}",
+                    "method": "get",
+                    "label": {
+                      "en": "Preview",
+                      "fa": "پیش‌نمایش"
+                    }
+                  },
                   {
                     "key": "download",
                     "url": "/Files/Download/{id}",
@@ -1331,7 +1302,7 @@
           "id": "actions",
           "component": "data-grid",
           "settings": {
-            "variant": "toolbar",
+            "variant": "floating-dock",
             "pageSize": 1,
             "height": 110
           },

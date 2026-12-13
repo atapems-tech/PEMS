@@ -23,7 +23,7 @@
       "fa": "ویرایش جدید"
     },
     "actionKey": "eng-doc-create-revision",
-    "columns": 2,
+    "columns": 1,
     "fields": [
       {
         "name": "id",
@@ -94,8 +94,7 @@
           "en": "What changed in this revision?",
           "fa": "چه چیزی تغییر کرد؟"
         },
-        "kind": "textArea",
-        "span": 2
+        "kind": "textArea"
       },
       {
         "name": "vendorComment",
@@ -103,8 +102,7 @@
           "en": "Vendor comment (if applicable)",
           "fa": "نظر فروشنده (در صورت وجود)"
         },
-        "kind": "textArea",
-        "span": 2
+        "kind": "textArea"
       },
       {
         "name": "triggeringCommentId",

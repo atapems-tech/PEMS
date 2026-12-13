@@ -206,7 +206,8 @@
         },
         "kind": "textArea",
         "required": true,
-        "span": 2
+        "span": 2,
+        "rows": 3
       },
       {
         "name": "requiredAction",
@@ -230,7 +231,8 @@
           "en": "Marks the document for revision",
           "fa": "مدرک را نیازمند ویرایش علامت می‌زند"
         },
-        "kind": "checkbox"
+        "kind": "checkbox",
+        "span": 2
       },
       {
         "name": "attachment",
@@ -239,7 +241,10 @@
           "fa": "پیوست (اختیاری)"
         },
         "kind": "file",
-        "span": 2
+        "span": 2,
+        "upload": {
+          "maxMb": 25
+        }
       }
     ]
   }
