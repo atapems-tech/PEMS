@@ -845,13 +845,12 @@
           }
         ],
         "validate": {
-          "action": "CheckTokens",
           "args": {
             "body": "field:body",
             "culture": "context:culture",
             "subject": "field:subject"
           },
-          "model": "LetterTemplatePage"
+          "function": "correspondence.check-template-tokens"
         }
       },
       "redirect": "/p/letter-templates",
@@ -941,13 +940,12 @@
           }
         ],
         "validate": {
-          "action": "CheckTokens",
           "args": {
             "body": "field:body",
             "culture": "context:culture",
             "subject": "field:subject"
           },
-          "model": "LetterTemplatePage"
+          "function": "correspondence.check-template-tokens"
         }
       },
       "redirect": "/p/letter-templates",
@@ -1834,13 +1832,13 @@
       "key": "letter-template-preview",
       "kind": "data-source",
       "parameters": {
-        "action": "Preview",
         "args": {
-          "id": "param:id"
+          "id": "param:id?"
         },
-        "model": "LetterTemplatePage"
+        "filterRows": true,
+        "query": "correspondence.template-preview"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },

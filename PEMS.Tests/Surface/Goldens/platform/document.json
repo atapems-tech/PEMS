@@ -104,10 +104,10 @@
       "key": "document-history",
       "kind": "data-source",
       "parameters": {
-        "action": "History",
-        "model": "DocumentWorkflowPage"
+        "filterRows": true,
+        "query": "documents.workflow-history"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },
@@ -129,13 +129,13 @@
       "key": "document-pending",
       "kind": "data-source",
       "parameters": {
-        "action": "Pending",
         "args": {
-          "status": "param:status"
+          "status": "param:status?"
         },
-        "model": "DocumentWorkflowPage"
+        "filterRows": true,
+        "query": "documents.pending"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },
@@ -224,13 +224,13 @@
       "key": "document-revisions",
       "kind": "data-source",
       "parameters": {
-        "action": "List",
         "args": {
-          "documentId": "param:documentId"
+          "documentId": "param:documentId?"
         },
-        "model": "DocumentRevisionPage"
+        "filterRows": true,
+        "query": "documents.revisions"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },
@@ -238,10 +238,10 @@
       "key": "document-revisions-documents-filter",
       "kind": "data-source",
       "parameters": {
-        "action": "DocumentChoices",
-        "model": "DocumentRevisionPage"
+        "filterRows": true,
+        "query": "documents.revision-documents"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },

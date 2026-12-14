@@ -4,11 +4,10 @@
       "key": "tags-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "List",
-        "args": {},
-        "model": "Tag"
+        "filterRows": true,
+        "query": "correspondence.tags"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },

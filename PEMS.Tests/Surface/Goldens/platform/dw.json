@@ -108,14 +108,14 @@
       "key": "dw-summary",
       "kind": "data-source",
       "parameters": {
-        "action": "Summary",
         "args": {
-          "id": "param:id",
-          "projectId": "param:projectId"
+          "id": "param:id?",
+          "projectId": "param:projectId?"
         },
-        "model": "DisciplineWorkspace"
+        "filterRows": true,
+        "query": "documents.discipline-workspace-summary"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },
@@ -168,14 +168,14 @@
       "key": "dw-vdr-items",
       "kind": "data-source",
       "parameters": {
-        "action": "VdrItems",
         "args": {
-          "id": "param:id",
-          "projectId": "param:projectId"
+          "id": "param:id?",
+          "projectId": "param:projectId?"
         },
-        "model": "DisciplineWorkspace"
+        "filterRows": true,
+        "query": "documents.discipline-workspace-vdr-items"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     }

@@ -1,12 +1,11 @@
 {
   "addresses": {
     "/a/procurement-package-add-communication": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "procurement-package-add-communication",
       "kind": "action",
       "parameters": {
-        "action": "AddCommunication",
         "args": {
           "body": "field:body",
           "packageId": "field:packageId",
@@ -15,7 +14,7 @@
           "type": "field:type",
           "vendorId": "field:vendorId"
         },
-        "model": "ProcurementPackage"
+        "function": "supply.procurement-package-add-communication"
       },
       "redirect": "/p/procurement-package-details?id={packageId}",
       "success": {
@@ -24,17 +23,16 @@
       }
     },
     "/a/procurement-package-advance": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "procurement-package-advance",
       "kind": "action",
       "parameters": {
-        "action": "AdvanceStage",
         "args": {
           "newStage": "field:newStage",
           "packageId": "field:packageId"
         },
-        "model": "ProcurementPackage"
+        "function": "supply.procurement-package-advance-stage"
       },
       "redirect": "/p/procurement-package-details?id={packageId}",
       "success": {
@@ -43,25 +41,24 @@
       }
     },
     "/a/procurement-package-approve": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "procurement-package-approve",
       "kind": "action",
       "parameters": {
-        "action": "AddApproval",
         "args": {
           "approverName": "context:userName",
           "comment": "field:comment",
           "decision": "field:decision",
           "packageId": "field:packageId"
         },
+        "function": "supply.procurement-package-add-approval",
         "guard": {
           "action": "Approve",
           "mode": "strict",
           "resource": "ProcurementPackage",
           "resourceId": "field:packageId"
-        },
-        "model": "ProcurementPackage"
+        }
       },
       "redirect": "/p/procurement-package-details?id={packageId}",
       "success": {
@@ -70,22 +67,21 @@
       }
     },
     "/a/procurement-package-closeout": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "procurement-package-closeout",
       "kind": "action",
       "parameters": {
-        "action": "Closeout",
         "args": {
           "packageId": "field:packageId"
         },
+        "function": "supply.procurement-package-closeout",
         "guard": {
           "action": "Approve",
           "mode": "strict",
           "resource": "ProcurementPackage",
           "resourceId": "field:packageId"
-        },
-        "model": "ProcurementPackage"
+        }
       },
       "redirect": "/p/procurement-package-details?id={packageId}",
       "success": {
@@ -94,18 +90,17 @@
       }
     },
     "/a/procurement-package-communication-status": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "procurement-package-communication-status",
       "kind": "action",
       "parameters": {
-        "action": "SetCommunicationStatus",
         "args": {
           "actionStatus": "field:actionStatus",
           "communicationId": "field:communicationId",
           "packageId": "field:packageId"
         },
-        "model": "ProcurementPackage"
+        "function": "supply.procurement-package-communication-status"
       },
       "redirect": "/p/procurement-package-details?id={packageId}",
       "success": {
@@ -114,12 +109,11 @@
       }
     },
     "/a/procurement-package-create": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "procurement-package-create",
       "kind": "action",
       "parameters": {
-        "action": "Create",
         "args": {
           "description": "field:description",
           "disciplineId": "field:disciplineId",
@@ -129,7 +123,7 @@
           "title": "field:title",
           "userId": "context:userId"
         },
-        "model": "ProcurementPackage"
+        "function": "supply.procurement-package-create"
       },
       "redirect": "/p/procurement-packages",
       "success": {
@@ -138,17 +132,16 @@
       }
     },
     "/a/procurement-package-link-mr": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "procurement-package-link-mr",
       "kind": "action",
       "parameters": {
-        "action": "LinkMR",
         "args": {
           "mrId": "field:mrId",
           "packageId": "field:packageId"
         },
-        "model": "ProcurementPackage"
+        "function": "supply.procurement-package-link-mr"
       },
       "redirect": "/p/procurement-package-details?id={packageId}",
       "success": {
@@ -157,19 +150,18 @@
       }
     },
     "/a/procurement-package-respond": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "procurement-package-respond",
       "kind": "action",
       "parameters": {
-        "action": "RespondToCommunication",
         "args": {
           "communicationId": "field:communicationId",
           "packageId": "field:packageId",
           "respondedByName": "context:userName",
           "responseText": "field:responseText"
         },
-        "model": "ProcurementPackage"
+        "function": "supply.procurement-package-respond"
       },
       "redirect": "/p/procurement-package-details?id={packageId}",
       "success": {
@@ -202,13 +194,15 @@
       "key": "procurement-package-communications",
       "kind": "data-source",
       "parameters": {
-        "action": "Communications",
         "args": {
           "id": "param:id"
         },
-        "model": "ProcurementPackage"
+        "filterable": [
+          "*"
+        ],
+        "query": "supply.procurement-package-communications"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },
@@ -216,13 +210,15 @@
       "key": "procurement-package-detail",
       "kind": "data-source",
       "parameters": {
-        "action": "Detail",
         "args": {
           "id": "param:id"
         },
-        "model": "ProcurementPackage"
+        "filterable": [
+          "*"
+        ],
+        "query": "supply.procurement-package"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },
@@ -244,13 +240,15 @@
       "key": "procurement-package-mrs",
       "kind": "data-source",
       "parameters": {
-        "action": "Mrs",
         "args": {
           "id": "param:id"
         },
-        "model": "ProcurementPackage"
+        "filterable": [
+          "*"
+        ],
+        "query": "supply.procurement-package-mrs"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },
@@ -272,13 +270,15 @@
       "key": "procurement-package-quotations",
       "kind": "data-source",
       "parameters": {
-        "action": "Quotations",
         "args": {
           "id": "param:id"
         },
-        "model": "ProcurementPackage"
+        "filterable": [
+          "*"
+        ],
+        "query": "supply.procurement-package-quotations"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },
@@ -286,13 +286,15 @@
       "key": "procurement-package-stages",
       "kind": "data-source",
       "parameters": {
-        "action": "Stages",
         "args": {
           "id": "param:id"
         },
-        "model": "ProcurementPackage"
+        "filterable": [
+          "*"
+        ],
+        "query": "supply.procurement-package-stages"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },
@@ -300,13 +302,15 @@
       "key": "procurement-package-tenders",
       "kind": "data-source",
       "parameters": {
-        "action": "Tenders",
         "args": {
           "id": "param:id"
         },
-        "model": "ProcurementPackage"
+        "filterable": [
+          "*"
+        ],
+        "query": "supply.procurement-package-tenders"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },
@@ -314,12 +318,11 @@
       "key": "procurement-package-unlinked-mrs",
       "kind": "data-source",
       "parameters": {
-        "action": "UnlinkedMrs",
         "label": "label",
-        "model": "ProcurementPackage",
+        "query": "supply.procurement-package-unlinked-mrs",
         "value": "value"
       },
-      "provider": "operation-options",
+      "provider": "computed-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -341,10 +344,12 @@
       "key": "procurement-packages-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "List",
-        "model": "ProcurementPackage"
+        "filterable": [
+          "*"
+        ],
+        "query": "supply.procurement-packages"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },
