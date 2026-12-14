@@ -6214,15 +6214,14 @@
         "vdr-vendor-risk",
         "actions",
         "list",
+        "list.new",
         "list.grid"
       ],
       "parts": {
         "actions": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/f/vdr-create",
-            "blocks[1].href": "/x/vdr-export?projectId={{params.projectId|url}}&vendorId={{params.vendorId|url}}&status={{params.status|url}}&search={{params.search|url}}",
-            "blocks[2].href": "/p/vdr-import"
+            "blocks[0].href": "/p/vdr-import"
           }
         },
         "list": {
@@ -6343,9 +6342,9 @@
               "filterable": true,
               "header": {
                 "en": "Overdue",
-                "fa": "عقب‌افتاده"
+                "fa": "تأخیر"
               },
-              "hidden": true,
+              "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
               "key": "overdue",
@@ -6353,7 +6352,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "bool",
-              "width": 90
+              "width": 95
             },
             "project": {
               "actions": [],
@@ -6443,6 +6442,8 @@
           },
           "component": "def:entity-list",
           "links": {
+            "exportUrl": "/x/vdr-export?projectId={{params.projectId|url}}&vendorId={{params.vendorId|url}}&status={{params.status|url}}&search={{params.search|url}}",
+            "newUrl": "/f/vdr-create",
             "url": "/d/vdr-list?f.projectId={{params.projectId|url}}&f.vendorId={{params.vendorId|url}}&f.status={{params.status|url}}&f.search={{params.search|url}}"
           }
         },
@@ -6564,9 +6565,9 @@
               "filterable": true,
               "header": {
                 "en": "Overdue",
-                "fa": "عقب‌افتاده"
+                "fa": "تأخیر"
               },
-              "hidden": true,
+              "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
               "key": "overdue",
@@ -6574,7 +6575,7 @@
               "showAvatar": false,
               "sortable": true,
               "type": "bool",
-              "width": 90
+              "width": 95
             },
             "project": {
               "actions": [],
@@ -6664,16 +6665,27 @@
           },
           "component": "data-grid",
           "links": {
+            "exportUrl": "/x/vdr-export?projectId={{params.projectId|url}}&vendorId={{params.vendorId|url}}&status={{params.status|url}}&search={{params.search|url}}",
             "url": "/d/vdr-list?f.projectId={{params.projectId|url}}&f.vendorId={{params.vendorId|url}}&f.status={{params.status|url}}&f.search={{params.search|url}}"
+          }
+        },
+        "list.new": {
+          "component": "button",
+          "label": {
+            "en": "New vendor document",
+            "fa": "مدرک فروشنده جدید"
+          },
+          "links": {
+            "href": "/f/vdr-create"
           }
         },
         "nav": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/p/document-register",
-            "blocks[1].href": "/p/vdr",
-            "blocks[2].href": "/p/transmittals",
-            "blocks[3].href": "/p/eng-docs"
+            "blocks[0].href": "/p/eng-docs",
+            "blocks[1].href": "/p/document-register",
+            "blocks[2].href": "/p/vdr",
+            "blocks[3].href": "/p/transmittals"
           }
         },
         "vdr-counts": {
@@ -10740,6 +10752,7 @@
           "list.grid": {
             "open": true
           },
+          "list.new": true,
           "nav": true,
           "vdr-counts": true,
           "vdr-filters": true,
@@ -10946,6 +10959,7 @@
           "list.grid": {
             "open": true
           },
+          "list.new": true,
           "nav": true,
           "vdr-counts": true,
           "vdr-filters": true,
@@ -11157,6 +11171,7 @@
           "list.grid": {
             "open": true
           },
+          "list.new": true,
           "nav": true,
           "vdr-counts": true,
           "vdr-filters": true,
@@ -11350,6 +11365,7 @@
           "list.grid": {
             "open": true
           },
+          "list.new": true,
           "nav": true,
           "vdr-counts": true,
           "vdr-filters": true,
@@ -14785,6 +14801,7 @@
           "list.grid": {
             "open": true
           },
+          "list.new": true,
           "nav": true,
           "vdr-counts": true,
           "vdr-filters": true,
@@ -14976,6 +14993,7 @@
           "list.grid": {
             "open": true
           },
+          "list.new": true,
           "nav": true,
           "vdr-counts": true,
           "vdr-filters": true,

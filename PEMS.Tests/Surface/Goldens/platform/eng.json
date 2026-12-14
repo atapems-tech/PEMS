@@ -1332,8 +1332,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         },
         "clientStatus": {
           "autoFocus": false,
@@ -1477,8 +1476,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         },
         "clientStatus": {
           "autoFocus": false,
@@ -1880,7 +1878,10 @@
           "rowToggles": false,
           "searchable": false,
           "slugFrozen": false,
-          "span": 2
+          "span": 2,
+          "upload": {
+            "maxMb": 25
+          }
         },
         "category": {
           "autoFocus": false,
@@ -1983,6 +1984,7 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
+          "rows": 3,
           "searchable": false,
           "slugFrozen": false,
           "span": 2
@@ -2054,7 +2056,8 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "slugFrozen": false
+          "slugFrozen": false,
+          "span": 2
         },
         "pageNumber": {
           "autoFocus": false,
@@ -2344,7 +2347,10 @@
           "rowToggles": false,
           "searchable": false,
           "slugFrozen": false,
-          "span": 2
+          "span": 2,
+          "upload": {
+            "maxMb": 25
+          }
         },
         "category": {
           "autoFocus": false,
@@ -2447,6 +2453,7 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
+          "rows": 3,
           "searchable": false,
           "slugFrozen": false,
           "span": 2
@@ -2518,7 +2525,8 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "slugFrozen": false
+          "slugFrozen": false,
+          "span": 2
         },
         "pageNumber": {
           "autoFocus": false,
@@ -2843,11 +2851,17 @@
           "rowToggles": false,
           "searchable": false,
           "slugFrozen": false,
-          "span": 2
+          "upload": {
+            "maxMb": 25
+          }
         },
         "responseText": {
           "autoFocus": false,
           "columnToggles": false,
+          "helpText": {
+            "en": "Write your reply or attach a response file.",
+            "fa": "پاسخ خود را بنویسید یا فایل پاسخ را پیوست کنید."
+          },
           "hidden": false,
           "kind": "textArea",
           "label": {
@@ -2866,8 +2880,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         }
       },
       "key": "eng-doc-comment-reply",
@@ -2955,11 +2968,17 @@
           "rowToggles": false,
           "searchable": false,
           "slugFrozen": false,
-          "span": 2
+          "upload": {
+            "maxMb": 25
+          }
         },
         "responseText": {
           "autoFocus": false,
           "columnToggles": false,
+          "helpText": {
+            "en": "Write your reply or attach a response file.",
+            "fa": "پاسخ خود را بنویسید یا فایل پاسخ را پیوست کنید."
+          },
           "hidden": false,
           "kind": "textArea",
           "label": {
@@ -2978,8 +2997,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         }
       },
       "key": "eng-doc-comment-reply",
@@ -3310,8 +3328,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         },
         "id": {
           "autoFocus": false,
@@ -3451,8 +3468,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         }
       },
       "key": "eng-doc-create-revision",
@@ -3494,8 +3510,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         },
         "id": {
           "autoFocus": false,
@@ -3635,8 +3650,7 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         }
       },
       "key": "eng-doc-create-revision",
@@ -5888,7 +5902,7 @@
           "columnToggles": false,
           "default": "InternalDCC",
           "hidden": false,
-          "kind": "select",
+          "kind": "radio",
           "label": {
             "en": "Delivery unit",
             "fa": "واحد تحویل"
@@ -5928,7 +5942,8 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "slugFrozen": false
+          "slugFrozen": false,
+          "span": 2
         },
         "externalReceiverName": {
           "autoFocus": false,
@@ -5947,6 +5962,7 @@
           "readOnly": false,
           "reload": false,
           "required": false,
+          "requiredWhen": "values.deliveryUnitType == 'External'",
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -6064,6 +6080,7 @@
           "readOnly": false,
           "reload": false,
           "required": false,
+          "requiredWhen": "values.deliveryUnitType == 'External'",
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -6148,7 +6165,7 @@
           "columnToggles": false,
           "default": "InternalDCC",
           "hidden": false,
-          "kind": "select",
+          "kind": "radio",
           "label": {
             "en": "Delivery unit",
             "fa": "واحد تحویل"
@@ -6188,7 +6205,8 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "slugFrozen": false
+          "slugFrozen": false,
+          "span": 2
         },
         "externalReceiverName": {
           "autoFocus": false,
@@ -6207,6 +6225,7 @@
           "readOnly": false,
           "reload": false,
           "required": false,
+          "requiredWhen": "values.deliveryUnitType == 'External'",
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -6324,6 +6343,7 @@
           "readOnly": false,
           "reload": false,
           "required": false,
+          "requiredWhen": "values.deliveryUnitType == 'External'",
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -6616,9 +6636,9 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
+          "rows": 3,
           "searchable": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         },
         "id": {
           "autoFocus": false,
@@ -6646,6 +6666,10 @@
         "idcDisciplineIds": {
           "autoFocus": false,
           "columnToggles": false,
+          "helpText": {
+            "en": "Select the disciplines that must review this document during IDC.",
+            "fa": "دیسیپلین‌هایی که باید این مدرک را در مرحله IDC بازبینی کنند انتخاب کنید."
+          },
           "hidden": false,
           "kind": "multiSelect",
           "label": {
@@ -6667,9 +6691,8 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false,
-          "span": 2
+          "searchable": true,
+          "slugFrozen": false
         }
       },
       "key": "eng-doc-submit",
@@ -6708,9 +6731,9 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
+          "rows": 3,
           "searchable": false,
-          "slugFrozen": false,
-          "span": 2
+          "slugFrozen": false
         },
         "id": {
           "autoFocus": false,
@@ -6738,6 +6761,10 @@
         "idcDisciplineIds": {
           "autoFocus": false,
           "columnToggles": false,
+          "helpText": {
+            "en": "Select the disciplines that must review this document during IDC.",
+            "fa": "دیسیپلین‌هایی که باید این مدرک را در مرحله IDC بازبینی کنند انتخاب کنید."
+          },
           "hidden": false,
           "kind": "multiSelect",
           "label": {
@@ -6759,9 +6786,8 @@
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchable": false,
-          "slugFrozen": false,
-          "span": 2
+          "searchable": true,
+          "slugFrozen": false
         }
       },
       "key": "eng-doc-submit",
@@ -6949,7 +6975,10 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "slugFrozen": false
+          "slugFrozen": false,
+          "upload": {
+            "maxMb": 25
+          }
         },
         "fileRole": {
           "autoFocus": false,
@@ -7104,7 +7133,10 @@
           "rowFilter": false,
           "rowToggles": false,
           "searchable": false,
-          "slugFrozen": false
+          "slugFrozen": false,
+          "upload": {
+            "maxMb": 25
+          }
         },
         "fileRole": {
           "autoFocus": false,
@@ -8620,10 +8652,7 @@
         "back",
         "head",
         "summary-quick-actions",
-        "h-viewer",
         "viewer",
-        "viewer.file",
-        "h-files",
         "files",
         "files.grid",
         "h-revisions",
@@ -9520,6 +9549,17 @@
             "_actions": {
               "actions": [
                 {
+                  "key": "preview",
+                  "label": {
+                    "en": "Preview",
+                    "fa": "پیش‌نمایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/Files/Preview/{id}",
+                  "values": {}
+                },
+                {
                   "key": "download",
                   "label": {
                     "en": "Download",
@@ -9590,7 +9630,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 520
+              "width": 220
             },
             "aiStatus": {
               "actions": [],
@@ -9750,6 +9790,17 @@
             "_actions": {
               "actions": [
                 {
+                  "key": "preview",
+                  "label": {
+                    "en": "Preview",
+                    "fa": "پیش‌نمایش"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/Files/Preview/{id}",
+                  "values": {}
+                },
+                {
                   "key": "download",
                   "label": {
                     "en": "Download",
@@ -9820,7 +9871,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 520
+              "width": 220
             },
             "aiStatus": {
               "actions": [],
@@ -9967,9 +10018,6 @@
         "h-comments": {
           "component": "content-blocks"
         },
-        "h-files": {
-          "component": "content-blocks"
-        },
         "h-history": {
           "component": "content-blocks"
         },
@@ -9986,9 +10034,6 @@
           "component": "content-blocks"
         },
         "h-transmittals": {
-          "component": "content-blocks"
-        },
-        "h-viewer": {
           "component": "content-blocks"
         },
         "head": {
@@ -12007,14 +12052,6 @@
           }
         },
         "viewer": {
-          "component": "def:entity-file-preview",
-          "links": {
-            "annotationsUrl": "/d/eng-doc-pins?f.id={{params.id|url}}",
-            "saveUrl": "/a/eng-doc-comment-pin",
-            "url": "/d/eng-doc-preview?f.id={{params.id|url}}"
-          }
-        },
-        "viewer.file": {
           "component": "file-preview",
           "links": {
             "annotationsUrl": "/d/eng-doc-pins?f.id={{params.id|url}}",
@@ -12027,7 +12064,7 @@
         "Instance \"head\": the record cannot be read here.": true,
         "Instance \"op-summary\": the record cannot be read here.": true,
         "Instance \"stepper\": the steps cannot be read here.": true,
-        "Instance \"viewer.file\": the record cannot be read here.": true
+        "Instance \"viewer\": the record cannot be read here.": true
       },
       "route": "eng-doc-details",
       "title": {
@@ -15890,6 +15927,7 @@
             "delete": true,
             "download": true,
             "intelligence": true,
+            "preview": true,
             "reanalyze": true
           },
           "files.grid": {
@@ -15897,17 +15935,16 @@
             "delete": true,
             "download": true,
             "intelligence": true,
+            "preview": true,
             "reanalyze": true
           },
           "h-comments": true,
-          "h-files": true,
           "h-history": true,
           "h-holds": true,
           "h-idc": true,
           "h-letters": true,
           "h-revisions": true,
           "h-transmittals": true,
-          "h-viewer": true,
           "head": true,
           "history": true,
           "history.grid": true,
@@ -15928,8 +15965,7 @@
           "summary-quick-actions": true,
           "transmittals": true,
           "transmittals.grid": true,
-          "viewer": true,
-          "viewer.file": true
+          "viewer": true
         },
         "/p/eng-docs": {
           "eng-docs-counts": true,
@@ -16180,6 +16216,7 @@
             "delete": true,
             "download": true,
             "intelligence": true,
+            "preview": true,
             "reanalyze": true
           },
           "files.grid": {
@@ -16187,17 +16224,16 @@
             "delete": true,
             "download": true,
             "intelligence": true,
+            "preview": true,
             "reanalyze": true
           },
           "h-comments": true,
-          "h-files": true,
           "h-history": true,
           "h-holds": true,
           "h-idc": true,
           "h-letters": true,
           "h-revisions": true,
           "h-transmittals": true,
-          "h-viewer": true,
           "head": true,
           "history": true,
           "history.grid": true,
@@ -16218,8 +16254,7 @@
           "summary-quick-actions": true,
           "transmittals": true,
           "transmittals.grid": true,
-          "viewer": true,
-          "viewer.file": true
+          "viewer": true
         },
         "/p/eng-docs": {
           "eng-docs-counts": true,
@@ -16475,6 +16510,7 @@
             "delete": true,
             "download": true,
             "intelligence": true,
+            "preview": true,
             "reanalyze": true
           },
           "files.grid": {
@@ -16482,17 +16518,16 @@
             "delete": true,
             "download": true,
             "intelligence": true,
+            "preview": true,
             "reanalyze": true
           },
           "h-comments": true,
-          "h-files": true,
           "h-history": true,
           "h-holds": true,
           "h-idc": true,
           "h-letters": true,
           "h-revisions": true,
           "h-transmittals": true,
-          "h-viewer": true,
           "head": true,
           "history": true,
           "history.grid": true,
@@ -16513,8 +16548,7 @@
           "summary-quick-actions": true,
           "transmittals": true,
           "transmittals.grid": true,
-          "viewer": true,
-          "viewer.file": true
+          "viewer": true
         },
         "/p/eng-docs": {
           "eng-docs-counts": true,
@@ -16766,6 +16800,7 @@
             "delete": true,
             "download": true,
             "intelligence": true,
+            "preview": true,
             "reanalyze": true
           },
           "files.grid": {
@@ -16773,17 +16808,16 @@
             "delete": true,
             "download": true,
             "intelligence": true,
+            "preview": true,
             "reanalyze": true
           },
           "h-comments": true,
-          "h-files": true,
           "h-history": true,
           "h-holds": true,
           "h-idc": true,
           "h-letters": true,
           "h-revisions": true,
           "h-transmittals": true,
-          "h-viewer": true,
           "head": true,
           "history": true,
           "history.grid": true,
@@ -16804,8 +16838,7 @@
           "summary-quick-actions": true,
           "transmittals": true,
           "transmittals.grid": true,
-          "viewer": true,
-          "viewer.file": true
+          "viewer": true
         },
         "/p/eng-docs": {
           "eng-docs-counts": true,
@@ -22021,6 +22054,7 @@
             "delete": true,
             "download": true,
             "intelligence": true,
+            "preview": true,
             "reanalyze": true
           },
           "files.grid": {
@@ -22028,17 +22062,16 @@
             "delete": true,
             "download": true,
             "intelligence": true,
+            "preview": true,
             "reanalyze": true
           },
           "h-comments": true,
-          "h-files": true,
           "h-history": true,
           "h-holds": true,
           "h-idc": true,
           "h-letters": true,
           "h-revisions": true,
           "h-transmittals": true,
-          "h-viewer": true,
           "head": true,
           "history": true,
           "history.grid": true,
@@ -22059,8 +22092,7 @@
           "summary-quick-actions": true,
           "transmittals": true,
           "transmittals.grid": true,
-          "viewer": true,
-          "viewer.file": true
+          "viewer": true
         },
         "/p/eng-docs": {
           "eng-docs-counts": true,
@@ -22294,6 +22326,7 @@
             "delete": true,
             "download": true,
             "intelligence": true,
+            "preview": true,
             "reanalyze": true
           },
           "files.grid": {
@@ -22301,17 +22334,16 @@
             "delete": true,
             "download": true,
             "intelligence": true,
+            "preview": true,
             "reanalyze": true
           },
           "h-comments": true,
-          "h-files": true,
           "h-history": true,
           "h-holds": true,
           "h-idc": true,
           "h-letters": true,
           "h-revisions": true,
           "h-transmittals": true,
-          "h-viewer": true,
           "head": true,
           "history": true,
           "history.grid": true,
@@ -22332,8 +22364,7 @@
           "summary-quick-actions": true,
           "transmittals": true,
           "transmittals.grid": true,
-          "viewer": true,
-          "viewer.file": true
+          "viewer": true
         },
         "/p/eng-docs": {
           "eng-docs-counts": true,
