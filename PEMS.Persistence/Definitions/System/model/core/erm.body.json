@@ -1,0 +1,273 @@
+{
+  "kind": "model",
+  "key": "erm.body",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارکان حاکمیتی",
+    "en": "Governance bodies"
+  },
+  "description": {
+    "fa": "کمیته و کارگروه‌های ریسک؛ جلسات آن‌ها با رکورد جلسه ثبت می‌شود.",
+    "en": "Risk committee and working groups; their meetings use the Meeting record."
+  },
+  "payload": {
+    "model": {
+      "module": "erm",
+      "slug": "body",
+      "titleField": "title",
+      "legacy": {
+        "recordType": "erm-body"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "erm-body",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "unique"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "maxLength": 20,
+        "unique": true,
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "required": true,
+        "searchable": true,
+        "sortable": "asc"
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "maxLength": 200,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 200,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "chairRole",
+        "type": "text",
+        "title": {
+          "fa": "نقش رئیس (انگلیسی)",
+          "en": "Chair role (English)"
+        },
+        "maxLength": 200,
+        "searchable": true
+      },
+      {
+        "name": "chairRoleFa",
+        "type": "text",
+        "title": {
+          "fa": "نقش رئیس (فارسی)",
+          "en": "Chair role (Persian)"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "meetingsPerYear",
+        "type": "number",
+        "title": {
+          "fa": "جلسات در سال",
+          "en": "Meetings per year"
+        },
+        "min": 0,
+        "max": 52
+      },
+      {
+        "name": "documentRef",
+        "type": "text",
+        "maxLength": 100,
+        "title": {
+          "fa": "منشور یا دستورالعمل",
+          "en": "Charter or instruction"
+        }
+      }
+    ],
+    "rules": {
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلا ثبت شده است.",
+            "en": "This code already exists."
+          }
+        }
+      ]
+    },
+    "access": {
+      "permissions": {
+        "read": "Erm.View",
+        "create": "Erm.Configure",
+        "edit": "Erm.Configure",
+        "delete": "Erm.Configure"
+      }
+    },
+    "forms": {
+      "erm-body": {
+        "version": 1,
+        "title": {
+          "fa": "جدید: ارکان حاکمیتی",
+          "en": "New: Governance bodies"
+        },
+        "description": {
+          "en": "New: Governance bodies / Edit: Governance bodies (one form, create and edit modes)",
+          "fa": "جدید: ارکان حاکمیتی / ویرایش: ارکان حاکمیتی (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "erm-body",
+          "openIn": "dialog",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "code",
+              "label": {
+                "fa": "کد",
+                "en": "Code"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 20
+            },
+            {
+              "name": "title",
+              "label": {
+                "fa": "عنوان (انگلیسی)",
+                "en": "Title (English)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "titleFa",
+              "label": {
+                "fa": "عنوان (فارسی)",
+                "en": "Title (Persian)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "chairRole",
+              "label": {
+                "fa": "نقش رئیس (انگلیسی)",
+                "en": "Chair role (English)"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "chairRoleFa",
+              "label": {
+                "fa": "نقش رئیس (فارسی)",
+                "en": "Chair role (Persian)"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "meetingsPerYear",
+              "label": {
+                "fa": "جلسات در سال",
+                "en": "Meetings per year"
+              },
+              "kind": "number",
+              "min": 0,
+              "max": 52
+            },
+            {
+              "name": "documentRef",
+              "label": {
+                "fa": "منشور یا دستورالعمل",
+                "en": "Charter or instruction"
+              },
+              "kind": "text",
+              "maxLength": 100
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "جدید: ارکان حاکمیتی",
+                "en": "New: Governance bodies"
+              },
+              "actionKey": "erm-body-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش: ارکان حاکمیتی",
+                "en": "Edit: Governance bodies"
+              },
+              "actionKey": "erm-body-update"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "erm-body-grid": {
+        "version": 1,
+        "title": {
+          "fa": "فهرست ارکان حاکمیتی",
+          "en": "Governance bodies list"
+        },
+        "description": {
+          "fa": "خواندن فهرست برای صفحه.",
+          "en": "List read for the page."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "erm-body",
+            "fields": [
+              "code",
+              "title",
+              "titleFa",
+              "chairRole",
+              "chairRoleFa",
+              "meetingsPerYear",
+              "documentRef",
+              "isActive"
+            ],
+            "search": [
+              "code",
+              "title",
+              "chairRole",
+              "titleFa"
+            ],
+            "sort": [
+              "code"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

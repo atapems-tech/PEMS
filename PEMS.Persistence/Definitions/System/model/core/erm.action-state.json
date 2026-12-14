@@ -1,0 +1,104 @@
+{
+  "kind": "model",
+  "key": "erm.action-state",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "وضعیت اقدام",
+    "en": "Action states"
+  },
+  "description": {
+    "fa": "فهرست مقادیر: وضعیت اقدام.",
+    "en": "Value list: Action states."
+  },
+  "payload": {
+    "model": {
+      "module": "erm",
+      "slug": "action-state",
+      "titleField": "title",
+      "legacy": {
+        "recordType": "erm-action-state"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "erm-action-state",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "maxLength": 40,
+        "required": true,
+        "unique": true,
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        }
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "maxLength": 200,
+        "required": true,
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        }
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "maxLength": 200,
+        "required": true,
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        }
+      },
+      {
+        "name": "displayOrder",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        }
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "Erm.View",
+        "create": "Erm.Configure",
+        "edit": "Erm.Configure",
+        "delete": "Erm.Configure"
+      }
+    },
+    "sources": {
+      "erm-action-state-options": {
+        "version": 1,
+        "title": {
+          "fa": "گزینه‌های وضعیت اقدام",
+          "en": "Action states options"
+        },
+        "description": {
+          "fa": "گزینه‌ها برای فیلدهای انتخابی.",
+          "en": "Options for choice fields."
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "parameters": {
+            "recordType": "erm-action-state",
+            "value": "code",
+            "label": "title"
+          }
+        }
+      }
+    }
+  }
+}

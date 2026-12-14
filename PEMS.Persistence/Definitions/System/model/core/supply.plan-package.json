@@ -1,0 +1,545 @@
+{
+  "kind": "model",
+  "key": "supply.plan-package",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "بسته‌ی برنامه‌ی تأمین",
+    "en": "Plan package"
+  },
+  "payload": {
+    "model": {
+      "module": "supply",
+      "slug": "plan-package",
+      "titleField": "title",
+      "legacy": {
+        "recordType": "supply-plan-package"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "supply-plan-package",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "listPage",
+          "defaults"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "planId",
+        "type": "lookup",
+        "title": {
+          "fa": "برنامه",
+          "en": "Plan"
+        },
+        "target": "supply-annual-plan",
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "بسته",
+          "en": "Package"
+        },
+        "maxLength": 200,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "بسته (فارسی)",
+          "en": "Package (fa)"
+        },
+        "maxLength": 200,
+        "searchable": true
+      },
+      {
+        "name": "purchaseModelId",
+        "type": "lookup",
+        "title": {
+          "fa": "مدل خرید",
+          "en": "Purchase model"
+        },
+        "target": "supply-purchase-model"
+      },
+      {
+        "name": "dealLevelId",
+        "type": "lookup",
+        "title": {
+          "fa": "سطح معامله",
+          "en": "Deal level"
+        },
+        "target": "supply-deal-level"
+      },
+      {
+        "name": "estimatedValue",
+        "type": "decimal",
+        "title": {
+          "fa": "مبلغ برآوردی",
+          "en": "Estimated value"
+        },
+        "precision": 18,
+        "scale": 2,
+        "min": 0
+      },
+      {
+        "name": "needDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ نیاز",
+          "en": "Need date"
+        },
+        "required": true
+      },
+      {
+        "name": "leadTimeDays",
+        "type": "number",
+        "title": {
+          "fa": "زمان تدارک (روز)",
+          "en": "Lead time (days)"
+        },
+        "required": true,
+        "min": 0
+      },
+      {
+        "name": "safetyMarginDays",
+        "type": "number",
+        "title": {
+          "fa": "حاشیه‌ی اطمینان (روز)",
+          "en": "Safety margin (days)"
+        },
+        "default": 14,
+        "min": 0
+      },
+      {
+        "name": "plannedStart",
+        "type": "date",
+        "title": {
+          "fa": "شروع برنامه‌ریزی‌شده",
+          "en": "Planned start"
+        },
+        "compute": "addDays(values.needDate, 0 - values.leadTimeDays - coalesce(values.safetyMarginDays, 0))"
+      },
+      {
+        "name": "owner",
+        "type": "user",
+        "title": {
+          "fa": "مسئول",
+          "en": "Owner"
+        }
+      },
+      {
+        "name": "unitName",
+        "type": "text",
+        "title": {
+          "fa": "واحد درخواست‌کننده",
+          "en": "Requesting unit"
+        },
+        "maxLength": 150,
+        "searchable": true
+      },
+      {
+        "name": "stateId",
+        "type": "lookup",
+        "title": {
+          "fa": "وضعیت",
+          "en": "State"
+        },
+        "target": "supply-code"
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "Supply.View",
+        "create": "Supply.Plan",
+        "edit": "Supply.Plan",
+        "delete": "Supply.Plan"
+      }
+    },
+    "list": {
+      "page": "/p/supply-plan-packages"
+    },
+    "defaults": {
+      "owner": "$user"
+    },
+    "pages": {
+      "supply-plan-packages": {
+        "version": 1,
+        "title": {
+          "fa": "بسته‌های برنامه",
+          "en": "Plan packages"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "supply-plan-packages",
+          "permission": "Supply.View",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/supply-plan-package-grid",
+            "viewsKey": "supply-plan-packages",
+            "columns": [
+              {
+                "key": "planIdName",
+                "header": {
+                  "fa": "برنامه",
+                  "en": "Plan"
+                },
+                "width": 200
+              },
+              {
+                "key": "title",
+                "header": {
+                  "fa": "بسته",
+                  "en": "Package"
+                },
+                "width": 200
+              },
+              {
+                "key": "titleFa",
+                "header": {
+                  "fa": "بسته (فارسی)",
+                  "en": "Package (fa)"
+                },
+                "width": 200
+              },
+              {
+                "key": "purchaseModelIdName",
+                "header": {
+                  "fa": "مدل خرید",
+                  "en": "Purchase model"
+                },
+                "width": 200
+              },
+              {
+                "key": "dealLevelIdName",
+                "header": {
+                  "fa": "سطح معامله",
+                  "en": "Deal level"
+                },
+                "width": 200
+              },
+              {
+                "key": "estimatedValue",
+                "header": {
+                  "fa": "مبلغ برآوردی",
+                  "en": "Estimated value"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "needDate",
+                "header": {
+                  "fa": "تاریخ نیاز",
+                  "en": "Need date"
+                },
+                "width": 160,
+                "type": "date"
+              },
+              {
+                "key": "leadTimeDays",
+                "header": {
+                  "fa": "زمان تدارک (روز)",
+                  "en": "Lead time (days)"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "safetyMarginDays",
+                "header": {
+                  "fa": "حاشیه‌ی اطمینان (روز)",
+                  "en": "Safety margin (days)"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "plannedStart",
+                "header": {
+                  "fa": "شروع برنامه‌ریزی‌شده",
+                  "en": "Planned start"
+                },
+                "width": 160,
+                "type": "date"
+              },
+              {
+                "key": "owner",
+                "header": {
+                  "fa": "مسئول",
+                  "en": "Owner"
+                },
+                "width": 200
+              },
+              {
+                "key": "unitName",
+                "header": {
+                  "fa": "واحد درخواست‌کننده",
+                  "en": "Requesting unit"
+                },
+                "width": 200
+              },
+              {
+                "key": "stateIdName",
+                "header": {
+                  "fa": "وضعیت",
+                  "en": "State"
+                },
+                "width": 200
+              },
+              {
+                "key": "isActive",
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 240,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/supply-plan-package/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/supply-plan-package-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/supply-plan-package",
+            "newLabel": {
+              "fa": "جدید",
+              "en": "New"
+            }
+          }
+        }
+      }
+    },
+    "forms": {
+      "supply-plan-package": {
+        "version": 1,
+        "title": {
+          "fa": "بسته‌ی برنامه‌ی تأمین جدید",
+          "en": "New plan package"
+        },
+        "description": {
+          "en": "New plan package / Edit plan package (one form, create and edit modes)",
+          "fa": "بسته‌ی برنامه‌ی تأمین جدید / ویرایش بسته‌ی برنامه‌ی تأمین (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "supply-plan-package",
+          "openIn": "dialog",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "planId",
+              "label": {
+                "fa": "برنامه",
+                "en": "Plan"
+              },
+              "kind": "select",
+              "optionsFrom": "supply-annual-plan-options",
+              "required": true
+            },
+            {
+              "name": "title",
+              "label": {
+                "fa": "بسته",
+                "en": "Package"
+              },
+              "kind": "text",
+              "maxLength": 200,
+              "required": true
+            },
+            {
+              "name": "titleFa",
+              "label": {
+                "fa": "بسته (فارسی)",
+                "en": "Package (fa)"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "purchaseModelId",
+              "label": {
+                "fa": "مدل خرید",
+                "en": "Purchase model"
+              },
+              "kind": "select",
+              "optionsFrom": "supply-purchase-model-options"
+            },
+            {
+              "name": "dealLevelId",
+              "label": {
+                "fa": "سطح معامله",
+                "en": "Deal level"
+              },
+              "kind": "select",
+              "optionsFrom": "supply-deal-level-options"
+            },
+            {
+              "name": "estimatedValue",
+              "label": {
+                "fa": "مبلغ برآوردی",
+                "en": "Estimated value"
+              },
+              "kind": "number",
+              "min": 0
+            },
+            {
+              "name": "needDate",
+              "label": {
+                "fa": "تاریخ نیاز",
+                "en": "Need date"
+              },
+              "kind": "date",
+              "required": true
+            },
+            {
+              "name": "leadTimeDays",
+              "label": {
+                "fa": "زمان تدارک (روز)",
+                "en": "Lead time (days)"
+              },
+              "kind": "number",
+              "min": 0,
+              "required": true
+            },
+            {
+              "name": "safetyMarginDays",
+              "label": {
+                "fa": "حاشیه‌ی اطمینان (روز)",
+                "en": "Safety margin (days)"
+              },
+              "kind": "number",
+              "min": 0
+            },
+            {
+              "name": "owner",
+              "label": {
+                "fa": "مسئول",
+                "en": "Owner"
+              },
+              "kind": "text"
+            },
+            {
+              "name": "unitName",
+              "label": {
+                "fa": "واحد درخواست‌کننده",
+                "en": "Requesting unit"
+              },
+              "kind": "text",
+              "maxLength": 150
+            },
+            {
+              "name": "stateId",
+              "label": {
+                "fa": "وضعیت",
+                "en": "State"
+              },
+              "kind": "select",
+              "optionsFrom": "supply-code-overall-status-options"
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "بسته‌ی برنامه‌ی تأمین جدید",
+                "en": "New plan package"
+              },
+              "submitLabel": {
+                "fa": "ثبت",
+                "en": "Save"
+              },
+              "actionKey": "supply-plan-package-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش بسته‌ی برنامه‌ی تأمین",
+                "en": "Edit plan package"
+              },
+              "actionKey": "supply-plan-package-edit",
+              "warnOnLeave": true
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "supply-plan-package-grid": {
+        "version": 1,
+        "title": {
+          "fa": "فهرست بسته‌ی برنامه‌ی تأمین",
+          "en": "Plan package list"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "supply-plan-package",
+            "fields": [
+              "planId",
+              "title",
+              "titleFa",
+              "purchaseModelId",
+              "dealLevelId",
+              "estimatedValue",
+              "needDate",
+              "leadTimeDays",
+              "safetyMarginDays",
+              "plannedStart",
+              "owner",
+              "unitName",
+              "stateId",
+              "isActive"
+            ],
+            "search": [
+              "title",
+              "titleFa",
+              "unitName"
+            ],
+            "lookups": [
+              {
+                "name": "planIdName",
+                "field": "planId",
+                "label": "title"
+              },
+              {
+                "name": "purchaseModelIdName",
+                "field": "purchaseModelId",
+                "label": "title"
+              },
+              {
+                "name": "dealLevelIdName",
+                "field": "dealLevelId",
+                "label": "title"
+              },
+              {
+                "name": "stateIdName",
+                "field": "stateId",
+                "label": "title"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

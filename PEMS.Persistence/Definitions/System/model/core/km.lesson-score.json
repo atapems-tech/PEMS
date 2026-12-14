@@ -1,0 +1,207 @@
+{
+  "kind": "model",
+  "key": "km.lesson-score",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "امتیاز خبره",
+    "en": "Expert score"
+  },
+  "description": {
+    "fa": "امتیاز خبره (مدیریت دانش، SCRUM-961).",
+    "en": "Expert score (knowledge management, SCRUM-961)."
+  },
+  "payload": {
+    "model": {
+      "module": "km",
+      "slug": "lesson-score",
+      "titleField": "comment",
+      "legacy": {
+        "recordType": "km-lesson-score"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "km-lesson-score",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "listPage"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "lessonId",
+        "type": "lookup",
+        "title": {
+          "fa": "درس‌آموخته",
+          "en": "Lesson learned"
+        },
+        "required": true,
+        "target": "km-lesson",
+        "sortable": "asc"
+      },
+      {
+        "name": "score",
+        "type": "number",
+        "title": {
+          "fa": "امتیاز (۰ تا ۱۰)",
+          "en": "Score (0-10)"
+        },
+        "required": true,
+        "min": 0,
+        "max": 10
+      },
+      {
+        "name": "comment",
+        "type": "text",
+        "title": {
+          "fa": "نظر",
+          "en": "Comment"
+        },
+        "maxLength": 500
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "Knowledge.Review",
+        "create": "Knowledge.Review",
+        "edit": "Knowledge.Review",
+        "delete": "Knowledge.Admin"
+      }
+    },
+    "list": {
+      "page": "/p/km-lesson-review"
+    },
+    "forms": {
+      "km-lesson-score": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت امتیاز خبره",
+          "en": "New expert score"
+        },
+        "description": {
+          "en": "New expert score / Edit expert score (one form, create and edit modes)",
+          "fa": "ثبت امتیاز خبره / ویرایش امتیاز خبره (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "km-lesson-score",
+          "openIn": "dialog",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "lessonId",
+              "label": {
+                "fa": "درس‌آموخته",
+                "en": "Lesson learned"
+              },
+              "kind": "select",
+              "optionsFrom": "km-lesson-options",
+              "required": true
+            },
+            {
+              "name": "score",
+              "label": {
+                "fa": "امتیاز (۰ تا ۱۰)",
+                "en": "Score (0-10)"
+              },
+              "kind": "number",
+              "min": 0,
+              "max": 10,
+              "required": true
+            },
+            {
+              "name": "comment",
+              "label": {
+                "fa": "نظر",
+                "en": "Comment"
+              },
+              "kind": "text",
+              "maxLength": 500
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "ثبت امتیاز خبره",
+                "en": "New expert score"
+              },
+              "actionKey": "km-lesson-score-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش امتیاز خبره",
+                "en": "Edit expert score"
+              },
+              "actionKey": "km-lesson-score-edit"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "km-lesson-score-grid": {
+        "version": 1,
+        "title": {
+          "fa": "ردیف‌های امتیاز خبره",
+          "en": "Expert score rows"
+        },
+        "description": {
+          "fa": "ردیف‌های جدول امتیاز خبره.",
+          "en": "Grid rows of expert score."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "km-lesson-score",
+            "fields": [
+              "lessonId",
+              "score",
+              "comment",
+              "isActive"
+            ],
+            "search": [],
+            "sort": [
+              "lessonId"
+            ],
+            "lookups": [
+              {
+                "name": "lessonLabel",
+                "field": "lessonId",
+                "label": "subject"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "km-lesson-score-toggle": {
+        "version": 1,
+        "title": {
+          "fa": "فعال یا غیرفعال کردن امتیاز خبره",
+          "en": "Activate or deactivate expert score"
+        },
+        "description": {
+          "fa": "فعال‌بودن یک ردیف را تغییر می‌دهد.",
+          "en": "Switches the active flag of a row."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.toggle",
+          "parameters": {
+            "recordType": "km-lesson-score"
+          },
+          "success": {
+            "fa": "وضعیت تغییر کرد.",
+            "en": "Status changed."
+          },
+          "redirect": "/p/km-lesson-review"
+        }
+      }
+    }
+  }
+}

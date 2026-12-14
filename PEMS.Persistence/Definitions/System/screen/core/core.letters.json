@@ -1,0 +1,2194 @@
+{
+  "kind": "screen",
+  "key": "core.letters",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Correspondence",
+    "fa": "مکاتبات"
+  },
+  "description": {
+    "en": "Correspondence",
+    "fa": "مکاتبات"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "letters",
+      "origin": {
+        "kind": "page",
+        "key": "letters"
+      }
+    },
+    "pages": {
+      "letters": {
+        "version": 1,
+        "title": {
+          "en": "Correspondence",
+          "fa": "مکاتبات"
+        },
+        "description": {
+          "en": "Correspondence",
+          "fa": "مکاتبات"
+        },
+        "payload": {
+          "layout": "mailbox-page",
+          "route": "letters",
+          "regions": {
+            "side": [
+              {
+                "id": "compose",
+                "component": "menu",
+                "settings": {
+                  "variant": "cta"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Compose",
+                    "fa": "ایجاد نامه"
+                  },
+                  "icon": "bi-pencil-square",
+                  "items": [
+                    {
+                      "label": {
+                        "en": "Internal letter",
+                        "fa": "نامه داخلی"
+                      },
+                      "href": "/f/letter-compose?letterType=Internal",
+                      "icon": "bi-building"
+                    },
+                    {
+                      "label": {
+                        "en": "Outgoing letter",
+                        "fa": "نامه صادره"
+                      },
+                      "href": "/f/letter-compose?letterType=Outgoing",
+                      "icon": "bi-send"
+                    },
+                    {
+                      "label": {
+                        "en": "Register incoming letter",
+                        "fa": "ثبت نامه وارده"
+                      },
+                      "href": "/f/letter-register-incoming",
+                      "icon": "bi-box-arrow-in-down"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "folders",
+                "component": "side-panel-nav",
+                "settings": {
+                  "hideZero": true,
+                  "variant": "rail"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Folders",
+                    "fa": "پوشه‌ها"
+                  },
+                  "current": "{{params.folder}}",
+                  "defaultKey": "Active",
+                  "items": [
+                    {
+                      "label": {
+                        "en": "Active correspondence",
+                        "fa": "مکاتبات فعال"
+                      },
+                      "href": "/p/letters",
+                      "key": "Active",
+                      "icon": "bi-collection"
+                    },
+                    {
+                      "label": {
+                        "en": "Inbox",
+                        "fa": "صندوق ورودی"
+                      },
+                      "href": "/p/letters?folder=Inbox",
+                      "key": "Inbox",
+                      "icon": "bi-inbox",
+                      "countTone": "accent"
+                    },
+                    {
+                      "label": {
+                        "en": "Referred to me",
+                        "fa": "ارجاع‌شده به من"
+                      },
+                      "href": "/p/letters?folder=Shared",
+                      "key": "Shared",
+                      "icon": "bi-signpost-split",
+                      "countTone": "danger"
+                    },
+                    {
+                      "label": {
+                        "en": "Sent",
+                        "fa": "ارسال‌شده"
+                      },
+                      "href": "/p/letters?folder=Sent",
+                      "key": "Sent",
+                      "icon": "bi-send"
+                    },
+                    {
+                      "label": {
+                        "en": "Drafts",
+                        "fa": "پیش‌نویس"
+                      },
+                      "href": "/p/letters?folder=Drafts",
+                      "key": "Drafts",
+                      "icon": "bi-file-earmark",
+                      "countTone": "neutral"
+                    },
+                    {
+                      "label": {
+                        "en": "Starred",
+                        "fa": "ستاره‌دار"
+                      },
+                      "href": "/p/letters?folder=Starred",
+                      "key": "Starred",
+                      "icon": "bi-star"
+                    },
+                    {
+                      "label": {
+                        "en": "My archive",
+                        "fa": "آرشیو من"
+                      },
+                      "href": "/p/letters?folder=Archive",
+                      "key": "Archive",
+                      "icon": "bi-archive"
+                    },
+                    {
+                      "label": {
+                        "en": "Trash",
+                        "fa": "سطل زباله"
+                      },
+                      "href": "/p/letters?folder=Trash",
+                      "key": "Trash",
+                      "icon": "bi-trash"
+                    },
+                    {
+                      "label": {
+                        "en": "Delegated",
+                        "fa": "تفویض‌شده"
+                      },
+                      "href": "/p/letters?folder=Delegated",
+                      "key": "Delegated",
+                      "icon": "bi-person-badge",
+                      "hideWhenZero": true,
+                      "countTone": "warning"
+                    },
+                    {
+                      "label": {
+                        "en": "All messages",
+                        "fa": "همه مکاتبات"
+                      },
+                      "href": "/p/letters?folder=All",
+                      "key": "All",
+                      "icon": "bi-envelope"
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/letter-counts",
+                    "first": true,
+                    "map": {
+                      "items.1.count": "inboxUnread",
+                      "items.2.count": "shared",
+                      "items.4.count": "drafts",
+                      "items.8.count": "delegated"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "workflow",
+                "component": "side-panel-nav",
+                "settings": {
+                  "hideZero": true,
+                  "variant": "rail"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Approval workflow",
+                    "fa": "گردش تأیید"
+                  },
+                  "showHeading": true,
+                  "current": "{{params.status}}",
+                  "items": [
+                    {
+                      "label": {
+                        "en": "Under review",
+                        "fa": "در حال بازبینی"
+                      },
+                      "href": "/p/letters?folder=All&status=PendingApproval",
+                      "key": "PendingApproval",
+                      "icon": "bi-hourglass-split",
+                      "countTone": "warning"
+                    },
+                    {
+                      "label": {
+                        "en": "Returned",
+                        "fa": "برگشت‌خورده"
+                      },
+                      "href": "/p/letters?folder=All&status=ReturnedForRevision",
+                      "key": "ReturnedForRevision",
+                      "icon": "bi-arrow-return-left",
+                      "countTone": "danger"
+                    },
+                    {
+                      "label": {
+                        "en": "Approved",
+                        "fa": "تأییدشده"
+                      },
+                      "href": "/p/letters?folder=All&status=Approved",
+                      "key": "Approved",
+                      "icon": "bi-check2-square",
+                      "countTone": "neutral"
+                    },
+                    {
+                      "label": {
+                        "en": "Referred to me",
+                        "fa": "ارجاع‌شده به من"
+                      },
+                      "href": "/p/letter-my-referrals",
+                      "icon": "bi-people",
+                      "countTone": "accent"
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/letter-counts",
+                    "first": true,
+                    "map": {
+                      "items.0.count": "pendingApproval",
+                      "items.1.count": "returnedForRevision",
+                      "items.2.count": "approved",
+                      "items.3.count": "referredToMe"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "tags",
+                "component": "side-panel-nav",
+                "settings": {
+                  "variant": "rail"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Tags",
+                    "fa": "برچسب‌ها"
+                  },
+                  "showHeading": true,
+                  "headingHref": "/p/letter-tags",
+                  "headingIcon": "bi-gear",
+                  "current": "{{params.tagId}}",
+                  "emptyText": {
+                    "en": "No tags yet",
+                    "fa": "هنوز برچسبی وجود ندارد"
+                  }
+                },
+                "bindings": {
+                  "navItems": {
+                    "source": "/d/cartable-tag-list",
+                    "labelField": "name",
+                    "href": "/p/letters?folder=All&tagId={tagId}",
+                    "countField": "letterCount",
+                    "keyField": "tagId",
+                    "dotField": "color",
+                    "depthField": "depth",
+                    "flagField": "isPersonal",
+                    "flagIcon": "bi-person"
+                  }
+                }
+              }
+            ],
+            "side-footer": [
+              {
+                "id": "rail-footer",
+                "component": "side-panel-nav",
+                "settings": {
+                  "variant": "rail-footer"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Cartable tools",
+                    "fa": "ابزارهای کارتابل"
+                  },
+                  "items": [
+                    {
+                      "label": {
+                        "en": "Dashboard",
+                        "fa": "داشبورد"
+                      },
+                      "href": "/p/letter-dashboard",
+                      "icon": "bi-speedometer2"
+                    },
+                    {
+                      "label": {
+                        "en": "Reports",
+                        "fa": "گزارش‌ها"
+                      },
+                      "href": "/p/letter-cartable-report",
+                      "icon": "bi-bar-chart"
+                    },
+                    {
+                      "label": {
+                        "en": "Settings",
+                        "fa": "تنظیمات"
+                      },
+                      "href": "/p/letter-settings",
+                      "icon": "bi-sliders"
+                    }
+                  ]
+                }
+              }
+            ],
+            "toolbar": [
+              {
+                "id": "view-switch",
+                "component": "side-panel-nav",
+                "settings": {
+                  "variant": "segmented"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "View mode",
+                    "fa": "حالت نمایش"
+                  },
+                  "current": "{{params.view}}",
+                  "defaultKey": "flat",
+                  "items": [
+                    {
+                      "label": {
+                        "en": "Flat view",
+                        "fa": "نمای تخت"
+                      },
+                      "href": "/p/letters?view=flat&folder={{params.folder|url}}",
+                      "key": "flat",
+                      "icon": "bi-list-ul"
+                    },
+                    {
+                      "label": {
+                        "en": "Thread view",
+                        "fa": "نمای گفتگو"
+                      },
+                      "href": "/p/letters?view=thread&folder={{params.folder|url}}",
+                      "key": "thread",
+                      "icon": "bi-diagram-3"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "actions",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "actions",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/p/letter-templates",
+                      "text": {
+                        "en": "Templates",
+                        "fa": "قالب‌ها"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "kpis": [],
+            "filters": [
+              {
+                "id": "letters-filters",
+                "component": "page-filters",
+                "inputs": {
+                  "id": "letters-filters",
+                  "resetUrl": "/p/letters",
+                  "fields": [
+                    {
+                      "name": "q",
+                      "label": {
+                        "en": "Search",
+                        "fa": "جستجو"
+                      },
+                      "kind": "text",
+                      "value": "{{params.q}}"
+                    },
+                    {
+                      "name": "letterType",
+                      "label": {
+                        "en": "Type",
+                        "fa": "نوع"
+                      },
+                      "kind": "select",
+                      "value": "{{params.letterType}}",
+                      "options": [
+                        {
+                          "value": "Incoming",
+                          "label": {
+                            "en": "Incoming",
+                            "fa": "وارده"
+                          }
+                        },
+                        {
+                          "value": "Outgoing",
+                          "label": {
+                            "en": "Outgoing",
+                            "fa": "صادره"
+                          }
+                        },
+                        {
+                          "value": "Internal",
+                          "label": {
+                            "en": "Internal",
+                            "fa": "داخلی"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      },
+                      "kind": "select",
+                      "value": "{{params.status}}",
+                      "options": [
+                        {
+                          "value": "Draft",
+                          "label": {
+                            "en": "Draft",
+                            "fa": "پیش‌نویس"
+                          }
+                        },
+                        {
+                          "value": "PendingApproval",
+                          "label": {
+                            "en": "Pending approval",
+                            "fa": "در انتظار تأیید"
+                          }
+                        },
+                        {
+                          "value": "ReturnedForRevision",
+                          "label": {
+                            "en": "Returned for revision",
+                            "fa": "برگشت برای اصلاح"
+                          }
+                        },
+                        {
+                          "value": "Approved",
+                          "label": {
+                            "en": "Approved",
+                            "fa": "تأییدشده"
+                          }
+                        },
+                        {
+                          "value": "Issued",
+                          "label": {
+                            "en": "Issued",
+                            "fa": "صادرشده"
+                          }
+                        },
+                        {
+                          "value": "Sent",
+                          "label": {
+                            "en": "Sent",
+                            "fa": "ارسال‌شده"
+                          }
+                        },
+                        {
+                          "value": "Closed",
+                          "label": {
+                            "en": "Closed",
+                            "fa": "بسته‌شده"
+                          }
+                        },
+                        {
+                          "value": "Rejected",
+                          "label": {
+                            "en": "Rejected",
+                            "fa": "ردشده"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "priority",
+                      "label": {
+                        "en": "Priority",
+                        "fa": "اولویت"
+                      },
+                      "kind": "select",
+                      "value": "{{params.priority}}",
+                      "options": [
+                        {
+                          "value": "Low",
+                          "label": {
+                            "en": "Low",
+                            "fa": "عادی (پایین)"
+                          }
+                        },
+                        {
+                          "value": "Normal",
+                          "label": {
+                            "en": "Normal",
+                            "fa": "عادی"
+                          }
+                        },
+                        {
+                          "value": "High",
+                          "label": {
+                            "en": "High",
+                            "fa": "فوری"
+                          }
+                        },
+                        {
+                          "value": "Urgent",
+                          "label": {
+                            "en": "Urgent",
+                            "fa": "آنی"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "confidentiality",
+                      "label": {
+                        "en": "Confidentiality",
+                        "fa": "محرمانگی"
+                      },
+                      "kind": "select",
+                      "value": "{{params.confidentiality}}",
+                      "options": [
+                        {
+                          "value": "Public",
+                          "label": {
+                            "en": "Public",
+                            "fa": "عمومی"
+                          }
+                        },
+                        {
+                          "value": "Internal",
+                          "label": {
+                            "en": "Internal",
+                            "fa": "داخلی"
+                          }
+                        },
+                        {
+                          "value": "Confidential",
+                          "label": {
+                            "en": "Confidential",
+                            "fa": "محرمانه"
+                          }
+                        },
+                        {
+                          "value": "Restricted",
+                          "label": {
+                            "en": "Restricted",
+                            "fa": "خیلی محرمانه"
+                          }
+                        },
+                        {
+                          "value": "HighlyConfidential",
+                          "label": {
+                            "en": "Highly confidential",
+                            "fa": "سری"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "tagId",
+                      "label": {
+                        "en": "Tag",
+                        "fa": "برچسب"
+                      },
+                      "kind": "select",
+                      "value": "{{params.tagId}}"
+                    },
+                    {
+                      "name": "projectId",
+                      "label": {
+                        "en": "Project",
+                        "fa": "پروژه"
+                      },
+                      "kind": "select",
+                      "value": "{{params.projectId}}"
+                    },
+                    {
+                      "name": "disciplineId",
+                      "label": {
+                        "en": "Discipline",
+                        "fa": "دیسیپلین"
+                      },
+                      "kind": "select",
+                      "value": "{{params.disciplineId}}"
+                    },
+                    {
+                      "name": "letterNumber",
+                      "label": {
+                        "en": "Letter no.",
+                        "fa": "شماره نامه"
+                      },
+                      "kind": "text",
+                      "value": "{{params.letterNumber}}"
+                    },
+                    {
+                      "name": "subject",
+                      "label": {
+                        "en": "Subject",
+                        "fa": "موضوع"
+                      },
+                      "kind": "text",
+                      "value": "{{params.subject}}"
+                    },
+                    {
+                      "name": "sender",
+                      "label": {
+                        "en": "Sender",
+                        "fa": "فرستنده"
+                      },
+                      "kind": "text",
+                      "value": "{{params.sender}}"
+                    },
+                    {
+                      "name": "receiver",
+                      "label": {
+                        "en": "Receiver",
+                        "fa": "گیرنده"
+                      },
+                      "kind": "text",
+                      "value": "{{params.receiver}}"
+                    },
+                    {
+                      "name": "fromDate",
+                      "label": {
+                        "en": "From",
+                        "fa": "از تاریخ"
+                      },
+                      "kind": "date",
+                      "value": "{{params.fromDate}}"
+                    },
+                    {
+                      "name": "toDate",
+                      "label": {
+                        "en": "To",
+                        "fa": "تا تاریخ"
+                      },
+                      "kind": "date",
+                      "value": "{{params.toDate}}"
+                    }
+                  ]
+                },
+                "bindings": {
+                  "filterOptions": [
+                    {
+                      "field": "tagId",
+                      "source": "/d/cartable-tag-list",
+                      "valueField": "tagId",
+                      "labelField": "name"
+                    },
+                    {
+                      "field": "projectId",
+                      "source": "/d/dw-projects",
+                      "valueField": "projectId",
+                      "labelField": "projectName"
+                    },
+                    {
+                      "field": "disciplineId",
+                      "source": "/d/dw-disciplines",
+                      "valueField": "disciplineId",
+                      "labelField": "name"
+                    }
+                  ]
+                }
+              }
+            ],
+            "footer": [
+              {
+                "id": "exports",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "exports",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/x/letter-export?format=xlsx&letterType={{params.letterType|url}}&letterNumber={{params.letterNumber|url}}&subject={{params.subject|url}}&sender={{params.sender|url}}&receiver={{params.receiver|url}}&projectId={{params.projectId|url}}&disciplineId={{params.disciplineId|url}}&status={{params.status|url}}&fromDate={{params.fromDate|url}}&toDate={{params.toDate|url}}&starred={{params.starred|url}}&priority={{params.priority|url}}&hasAttachments={{params.hasAttachments|url}}&hasReferrals={{params.hasReferrals|url}}&overdueReferral={{params.overdueReferral|url}}&overdueResponse={{params.overdueResponse|url}}&unread={{params.unread|url}}&q={{params.q|url}}&folder={{params.folder|url}}&tagId={{params.tagId|url}}&confidentiality={{params.confidentiality|url}}&view={{params.view|url}}",
+                      "text": {
+                        "en": "Export to Excel",
+                        "fa": "خروجی Excel"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/x/letter-export?format=csv&letterType={{params.letterType|url}}&letterNumber={{params.letterNumber|url}}&subject={{params.subject|url}}&sender={{params.sender|url}}&receiver={{params.receiver|url}}&projectId={{params.projectId|url}}&disciplineId={{params.disciplineId|url}}&status={{params.status|url}}&fromDate={{params.fromDate|url}}&toDate={{params.toDate|url}}&starred={{params.starred|url}}&priority={{params.priority|url}}&hasAttachments={{params.hasAttachments|url}}&hasReferrals={{params.hasReferrals|url}}&overdueReferral={{params.overdueReferral|url}}&overdueResponse={{params.overdueResponse|url}}&unread={{params.unread|url}}&q={{params.q|url}}&folder={{params.folder|url}}&tagId={{params.tagId|url}}&confidentiality={{params.confidentiality|url}}&view={{params.view|url}}",
+                      "text": {
+                        "en": "Export to CSV",
+                        "fa": "خروجی CSV"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "content": [
+              {
+                "id": "list",
+                "component": "def:entity-list",
+                "inputs": {
+                  "id": "letters",
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "dockLinks": {
+                    "from": "actions,exports",
+                    "to": "toolbar",
+                    "icons": [
+                      "bi-file-earmark-richtext",
+                      "bi-file-earmark-spreadsheet",
+                      "bi-filetype-csv"
+                    ]
+                  },
+                  "url": "/d/letter-list?f.letterType={{params.letterType|url}}&f.letterNumber={{params.letterNumber|url}}&f.subject={{params.subject|url}}&f.sender={{params.sender|url}}&f.receiver={{params.receiver|url}}&f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.status={{params.status|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.starred={{params.starred|url}}&f.priority={{params.priority|url}}&f.hasAttachments={{params.hasAttachments|url}}&f.hasReferrals={{params.hasReferrals|url}}&f.overdueReferral={{params.overdueReferral|url}}&f.overdueResponse={{params.overdueResponse|url}}&f.unread={{params.unread|url}}&f.q={{params.q|url}}&f.folder={{params.folder|url}}&f.tagId={{params.tagId|url}}&f.confidentiality={{params.confidentiality|url}}&f.view={{params.view|url}}",
+                  "idField": "id",
+                  "emphasisField": "unread",
+                  "rowToneField": "rowTone",
+                  "keys": [
+                    {
+                      "key": "/",
+                      "command": "search",
+                      "label": {
+                        "en": "Search",
+                        "fa": "جستجو"
+                      }
+                    },
+                    {
+                      "key": "c",
+                      "href": "/f/letter-compose?letterType=Outgoing",
+                      "label": {
+                        "en": "Compose",
+                        "fa": "ایجاد نامه"
+                      }
+                    },
+                    {
+                      "key": "j",
+                      "command": "next",
+                      "label": {
+                        "en": "Next letter",
+                        "fa": "نامه‌ی بعدی"
+                      }
+                    },
+                    {
+                      "key": "k",
+                      "command": "prev",
+                      "label": {
+                        "en": "Previous letter",
+                        "fa": "نامه‌ی قبلی"
+                      }
+                    },
+                    {
+                      "key": "x",
+                      "command": "select",
+                      "label": {
+                        "en": "Select",
+                        "fa": "انتخاب"
+                      }
+                    },
+                    {
+                      "key": "s",
+                      "action": "star",
+                      "label": {
+                        "en": "Star",
+                        "fa": "ستاره"
+                      }
+                    },
+                    {
+                      "key": "Enter",
+                      "command": "open",
+                      "label": {
+                        "en": "Open",
+                        "fa": "باز کردن"
+                      }
+                    },
+                    {
+                      "key": "e",
+                      "action": "archiveme",
+                      "label": {
+                        "en": "Archive for me",
+                        "fa": "بایگانی برای من"
+                      }
+                    },
+                    {
+                      "key": "#",
+                      "action": "trash",
+                      "label": {
+                        "en": "Move to trash",
+                        "fa": "انتقال به سطل زباله"
+                      }
+                    },
+                    {
+                      "key": "d",
+                      "command": "density",
+                      "label": {
+                        "en": "Density",
+                        "fa": "تراکم"
+                      }
+                    },
+                    {
+                      "key": "Escape",
+                      "command": "clear",
+                      "label": {
+                        "en": "Close / clear",
+                        "fa": "بستن / پاک کردن"
+                      }
+                    },
+                    {
+                      "key": "?",
+                      "command": "help",
+                      "label": {
+                        "en": "Keyboard shortcuts",
+                        "fa": "میان‌برهای صفحه‌کلید"
+                      }
+                    }
+                  ],
+                  "viewsKey": "letters",
+                  "settings": {
+                    "previewUrl": "/p/letter-details?id={id}",
+                    "titleField": "subject",
+                    "paneActions": [
+                      "reply",
+                      "refer"
+                    ],
+                    "markReadAction": "read",
+                    "confirmAction": "trash",
+                    "pageSizes": [
+                      20,
+                      50,
+                      100
+                    ]
+                  },
+                  "selectable": true,
+                  "bulkPosition": "bottom",
+                  "bulkActions": [
+                    {
+                      "key": "read",
+                      "icon": "bi-envelope-open",
+                      "whenParam": "folder!=Trash",
+                      "label": {
+                        "en": "Mark as read",
+                        "fa": "علامت خوانده‌شده"
+                      },
+                      "url": "/a/letter-bulk"
+                    },
+                    {
+                      "key": "unread",
+                      "icon": "bi-envelope",
+                      "whenParam": "folder!=Trash",
+                      "label": {
+                        "en": "Mark as unread",
+                        "fa": "علامت خوانده‌نشده"
+                      },
+                      "url": "/a/letter-bulk"
+                    },
+                    {
+                      "key": "star",
+                      "icon": "bi-star",
+                      "whenParam": "folder!=Trash",
+                      "label": {
+                        "en": "Star",
+                        "fa": "ستاره"
+                      },
+                      "url": "/a/letter-bulk"
+                    },
+                    {
+                      "key": "unstar",
+                      "icon": "bi-star-half",
+                      "whenParam": "folder!=Trash",
+                      "label": {
+                        "en": "Unstar",
+                        "fa": "حذف ستاره"
+                      },
+                      "url": "/a/letter-bulk"
+                    },
+                    {
+                      "key": "archiveme",
+                      "icon": "bi-archive",
+                      "whenParam": "folder!=Trash&folder!=Archive",
+                      "label": {
+                        "en": "Archive for me",
+                        "fa": "بایگانی برای من"
+                      },
+                      "url": "/a/letter-bulk"
+                    },
+                    {
+                      "key": "unarchiveme",
+                      "icon": "bi-box-arrow-up",
+                      "whenParam": "folder=Archive",
+                      "label": {
+                        "en": "Back to inbox",
+                        "fa": "بازگشت به صندوق"
+                      },
+                      "url": "/a/letter-bulk"
+                    },
+                    {
+                      "key": "trash",
+                      "icon": "bi-trash3",
+                      "whenParam": "folder!=Trash",
+                      "label": {
+                        "en": "Move to trash",
+                        "fa": "انتقال به سطل زباله"
+                      },
+                      "url": "/a/letter-bulk",
+                      "tone": "danger",
+                      "confirm": {
+                        "en": "Move the selected letters to your trash?",
+                        "fa": "نامه‌های انتخاب‌شده به سطل زباله‌ی شما منتقل شوند؟"
+                      }
+                    },
+                    {
+                      "key": "restore",
+                      "icon": "bi-arrow-counterclockwise",
+                      "whenParam": "folder=Trash",
+                      "label": {
+                        "en": "Restore",
+                        "fa": "بازیابی"
+                      },
+                      "url": "/a/letter-bulk"
+                    },
+                    {
+                      "key": "purge",
+                      "icon": "bi-x-octagon",
+                      "whenParam": "folder=Trash",
+                      "label": {
+                        "en": "Delete from my trash for good",
+                        "fa": "حذف دائمی از سطل زباله‌ی من"
+                      },
+                      "url": "/a/letter-bulk",
+                      "tone": "danger",
+                      "confirm": {
+                        "en": "Remove the selected letters from your trash for good?",
+                        "fa": "نامه‌های انتخاب‌شده برای همیشه از سطل زباله‌ی شما حذف شوند؟"
+                      }
+                    },
+                    {
+                      "key": "submit",
+                      "icon": "bi-send-check",
+                      "overflow": true,
+                      "whenParam": "folder!=Trash",
+                      "label": {
+                        "en": "Submit for review",
+                        "fa": "ارسال برای بازبینی"
+                      },
+                      "url": "/a/letter-bulk",
+                      "confirm": {
+                        "en": "Submit the selected drafts for review?",
+                        "fa": "پیش‌نویس‌های انتخاب‌شده برای بازبینی ارسال شوند؟"
+                      }
+                    },
+                    {
+                      "key": "archive",
+                      "icon": "bi-box-seam",
+                      "overflow": true,
+                      "whenParam": "folder!=Trash",
+                      "label": {
+                        "en": "Archive",
+                        "fa": "آرشیو"
+                      },
+                      "url": "/a/letter-bulk",
+                      "formUrl": "/f/letter-bulk-archive",
+                      "confirm": {
+                        "en": "Archive the selected letters?",
+                        "fa": "نامه‌های انتخاب‌شده آرشیو شوند؟"
+                      }
+                    }
+                  ],
+                  "texts": {
+                    "selectRows": {
+                      "en": "Select letters to act on them",
+                      "fa": "برای انجام عملیات، نامه‌ها را انتخاب کنید"
+                    },
+                    "search": {
+                      "en": "Search",
+                      "fa": "جستجو"
+                    },
+                    "columns": {
+                      "en": "Columns",
+                      "fa": "ستون‌ها"
+                    },
+                    "density": {
+                      "en": "Density",
+                      "fa": "تراکم"
+                    },
+                    "compact": {
+                      "en": "Compact",
+                      "fa": "فشرده"
+                    },
+                    "comfortable": {
+                      "en": "Comfortable",
+                      "fa": "راحت"
+                    },
+                    "export": {
+                      "en": "Export",
+                      "fa": "خروجی"
+                    },
+                    "views": {
+                      "en": "Views",
+                      "fa": "نماها"
+                    },
+                    "saveView": {
+                      "en": "Save view",
+                      "fa": "ذخیره نما"
+                    },
+                    "viewName": {
+                      "en": "View name",
+                      "fa": "نام نما"
+                    },
+                    "loading": {
+                      "en": "Loading",
+                      "fa": "در حال بارگذاری"
+                    },
+                    "empty": {
+                      "en": "No letters in this folder",
+                      "fa": "نامه‌ای در این پوشه وجود ندارد"
+                    },
+                    "error": {
+                      "en": "Could not load",
+                      "fa": "بارگذاری نشد"
+                    },
+                    "rows": {
+                      "en": "{0} rows",
+                      "fa": "{0} ردیف"
+                    },
+                    "selected": {
+                      "en": "{0} selected",
+                      "fa": "{0} انتخاب شد"
+                    },
+                    "selectAllMatching": {
+                      "en": "Select all {0}",
+                      "fa": "انتخاب همه {0}"
+                    },
+                    "clearSelection": {
+                      "en": "Clear",
+                      "fa": "پاک کردن"
+                    },
+                    "filter": {
+                      "en": "Filter",
+                      "fa": "فیلتر"
+                    },
+                    "delete": {
+                      "en": "Delete",
+                      "fa": "حذف"
+                    }
+                  },
+                  "columns": [
+                    {
+                      "key": "starred",
+                      "width": 48,
+                      "type": "icon",
+                      "icon": "bi-star-fill",
+                      "iconOff": "bi-star",
+                      "action": "star",
+                      "sortable": false,
+                      "filterable": false,
+                      "header": {
+                        "en": "Starred",
+                        "fa": "ستاره"
+                      }
+                    },
+                    {
+                      "key": "subject",
+                      "width": 320,
+                      "href": "/p/letter-details?id={id}",
+                      "subtitleKey": "snippet",
+                      "header": {
+                        "en": "Subject",
+                        "fa": "موضوع"
+                      }
+                    },
+                    {
+                      "key": "number",
+                      "width": 115
+                    },
+                    {
+                      "key": "type",
+                      "type": "badge",
+                      "width": 98,
+                      "tones": {
+                        "Incoming": "info",
+                        "Outgoing": "primary",
+                        "Internal": "neutral"
+                      },
+                      "icons": {
+                        "Incoming": "bi-box-arrow-in-down",
+                        "Outgoing": "bi-send",
+                        "Internal": "bi-building"
+                      },
+                      "labels": {
+                        "Incoming": {
+                          "en": "Incoming",
+                          "fa": "وارده"
+                        },
+                        "Outgoing": {
+                          "en": "Outgoing",
+                          "fa": "صادره"
+                        },
+                        "Internal": {
+                          "en": "Internal",
+                          "fa": "داخلی"
+                        }
+                      }
+                    },
+                    {
+                      "key": "senderReceiver",
+                      "width": 155,
+                      "showAvatar": true,
+                      "header": {
+                        "en": "Sender / Receiver",
+                        "fa": "فرستنده / گیرنده"
+                      }
+                    },
+                    {
+                      "key": "myRole",
+                      "width": 64,
+                      "type": "badge",
+                      "hidden": true,
+                      "tones": {
+                        "To": "primary",
+                        "Cc": "neutral"
+                      },
+                      "header": {
+                        "en": "Role",
+                        "fa": "نقش"
+                      }
+                    },
+                    {
+                      "key": "status",
+                      "type": "badge",
+                      "width": 120,
+                      "tones": {
+                        "Draft": "neutral",
+                        "PendingApproval": "warning",
+                        "ReturnedForRevision": "danger",
+                        "Approved": "success",
+                        "Issued": "primary",
+                        "Sent": "info",
+                        "Closed": "neutral",
+                        "Rejected": "danger"
+                      },
+                      "icons": {
+                        "Draft": "bi-pencil",
+                        "PendingApproval": "bi-hourglass-split",
+                        "ReturnedForRevision": "bi-arrow-return-left",
+                        "Approved": "bi-check-circle",
+                        "Issued": "bi-patch-check",
+                        "Sent": "bi-send-check",
+                        "Closed": "bi-lock",
+                        "Rejected": "bi-x-circle"
+                      },
+                      "labels": {
+                        "Draft": {
+                          "en": "Draft",
+                          "fa": "پیش‌نویس"
+                        },
+                        "PendingApproval": {
+                          "en": "Pending approval",
+                          "fa": "در انتظار تأیید"
+                        },
+                        "ReturnedForRevision": {
+                          "en": "Returned",
+                          "fa": "برگشت‌خورده"
+                        },
+                        "Approved": {
+                          "en": "Approved",
+                          "fa": "تأییدشده"
+                        },
+                        "Issued": {
+                          "en": "Issued",
+                          "fa": "صادرشده"
+                        },
+                        "Sent": {
+                          "en": "Sent",
+                          "fa": "ارسال‌شده"
+                        },
+                        "Closed": {
+                          "en": "Closed",
+                          "fa": "بسته‌شده"
+                        },
+                        "Rejected": {
+                          "en": "Rejected",
+                          "fa": "ردشده"
+                        }
+                      }
+                    },
+                    {
+                      "key": "priority",
+                      "type": "badge",
+                      "width": 100,
+                      "tones": {
+                        "Urgent": "danger",
+                        "High": "warning",
+                        "Normal": "neutral",
+                        "Low": "neutral"
+                      },
+                      "icons": {
+                        "Urgent": "bi-flag-fill",
+                        "High": "bi-arrow-up-circle",
+                        "Normal": "bi-dash-circle",
+                        "Low": "bi-arrow-down-circle"
+                      },
+                      "labels": {
+                        "Urgent": {
+                          "en": "Urgent",
+                          "fa": "آنی"
+                        },
+                        "High": {
+                          "en": "High",
+                          "fa": "فوری"
+                        },
+                        "Normal": {
+                          "en": "Normal",
+                          "fa": "عادی"
+                        },
+                        "Low": {
+                          "en": "Low",
+                          "fa": "پایین"
+                        }
+                      }
+                    },
+                    {
+                      "key": "responseDue",
+                      "width": 135,
+                      "type": "due-date",
+                      "overdueField": "responseOverdue",
+                      "header": {
+                        "en": "Response Due",
+                        "fa": "مهلت پاسخ"
+                      }
+                    },
+                    {
+                      "key": "attachments",
+                      "width": 72,
+                      "type": "number",
+                      "icon": "bi-paperclip",
+                      "hideZero": true,
+                      "hidden": true,
+                      "header": {
+                        "en": "Attachments",
+                        "fa": "پیوست‌ها"
+                      }
+                    },
+                    {
+                      "key": "discipline",
+                      "width": 130,
+                      "hidden": true,
+                      "header": {
+                        "en": "Discipline",
+                        "fa": "دیسیپلین"
+                      }
+                    },
+                    {
+                      "key": "lastActivity",
+                      "width": 130,
+                      "type": "datetime",
+                      "hidden": true,
+                      "header": {
+                        "en": "Last activity",
+                        "fa": "آخرین فعالیت"
+                      }
+                    },
+                    {
+                      "key": "date",
+                      "width": 105,
+                      "type": "date"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 152,
+                      "inlineActions": 4,
+                      "revealOnHover": true,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/p/letter-details?id={id}",
+                          "method": "get"
+                        },
+                        {
+                          "key": "reply",
+                          "url": "/f/letter-compose?replyTo={id}",
+                          "method": "get",
+                          "icon": "bi-reply",
+                          "label": {
+                            "en": "Reply",
+                            "fa": "پاسخ"
+                          }
+                        },
+                        {
+                          "key": "refer",
+                          "url": "/f/letter-refer?letterId={id}",
+                          "method": "get",
+                          "icon": "bi-forward",
+                          "label": {
+                            "en": "Refer",
+                            "fa": "ارجاع"
+                          }
+                        },
+                        {
+                          "key": "read",
+                          "url": "/a/letter-row-read",
+                          "method": "post",
+                          "icon": "bi-envelope-open",
+                          "showWhen": "row.unread",
+                          "label": {
+                            "en": "Mark as read",
+                            "fa": "علامت خوانده‌شده"
+                          }
+                        },
+                        {
+                          "key": "star",
+                          "url": "/a/letter-row-star",
+                          "method": "post",
+                          "icon": "bi-star",
+                          "label": {
+                            "en": "Star",
+                            "fa": "ستاره"
+                          }
+                        },
+                        {
+                          "key": "remind",
+                          "url": "/f/cartable-reminder-add?letterId={id}",
+                          "method": "get",
+                          "icon": "bi-bell",
+                          "label": {
+                            "en": "Remind me",
+                            "fa": "یادآوری"
+                          }
+                        },
+                        {
+                          "key": "archiveme",
+                          "url": "/a/letter-row-archive-me",
+                          "method": "post",
+                          "icon": "bi-archive",
+                          "label": {
+                            "en": "Archive for me",
+                            "fa": "بایگانی برای من"
+                          }
+                        },
+                        {
+                          "key": "trash",
+                          "url": "/a/letter-row-trash",
+                          "method": "post",
+                          "icon": "bi-trash",
+                          "tone": "danger",
+                          "label": {
+                            "en": "Move to trash",
+                            "fa": "انتقال به سطل زباله"
+                          },
+                          "confirm": {
+                            "en": "Move this letter to your trash?",
+                            "fa": "این نامه به سطل زباله‌ی شما منتقل شود؟"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "Correspondence.View"
+        }
+      }
+    },
+    "forms": {
+      "cartable-reminder-add": {
+        "version": 1,
+        "title": {
+          "en": "Add a reminder",
+          "fa": "افزودن یادآور"
+        },
+        "description": {
+          "en": "A personal reminder for one letter (SCRUM-845)",
+          "fa": "یادآور شخصی برای یک نامه"
+        },
+        "payload": {
+          "id": "cartable-reminder-add",
+          "title": {
+            "en": "Add a reminder",
+            "fa": "افزودن یادآور"
+          },
+          "actionKey": "cartable-reminder-add",
+          "columns": 1,
+          "permission": "Correspondence.View",
+          "fields": [
+            {
+              "name": "letterId",
+              "label": {
+                "en": "Letter",
+                "fa": "نامه"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            },
+            {
+              "name": "remindAt",
+              "label": {
+                "en": "Remind me at",
+                "fa": "زمان یادآوری"
+              },
+              "kind": "dateTime",
+              "required": true
+            },
+            {
+              "name": "note",
+              "label": {
+                "en": "Note",
+                "fa": "یادداشت"
+              },
+              "kind": "text",
+              "maxLength": 300
+            }
+          ]
+        }
+      },
+      "letter-bulk-archive": {
+        "version": 1,
+        "title": {
+          "en": "Archive selected letters",
+          "fa": "آرشیو نامه‌های انتخاب‌شده"
+        },
+        "description": {
+          "en": "Archive selected letters with a reason",
+          "fa": "آرشیو نامه‌های انتخاب‌شده با ثبت دلیل"
+        },
+        "payload": {
+          "id": "letter-bulk-archive",
+          "title": {
+            "en": "Archive selected letters",
+            "fa": "آرشیو نامه‌های انتخاب‌شده"
+          },
+          "submitLabel": {
+            "en": "Archive",
+            "fa": "آرشیو"
+          },
+          "actionKey": "letter-bulk",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "action",
+              "label": {
+                "en": "Action",
+                "fa": "عملیات"
+              },
+              "kind": "text",
+              "default": "archive",
+              "hidden": true
+            },
+            {
+              "name": "ids",
+              "label": {
+                "en": "Selected letters",
+                "fa": "نامه‌های انتخاب‌شده"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Select at least one letter.",
+                  "fa": "حداقل یک نامه انتخاب کنید."
+                }
+              },
+              "hidden": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Archive reason",
+                "fa": "دلیل آرشیو"
+              },
+              "kind": "textArea",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "A reason is required to archive letters.",
+                  "fa": "ثبت دلیل برای آرشیو نامه‌ها الزامی است."
+                }
+              }
+            }
+          ]
+        }
+      },
+      "letter-register-incoming": {
+        "version": 1,
+        "title": {
+          "en": "Register an incoming letter",
+          "fa": "ثبت نامه‌ی وارده"
+        },
+        "description": {
+          "en": "Register an incoming letter",
+          "fa": "ثبت نامه‌ی وارده"
+        },
+        "payload": {
+          "id": "letter-register-incoming",
+          "title": {
+            "en": "Register an incoming letter",
+            "fa": "ثبت نامه‌ی وارده"
+          },
+          "submitLabel": {
+            "en": "Register",
+            "fa": "ثبت"
+          },
+          "actionKey": "letter-register-incoming",
+          "cancelUrl": "/p/letters",
+          "columns": 2,
+          "variant": "card",
+          "stickyActions": true,
+          "warnOnLeave": true,
+          "permission": "Correspondence.Create",
+          "sections": [
+            {
+              "key": "main-details",
+              "title": {
+                "en": "Incoming letter details",
+                "fa": "مشخصات نامه‌ی وارده"
+              },
+              "columns": 2,
+              "presentation": "card",
+              "fields": [
+                "templateId",
+                "letterDate",
+                "sender",
+                "subject",
+                "body",
+                "responseRequired",
+                "responseDueDate"
+              ]
+            },
+            {
+              "key": "more-details",
+              "title": {
+                "en": "Classification, numbering & links",
+                "fa": "طبقه‌بندی، شماره‌گذاری و پیوندها"
+              },
+              "columns": 2,
+              "presentation": "disclosure",
+              "fields": [
+                "letterNumber",
+                "useManualNumber",
+                "priority",
+                "confidentialityLevel",
+                "projectId",
+                "disciplineId",
+                "relatedDocumentId",
+                "relatedMRId"
+              ]
+            }
+          ],
+          "load": {
+            "model": "LetterCompose",
+            "action": "IncomingRecord",
+            "args": {
+              "templateId": "param:templateId"
+            }
+          },
+          "fields": [
+            {
+              "name": "templateId",
+              "label": {
+                "en": "Template",
+                "fa": "قالب نامه"
+              },
+              "kind": "select",
+              "optionsFrom": "letter-compose-templates-opts",
+              "reload": true
+            },
+            {
+              "name": "letterDate",
+              "label": {
+                "en": "Date",
+                "fa": "تاریخ"
+              },
+              "kind": "date",
+              "required": true
+            },
+            {
+              "name": "sender",
+              "label": {
+                "en": "From (external sender)",
+                "fa": "از (فرستنده‌ی بیرونی)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 250
+            },
+            {
+              "name": "subject",
+              "label": {
+                "en": "Subject",
+                "fa": "موضوع"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 500,
+              "span": 2
+            },
+            {
+              "name": "body",
+              "label": {
+                "en": "Letter text",
+                "fa": "متن نامه"
+              },
+              "kind": "richText",
+              "span": 2,
+              "uploadUrl": "/a/letter-editor-image"
+            },
+            {
+              "name": "responseRequired",
+              "label": {
+                "en": "A response is required",
+                "fa": "پاسخ لازم است"
+              },
+              "kind": "switch"
+            },
+            {
+              "name": "responseDueDate",
+              "label": {
+                "en": "Response due date",
+                "fa": "مهلت پاسخ"
+              },
+              "kind": "date",
+              "visible": "values.responseRequired == 'true'",
+              "requiredWhen": "values.responseRequired == 'true'"
+            },
+            {
+              "name": "letterNumber",
+              "label": {
+                "en": "Letter number (manual)",
+                "fa": "شماره‌ی نامه (دستی)"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "useManualNumber",
+              "label": {
+                "en": "Use this number (needs the manual number permission)",
+                "fa": "استفاده از این شماره (نیازمند مجوز شماره‌ی دستی)"
+              },
+              "kind": "switch"
+            },
+            {
+              "name": "priority",
+              "label": {
+                "en": "Priority",
+                "fa": "اولویت"
+              },
+              "kind": "select",
+              "required": true,
+              "default": "Normal",
+              "options": [
+                {
+                  "value": "Low",
+                  "label": {
+                    "en": "Low",
+                    "fa": "کم"
+                  }
+                },
+                {
+                  "value": "Normal",
+                  "label": {
+                    "en": "Normal",
+                    "fa": "عادی"
+                  }
+                },
+                {
+                  "value": "High",
+                  "label": {
+                    "en": "High",
+                    "fa": "زیاد"
+                  }
+                },
+                {
+                  "value": "Urgent",
+                  "label": {
+                    "en": "Urgent",
+                    "fa": "فوری"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "confidentialityLevel",
+              "label": {
+                "en": "Confidentiality",
+                "fa": "سطح محرمانگی"
+              },
+              "kind": "select",
+              "required": true,
+              "default": "Internal",
+              "options": [
+                {
+                  "value": "Public",
+                  "label": {
+                    "en": "Public",
+                    "fa": "عمومی"
+                  }
+                },
+                {
+                  "value": "Internal",
+                  "label": {
+                    "en": "Internal",
+                    "fa": "داخلی"
+                  }
+                },
+                {
+                  "value": "Confidential",
+                  "label": {
+                    "en": "Confidential",
+                    "fa": "محرمانه"
+                  }
+                },
+                {
+                  "value": "Restricted",
+                  "label": {
+                    "en": "Restricted",
+                    "fa": "محدود"
+                  }
+                },
+                {
+                  "value": "HighlyConfidential",
+                  "label": {
+                    "en": "Highly confidential",
+                    "fa": "بسیار محرمانه"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "projectId",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "kind": "select",
+              "optionsFrom": "letter-compose-projects-opts"
+            },
+            {
+              "name": "disciplineId",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "kind": "select",
+              "optionsFrom": "letter-compose-disciplines-opts"
+            },
+            {
+              "name": "relatedDocumentId",
+              "label": {
+                "en": "Related engineering document",
+                "fa": "مدرک مهندسی مرتبط"
+              },
+              "kind": "select",
+              "optionsFrom": "letter-compose-documents-opts"
+            },
+            {
+              "name": "relatedMRId",
+              "label": {
+                "en": "Related MR",
+                "fa": "MR مرتبط"
+              },
+              "kind": "select",
+              "optionsFrom": "letter-compose-requisitions-opts"
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "letter-compose-documents-opts": {
+        "version": 1,
+        "title": {
+          "en": "Documents (letter)",
+          "fa": "مدارک (نامه)"
+        },
+        "description": {
+          "en": "Documents (letter)",
+          "fa": "مدارک (نامه)"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "LetterCompose",
+            "action": "Documents",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "letter-compose-requisitions-opts": {
+        "version": 1,
+        "title": {
+          "en": "Material requisitions (letter)",
+          "fa": "درخواست‌های مواد (نامه)"
+        },
+        "description": {
+          "en": "Material requisitions (letter)",
+          "fa": "درخواست‌های مواد (نامه)"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "MaterialRequisition",
+            "value": "MRId",
+            "label": "MRNumber",
+            "orderBy": "-CreatedDate",
+            "limit": 200
+          }
+        }
+      },
+      "letter-compose-templates-opts": {
+        "version": 1,
+        "title": {
+          "en": "Letter templates",
+          "fa": "قالب‌های نامه"
+        },
+        "description": {
+          "en": "Letter templates",
+          "fa": "قالب‌های نامه"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "LetterTemplate",
+            "value": "LetterTemplateId",
+            "label": "Name",
+            "active": "IsActive",
+            "orderBy": [
+              "Name",
+              "LetterTemplateId"
+            ]
+          }
+        }
+      },
+      "letter-counts": {
+        "version": 1,
+        "title": {
+          "en": "Correspondence folders",
+          "fa": "پوشه‌های مکاتبات"
+        },
+        "description": {
+          "en": "Correspondence folders",
+          "fa": "پوشه‌های مکاتبات"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "LetterPage",
+            "action": "Counts"
+          }
+        }
+      },
+      "letter-list": {
+        "version": 1,
+        "title": {
+          "en": "Correspondence",
+          "fa": "مکاتبات"
+        },
+        "description": {
+          "en": "Correspondence",
+          "fa": "مکاتبات"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "LetterPage",
+            "action": "List",
+            "args": {
+              "letterType": "param:letterType",
+              "letterNumber": "param:letterNumber",
+              "subject": "param:subject",
+              "sender": "param:sender",
+              "receiver": "param:receiver",
+              "projectId": "param:projectId",
+              "disciplineId": "param:disciplineId",
+              "status": "param:status",
+              "fromDate": "param:fromDate",
+              "toDate": "param:toDate",
+              "starred": "param:starred",
+              "priority": "param:priority",
+              "hasAttachments": "param:hasAttachments",
+              "hasReferrals": "param:hasReferrals",
+              "overdueReferral": "param:overdueReferral",
+              "overdueResponse": "param:overdueResponse",
+              "unread": "param:unread",
+              "q": "param:q",
+              "folder": "param:folder",
+              "tagId": "param:tagId",
+              "confidentiality": "param:confidentiality",
+              "view": "param:view"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "cartable-reminder-add": {
+        "version": 1,
+        "title": {
+          "en": "Add a reminder",
+          "fa": "افزودن یادآور"
+        },
+        "description": {
+          "en": "Add a reminder",
+          "fa": "افزودن یادآور"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Cartable",
+            "action": "AddReminder",
+            "args": {
+              "letterId": "field:letterId",
+              "remindAt": "field:remindAt",
+              "note": "field:note"
+            }
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          },
+          "redirect": "/p/letter-reminders"
+        }
+      },
+      "letter-bulk": {
+        "version": 1,
+        "title": {
+          "en": "Run an action on the selected letters",
+          "fa": "اجرای عملیات روی نامه‌های انتخاب‌شده"
+        },
+        "description": {
+          "en": "Run an action on the selected letters",
+          "fa": "اجرای عملیات روی نامه‌های انتخاب‌شده"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Letter",
+            "action": "Bulk",
+            "args": {
+              "op": "field:action",
+              "ids": "field:ids",
+              "reason": "field:reason",
+              "tagId": "field:tagId"
+            }
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/p/letters",
+          "redirectBack": true
+        }
+      },
+      "letter-editor-image": {
+        "version": 1,
+        "title": {
+          "en": "Letter editor picture",
+          "fa": "تصویر ویرایشگر نامه"
+        },
+        "description": {
+          "en": "Stores a picture chosen in the rich text editor of a letter",
+          "fa": "ذخیره‌ی تصویر انتخاب‌شده در ویرایشگر متن نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "LetterCompose",
+            "action": "EditorImage",
+            "args": {
+              "file": "file:file"
+            },
+            "upload": {
+              "profile": "image",
+              "maxFileMb": 10
+            }
+          },
+          "success": {
+            "en": "The picture was stored.",
+            "fa": "تصویر ذخیره شد."
+          }
+        }
+      },
+      "letter-register-incoming": {
+        "version": 1,
+        "title": {
+          "en": "Register an incoming letter",
+          "fa": "ثبت نامه‌ی وارده"
+        },
+        "description": {
+          "en": "Register an incoming letter",
+          "fa": "ثبت نامه‌ی وارده"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "LetterCompose",
+            "action": "RegisterIncoming",
+            "args": {
+              "letterNumber": "field:letterNumber",
+              "letterDate": "field:letterDate",
+              "sender": "field:sender",
+              "subject": "field:subject",
+              "body": "field:body",
+              "priority": "field:priority",
+              "confidentialityLevel": "field:confidentialityLevel",
+              "projectId": "field:projectId",
+              "disciplineId": "field:disciplineId",
+              "relatedDocumentId": "field:relatedDocumentId",
+              "relatedMRId": "field:relatedMRId",
+              "useManualNumber": "field:useManualNumber",
+              "responseRequired": "field:responseRequired",
+              "responseDueDate": "field:responseDueDate"
+            }
+          },
+          "success": {
+            "en": "Letter registered successfully.",
+            "fa": "نامه با موفقیت ثبت شد."
+          },
+          "redirect": "/p/letter-details?id={result}"
+        }
+      },
+      "letter-row-archive-me": {
+        "version": 1,
+        "title": {
+          "en": "Archive a letter for me",
+          "fa": "بایگانی نامه برای من"
+        },
+        "description": {
+          "en": "Archive a letter for me",
+          "fa": "بایگانی نامه برای من"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Letter",
+            "action": "Bulk",
+            "args": {
+              "op": "literal:archiveme",
+              "ids": "field:id"
+            }
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/p/letters",
+          "redirectBack": true
+        }
+      },
+      "letter-row-read": {
+        "version": 1,
+        "title": {
+          "en": "Mark a letter of the list as read",
+          "fa": "علامت خوانده‌شده برای نامه‌ی فهرست"
+        },
+        "description": {
+          "en": "Mark a letter of the list as read (also run quietly when a user who chose it opens the letter)",
+          "fa": "علامت خوانده‌شده برای نامه‌ی فهرست (هنگام باز کردن نامه هم، اگر کاربر انتخاب کرده باشد، اجرا می‌شود)"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Letter",
+            "action": "Bulk",
+            "args": {
+              "op": "literal:read",
+              "ids": "field:id"
+            }
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/p/letters",
+          "redirectBack": true
+        }
+      },
+      "letter-row-star": {
+        "version": 1,
+        "title": {
+          "en": "Star or unstar a letter of the list",
+          "fa": "ستاره‌دار کردن نامه‌ی فهرست"
+        },
+        "description": {
+          "en": "Star or unstar a letter of the list",
+          "fa": "ستاره‌دار کردن نامه‌ی فهرست"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Letter",
+            "action": "ToggleStar",
+            "args": {
+              "letterId": "field:id"
+            }
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/p/letters",
+          "redirectBack": true
+        }
+      },
+      "letter-row-trash": {
+        "version": 1,
+        "title": {
+          "en": "Move a letter to my trash",
+          "fa": "انتقال نامه به سطل زباله‌ی من"
+        },
+        "description": {
+          "en": "Move a letter to my trash",
+          "fa": "انتقال نامه به سطل زباله‌ی من"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Letter",
+            "action": "Bulk",
+            "args": {
+              "op": "literal:trash",
+              "ids": "field:id"
+            }
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/p/letters",
+          "redirectBack": true
+        }
+      }
+    }
+  }
+}

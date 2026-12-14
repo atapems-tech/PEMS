@@ -1,0 +1,489 @@
+{
+  "kind": "screen",
+  "key": "core.storage-locations",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Storage locations",
+    "fa": "محل‌های نگهداری"
+  },
+  "description": {
+    "en": "Storage locations list (page definition)",
+    "fa": "فهرست محل‌های نگهداری (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "storage-locations",
+      "origin": {
+        "kind": "page",
+        "key": "storage-locations"
+      }
+    },
+    "pages": {
+      "storage-locations": {
+        "version": 1,
+        "title": {
+          "en": "Storage locations",
+          "fa": "محل‌های نگهداری"
+        },
+        "description": {
+          "en": "Storage locations list (page definition)",
+          "fa": "فهرست محل‌های نگهداری (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "storage-locations",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/storage-locations-grid",
+            "idField": "storageLocationId",
+            "viewsKey": "storage-locations",
+            "columns": [
+              {
+                "key": "code",
+                "width": 140
+              },
+              {
+                "key": "name",
+                "width": 240
+              },
+              {
+                "key": "warehouse",
+                "header": {
+                  "en": "Warehouse",
+                  "fa": "انبار"
+                },
+                "width": 180
+              },
+              {
+                "key": "parent",
+                "header": {
+                  "en": "Parent location",
+                  "fa": "محل والد"
+                },
+                "width": 180
+              },
+              {
+                "key": "isActive",
+                "width": 100,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 280,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/storage-locations/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/storage-locations-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "en": "Change the status?",
+                      "fa": "وضعیت تغییر کند؟"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/storage-locations",
+            "newLabel": {
+              "en": "New storage location",
+              "fa": "محل نگهداری جدید"
+            }
+          },
+          "details": {
+            "title": {
+              "en": "Storage locations details",
+              "fa": "جزئیات محل‌های نگهداری"
+            },
+            "description": {
+              "en": "Details of one record (page definition)",
+              "fa": "جزئیات یک رکورد (تعریف صفحه)"
+            },
+            "payload": {
+              "layout": "detail-page",
+              "template": "entity-details",
+              "args": {
+                "id": "storage-locations-record",
+                "url": "/d/storage-locations-grid",
+                "idField": "storageLocationId",
+                "fields": [
+                  {
+                    "key": "code",
+                    "label": {
+                      "en": "Code",
+                      "fa": "کد"
+                    }
+                  },
+                  {
+                    "key": "name",
+                    "label": {
+                      "en": "Name",
+                      "fa": "نام"
+                    }
+                  },
+                  {
+                    "key": "warehouse",
+                    "label": {
+                      "en": "Warehouse",
+                      "fa": "انبار"
+                    }
+                  },
+                  {
+                    "key": "parent",
+                    "label": {
+                      "en": "Parent location",
+                      "fa": "محل والد"
+                    }
+                  },
+                  {
+                    "key": "isActive",
+                    "label": {
+                      "en": "Active",
+                      "fa": "فعال"
+                    },
+                    "type": "bool"
+                  }
+                ],
+                "backUrl": "/p/storage-locations",
+                "backLabel": {
+                  "en": "Back to the list",
+                  "fa": "بازگشت به فهرست"
+                },
+                "editUrl": "/f/storage-locations",
+                "editLabel": {
+                  "en": "Edit",
+                  "fa": "ویرایش"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "forms": {
+      "storage-locations": {
+        "version": 1,
+        "title": {
+          "en": "Create storage location",
+          "fa": "ایجاد محل نگهداری"
+        },
+        "description": {
+          "en": "Create storage location / Edit storage location (one form, create and edit modes)",
+          "fa": "ایجاد محل نگهداری / ویرایش محل نگهداری (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "storage-locations",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "code",
+              "owner": "platform",
+              "label": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "kind": "text",
+              "maxLength": 30,
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Code is required.",
+                  "fa": "کد الزامی است."
+                }
+              }
+            },
+            {
+              "name": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Name is required.",
+                  "fa": "نام الزامی است."
+                }
+              }
+            },
+            {
+              "name": "warehouseId",
+              "label": {
+                "en": "Warehouse",
+                "fa": "انبار"
+              },
+              "kind": "select",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Warehouse is required.",
+                  "fa": "انبار الزامی است."
+                }
+              },
+              "optionsFrom": "storage-locations-warehouse-id-options"
+            },
+            {
+              "name": "parentLocationId",
+              "label": {
+                "en": "Parent location",
+                "fa": "محل والد"
+              },
+              "kind": "select",
+              "optionsFrom": "storage-locations-parent-location-id-options"
+            }
+          ],
+          "modes": {
+            "create": {
+              "openIn": "dialog",
+              "title": {
+                "en": "New storage location",
+                "fa": "محل نگهداری جدید"
+              },
+              "submitLabel": {
+                "en": "Create",
+                "fa": "ایجاد"
+              },
+              "actionKey": "storage-locations-create",
+              "pageTitle": {
+                "en": "Create storage location",
+                "fa": "ایجاد محل نگهداری"
+              }
+            },
+            "edit": {
+              "title": {
+                "en": "Edit storage location",
+                "fa": "ویرایش محل نگهداری"
+              },
+              "actionKey": "storage-locations-edit",
+              "fields": {
+                "code": {
+                  "readOnly": true
+                },
+                "warehouseId": {
+                  "readOnly": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "storage-locations-grid": {
+        "version": 1,
+        "title": {
+          "en": "Storage locations rows",
+          "fa": "ردیف‌های محل‌های نگهداری"
+        },
+        "description": {
+          "en": "The rows of the storage locations grid",
+          "fa": "ردیف‌های جدول محل‌های نگهداری"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "StorageLocation",
+            "fields": [
+              "Code",
+              "Name",
+              "IsActive",
+              "WarehouseId",
+              "ParentLocationId"
+            ],
+            "search": [
+              "Code",
+              "Name"
+            ],
+            "lookups": [
+              {
+                "name": "warehouse",
+                "entity": "Warehouse",
+                "foreignKey": "WarehouseId",
+                "label": "Name"
+              },
+              {
+                "name": "parent",
+                "entity": "StorageLocation",
+                "foreignKey": "ParentLocationId",
+                "label": "Name"
+              }
+            ]
+          }
+        }
+      },
+      "storage-locations-parent-location-id-options": {
+        "version": 1,
+        "title": {
+          "en": "Parent location options",
+          "fa": "گزینه‌های محل والد"
+        },
+        "description": {
+          "en": "Choices for parent location",
+          "fa": "گزینه‌ها برای محل والد"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "StorageLocation",
+            "value": "StorageLocationId",
+            "label": "Name",
+            "active": "IsActive"
+          }
+        }
+      },
+      "storage-locations-warehouse-id-options": {
+        "version": 1,
+        "title": {
+          "en": "Warehouse options",
+          "fa": "گزینه‌های انبار"
+        },
+        "description": {
+          "en": "Choices for warehouse",
+          "fa": "گزینه‌ها برای انبار"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Warehouse",
+            "value": "WarehouseId",
+            "label": "Name",
+            "active": "IsActive"
+          }
+        }
+      }
+    },
+    "actions": {
+      "storage-locations-create": {
+        "version": 1,
+        "title": {
+          "en": "Create storage location",
+          "fa": "ایجاد محل نگهداری"
+        },
+        "description": {
+          "en": "Create storage location",
+          "fa": "ایجاد محل نگهداری"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "StorageLocation",
+            "map": {
+              "code": "Code",
+              "name": "Name",
+              "warehouseId": "WarehouseId",
+              "parentLocationId": "ParentLocationId"
+            },
+            "required": [
+              "Code",
+              "Name",
+              "WarehouseId"
+            ],
+            "defaults": {
+              "IsActive": true,
+              "CreatedDate": "$now"
+            },
+            "unique": [
+              {
+                "fields": [
+                  "WarehouseId",
+                  "Code"
+                ],
+                "message": {
+                  "en": "A location with this code already exists in this warehouse.",
+                  "fa": "محل نگهداری با همین کد در این انبار از قبل وجود دارد."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Storage location created.",
+            "fa": "محل نگهداری ایجاد شد."
+          },
+          "redirect": "/p/storage-locations"
+        }
+      },
+      "storage-locations-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit storage location",
+          "fa": "ویرایش محل نگهداری"
+        },
+        "description": {
+          "en": "Edit storage location",
+          "fa": "ویرایش محل نگهداری"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "StorageLocation",
+            "map": {
+              "name": "Name",
+              "parentLocationId": "ParentLocationId"
+            },
+            "required": [
+              "Name"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "WarehouseId",
+                  "Code"
+                ],
+                "message": {
+                  "en": "A location with this code already exists in this warehouse.",
+                  "fa": "محل نگهداری با همین کد در این انبار از قبل وجود دارد."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Storage location saved.",
+            "fa": "محل نگهداری ذخیره شد."
+          },
+          "redirect": "/p/storage-locations"
+        }
+      },
+      "storage-locations-toggle": {
+        "version": 1,
+        "title": {
+          "en": "Activate or deactivate",
+          "fa": "فعال یا غیرفعال کردن"
+        },
+        "description": {
+          "en": "Activate or deactivate",
+          "fa": "فعال یا غیرفعال کردن"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.toggle",
+          "parameters": {
+            "entity": "StorageLocation",
+            "property": "IsActive"
+          },
+          "success": {
+            "en": "Status updated.",
+            "fa": "وضعیت به‌روز شد."
+          },
+          "redirect": "/p/storage-locations"
+        }
+      }
+    }
+  }
+}

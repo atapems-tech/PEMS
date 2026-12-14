@@ -1,0 +1,468 @@
+{
+  "kind": "screen",
+  "key": "core.sod-policies",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Separation of duties",
+    "fa": "تفکیک وظایف"
+  },
+  "description": {
+    "en": "Separation of duties list (page definition)",
+    "fa": "فهرست تفکیک وظایف (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "sod-policies",
+      "origin": {
+        "kind": "page",
+        "key": "sod-policies"
+      }
+    },
+    "pages": {
+      "sod-policies": {
+        "version": 1,
+        "title": {
+          "en": "Separation of duties",
+          "fa": "تفکیک وظایف"
+        },
+        "description": {
+          "en": "Separation of duties list (page definition)",
+          "fa": "فهرست تفکیک وظایف (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "sod-policies",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/sod-policies-grid",
+            "idField": "soDPolicyId",
+            "viewsKey": "sod-policies",
+            "columns": [
+              {
+                "key": "permissionA",
+                "header": {
+                  "en": "Permission A",
+                  "fa": "مجوز اول"
+                },
+                "width": 260
+              },
+              {
+                "key": "permissionB",
+                "header": {
+                  "en": "Permission B",
+                  "fa": "مجوز دوم"
+                },
+                "width": 260
+              },
+              {
+                "key": "description",
+                "width": 320
+              },
+              {
+                "key": "isActive",
+                "width": 100,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 280,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "toggle",
+                    "url": "/a/sod-policies-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "en": "Change the status?",
+                      "fa": "وضعیت تغییر کند؟"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/sod-policies-create",
+            "newLabel": {
+              "en": "New separation policy",
+              "fa": "سیاست تفکیک وظایف جدید"
+            },
+            "texts": {
+              "search": {
+                "en": "Search",
+                "fa": "جستجو"
+              },
+              "columns": {
+                "en": "Columns",
+                "fa": "ستون‌ها"
+              },
+              "density": {
+                "en": "Density",
+                "fa": "تراکم"
+              },
+              "compact": {
+                "en": "Compact",
+                "fa": "فشرده"
+              },
+              "comfortable": {
+                "en": "Comfortable",
+                "fa": "راحت"
+              },
+              "export": {
+                "en": "Export",
+                "fa": "خروجی"
+              },
+              "views": {
+                "en": "Views",
+                "fa": "نماها"
+              },
+              "saveView": {
+                "en": "Save view",
+                "fa": "ذخیره نما"
+              },
+              "viewName": {
+                "en": "View name",
+                "fa": "نام نما"
+              },
+              "loading": {
+                "en": "Loading",
+                "fa": "در حال بارگذاری"
+              },
+              "empty": {
+                "en": "No SoD policies configured",
+                "fa": "هیچ سیاست تفکیک وظایفی تنظیم نشده است"
+              },
+              "error": {
+                "en": "Could not load",
+                "fa": "بارگذاری نشد"
+              },
+              "rows": {
+                "en": "{0} rows",
+                "fa": "{0} ردیف"
+              },
+              "selected": {
+                "en": "{0} selected",
+                "fa": "{0} انتخاب شد"
+              },
+              "selectAllMatching": {
+                "en": "Select all {0}",
+                "fa": "انتخاب همه {0}"
+              },
+              "clearSelection": {
+                "en": "Clear",
+                "fa": "پاک کردن"
+              },
+              "filter": {
+                "en": "Filter",
+                "fa": "فیلتر"
+              },
+              "delete": {
+                "en": "Delete",
+                "fa": "حذف"
+              }
+            }
+          },
+          "regions": {
+            "header": [
+              {
+                "id": "sod-policies-intro",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "sod-policies-intro",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "css": "text-muted small",
+                      "text": {
+                        "en": "A user who does the first action on a record cannot also do the second on the same record.",
+                        "fa": "کاربری که اقدام اول را روی یک رکورد انجام می‌دهد، نمی‌تواند اقدام دوم را هم روی همان رکورد انجام دهد."
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "details": {
+            "title": {
+              "en": "Separation of duties details",
+              "fa": "جزئیات تفکیک وظایف"
+            },
+            "description": {
+              "en": "Details of one record (page definition)",
+              "fa": "جزئیات یک رکورد (تعریف صفحه)"
+            },
+            "payload": {
+              "layout": "detail-page",
+              "template": "entity-details",
+              "args": {
+                "id": "sod-policies-record",
+                "url": "/d/sod-policies-grid",
+                "idField": "soDPolicyId",
+                "fields": [
+                  {
+                    "key": "permissionA",
+                    "label": {
+                      "en": "Permission A",
+                      "fa": "مجوز اول"
+                    }
+                  },
+                  {
+                    "key": "permissionB",
+                    "label": {
+                      "en": "Permission B",
+                      "fa": "مجوز دوم"
+                    }
+                  },
+                  {
+                    "key": "description",
+                    "label": {
+                      "en": "Description",
+                      "fa": "توضیحات"
+                    },
+                    "wide": true
+                  },
+                  {
+                    "key": "isActive",
+                    "label": {
+                      "en": "Active",
+                      "fa": "فعال"
+                    },
+                    "type": "bool"
+                  }
+                ],
+                "backUrl": "/p/sod-policies",
+                "backLabel": {
+                  "en": "Back to the list",
+                  "fa": "بازگشت به فهرست"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "forms": {
+      "sod-policies-create": {
+        "version": 1,
+        "title": {
+          "en": "Create separation policy",
+          "fa": "ایجاد سیاست تفکیک وظایف"
+        },
+        "description": {
+          "en": "Create a new separation policy",
+          "fa": "ایجاد سیاست تفکیک وظایف جدید"
+        },
+        "payload": {
+          "id": "sod-policies-create",
+          "title": {
+            "en": "New separation policy",
+            "fa": "سیاست تفکیک وظایف جدید"
+          },
+          "submitLabel": {
+            "en": "Create",
+            "fa": "ایجاد"
+          },
+          "actionKey": "sod-policies-create",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "permissionAId",
+              "label": {
+                "en": "Permission A",
+                "fa": "مجوز اول"
+              },
+              "kind": "select",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Permission A is required.",
+                  "fa": "مجوز اول الزامی است."
+                }
+              },
+              "optionsFrom": "sod-policies-permission-aid-options"
+            },
+            {
+              "name": "permissionBId",
+              "label": {
+                "en": "Permission B",
+                "fa": "مجوز دوم"
+              },
+              "kind": "select",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Permission B is required.",
+                  "fa": "مجوز دوم الزامی است."
+                }
+              },
+              "optionsFrom": "sod-policies-permission-aid-options"
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 500,
+              "span": 2
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "sod-policies-grid": {
+        "version": 1,
+        "title": {
+          "en": "Separation of duties rows",
+          "fa": "ردیف‌های تفکیک وظایف"
+        },
+        "description": {
+          "en": "The rows of the separation of duties grid",
+          "fa": "ردیف‌های جدول تفکیک وظایف"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "SoDPolicy",
+            "fields": [
+              "Description",
+              "IsActive",
+              "PermissionAId",
+              "PermissionBId"
+            ],
+            "search": [],
+            "lookups": [
+              {
+                "name": "permissionA",
+                "entity": "Permission",
+                "foreignKey": "PermissionAId",
+                "label": "Name"
+              },
+              {
+                "name": "permissionB",
+                "entity": "Permission",
+                "foreignKey": "PermissionBId",
+                "label": "Name"
+              }
+            ]
+          }
+        }
+      },
+      "sod-policies-permission-aid-options": {
+        "version": 1,
+        "title": {
+          "en": "Permission A options",
+          "fa": "گزینه‌های مجوز اول"
+        },
+        "description": {
+          "en": "Choices for permission a",
+          "fa": "گزینه‌ها برای مجوز اول"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Permission",
+            "value": "PermissionId",
+            "label": "Name",
+            "active": "IsActive"
+          }
+        }
+      }
+    },
+    "actions": {
+      "sod-policies-create": {
+        "version": 1,
+        "title": {
+          "en": "Create separation policy",
+          "fa": "ایجاد سیاست تفکیک وظایف"
+        },
+        "description": {
+          "en": "Create separation policy",
+          "fa": "ایجاد سیاست تفکیک وظایف"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "SoDPolicy",
+            "map": {
+              "permissionAId": "PermissionAId",
+              "permissionBId": "PermissionBId",
+              "description": "Description"
+            },
+            "required": [
+              "PermissionAId",
+              "PermissionBId"
+            ],
+            "defaults": {
+              "IsActive": true,
+              "CreatedDate": "$now"
+            },
+            "unique": [
+              {
+                "fields": [
+                  "PermissionAId",
+                  "PermissionBId"
+                ],
+                "symmetric": true,
+                "where": {
+                  "IsActive": true
+                },
+                "message": {
+                  "en": "An active policy for this permission pair already exists.",
+                  "fa": "برای این جفت مجوز از قبل سیاست فعالی وجود دارد."
+                }
+              }
+            ],
+            "deny": [
+              {
+                "when": "values.permissionAId == values.permissionBId",
+                "message": {
+                  "en": "A permission cannot conflict with itself.",
+                  "fa": "یک مجوز نمی‌تواند با خودش تعارض داشته باشد."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Separation policy created.",
+            "fa": "سیاست تفکیک وظایف ایجاد شد."
+          },
+          "redirect": "/p/sod-policies"
+        }
+      },
+      "sod-policies-toggle": {
+        "version": 1,
+        "title": {
+          "en": "Activate or deactivate",
+          "fa": "فعال یا غیرفعال کردن"
+        },
+        "description": {
+          "en": "Activate or deactivate",
+          "fa": "فعال یا غیرفعال کردن"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.toggle",
+          "parameters": {
+            "entity": "SoDPolicy",
+            "property": "IsActive"
+          },
+          "success": {
+            "en": "Status updated.",
+            "fa": "وضعیت به‌روز شد."
+          },
+          "redirect": "/p/sod-policies"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,717 @@
+{
+  "kind": "screen",
+  "key": "core.mechanical-equipment-passport",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Mechanical equipment passport",
+    "fa": "شناسنامه تجهیز مکانیکی"
+  },
+  "description": {
+    "en": "Mechanical equipment passport",
+    "fa": "شناسنامه تجهیز مکانیکی"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "mechanical-equipment-passport",
+      "origin": {
+        "kind": "page",
+        "key": "mechanical-equipment-passport"
+      }
+    },
+    "pages": {
+      "mechanical-equipment-passport": {
+        "version": 1,
+        "title": {
+          "en": "Mechanical equipment passport",
+          "fa": "شناسنامه تجهیز مکانیکی"
+        },
+        "description": {
+          "en": "Mechanical equipment passport",
+          "fa": "شناسنامه تجهیز مکانیکی"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "mechanical-equipment-passport",
+          "regions": {
+            "content": [
+              {
+                "id": "record",
+                "component": "record-view",
+                "inputs": {
+                  "id": "mechanical-equipment-record",
+                  "fields": [
+                    {
+                      "key": "tagNumber",
+                      "label": {
+                        "en": "Tag",
+                        "fa": "تگ"
+                      }
+                    },
+                    {
+                      "key": "equipmentType",
+                      "label": {
+                        "en": "Type",
+                        "fa": "نوع"
+                      }
+                    },
+                    {
+                      "key": "subType",
+                      "label": {
+                        "en": "Sub-class",
+                        "fa": "زیررده"
+                      }
+                    },
+                    {
+                      "key": "equipmentTag",
+                      "label": {
+                        "en": "Equipment record",
+                        "fa": "رکورد تجهیز"
+                      },
+                      "hrefTemplate": "/p/equipment-passport?id={{equipmentId}}"
+                    },
+                    {
+                      "key": "isActive",
+                      "label": {
+                        "en": "Active",
+                        "fa": "فعال"
+                      },
+                      "type": "bool"
+                    },
+                    {
+                      "key": "manufacturer",
+                      "label": {
+                        "en": "Manufacturer",
+                        "fa": "سازنده"
+                      }
+                    },
+                    {
+                      "key": "model",
+                      "label": {
+                        "en": "Model",
+                        "fa": "مدل"
+                      }
+                    },
+                    {
+                      "key": "material",
+                      "label": {
+                        "en": "Material",
+                        "fa": "جنس"
+                      }
+                    },
+                    {
+                      "key": "designPressure",
+                      "label": {
+                        "en": "Design pressure",
+                        "fa": "فشار طراحی"
+                      }
+                    },
+                    {
+                      "key": "designTemperature",
+                      "label": {
+                        "en": "Design temperature",
+                        "fa": "دمای طراحی"
+                      }
+                    },
+                    {
+                      "key": "operatingPressure",
+                      "label": {
+                        "en": "Operating pressure",
+                        "fa": "فشار عملیاتی"
+                      }
+                    },
+                    {
+                      "key": "operatingTemperature",
+                      "label": {
+                        "en": "Operating temperature",
+                        "fa": "دمای عملیاتی"
+                      }
+                    },
+                    {
+                      "key": "description",
+                      "label": {
+                        "en": "Description",
+                        "fa": "توضیحات"
+                      },
+                      "wide": true
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/mechanical-equipment-head",
+                    "idField": "id",
+                    "id": "{{params.id}}"
+                  }
+                }
+              },
+              {
+                "id": "actions",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "actions",
+                  "blocks": [
+                    {
+                      "type": "command",
+                      "command": "print",
+                      "text": {
+                        "en": "Print",
+                        "fa": "چاپ"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/mechanical-equipment/{{params.id}}",
+                      "text": {
+                        "en": "Edit",
+                        "fa": "ویرایش"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/mechanical-equipment-classify-rotating?mechanicalEquipmentId={{params.id}}",
+                      "text": {
+                        "en": "Classify as rotating",
+                        "fa": "ثبت زیررده Rotating"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/mechanical-equipment-classify-static?mechanicalEquipmentId={{params.id}}",
+                      "text": {
+                        "en": "Classify as static",
+                        "fa": "ثبت زیررده Static"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/mechanical-equipments",
+                      "text": {
+                        "en": "Back to the list",
+                        "fa": "بازگشت به فهرست"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "rotating",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "rotating",
+                  "title": {
+                    "en": "Rotating equipment",
+                    "fa": "تجهیز دوار"
+                  },
+                  "url": "/d/mechanical-equipment-rotating?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "equipmentType",
+                      "header": {
+                        "en": "Type",
+                        "fa": "نوع"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "flowRate",
+                      "header": {
+                        "en": "Flow rate",
+                        "fa": "دبی"
+                      },
+                      "width": 100
+                    },
+                    {
+                      "key": "head",
+                      "header": {
+                        "en": "Head",
+                        "fa": "هد"
+                      },
+                      "width": 90
+                    },
+                    {
+                      "key": "speedRPM",
+                      "header": {
+                        "en": "Speed (RPM)",
+                        "fa": "دور (RPM)"
+                      },
+                      "width": 110
+                    },
+                    {
+                      "key": "powerKW",
+                      "header": {
+                        "en": "Power (kW)",
+                        "fa": "توان (kW)"
+                      },
+                      "width": 100
+                    },
+                    {
+                      "key": "driverType",
+                      "header": {
+                        "en": "Driver",
+                        "fa": "محرک"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "bearingType",
+                      "header": {
+                        "en": "Bearing",
+                        "fa": "یاتاقان"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "lubricationType",
+                      "header": {
+                        "en": "Lubrication",
+                        "fa": "روانکاری"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "description",
+                      "width": 220
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "static",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "static",
+                  "title": {
+                    "en": "Static equipment",
+                    "fa": "تجهیز ثابت"
+                  },
+                  "url": "/d/mechanical-equipment-static?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "equipmentType",
+                      "header": {
+                        "en": "Type",
+                        "fa": "نوع"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "volume",
+                      "header": {
+                        "en": "Volume",
+                        "fa": "حجم"
+                      },
+                      "width": 100
+                    },
+                    {
+                      "key": "designPressure",
+                      "header": {
+                        "en": "Design pressure",
+                        "fa": "فشار طراحی"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "designTemperature",
+                      "header": {
+                        "en": "Design temperature",
+                        "fa": "دمای طراحی"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "material",
+                      "header": {
+                        "en": "Material",
+                        "fa": "جنس"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "orientation",
+                      "header": {
+                        "en": "Orientation",
+                        "fa": "جهت"
+                      },
+                      "width": 110
+                    },
+                    {
+                      "key": "codeStandard",
+                      "header": {
+                        "en": "Code / standard",
+                        "fa": "کد / استاندارد"
+                      },
+                      "width": 150
+                    },
+                    {
+                      "key": "description",
+                      "width": 220
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "mechanical-equipment-classify-rotating": {
+        "version": 1,
+        "title": {
+          "en": "Classify as rotating equipment",
+          "fa": "ثبت زیررده Rotating"
+        },
+        "description": {
+          "en": "Classify as rotating equipment",
+          "fa": "ثبت زیررده Rotating"
+        },
+        "payload": {
+          "id": "mechanical-equipment-classify-rotating",
+          "openIn": "dialog",
+          "title": {
+            "en": "Classify as rotating equipment",
+            "fa": "ثبت زیررده Rotating"
+          },
+          "actionKey": "mechanical-equipment-classify-rotating",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "mechanicalEquipmentId",
+              "label": {
+                "en": "Mechanical equipment id",
+                "fa": "شناسه تجهیز مکانیکی"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "equipmentType",
+              "label": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "flowRate",
+              "label": {
+                "en": "Flow rate",
+                "fa": "دبی"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "head",
+              "label": {
+                "en": "Head",
+                "fa": "هد"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "speedRPM",
+              "label": {
+                "en": "Speed (RPM)",
+                "fa": "دور (RPM)"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "powerKW",
+              "label": {
+                "en": "Power (kW)",
+                "fa": "توان (kW)"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "driverType",
+              "label": {
+                "en": "Driver type",
+                "fa": "نوع محرک"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "bearingType",
+              "label": {
+                "en": "Bearing type",
+                "fa": "نوع یاتاقان"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "lubricationType",
+              "label": {
+                "en": "Lubrication type",
+                "fa": "نوع روانکاری"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 2000
+            }
+          ]
+        }
+      },
+      "mechanical-equipment-classify-static": {
+        "version": 1,
+        "title": {
+          "en": "Classify as static equipment",
+          "fa": "ثبت زیررده Static"
+        },
+        "description": {
+          "en": "Classify as static equipment",
+          "fa": "ثبت زیررده Static"
+        },
+        "payload": {
+          "id": "mechanical-equipment-classify-static",
+          "openIn": "dialog",
+          "title": {
+            "en": "Classify as static equipment",
+            "fa": "ثبت زیررده Static"
+          },
+          "actionKey": "mechanical-equipment-classify-static",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "mechanicalEquipmentId",
+              "label": {
+                "en": "Mechanical equipment id",
+                "fa": "شناسه تجهیز مکانیکی"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "equipmentType",
+              "label": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "volume",
+              "label": {
+                "en": "Volume",
+                "fa": "حجم"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "designPressure",
+              "label": {
+                "en": "Design pressure",
+                "fa": "فشار طراحی"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "designTemperature",
+              "label": {
+                "en": "Design temperature",
+                "fa": "دمای طراحی"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "material",
+              "label": {
+                "en": "Material",
+                "fa": "جنس"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "orientation",
+              "label": {
+                "en": "Orientation",
+                "fa": "جهت"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "codeStandard",
+              "label": {
+                "en": "Code / standard",
+                "fa": "کد / استاندارد"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 2000
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "mechanical-equipment-head": {
+        "version": 1,
+        "title": {
+          "en": "Mechanical equipment head",
+          "fa": "تجهیز مکانیکی Head"
+        },
+        "description": {
+          "en": "Mechanical equipment head",
+          "fa": "تجهیز مکانیکی Head"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "MechanicalEquipment",
+            "action": "Head",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "mechanical-equipment-rotating": {
+        "version": 1,
+        "title": {
+          "en": "Mechanical equipment rotating",
+          "fa": "تجهیز مکانیکی Rotating"
+        },
+        "description": {
+          "en": "Mechanical equipment rotating",
+          "fa": "تجهیز مکانیکی Rotating"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "MechanicalEquipment",
+            "action": "Rotating",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "mechanical-equipment-static": {
+        "version": 1,
+        "title": {
+          "en": "Mechanical equipment static",
+          "fa": "تجهیز مکانیکی Static"
+        },
+        "description": {
+          "en": "Mechanical equipment static",
+          "fa": "تجهیز مکانیکی Static"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "MechanicalEquipment",
+            "action": "Static",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "mechanical-equipment-classify-rotating": {
+        "version": 1,
+        "title": {
+          "en": "Classify as rotating",
+          "fa": "ثبت زیررده Rotating"
+        },
+        "description": {
+          "en": "Classify as rotating",
+          "fa": "ثبت زیررده Rotating"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MechanicalEquipment",
+            "action": "ClassifyRotating",
+            "args": {
+              "mechanicalEquipmentId": "field:mechanicalEquipmentId",
+              "equipmentType": "field:equipmentType",
+              "flowRate": "field:flowRate",
+              "head": "field:head",
+              "speedRPM": "field:speedRPM",
+              "powerKW": "field:powerKW",
+              "driverType": "field:driverType",
+              "bearingType": "field:bearingType",
+              "lubricationType": "field:lubricationType",
+              "description": "field:description"
+            }
+          },
+          "success": {
+            "en": "Rotating sub-class recorded.",
+            "fa": "زیررده‌ی Rotating Equipment ثبت شد."
+          },
+          "redirect": "/p/mechanical-equipment-passport?id={mechanicalEquipmentId}"
+        }
+      },
+      "mechanical-equipment-classify-static": {
+        "version": 1,
+        "title": {
+          "en": "Classify as static",
+          "fa": "ثبت زیررده Static"
+        },
+        "description": {
+          "en": "Classify as static",
+          "fa": "ثبت زیررده Static"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MechanicalEquipment",
+            "action": "ClassifyStatic",
+            "args": {
+              "mechanicalEquipmentId": "field:mechanicalEquipmentId",
+              "equipmentType": "field:equipmentType",
+              "volume": "field:volume",
+              "designPressure": "field:designPressure",
+              "designTemperature": "field:designTemperature",
+              "material": "field:material",
+              "orientation": "field:orientation",
+              "codeStandard": "field:codeStandard",
+              "description": "field:description"
+            }
+          },
+          "success": {
+            "en": "Static sub-class recorded.",
+            "fa": "زیررده‌ی Static Equipment ثبت شد."
+          },
+          "redirect": "/p/mechanical-equipment-passport?id={mechanicalEquipmentId}"
+        }
+      }
+    }
+  }
+}

@@ -12,6 +12,33 @@
     "en": "Each database schema change with its change set, model, version, SQL, who, when and result."
   },
   "payload": {
+    "model": {
+      "module": "admin",
+      "slug": "schema-ledger",
+      "origin": {
+        "kind": "model",
+        "key": "admin.schema-ledger",
+        "props": [
+          "fields",
+          "indexes"
+        ]
+      }
+    },
+    "storage": {
+      "indexes": [
+        {
+          "fields": [
+            "module",
+            "model"
+          ]
+        },
+        {
+          "fields": [
+            "change-set"
+          ]
+        }
+      ]
+    },
     "fields": [
       {
         "slug": "change-set",
@@ -148,19 +175,6 @@
           "en": "Error"
         },
         "multiline": true
-      }
-    ],
-    "indexes": [
-      {
-        "fields": [
-          "module",
-          "model"
-        ]
-      },
-      {
-        "fields": [
-          "change-set"
-        ]
       }
     ]
   }

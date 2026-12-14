@@ -1,0 +1,238 @@
+{
+  "kind": "screen",
+  "key": "core.workflow-bindings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Workflow bindings",
+    "fa": "اتصال‌های گردش‌کار"
+  },
+  "description": {
+    "en": "Workflow bindings (page definition)",
+    "fa": "اتصال‌های گردش‌کار (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "workflow-bindings",
+      "origin": {
+        "kind": "page",
+        "key": "workflow-bindings"
+      }
+    },
+    "pages": {
+      "workflow-bindings": {
+        "version": 1,
+        "title": {
+          "en": "Workflow bindings",
+          "fa": "اتصال‌های گردش‌کار"
+        },
+        "description": {
+          "en": "Workflow bindings (page definition)",
+          "fa": "اتصال‌های گردش‌کار (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "workflow-bindings",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/workflow-bindings-rows",
+            "idField": "bindingId",
+            "columns": [
+              {
+                "key": "module",
+                "header": {
+                  "en": "Module",
+                  "fa": "ماژول"
+                },
+                "width": 140,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "entityType",
+                "header": {
+                  "en": "Entity",
+                  "fa": "موجودیت"
+                },
+                "width": 160,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "context",
+                "header": {
+                  "en": "Context",
+                  "fa": "بافت"
+                },
+                "width": 160,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "definitionName",
+                "header": {
+                  "en": "Workflow",
+                  "fa": "گردش‌کار"
+                },
+                "width": 240,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "pinnedVersionNumber",
+                "header": {
+                  "en": "Pinned version",
+                  "fa": "نسخه‌ی ثابت"
+                },
+                "width": 130,
+                "sortable": false,
+                "filterable": false,
+                "type": "number"
+              },
+              {
+                "key": "isActive",
+                "width": 90,
+                "sortable": false,
+                "filterable": false,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 520,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "change",
+                    "label": {
+                      "en": "Change the version",
+                      "fa": "تغییر نسخه"
+                    },
+                    "url": "/f/workflow-binding-change/{id}",
+                    "method": "get",
+                    "showWhen": "row.editable == true and row.isActive == true"
+                  },
+                  {
+                    "key": "deactivate",
+                    "url": "/a/workflow-binding-deactivate",
+                    "method": "post",
+                    "tone": "danger",
+                    "confirm": {
+                      "en": "Deactivate this binding?",
+                      "fa": "این اتصال غیرفعال شود؟"
+                    },
+                    "showWhen": "row.editable == true and row.isActive == true"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "workflow-binding-change": {
+        "version": 1,
+        "title": {
+          "en": "Change the version of a binding",
+          "fa": "تغییر نسخه‌ی اتصال"
+        },
+        "description": {
+          "en": "Change the version of a binding",
+          "fa": "تغییر نسخه‌ی اتصال"
+        },
+        "payload": {
+          "id": "workflow-binding-change",
+          "title": {
+            "en": "Change the version of a binding",
+            "fa": "تغییر نسخه‌ی اتصال"
+          },
+          "actionKey": "workflow-binding-change",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "targetVersionId",
+              "label": {
+                "en": "Target version id",
+                "fa": "شناسه‌ی نسخه‌ی مقصد"
+              },
+              "kind": "number",
+              "required": true,
+              "min": 1
+            },
+            {
+              "name": "confirmed",
+              "label": {
+                "en": "I confirm the running instances may be affected",
+                "fa": "تأیید می‌کنم نمونه‌های در حال اجرا ممکن است متأثر شوند"
+              },
+              "kind": "switch"
+            }
+          ]
+        }
+      }
+    },
+    "actions": {
+      "workflow-binding-change": {
+        "version": 1,
+        "title": {
+          "en": "Change a binding",
+          "fa": "تغییر اتصال"
+        },
+        "description": {
+          "en": "Change a binding",
+          "fa": "تغییر اتصال"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "WorkflowManagement",
+            "action": "ChangeBinding",
+            "args": {
+              "bindingId": "field:id",
+              "targetVersionId": "field:targetVersionId",
+              "confirmed": "field:confirmed"
+            }
+          },
+          "success": {
+            "en": "Binding changed.",
+            "fa": "اتصال تغییر کرد."
+          },
+          "redirect": "/p/workflow-bindings"
+        }
+      },
+      "workflow-binding-deactivate": {
+        "version": 1,
+        "title": {
+          "en": "Deactivate a binding",
+          "fa": "غیرفعال‌سازی اتصال"
+        },
+        "description": {
+          "en": "Deactivate a binding",
+          "fa": "غیرفعال‌سازی اتصال"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "WorkflowManagement",
+            "action": "DeactivateBinding",
+            "args": {
+              "bindingId": "field:id",
+              "confirmed": "literal:true"
+            }
+          },
+          "success": {
+            "en": "Binding deactivated.",
+            "fa": "اتصال غیرفعال شد."
+          },
+          "redirect": "/p/workflow-management"
+        }
+      }
+    }
+  }
+}

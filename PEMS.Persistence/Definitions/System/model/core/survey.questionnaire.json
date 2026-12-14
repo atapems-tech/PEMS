@@ -12,7 +12,32 @@
     "fa": "پرسشنامه‌ها. برگردانده از نوع رکورد survey-questionnaire (SCRUM-1270): جدول آن یک بار با همه‌ی ردیف‌ها به [survey].[questionnaire] می‌رود."
   },
   "payload": {
-    "titleField": "title",
+    "model": {
+      "module": "survey",
+      "slug": "questionnaire",
+      "titleField": "title",
+      "legacy": {
+        "recordType": "survey-questionnaire",
+        "columns": {
+          "titleFa": "title-fa",
+          "descriptionFa": "description-fa"
+        },
+        "views": [
+          {
+            "key": "survey-questionnaire"
+          }
+        ]
+      },
+      "origin": {
+        "kind": "model",
+        "key": "survey.questionnaire",
+        "props": [
+          "titleField",
+          "fields",
+          "legacy"
+        ]
+      }
+    },
     "fields": [
       {
         "slug": "title",
@@ -53,18 +78,6 @@
         "maxLength": 1000,
         "multiline": true
       }
-    ],
-    "legacy": {
-      "recordType": "survey-questionnaire",
-      "columns": {
-        "titleFa": "title-fa",
-        "descriptionFa": "description-fa"
-      },
-      "views": [
-        {
-          "key": "survey-questionnaire"
-        }
-      ]
-    }
+    ]
   }
 }

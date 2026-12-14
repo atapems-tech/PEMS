@@ -1,0 +1,232 @@
+{
+  "kind": "model",
+  "key": "km.interview",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مصاحبه‌ی دانش ضمنی",
+    "en": "Tacit knowledge interview"
+  },
+  "description": {
+    "fa": "مصاحبه‌ی دانش ضمنی (مدیریت دانش، SCRUM-959).",
+    "en": "Tacit knowledge interview (knowledge management, SCRUM-959)."
+  },
+  "payload": {
+    "model": {
+      "module": "km",
+      "slug": "interview",
+      "titleField": "code",
+      "legacy": {
+        "recordType": "km-interview"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "km-interview",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "listPage",
+          "unique"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "INT-{seq:3}",
+        "searchable": true,
+        "sortable": "desc"
+      },
+      {
+        "name": "keyEmployeeId",
+        "type": "lookup",
+        "title": {
+          "fa": "مصاحبه‌شونده (کارمند کلیدی)",
+          "en": "Interviewee (key employee)"
+        },
+        "required": true,
+        "target": "km-key-employee"
+      },
+      {
+        "name": "criticalItemId",
+        "type": "lookup",
+        "title": {
+          "fa": "دانش حیاتی",
+          "en": "Critical knowledge"
+        },
+        "target": "km-critical-item"
+      },
+      {
+        "name": "interviewer",
+        "type": "user",
+        "title": {
+          "fa": "مصاحبه‌کننده (نام کاربری)",
+          "en": "Interviewer (user name)"
+        },
+        "required": true
+      },
+      {
+        "name": "interviewDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ مصاحبه",
+          "en": "Interview date"
+        },
+        "required": true
+      },
+      {
+        "name": "recordingConsent",
+        "type": "bool",
+        "title": {
+          "fa": "رضایت به ضبط",
+          "en": "Consent to record"
+        }
+      },
+      {
+        "name": "outputs",
+        "type": "text",
+        "title": {
+          "fa": "خروجی‌ها (درس‌آموخته، اقلام بانک دانش)",
+          "en": "Outputs (lessons, bank items)"
+        },
+        "multiline": true
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "workflow": "km-interview"
+      }
+    ],
+    "rules": {
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلاً ثبت شده است.",
+            "en": "This code already exists."
+          },
+          "ignoreEmpty": true
+        }
+      ]
+    },
+    "access": {
+      "permissions": {
+        "read": "Knowledge.View",
+        "create": "Knowledge.Edit",
+        "edit": "Knowledge.Edit",
+        "delete": "Knowledge.Admin"
+      }
+    },
+    "list": {
+      "page": "/p/km-interviews"
+    },
+    "sources": {
+      "km-interview-grid": {
+        "version": 1,
+        "title": {
+          "fa": "ردیف‌های مصاحبه‌ی دانش ضمنی",
+          "en": "Tacit knowledge interview rows"
+        },
+        "description": {
+          "fa": "ردیف‌های جدول مصاحبه‌ی دانش ضمنی.",
+          "en": "Grid rows of tacit knowledge interview."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "km-interview",
+            "fields": [
+              "code",
+              "keyEmployeeId",
+              "criticalItemId",
+              "interviewer",
+              "interviewDate",
+              "recordingConsent",
+              "status",
+              "isActive"
+            ],
+            "search": [
+              "code"
+            ],
+            "sort": [
+              "-code"
+            ],
+            "lookups": [
+              {
+                "name": "keyEmployeeLabel",
+                "field": "keyEmployeeId",
+                "label": "code"
+              },
+              {
+                "name": "criticalItemLabel",
+                "field": "criticalItemId",
+                "label": "title"
+              }
+            ]
+          }
+        }
+      },
+      "km-interview-workflow": {
+        "version": 1,
+        "title": {
+          "fa": "گردش‌کار مصاحبه",
+          "en": "Workflow of the interview"
+        },
+        "description": {
+          "fa": "مراحل، اقدام‌های در انتظار و تاریخچه‌ی گردش‌کار یک مصاحبه.",
+          "en": "Stages, waiting actions and history of the workflow of one interview."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-workflow",
+          "parameters": {
+            "recordType": "km-interview",
+            "workflow": "km-interview"
+          }
+        }
+      }
+    },
+    "actions": {
+      "km-interview-edit": {
+        "version": 1,
+        "title": {
+          "fa": "ویرایش مصاحبه‌ی دانش ضمنی",
+          "en": "Edit tacit knowledge interview"
+        },
+        "description": {
+          "fa": "مصاحبه‌ی دانش ضمنی را ذخیره می‌کند.",
+          "en": "Saves a tacit knowledge interview."
+        },
+        "payload": {
+          "kind": "convention",
+          "parameters": {
+            "deny": [
+              {
+                "when": "(row.status == 'completed' or row.status == 'rejected') and not ('SystemAdmin' in user.roles) and not ('Knowledge.ProcessOwner' in user.roles)",
+                "message": {
+                  "fa": "رکورد پایان‌یافته را فقط متولی فرآیند می‌تواند تغییر دهد.",
+                  "en": "A finished record can be changed only by the process owner."
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,245 @@
+{
+  "kind": "screen",
+  "key": "core.designer",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Definition designer (open it with ?ref=appKey:kind:key&pointer=/fields)",
+    "fa": "طراح تعریف"
+  },
+  "description": {
+    "en": "Definition designer (open it with ?ref=appKey:kind:key&pointer=/fields)",
+    "fa": "طراح تعریف"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "designer",
+      "origin": {
+        "kind": "page",
+        "key": "designer"
+      }
+    },
+    "pages": {
+      "designer": {
+        "version": 1,
+        "title": {
+          "en": "Definition designer (open it with ?ref=appKey:kind:key&pointer=/fields)",
+          "fa": "طراح تعریف"
+        },
+        "description": {
+          "en": "Definition designer (open it with ?ref=appKey:kind:key&pointer=/fields)",
+          "fa": "طراح تعریف"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "designer",
+          "permission": "Definitions.View",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/definition-payload-grid?f.ref=eq:{{params.ref|url}}&f.pointer=eq:{{params.pointer|url}}",
+            "idField": "rowId",
+            "newUrl": "/f/designer-set-value",
+            "newLabel": {
+              "en": "Set a value",
+              "fa": "تنظیم مقدار"
+            },
+            "columns": [
+              {
+                "key": "index",
+                "header": {
+                  "en": "#",
+                  "fa": "#"
+                },
+                "width": 70
+              },
+              {
+                "key": "summary",
+                "header": {
+                  "en": "Part",
+                  "fa": "بخش"
+                },
+                "width": 260
+              },
+              {
+                "key": "json",
+                "header": {
+                  "en": "Value",
+                  "fa": "مقدار"
+                },
+                "width": 480
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 300,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "up",
+                    "url": "/a/designer-move-up",
+                    "method": "post"
+                  },
+                  {
+                    "key": "down",
+                    "url": "/a/designer-move-down",
+                    "method": "post"
+                  },
+                  {
+                    "key": "remove",
+                    "url": "/a/designer-remove-row",
+                    "method": "post",
+                    "tone": "danger",
+                    "confirm": {
+                      "en": "Remove this part from the draft?",
+                      "fa": "این بخش از پیش‌نویس حذف شود؟"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "designer-set-value": {
+        "version": 1,
+        "title": {
+          "en": "Set a value of a definition draft",
+          "fa": "تنظیم مقدار در پیش‌نویس"
+        },
+        "description": {
+          "en": "Set a value of a definition draft",
+          "fa": "تنظیم مقدار در پیش‌نویس"
+        },
+        "payload": {
+          "id": "designer-set-value",
+          "title": {
+            "en": "Set a value of a definition draft",
+            "fa": "تنظیم مقدار در پیش‌نویس"
+          },
+          "submitLabel": {
+            "en": "Set",
+            "fa": "تنظیم"
+          },
+          "actionKey": "designer-set-value",
+          "permission": "Definitions.Edit",
+          "columns": 2,
+          "warnOnLeave": true,
+          "load": {
+            "model": "Designer",
+            "action": "Value",
+            "args": {
+              "reference": "param:ref",
+              "pointer": "param:pointer"
+            }
+          },
+          "fields": [
+            {
+              "name": "ref",
+              "label": {
+                "en": "Definition",
+                "fa": "تعریف"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Definition is required.",
+                  "fa": "تعریف الزامی است."
+                }
+              },
+              "maxLength": 300,
+              "placeholder": {
+                "en": "appKey:kind:key, for example core:form:department-create",
+                "fa": "appKey:kind:key"
+              }
+            },
+            {
+              "name": "pointer",
+              "label": {
+                "en": "Pointer",
+                "fa": "نشانی"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Pointer is required.",
+                  "fa": "نشانی الزامی است."
+                }
+              },
+              "maxLength": 300,
+              "placeholder": {
+                "en": "/columns/0/header",
+                "fa": "/columns/0/header"
+              }
+            },
+            {
+              "name": "back",
+              "label": {
+                "en": "Back to",
+                "fa": "بازگشت به"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 300,
+              "default": "/"
+            },
+            {
+              "name": "value",
+              "label": {
+                "en": "Value (JSON)",
+                "fa": "مقدار (JSON)"
+              },
+              "kind": "textArea",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Value (JSON) is required.",
+                  "fa": "مقدار (JSON) الزامی است."
+                }
+              },
+              "maxLength": 100000,
+              "span": 2
+            }
+          ]
+        }
+      }
+    },
+    "actions": {
+      "designer-set-value": {
+        "version": 1,
+        "title": {
+          "en": "Set a value of the draft",
+          "fa": "تنظیم مقدار پیش‌نویس"
+        },
+        "description": {
+          "en": "Set a value of the draft",
+          "fa": "تنظیم مقدار پیش‌نویس"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The value was set in the draft.",
+            "fa": "مقدار در پیش‌نویس تنظیم شد."
+          },
+          "redirect": "/p/definition-editor?ref={ref}&pointer={back}",
+          "parameters": {
+            "model": "Designer",
+            "action": "SetValue",
+            "args": {
+              "reference": "field:ref",
+              "pointer": "field:pointer",
+              "valueJson": "field:value",
+              "actor": "context:userName"
+            }
+          }
+        }
+      }
+    }
+  }
+}

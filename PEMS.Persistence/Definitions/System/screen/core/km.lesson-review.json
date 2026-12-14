@@ -1,0 +1,111 @@
+{
+  "kind": "screen",
+  "key": "km.lesson-review",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارزیابی خبرگان درس‌آموخته‌ها",
+    "en": "Expert review of lessons"
+  },
+  "description": {
+    "fa": "درس‌آموخته‌های قابل امتیازدهی، بدون نام ثبت‌کننده.",
+    "en": "Lessons to score, without their author."
+  },
+  "payload": {
+    "screen": {
+      "module": "km",
+      "slug": "lesson-review",
+      "origin": {
+        "kind": "page",
+        "key": "km-lesson-review"
+      }
+    },
+    "pages": {
+      "km-lesson-review": {
+        "version": 1,
+        "title": {
+          "fa": "ارزیابی خبرگان درس‌آموخته‌ها",
+          "en": "Expert review of lessons"
+        },
+        "description": {
+          "fa": "درس‌آموخته‌های قابل امتیازدهی، بدون نام ثبت‌کننده.",
+          "en": "Lessons to score, without their author."
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "km-lesson-review",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/km-lesson-review-grid",
+            "viewsKey": "km-lesson-review",
+            "columns": [
+              {
+                "key": "code",
+                "width": 120
+              },
+              {
+                "key": "subject",
+                "header": {
+                  "fa": "موضوع",
+                  "en": "Subject"
+                },
+                "width": 280
+              },
+              {
+                "key": "kind",
+                "header": {
+                  "fa": "نوع",
+                  "en": "Kind"
+                },
+                "width": 130
+              },
+              {
+                "key": "sourceKind",
+                "header": {
+                  "fa": "منبع",
+                  "en": "Source"
+                },
+                "width": 140
+              },
+              {
+                "key": "rank",
+                "header": {
+                  "fa": "رتبه",
+                  "en": "Rank"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "categoryLabel",
+                "header": {
+                  "fa": "دسته",
+                  "en": "Category"
+                },
+                "width": 200
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 180,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "score",
+                    "label": {
+                      "fa": "امتیاز دادن",
+                      "en": "Score"
+                    },
+                    "url": "/f/km-lesson-score",
+                    "method": "get"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

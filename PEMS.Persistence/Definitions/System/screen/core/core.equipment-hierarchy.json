@@ -1,0 +1,144 @@
+{
+  "kind": "screen",
+  "key": "core.equipment-hierarchy",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Equipment hierarchy",
+    "fa": "ساختار درختی تجهیزات"
+  },
+  "description": {
+    "en": "Hierarchical parent-child tree of equipments.",
+    "fa": "نمایش درختی والد و فرزندان تجهیزات."
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "equipment-hierarchy",
+      "origin": {
+        "kind": "page",
+        "key": "equipment-hierarchy"
+      }
+    },
+    "pages": {
+      "equipment-hierarchy": {
+        "version": 1,
+        "title": {
+          "en": "Equipment hierarchy",
+          "fa": "ساختار درختی تجهیزات"
+        },
+        "description": {
+          "en": "Hierarchical parent-child tree of equipments.",
+          "fa": "نمایش درختی والد و فرزندان تجهیزات."
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "equipment-hierarchy",
+          "regions": {
+            "content": [
+              {
+                "id": "hierarchy-tree",
+                "component": "data-view",
+                "settings": {
+                  "view": "tree",
+                  "pageSize": 500,
+                  "height": 480
+                },
+                "inputs": {
+                  "id": "equipment-hierarchy-tree",
+                  "url": "/d/equipment-hierarchy?f.id={{params.id|url}}",
+                  "itemUrl": "/p/equipment-passport?id={id}",
+                  "fields": {
+                    "id": "equipmentId",
+                    "parent": "parentEquipmentId",
+                    "title": "label",
+                    "subtitle": "equipmentType",
+                    "badge": "status"
+                  },
+                  "texts": {
+                    "loading": {
+                      "en": "Loading hierarchy...",
+                      "fa": "در حال بارگذاری ساختار درختی..."
+                    },
+                    "empty": {
+                      "en": "No equipment hierarchy found.",
+                      "fa": "ساختار درختی برای این تجهیز یافت نشد."
+                    },
+                    "error": {
+                      "en": "Could not load equipment hierarchy.",
+                      "fa": "بارگذاری ساختار درختی با خطا مواجه شد."
+                    },
+                    "more": {
+                      "en": "Load more",
+                      "fa": "بارگذاری بیشتر"
+                    },
+                    "today": {
+                      "en": "Today",
+                      "fa": "امروز"
+                    },
+                    "previous": {
+                      "en": "Previous",
+                      "fa": "قبلی"
+                    },
+                    "next": {
+                      "en": "Next",
+                      "fa": "بعدی"
+                    },
+                    "jalali": {
+                      "en": "Jalali",
+                      "fa": "شمسی"
+                    },
+                    "gregorian": {
+                      "en": "Gregorian",
+                      "fa": "میلادی"
+                    },
+                    "uncategorized": {
+                      "en": "Uncategorized",
+                      "fa": "دسته‌بندی نشده"
+                    },
+                    "moreItems": {
+                      "en": "and {0} more",
+                      "fa": "و {0} مورد دیگر"
+                    },
+                    "collapse": {
+                      "en": "Collapse",
+                      "fa": "بستن"
+                    },
+                    "expand": {
+                      "en": "Expand",
+                      "fa": "باز کردن"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "sources": {
+      "equipment-hierarchy": {
+        "version": 1,
+        "title": {
+          "en": "Equipment hierarchy tree",
+          "fa": "ساختار درختی تجهیزات"
+        },
+        "description": {
+          "en": "Returns the full parent-child equipment hierarchy tree containing the given equipment.",
+          "fa": "نمایش درخت کامل والد و فرزندان تجهیز."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "EquipmentPage",
+            "action": "Hierarchy",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      }
+    }
+  }
+}

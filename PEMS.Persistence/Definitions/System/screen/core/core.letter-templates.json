@@ -1,0 +1,341 @@
+{
+  "kind": "screen",
+  "key": "core.letter-templates",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Letter Templates",
+    "fa": "قالب‌های نامه"
+  },
+  "description": {
+    "en": "The templates that pre-fill a letter (page definition)",
+    "fa": "قالب‌هایی که نامه را پیش‌پر می‌کنند (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "letter-templates",
+      "origin": {
+        "kind": "page",
+        "key": "letter-templates"
+      }
+    },
+    "pages": {
+      "letter-templates": {
+        "version": 1,
+        "title": {
+          "en": "Letter Templates",
+          "fa": "قالب‌های نامه"
+        },
+        "description": {
+          "en": "The templates that pre-fill a letter (page definition)",
+          "fa": "قالب‌هایی که نامه را پیش‌پر می‌کنند (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "letter-templates",
+          "regions": {
+            "content": [
+              {
+                "id": "new",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "new",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/letter-template",
+                      "text": {
+                        "en": "New template",
+                        "fa": "قالب جدید"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/letters",
+                      "text": {
+                        "en": "Correspondence",
+                        "fa": "مکاتبات"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "templates",
+                "component": "data-grid",
+                "settings": {
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "pageSize": 25,
+                  "height": 520
+                },
+                "inputs": {
+                  "id": "templates",
+                  "url": "/d/letter-templates",
+                  "idField": "letterTemplateId",
+                  "dockLinks": {
+                    "from": "new",
+                    "to": "toolbar",
+                    "icons": [
+                      "bi-plus-lg",
+                      "bi-envelope"
+                    ]
+                  },
+                  "columns": [
+                    {
+                      "key": "name",
+                      "header": {
+                        "en": "Template",
+                        "fa": "قالب"
+                      },
+                      "width": 220
+                    },
+                    {
+                      "key": "letterType",
+                      "header": {
+                        "en": "Type",
+                        "fa": "نوع"
+                      },
+                      "width": 110
+                    },
+                    {
+                      "key": "subject",
+                      "header": {
+                        "en": "Subject",
+                        "fa": "موضوع"
+                      },
+                      "width": 300
+                    },
+                    {
+                      "key": "priority",
+                      "width": 100,
+                      "type": "badge",
+                      "header": {
+                        "en": "Priority",
+                        "fa": "اولویت"
+                      },
+                      "tones": {
+                        "Urgent": "danger",
+                        "High": "warning",
+                        "Normal": "neutral",
+                        "Low": "neutral"
+                      },
+                      "labels": {
+                        "Urgent": {
+                          "en": "Urgent",
+                          "fa": "آنی"
+                        },
+                        "High": {
+                          "en": "High",
+                          "fa": "فوری"
+                        },
+                        "Normal": {
+                          "en": "Normal",
+                          "fa": "عادی"
+                        },
+                        "Low": {
+                          "en": "Low",
+                          "fa": "پایین"
+                        }
+                      }
+                    },
+                    {
+                      "key": "confidentialityLevel",
+                      "header": {
+                        "en": "Confidentiality",
+                        "fa": "محرمانگی"
+                      },
+                      "width": 150
+                    },
+                    {
+                      "key": "isActive",
+                      "header": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      },
+                      "width": 100,
+                      "type": "badge",
+                      "tones": {
+                        "true": "success",
+                        "false": "neutral"
+                      },
+                      "labels": {
+                        "true": {
+                          "en": "Active",
+                          "fa": "فعال"
+                        },
+                        "false": {
+                          "en": "Inactive",
+                          "fa": "غیرفعال"
+                        }
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 320,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "use",
+                          "label": {
+                            "en": "Use in a letter",
+                            "fa": "استفاده در نامه"
+                          },
+                          "url": "/f/letter-compose?templateId={id}",
+                          "method": "get",
+                          "showWhen": "row.isActive == true"
+                        },
+                        {
+                          "key": "preview",
+                          "label": {
+                            "en": "Preview",
+                            "fa": "پیش‌نمایش"
+                          },
+                          "url": "/p/letter-template-preview?id={id}",
+                          "method": "get"
+                        },
+                        {
+                          "key": "edit",
+                          "url": "/f/letter-template/{id}",
+                          "method": "get"
+                        },
+                        {
+                          "key": "activate",
+                          "label": {
+                            "en": "Activate",
+                            "fa": "فعال‌سازی"
+                          },
+                          "url": "/a/letter-template-activate",
+                          "method": "post",
+                          "showWhen": "row.isActive == false"
+                        },
+                        {
+                          "key": "deactivate",
+                          "url": "/a/letter-template-deactivate",
+                          "method": "post",
+                          "tone": "danger",
+                          "showWhen": "row.isActive == true",
+                          "confirm": {
+                            "en": "Deactivate this template?",
+                            "fa": "این قالب غیرفعال شود؟"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "Correspondence.Approve"
+        }
+      }
+    },
+    "sources": {
+      "letter-templates": {
+        "version": 1,
+        "title": {
+          "en": "Letter templates",
+          "fa": "قالب‌های نامه"
+        },
+        "description": {
+          "en": "Letter templates",
+          "fa": "قالب‌های نامه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "LetterTemplate",
+            "fields": [
+              "Name",
+              "LetterType",
+              "Subject",
+              "Priority",
+              "ConfidentialityLevel",
+              "IsActive"
+            ],
+            "search": [
+              "Name",
+              "Subject"
+            ],
+            "sort": [
+              "Name"
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "letter-template-activate": {
+        "version": 1,
+        "title": {
+          "en": "Activate the letter template",
+          "fa": "فعال‌سازی قالب نامه"
+        },
+        "description": {
+          "en": "Activate the letter template",
+          "fa": "فعال‌سازی قالب نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.toggle",
+          "parameters": {
+            "entity": "LetterTemplate",
+            "property": "IsActive",
+            "deny": [
+              {
+                "when": "row.IsActive == true",
+                "message": {
+                  "en": "The template is already active.",
+                  "fa": "قالب از قبل فعال است."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Template activated.",
+            "fa": "قالب فعال شد."
+          },
+          "redirect": "/p/letter-templates"
+        }
+      },
+      "letter-template-deactivate": {
+        "version": 1,
+        "title": {
+          "en": "Deactivate the letter template",
+          "fa": "غیرفعال‌سازی قالب نامه"
+        },
+        "description": {
+          "en": "Deactivate the letter template",
+          "fa": "غیرفعال‌سازی قالب نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.toggle",
+          "parameters": {
+            "entity": "LetterTemplate",
+            "property": "IsActive",
+            "deny": [
+              {
+                "when": "row.IsActive == false",
+                "message": {
+                  "en": "The template is already inactive.",
+                  "fa": "قالب از قبل غیرفعال است."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Template deactivated.",
+            "fa": "قالب غیرفعال شد."
+          },
+          "redirect": "/p/letter-templates"
+        }
+      }
+    }
+  }
+}

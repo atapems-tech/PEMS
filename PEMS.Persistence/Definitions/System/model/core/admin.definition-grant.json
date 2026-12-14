@@ -12,6 +12,32 @@
     "en": "Who may open or change a definition."
   },
   "payload": {
+    "model": {
+      "module": "admin",
+      "slug": "definition-grant",
+      "origin": {
+        "kind": "model",
+        "key": "admin.definition-grant",
+        "props": [
+          "fields",
+          "indexes"
+        ]
+      }
+    },
+    "storage": {
+      "indexes": [
+        {
+          "fields": [
+            "kind",
+            "module",
+            "model",
+            "slug",
+            "role"
+          ],
+          "unique": true
+        }
+      ]
+    },
     "fields": [
       {
         "slug": "kind",
@@ -124,18 +150,6 @@
           "en": "Reason"
         },
         "maxLength": 500
-      }
-    ],
-    "indexes": [
-      {
-        "fields": [
-          "kind",
-          "module",
-          "model",
-          "slug",
-          "role"
-        ],
-        "unique": true
       }
     ]
   }

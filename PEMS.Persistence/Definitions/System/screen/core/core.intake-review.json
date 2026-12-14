@@ -1,0 +1,576 @@
+{
+  "kind": "screen",
+  "key": "core.intake-review",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Review an intake file",
+    "fa": "بررسی فایل دریافتی"
+  },
+  "description": {
+    "en": "What the AI suggests for one file; confirm or correct it and route it, or reject it (page definition)",
+    "fa": "پیشنهاد هوش مصنوعی برای یک فایل؛ تأیید یا اصلاح و مسیریابی، یا رد (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "intake-review",
+      "origin": {
+        "kind": "page",
+        "key": "intake-review"
+      }
+    },
+    "pages": {
+      "intake-review": {
+        "version": 1,
+        "title": {
+          "en": "Review an intake file",
+          "fa": "بررسی فایل دریافتی"
+        },
+        "description": {
+          "en": "What the AI suggests for one file; confirm or correct it and route it, or reject it (page definition)",
+          "fa": "پیشنهاد هوش مصنوعی برای یک فایل؛ تأیید یا اصلاح و مسیریابی، یا رد (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "intake-review",
+          "regions": {
+            "content": [
+              {
+                "id": "record",
+                "component": "record-view",
+                "inputs": {
+                  "id": "intake-record",
+                  "fields": [
+                    {
+                      "key": "fileName",
+                      "label": {
+                        "en": "File",
+                        "fa": "فایل"
+                      },
+                      "wide": true
+                    },
+                    {
+                      "key": "project",
+                      "label": {
+                        "en": "Project",
+                        "fa": "پروژه"
+                      }
+                    },
+                    {
+                      "key": "aiStatus",
+                      "label": {
+                        "en": "AI status",
+                        "fa": "وضعیت هوش مصنوعی"
+                      }
+                    },
+                    {
+                      "key": "aiError",
+                      "label": {
+                        "en": "AI error",
+                        "fa": "خطای هوش مصنوعی"
+                      },
+                      "wide": true
+                    },
+                    {
+                      "key": "stage",
+                      "label": {
+                        "en": "Stage",
+                        "fa": "مرحله"
+                      }
+                    },
+                    {
+                      "key": "routedModule",
+                      "label": {
+                        "en": "Routed to",
+                        "fa": "مسیریابی به"
+                      }
+                    },
+                    {
+                      "key": "confidence",
+                      "label": {
+                        "en": "Confidence",
+                        "fa": "اطمینان"
+                      }
+                    },
+                    {
+                      "key": "confidenceLevel",
+                      "label": {
+                        "en": "Confidence level",
+                        "fa": "سطح اطمینان"
+                      }
+                    },
+                    {
+                      "key": "suggestedModule",
+                      "label": {
+                        "en": "Suggested module",
+                        "fa": "ماژول پیشنهادی"
+                      }
+                    },
+                    {
+                      "key": "category",
+                      "label": {
+                        "en": "Predicted category",
+                        "fa": "دسته‌ی پیش‌بینی‌شده"
+                      }
+                    },
+                    {
+                      "key": "documentType",
+                      "label": {
+                        "en": "Predicted document type",
+                        "fa": "نوع مدرک پیش‌بینی‌شده"
+                      }
+                    },
+                    {
+                      "key": "discipline",
+                      "label": {
+                        "en": "Predicted discipline",
+                        "fa": "دیسیپلین پیش‌بینی‌شده"
+                      }
+                    },
+                    {
+                      "key": "projectHint",
+                      "label": {
+                        "en": "Project hint",
+                        "fa": "اشاره‌ی پروژه"
+                      }
+                    },
+                    {
+                      "key": "area",
+                      "label": {
+                        "en": "Area",
+                        "fa": "منطقه"
+                      }
+                    },
+                    {
+                      "key": "unit",
+                      "label": {
+                        "en": "Unit",
+                        "fa": "یونیت"
+                      }
+                    },
+                    {
+                      "key": "system",
+                      "label": {
+                        "en": "System",
+                        "fa": "سیستم"
+                      }
+                    },
+                    {
+                      "key": "subsystem",
+                      "label": {
+                        "en": "Subsystem",
+                        "fa": "زیرسیستم"
+                      }
+                    },
+                    {
+                      "key": "equipmentTag",
+                      "label": {
+                        "en": "Equipment tag",
+                        "fa": "تگ تجهیز"
+                      }
+                    },
+                    {
+                      "key": "revision",
+                      "label": {
+                        "en": "Revision",
+                        "fa": "بازنگری"
+                      }
+                    },
+                    {
+                      "key": "issuePurpose",
+                      "label": {
+                        "en": "Issue purpose",
+                        "fa": "هدف صدور"
+                      }
+                    },
+                    {
+                      "key": "vendor",
+                      "label": {
+                        "en": "Vendor",
+                        "fa": "فروشنده"
+                      }
+                    },
+                    {
+                      "key": "mrNumber",
+                      "label": {
+                        "en": "MR number",
+                        "fa": "شماره MR"
+                      }
+                    },
+                    {
+                      "key": "reviewStatus",
+                      "label": {
+                        "en": "Review status",
+                        "fa": "وضعیت بررسی"
+                      }
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/intake-detail",
+                    "idField": "attachmentId",
+                    "id": "{{params.id}}"
+                  }
+                }
+              },
+              {
+                "id": "actions",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "actions",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/intake-route?attachmentId={{params.id}}",
+                      "text": {
+                        "en": "Confirm or correct, then route",
+                        "fa": "تأیید یا اصلاح و مسیریابی"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/intake-reject?attachmentId={{params.id}}",
+                      "text": {
+                        "en": "Reject this file",
+                        "fa": "رد این فایل"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/intake",
+                      "text": {
+                        "en": "Back to the queue",
+                        "fa": "بازگشت به صف"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "intake-reject": {
+        "version": 1,
+        "title": {
+          "en": "Reject an intake file",
+          "fa": "رد فایل دریافتی"
+        },
+        "description": {
+          "en": "Reject an intake file",
+          "fa": "رد فایل دریافتی"
+        },
+        "payload": {
+          "id": "intake-reject",
+          "title": {
+            "en": "Reject an intake file",
+            "fa": "رد فایل دریافتی"
+          },
+          "submitLabel": {
+            "en": "Reject",
+            "fa": "رد"
+          },
+          "actionKey": "intake-reject",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "attachmentId",
+              "label": {
+                "en": "File id",
+                "fa": "شناسه‌ی فایل"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "intake-route": {
+        "version": 1,
+        "title": {
+          "en": "Confirm and route",
+          "fa": "تأیید و مسیریابی"
+        },
+        "description": {
+          "en": "Confirm and route",
+          "fa": "تأیید و مسیریابی"
+        },
+        "payload": {
+          "id": "intake-route",
+          "title": {
+            "en": "Confirm and route",
+            "fa": "تأیید و مسیریابی"
+          },
+          "submitLabel": {
+            "en": "Confirm and route",
+            "fa": "تأیید و مسیریابی"
+          },
+          "actionKey": "intake-route",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "attachmentId",
+              "label": {
+                "en": "File id",
+                "fa": "شناسه‌ی فایل"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "targetModule",
+              "label": {
+                "en": "Target module",
+                "fa": "ماژول مقصد"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "MDR",
+                  "label": {
+                    "en": "MDR",
+                    "fa": "MDR"
+                  }
+                },
+                {
+                  "value": "VDR",
+                  "label": {
+                    "en": "VDR",
+                    "fa": "VDR"
+                  }
+                },
+                {
+                  "value": "MR",
+                  "label": {
+                    "en": "MR",
+                    "fa": "MR"
+                  }
+                },
+                {
+                  "value": "MRQ",
+                  "label": {
+                    "en": "MRQ",
+                    "fa": "MRQ"
+                  }
+                },
+                {
+                  "value": "Contract",
+                  "label": {
+                    "en": "Contract",
+                    "fa": "Contract"
+                  }
+                },
+                {
+                  "value": "CMMS",
+                  "label": {
+                    "en": "CMMS",
+                    "fa": "CMMS"
+                  }
+                },
+                {
+                  "value": "Unrouted",
+                  "label": {
+                    "en": "Unrouted",
+                    "fa": "Unrouted"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "category",
+              "label": {
+                "en": "Category",
+                "fa": "دسته"
+              },
+              "kind": "text"
+            },
+            {
+              "name": "documentType",
+              "label": {
+                "en": "Document type",
+                "fa": "نوع مدرک"
+              },
+              "kind": "text"
+            },
+            {
+              "name": "projectId",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "kind": "select",
+              "optionsFrom": "report-projects"
+            },
+            {
+              "name": "disciplineCode",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "kind": "select",
+              "optionsFrom": "intake-disciplines"
+            },
+            {
+              "name": "area",
+              "label": {
+                "en": "Area",
+                "fa": "منطقه"
+              },
+              "kind": "text"
+            },
+            {
+              "name": "revisionNo",
+              "label": {
+                "en": "Revision",
+                "fa": "بازنگری"
+              },
+              "kind": "text"
+            },
+            {
+              "name": "issuePurpose",
+              "label": {
+                "en": "Issue purpose",
+                "fa": "هدف صدور"
+              },
+              "kind": "text"
+            },
+            {
+              "name": "vendorName",
+              "label": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "kind": "text"
+            },
+            {
+              "name": "mrNumber",
+              "label": {
+                "en": "MR number",
+                "fa": "شماره MR"
+              },
+              "kind": "text"
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "intake-detail": {
+        "version": 1,
+        "title": {
+          "en": "Intake file",
+          "fa": "فایل دریافت"
+        },
+        "description": {
+          "en": "Intake file",
+          "fa": "فایل دریافت"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Intake",
+            "action": "Detail",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "intake-disciplines": {
+        "version": 1,
+        "title": {
+          "en": "Disciplines",
+          "fa": "دیسیپلین‌ها"
+        },
+        "description": {
+          "en": "Disciplines",
+          "fa": "دیسیپلین‌ها"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "Intake",
+            "action": "Disciplines",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      }
+    },
+    "actions": {
+      "intake-reject": {
+        "version": 1,
+        "title": {
+          "en": "Reject an intake file",
+          "fa": "رد فایل دریافتی"
+        },
+        "description": {
+          "en": "Reject an intake file",
+          "fa": "رد فایل دریافتی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Intake",
+            "action": "Reject",
+            "args": {
+              "attachmentId": "field:attachmentId",
+              "userId": "context:userId"
+            }
+          },
+          "success": {
+            "en": "The file was rejected and removed from the queue.",
+            "fa": "فایل رد و از صف حذف شد."
+          },
+          "redirect": "/p/intake"
+        }
+      },
+      "intake-route": {
+        "version": 1,
+        "title": {
+          "en": "Route an intake file",
+          "fa": "مسیریابی فایل دریافتی"
+        },
+        "description": {
+          "en": "Route an intake file",
+          "fa": "مسیریابی فایل دریافتی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Intake",
+            "action": "Route",
+            "args": {
+              "attachmentId": "field:attachmentId",
+              "targetModule": "field:targetModule",
+              "category": "field:category",
+              "documentType": "field:documentType",
+              "disciplineCode": "field:disciplineCode",
+              "projectId": "field:projectId",
+              "area": "field:area",
+              "revisionNo": "field:revisionNo",
+              "issuePurpose": "field:issuePurpose",
+              "vendorName": "field:vendorName",
+              "mrNumber": "field:mrNumber",
+              "userId": "context:userId"
+            }
+          },
+          "success": {
+            "en": "The file was routed.",
+            "fa": "فایل مسیریابی شد."
+          },
+          "redirect": "/p/intake"
+        }
+      }
+    }
+  }
+}

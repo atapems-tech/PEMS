@@ -1,0 +1,519 @@
+{
+  "kind": "model",
+  "key": "km.key-employee",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "کارمند کلیدی",
+    "en": "Key employee"
+  },
+  "description": {
+    "fa": "کارمند کلیدی (مدیریت دانش، SCRUM-959).",
+    "en": "Key employee (knowledge management, SCRUM-959)."
+  },
+  "payload": {
+    "model": {
+      "module": "km",
+      "slug": "key-employee",
+      "titleField": "code",
+      "legacy": {
+        "recordType": "km-key-employee"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "km-key-employee",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "listPage",
+          "unique"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "KE-{seq:3}",
+        "searchable": true,
+        "sortable": "desc"
+      },
+      {
+        "name": "person",
+        "type": "user",
+        "title": {
+          "fa": "کارمند (نام کاربری)",
+          "en": "Employee (user name)"
+        },
+        "required": true
+      },
+      {
+        "name": "jobTitle",
+        "type": "text",
+        "title": {
+          "fa": "عنوان شغل",
+          "en": "Job title"
+        },
+        "maxLength": 150,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "jobTitleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان شغل (فارسی)",
+          "en": "Job title (Persian)"
+        },
+        "maxLength": 150,
+        "required": true
+      },
+      {
+        "name": "unit",
+        "type": "text",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "maxLength": 120,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "unitFa",
+        "type": "text",
+        "title": {
+          "fa": "واحد (فارسی)",
+          "en": "Unit (Persian)"
+        },
+        "maxLength": 120,
+        "required": true
+      },
+      {
+        "name": "exitYear",
+        "type": "number",
+        "title": {
+          "fa": "سال خروج پیش‌بینی‌شده (شمسی)",
+          "en": "Expected exit year (Jalali)"
+        },
+        "required": true,
+        "min": 1300,
+        "max": 1600
+      },
+      {
+        "name": "remainingYears",
+        "type": "number",
+        "title": {
+          "fa": "سال‌های باقی‌مانده",
+          "en": "Years remaining"
+        },
+        "compute": "coalesce(values.exitYear, 0) - jalaliYear(today())"
+      },
+      {
+        "name": "transferPriority",
+        "type": "number",
+        "title": {
+          "fa": "اولویت انتقال (۱ بالاترین)",
+          "en": "Transfer priority (1 highest)"
+        },
+        "compute": "values.remainingYears < 2 ? 1 : (values.remainingYears <= 4 ? 2 : 3)"
+      },
+      {
+        "name": "successor",
+        "type": "user",
+        "title": {
+          "fa": "جانشین (نام کاربری)",
+          "en": "Successor (user name)"
+        }
+      },
+      {
+        "name": "transferStatus",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت انتقال",
+          "en": "Transfer status"
+        },
+        "required": true,
+        "maxLength": 40
+      },
+      {
+        "name": "transferStatusFa",
+        "type": "text",
+        "maxLength": 60,
+        "title": {
+          "fa": "وضعیت انتقال (فارسی)",
+          "en": "Transfer status (Persian)"
+        },
+        "compute": "values.transferStatus == 'NotStarted' ? 'شروع‌نشده' : (values.transferStatus == 'InProgress' ? 'در جریان' : (values.transferStatus == 'Completed' ? 'تکمیل‌شده' : ('')))"
+      }
+    ],
+    "rules": {
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلاً ثبت شده است.",
+            "en": "This code already exists."
+          },
+          "ignoreEmpty": true
+        }
+      ]
+    },
+    "access": {
+      "permissions": {
+        "read": "Knowledge.View",
+        "create": "Knowledge.Edit",
+        "edit": "Knowledge.Edit",
+        "delete": "Knowledge.Admin"
+      }
+    },
+    "list": {
+      "page": "/p/km-key-employees"
+    },
+    "pages": {
+      "km-key-employees": {
+        "version": 1,
+        "title": {
+          "fa": "کارکنان کلیدی",
+          "en": "Key employees"
+        },
+        "description": {
+          "fa": "کارکنان کلیدی (مدیریت دانش).",
+          "en": "Key employees (knowledge management)."
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "km-key-employees",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/km-key-employee-grid",
+            "viewsKey": "km-key-employees",
+            "columns": [
+              {
+                "key": "code",
+                "width": 150
+              },
+              {
+                "key": "jobTitle",
+                "header": {
+                  "fa": "عنوان شغل",
+                  "en": "Job title"
+                },
+                "width": 150
+              },
+              {
+                "key": "unit",
+                "width": 150
+              },
+              {
+                "key": "exitYear",
+                "header": {
+                  "fa": "سال خروج پیش‌بینی‌شده (شمسی)",
+                  "en": "Expected exit year (Jalali)"
+                },
+                "width": 120,
+                "type": "number"
+              },
+              {
+                "key": "remainingYears",
+                "header": {
+                  "fa": "سال‌های باقی‌مانده",
+                  "en": "Years remaining"
+                },
+                "width": 120,
+                "type": "number"
+              },
+              {
+                "key": "transferPriority",
+                "header": {
+                  "fa": "اولویت انتقال (۱ بالاترین)",
+                  "en": "Transfer priority (1 highest)"
+                },
+                "width": 120,
+                "type": "number"
+              },
+              {
+                "key": "transferStatus",
+                "header": {
+                  "fa": "وضعیت انتقال",
+                  "en": "Transfer status"
+                },
+                "width": 150
+              },
+              {
+                "key": "isActive",
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 260,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "view",
+                    "label": {
+                      "fa": "باز کردن",
+                      "en": "Open"
+                    },
+                    "url": "/p/km-key-employee-view?id={id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "edit",
+                    "url": "/f/km-key-employee/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/km-key-employee-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/km-key-employee",
+            "newLabel": {
+              "fa": "جدید",
+              "en": "New"
+            }
+          }
+        }
+      }
+    },
+    "forms": {
+      "km-key-employee": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت کارمند کلیدی",
+          "en": "New key employee"
+        },
+        "description": {
+          "en": "New key employee / Edit key employee (one form, create and edit modes)",
+          "fa": "ثبت کارمند کلیدی / ویرایش کارمند کلیدی (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "km-key-employee",
+          "openIn": "dialog",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "code",
+              "label": {
+                "fa": "کد",
+                "en": "Code"
+              },
+              "kind": "text",
+              "maxLength": 30
+            },
+            {
+              "name": "person",
+              "label": {
+                "fa": "کارمند",
+                "en": "Employee"
+              },
+              "kind": "select",
+              "required": true,
+              "visible": "'Knowledge.Hr' in user.roles or 'Knowledge.Specialist' in user.roles or 'Knowledge.ProcessOwner' in user.roles or 'SystemAdmin' in user.roles",
+              "optionsFrom": "erm-user-options"
+            },
+            {
+              "name": "jobTitle",
+              "label": {
+                "fa": "عنوان شغل",
+                "en": "Job title"
+              },
+              "kind": "text",
+              "maxLength": 150,
+              "required": true
+            },
+            {
+              "name": "jobTitleFa",
+              "label": {
+                "fa": "عنوان شغل (فارسی)",
+                "en": "Job title (Persian)"
+              },
+              "kind": "text",
+              "maxLength": 150,
+              "required": true
+            },
+            {
+              "name": "unit",
+              "label": {
+                "fa": "واحد",
+                "en": "Unit"
+              },
+              "kind": "text",
+              "maxLength": 120,
+              "required": true
+            },
+            {
+              "name": "unitFa",
+              "label": {
+                "fa": "واحد (فارسی)",
+                "en": "Unit (Persian)"
+              },
+              "kind": "text",
+              "maxLength": 120,
+              "required": true
+            },
+            {
+              "name": "exitYear",
+              "label": {
+                "fa": "سال خروج پیش‌بینی‌شده (شمسی)",
+                "en": "Expected exit year (Jalali)"
+              },
+              "kind": "number",
+              "min": 1300,
+              "max": 1600,
+              "required": true
+            },
+            {
+              "name": "successor",
+              "label": {
+                "fa": "جانشین",
+                "en": "Successor"
+              },
+              "kind": "select",
+              "visible": "'Knowledge.Hr' in user.roles or 'Knowledge.Specialist' in user.roles or 'Knowledge.ProcessOwner' in user.roles or 'SystemAdmin' in user.roles",
+              "optionsFrom": "erm-user-options"
+            },
+            {
+              "name": "transferStatus",
+              "label": {
+                "fa": "وضعیت انتقال",
+                "en": "Transfer status"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "NotStarted",
+                  "label": {
+                    "fa": "شروع‌نشده",
+                    "en": "Not started"
+                  }
+                },
+                {
+                  "value": "InProgress",
+                  "label": {
+                    "fa": "در جریان",
+                    "en": "In progress"
+                  }
+                },
+                {
+                  "value": "Completed",
+                  "label": {
+                    "fa": "تکمیل‌شده",
+                    "en": "Completed"
+                  }
+                }
+              ],
+              "required": true
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "ثبت کارمند کلیدی",
+                "en": "New key employee"
+              },
+              "actionKey": "km-key-employee-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش کارمند کلیدی",
+                "en": "Edit key employee"
+              },
+              "actionKey": "km-key-employee-edit",
+              "fields": {
+                "code": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "km-key-employee-grid": {
+        "version": 1,
+        "title": {
+          "fa": "ردیف‌های کارمند کلیدی",
+          "en": "Key employee rows"
+        },
+        "description": {
+          "fa": "ردیف‌های جدول کارمند کلیدی.",
+          "en": "Grid rows of key employee."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "km-key-employee",
+            "fields": [
+              "code",
+              "jobTitle",
+              "unit",
+              "exitYear",
+              "remainingYears",
+              "transferPriority",
+              "transferStatus",
+              "isActive"
+            ],
+            "search": [
+              "code",
+              "jobTitle",
+              "unit"
+            ],
+            "sort": [
+              "-code"
+            ]
+          }
+        }
+      },
+      "km-transfer-by-status": {
+        "version": 1,
+        "title": {
+          "fa": "انتقال دانش به تفکیک وضعیت",
+          "en": "Knowledge transfer by status"
+        },
+        "description": {
+          "fa": "انتقال دانش به تفکیک وضعیت (داشبورد).",
+          "en": "Knowledge transfer by status (dashboard)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "km-key-employee",
+            "groupBy": "transferStatus",
+            "measures": [
+              {
+                "name": "employees",
+                "fn": "count"
+              }
+            ],
+            "where": {
+              "isActive": true
+            }
+          }
+        }
+      }
+    }
+  }
+}

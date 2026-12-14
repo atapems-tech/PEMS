@@ -1,0 +1,199 @@
+{
+  "kind": "screen",
+  "key": "core.authorization-effective-role",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Effective permissions of a role",
+    "fa": "مجوزهای مؤثر یک نقش"
+  },
+  "description": {
+    "en": "Effective permissions of a role (page definition)",
+    "fa": "مجوزهای مؤثر یک نقش (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "authorization-effective-role",
+      "origin": {
+        "kind": "page",
+        "key": "authorization-effective-role"
+      }
+    },
+    "pages": {
+      "authorization-effective-role": {
+        "version": 1,
+        "title": {
+          "en": "Effective permissions of a role",
+          "fa": "مجوزهای مؤثر یک نقش"
+        },
+        "description": {
+          "en": "Effective permissions of a role (page definition)",
+          "fa": "مجوزهای مؤثر یک نقش (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "authorization-effective-role",
+          "regions": {
+            "content": [
+              {
+                "id": "intro",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "authorization-effective-role-intro",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "See what a Role can do, read live from the authorization engine.",
+                        "fa": "ببینید یک نقش چه کارهایی می‌تواند انجام دهد - مستقیماً از موتور مجوزدهی."
+                      }
+                    },
+                    {
+                      "type": "alert",
+                      "tone": "info",
+                      "text": {
+                        "en": "SystemAdmin bypasses this matrix by design.",
+                        "fa": "SystemAdmin طبق طراحی از این ماتریس عبور می‌کند."
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/authorization-effective-role",
+                      "text": {
+                        "en": "By Role",
+                        "fa": "بر اساس نقش"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/authorization-effective-user",
+                      "text": {
+                        "en": "By User",
+                        "fa": "بر اساس کاربر"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "filters",
+                "component": "page-filters",
+                "inputs": {
+                  "id": "effective-role-filters",
+                  "resetUrl": "/p/authorization-effective-role",
+                  "fields": [
+                    {
+                      "name": "roleName",
+                      "label": {
+                        "en": "Role",
+                        "fa": "نقش"
+                      },
+                      "kind": "select",
+                      "value": "{{params.roleName}}"
+                    }
+                  ]
+                },
+                "bindings": {
+                  "filterOptions": [
+                    {
+                      "field": "roleName",
+                      "source": "/d/navigation-visibility-roles",
+                      "valueField": "name",
+                      "labelField": "displayName"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "list",
+                "component": "def:entity-list",
+                "inputs": {
+                  "id": "authorization-effective-role",
+                  "url": "/d/authorization-effective-role-grid?f.roleName=eq:{{params.roleName|url}}",
+                  "idField": "resourceName",
+                  "columns": [
+                    {
+                      "key": "roleName",
+                      "header": {
+                        "en": "Role",
+                        "fa": "نقش"
+                      },
+                      "width": 280
+                    },
+                    {
+                      "key": "resourceName",
+                      "header": {
+                        "en": "Resource",
+                        "fa": "منبع"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "actionName",
+                      "header": {
+                        "en": "Action",
+                        "fa": "کنش"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "allowed",
+                      "header": {
+                        "en": "Allowed",
+                        "fa": "مجاز"
+                      },
+                      "width": 100,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "isDestructive",
+                      "header": {
+                        "en": "Destructive",
+                        "fa": "مخرب"
+                      },
+                      "width": 110,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "detail",
+                      "header": {
+                        "en": "Detail",
+                        "fa": "جزئیات"
+                      },
+                      "width": 360
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "sources": {
+      "authorization-effective-role-grid": {
+        "version": 1,
+        "title": {
+          "en": "Effective permissions of a role",
+          "fa": "مجوزهای مؤثر یک نقش"
+        },
+        "description": {
+          "en": "Effective permissions of a role rows",
+          "fa": "ردیف‌های مجوزهای مؤثر یک نقش"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Authorization",
+            "action": "EffectiveForRole",
+            "args": {
+              "roleName": "param:roleName"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -12,8 +12,21 @@
     "en": "Campaign questions"
   },
   "payload": {
-    "purpose": "list",
-    "buttons": [],
-    "sort": "item-order"
+    "screen": {
+      "module": "survey",
+      "slug": "campaign-question.list",
+      "purpose": "list",
+      "buttons": [],
+      "sort": "item-order",
+      "origin": {
+        "kind": "screen",
+        "key": "survey.campaign-question.list",
+        "props": [
+          "purpose",
+          "buttons",
+          "sort"
+        ]
+      }
+    }
   }
 }

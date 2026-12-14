@@ -12,24 +12,40 @@
     "en": "My survey answers"
   },
   "payload": {
-    "purpose": "list",
-    "buttons": [
-      "new",
-      "open"
-    ],
-    "fields": [
-      "campaign",
-      "response-date",
-      "respondent"
-    ],
-    "sort": "-response-date",
-    "newLabel": {
-      "fa": "پاسخ به نظرسنجی",
-      "en": "Answer a survey"
-    },
-    "openLabel": {
-      "fa": "پاسخ‌ها",
-      "en": "Answers"
+    "screen": {
+      "module": "survey",
+      "slug": "response.list",
+      "purpose": "list",
+      "buttons": [
+        "new",
+        "open"
+      ],
+      "fields": [
+        "campaign",
+        "response-date",
+        "respondent"
+      ],
+      "sort": "-response-date",
+      "newLabel": {
+        "fa": "پاسخ به نظرسنجی",
+        "en": "Answer a survey"
+      },
+      "openLabel": {
+        "fa": "پاسخ‌ها",
+        "en": "Answers"
+      },
+      "origin": {
+        "kind": "screen",
+        "key": "survey.response.list",
+        "props": [
+          "purpose",
+          "buttons",
+          "fields",
+          "sort",
+          "newLabel",
+          "openLabel"
+        ]
+      }
     }
   }
 }

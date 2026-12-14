@@ -1,0 +1,127 @@
+{
+  "kind": "screen",
+  "key": "core.global-search",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Global search",
+    "fa": "جستجوی سراسری"
+  },
+  "description": {
+    "en": "Every record the user may open that matches the search (page definition)",
+    "fa": "همه‌ی رکوردهای قابل‌دسترس مطابق جستجو (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "global-search",
+      "origin": {
+        "kind": "page",
+        "key": "global-search"
+      }
+    },
+    "pages": {
+      "global-search": {
+        "version": 1,
+        "title": {
+          "en": "Global search",
+          "fa": "جستجوی سراسری"
+        },
+        "description": {
+          "en": "Every record the user may open that matches the search (page definition)",
+          "fa": "همه‌ی رکوردهای قابل‌دسترس مطابق جستجو (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "global-search",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/global-search-grid?q={{params.q}}",
+            "idField": "url",
+            "columns": [
+              {
+                "key": "type",
+                "width": 200
+              },
+              {
+                "key": "label",
+                "header": {
+                  "en": "Result",
+                  "fa": "نتیجه"
+                },
+                "width": 420
+              },
+              {
+                "key": "sub",
+                "header": {
+                  "en": "Details",
+                  "fa": "جزئیات"
+                },
+                "width": 360
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 110,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "open",
+                    "url": "{raw.url}",
+                    "method": "get"
+                  }
+                ]
+              }
+            ]
+          },
+          "regions": {
+            "header": [
+              {
+                "id": "tip",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "tip",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "css": "text-muted small",
+                      "text": {
+                        "en": "Tip: press Ctrl+K on any page to open the command palette.",
+                        "fa": "نکته: در هر صفحه Ctrl+K را بزنید تا فرمان‌یاب باز شود."
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "sources": {
+      "global-search-grid": {
+        "version": 1,
+        "title": {
+          "en": "Global search rows",
+          "fa": "ردیف‌های جستجوی سراسری"
+        },
+        "description": {
+          "en": "The records the user may open that match the search",
+          "fa": "رکوردهایی که کاربر می‌تواند باز کند و با جستجو مطابقت دارند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "GlobalSearch",
+            "action": "Search",
+            "args": {
+              "query": "param:search"
+            }
+          }
+        }
+      }
+    }
+  }
+}

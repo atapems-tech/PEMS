@@ -1,0 +1,2608 @@
+{
+  "kind": "screen",
+  "key": "core.pc-admin",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Part Catalogue Administration",
+    "fa": "مدیریت کاتالوگ قطعه"
+  },
+  "description": {
+    "en": "Reference imports, sections, workflow steps, responsibilities and settings of the part catalogue (page definition)",
+    "fa": "ورود مرجع‌ها، بخش‌ها، گام‌های مسیر، مسئولیت‌ها و تنظیمات کاتالوگ قطعه (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "pc-admin",
+      "origin": {
+        "kind": "page",
+        "key": "pc-admin"
+      }
+    },
+    "pages": {
+      "pc-admin": {
+        "version": 1,
+        "title": {
+          "en": "Part Catalogue Administration",
+          "fa": "مدیریت کاتالوگ قطعه"
+        },
+        "description": {
+          "en": "Reference imports, sections, workflow steps, responsibilities and settings of the part catalogue (page definition)",
+          "fa": "ورود مرجع‌ها، بخش‌ها، گام‌های مسیر، مسئولیت‌ها و تنظیمات کاتالوگ قطعه (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "pc-admin",
+          "regions": {
+            "content": [
+              {
+                "id": "commands",
+                "component": "content-blocks",
+                "settings": {
+                  "variant": "buttons"
+                },
+                "inputs": {
+                  "id": "commands",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/pc-admin-import",
+                      "text": {
+                        "en": "Import a reference workbook",
+                        "fa": "ورود فایل مرجع"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/pc-admin-save-settings",
+                      "text": {
+                        "en": "Part number settings",
+                        "fa": "تنظیمات شماره‌ی قطعه"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/pc-admin-add-section-group",
+                      "text": {
+                        "en": "Add a commodity group to a section",
+                        "fa": "افزودن گروه کالا به بخش"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/pc-admin-add-group-child",
+                      "text": {
+                        "en": "Map a group 2 under a group 1",
+                        "fa": "نگاشت گروه ۲ زیر گروه ۱"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/pc-admin-add-approver",
+                      "text": {
+                        "en": "Add a step approver",
+                        "fa": "افزودن تأییدکننده"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/pc-admin-save-responsibility",
+                      "text": {
+                        "en": "Save a responsibility",
+                        "fa": "ذخیره‌ی مسئولیت"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/pc-admin-add-commodity-responsible",
+                      "text": {
+                        "en": "Add a commodity responsible",
+                        "fa": "افزودن مسئول گروه کالا"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/pc-admin-diagnose",
+                      "text": {
+                        "en": "Diagnose",
+                        "fa": "تشخیص"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-counts",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-counts",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "text": {
+                        "en": "Reference counts",
+                        "fa": "تعداد مرجع‌ها"
+                      },
+                      "level": 3
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "counts",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 15,
+                  "height": 360
+                },
+                "inputs": {
+                  "id": "counts",
+                  "url": "/d/pc-admin-counts",
+                  "idField": "key",
+                  "columns": [
+                    {
+                      "key": "key",
+                      "header": {
+                        "en": "Reference",
+                        "fa": "مرجع"
+                      },
+                      "width": 260
+                    },
+                    {
+                      "key": "count",
+                      "width": 100,
+                      "type": "number"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-settings",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-settings",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "text": {
+                        "en": "Part number generation",
+                        "fa": "تولید شماره‌ی قطعه"
+                      },
+                      "level": 3
+                    },
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "Choose how part numbers are produced for catalogue requests.",
+                        "fa": "نحوه‌ی تولید شماره‌ی قطعه برای درخواست‌های کاتالوگ را مشخص کنید."
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "This only saves the setting. Part numbers are still entered manually until automatic generation is available (Phase 2).",
+                        "fa": "این‌جا فقط تنظیم ذخیره می‌شود. تا زمان آماده‌شدن تولید خودکار (فاز ۲)، شماره‌ی قطعه همچنان دستی وارد می‌شود."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "settings",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 5,
+                  "height": 160
+                },
+                "inputs": {
+                  "id": "settings",
+                  "url": "/d/pc-admin-settings",
+                  "idField": "partNoGenerationMethod",
+                  "columns": [
+                    {
+                      "key": "partNoGenerationMethod",
+                      "header": {
+                        "en": "Method",
+                        "fa": "روش"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "partNoFormat",
+                      "header": {
+                        "en": "Part number format",
+                        "fa": "قالب شماره‌ی قطعه"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "modifiedDate",
+                      "header": {
+                        "en": "Last changed",
+                        "fa": "آخرین تغییر"
+                      },
+                      "width": 140,
+                      "type": "date"
+                    },
+                    {
+                      "key": "modifiedBy",
+                      "header": {
+                        "en": "By",
+                        "fa": "توسط"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "isPersisted",
+                      "header": {
+                        "en": "Saved",
+                        "fa": "ذخیره‌شده"
+                      },
+                      "width": 100,
+                      "type": "bool"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-org",
+                "component": "content-blocks",
+                "settings": {
+                  "variant": "buttons"
+                },
+                "inputs": {
+                  "id": "h-org",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Direct Manager",
+                        "fa": "مدیر مستقیم"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "The Direct Manager and Superior Manager for this module come only from the central Organization hierarchy (Employee → Primary Position → Parent Position → Position Holder). The old module-local manager links are deprecated and no longer used.",
+                        "fa": "مدیر مستقیم و مدیر ارشد این ماژول فقط از سلسله‌مراتب سازمانی مرکزی (کارمند ← سمت اصلی ← سمت مافوق ← دارنده‌ی سمت) تعیین می‌شود. لینک‌های مدیرِ محلی ماژول منسوخ شده و دیگر استفاده نمی‌شوند."
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/organization-chart",
+                      "text": {
+                        "en": "Organization Structure",
+                        "fa": "ساختار سازمانی"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/organization-issues",
+                      "text": {
+                        "en": "Organization Diagnostics",
+                        "fa": "عیب‌یابی سازمان"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-sections",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-sections",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "text": {
+                        "en": "Section mapping",
+                        "fa": "نگاشت بخش‌ها"
+                      },
+                      "level": 3
+                    },
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "Restrict Commodity Group 1 per Section and mark Sections that need spare-parts review.",
+                        "fa": "گروه کالایی ۱ هر بخش را محدود کنید و بخش‌های نیازمند بررسی قطعات را علامت بزنید."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "sections",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 15,
+                  "height": 420
+                },
+                "inputs": {
+                  "id": "sections",
+                  "url": "/d/pc-admin-sections",
+                  "idField": "sectionId",
+                  "columns": [
+                    {
+                      "key": "code",
+                      "width": 140
+                    },
+                    {
+                      "key": "nameFa",
+                      "header": {
+                        "en": "Name",
+                        "fa": "نام"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "requiresSparePartsReview",
+                      "header": {
+                        "en": "Spare parts review",
+                        "fa": "بررسی قطعات یدکی"
+                      },
+                      "width": 140,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "routingNeedsConfirmation",
+                      "header": {
+                        "en": "Routing needs confirmation",
+                        "fa": "مسیر نیازمند تأیید"
+                      },
+                      "width": 160,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "isActive",
+                      "width": 90,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "set",
+                          "label": {
+                            "en": "Edit",
+                            "fa": "ویرایش"
+                          },
+                          "url": "/f/pc-admin-set-section?id={id}&requiresSparePartsReview={raw.requiresSparePartsReview}&isActive={raw.isActive}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-section-groups",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-section-groups",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "text": {
+                        "en": "Section commodity groups",
+                        "fa": "گروه‌های کالای هر بخش"
+                      },
+                      "level": 3
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "section-groups",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 15,
+                  "height": 420
+                },
+                "inputs": {
+                  "id": "section-groups",
+                  "url": "/d/pc-admin-section-groups",
+                  "idField": "mapId",
+                  "columns": [
+                    {
+                      "key": "section",
+                      "header": {
+                        "en": "Section",
+                        "fa": "بخش"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "group",
+                      "header": {
+                        "en": "Commodity group",
+                        "fa": "گروه کالا"
+                      },
+                      "width": 320
+                    },
+                    {
+                      "key": "needsConfirmation",
+                      "header": {
+                        "en": "Needs confirmation",
+                        "fa": "نیازمند تأیید"
+                      },
+                      "width": 140,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "remove",
+                          "url": "/f/pc-admin-remove-section-group?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-group2-maps",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-group2-maps",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "text": {
+                        "en": "Group 1 to group 2 maps",
+                        "fa": "نگاشت گروه ۱ به گروه ۲"
+                      },
+                      "level": 3
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "group2-maps",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 15,
+                  "height": 420
+                },
+                "inputs": {
+                  "id": "group2-maps",
+                  "url": "/d/pc-admin-group2-maps",
+                  "idField": "commodityGroupChildId",
+                  "columns": [
+                    {
+                      "key": "parent",
+                      "header": {
+                        "en": "Group 1",
+                        "fa": "گروه ۱"
+                      },
+                      "width": 260
+                    },
+                    {
+                      "key": "child",
+                      "header": {
+                        "en": "Group 2",
+                        "fa": "گروه ۲"
+                      },
+                      "width": 260
+                    },
+                    {
+                      "key": "needsConfirmation",
+                      "header": {
+                        "en": "Needs confirmation",
+                        "fa": "نیازمند تأیید"
+                      },
+                      "width": 140,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "remove",
+                          "url": "/f/pc-admin-remove-group-child?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-steps",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-steps",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "text": {
+                        "en": "Workflow steps",
+                        "fa": "گام‌های مسیر"
+                      },
+                      "level": 3
+                    },
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "Stages are defined in the shared workflow engine (PEMS.WorkflowPlatform). Edit stages and entry conditions in the workflow designer.",
+                        "fa": "مراحل در موتور مشترک گردش‌کار (PEMS.WorkflowPlatform) تعریف شده‌اند. مراحل و شرط‌های ورود را در طراح گردش‌کار ویرایش کنید."
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/workflow-management",
+                      "text": {
+                        "en": "Open workflow designer",
+                        "fa": "باز کردن طراح گردش‌کار"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "steps",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 15,
+                  "height": 420
+                },
+                "inputs": {
+                  "id": "steps",
+                  "url": "/d/pc-admin-steps",
+                  "idField": "workflowStepId",
+                  "columns": [
+                    {
+                      "key": "stepOrder",
+                      "header": {
+                        "en": "Order",
+                        "fa": "ترتیب"
+                      },
+                      "width": 80,
+                      "type": "number"
+                    },
+                    {
+                      "key": "stepKey",
+                      "header": {
+                        "en": "Key",
+                        "fa": "کلید"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "nameEn",
+                      "header": {
+                        "en": "Name",
+                        "fa": "نام"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "nameFa",
+                      "header": {
+                        "en": "Name (fa)",
+                        "fa": "نام (فارسی)"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "kind",
+                      "header": {
+                        "en": "Kind",
+                        "fa": "نوع"
+                      },
+                      "width": 110
+                    },
+                    {
+                      "key": "approverSource",
+                      "header": {
+                        "en": "Source",
+                        "fa": "منبع"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "conditionKey",
+                      "header": {
+                        "en": "Condition",
+                        "fa": "شرط"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "isActive",
+                      "width": 90,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "needsConfirmation",
+                      "header": {
+                        "en": "Needs confirmation",
+                        "fa": "نیازمند تأیید"
+                      },
+                      "width": 140,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 220,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "edit",
+                          "url": "/f/pc-admin-update-step?id={id}&order={raw.stepOrder}&isActive={raw.isActive}&conditionKey={raw.conditionKey}",
+                          "method": "get"
+                        },
+                        {
+                          "key": "approver",
+                          "label": {
+                            "en": "Add approver",
+                            "fa": "افزودن تأییدکننده"
+                          },
+                          "url": "/f/pc-admin-add-approver?stepKey={raw.stepKey}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-approvers",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-approvers",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "text": {
+                        "en": "Step approvers (legacy source)",
+                        "fa": "تأییدکنندگان گام‌ها (منبع قدیمی)"
+                      },
+                      "level": 3
+                    },
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "People who may act on each step. Review/Approve permission is also required.",
+                        "fa": "افرادی که می‌توانند روی هر گام اقدام کنند. مجوز Review/Approve نیز لازم است."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "approvers",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 15,
+                  "height": 360
+                },
+                "inputs": {
+                  "id": "approvers",
+                  "url": "/d/pc-admin-approvers",
+                  "idField": "assignmentId",
+                  "columns": [
+                    {
+                      "key": "stepKey",
+                      "header": {
+                        "en": "Step",
+                        "fa": "گام"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "employee",
+                      "header": {
+                        "en": "Employee",
+                        "fa": "کارمند"
+                      },
+                      "width": 240
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "remove",
+                          "url": "/f/pc-admin-remove-approver?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "texts": {
+                    "empty": {
+                      "en": "No approver assigned",
+                      "fa": "تأییدکننده‌ای تعیین نشده"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "h-responsibilities",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-responsibilities",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "text": {
+                        "en": "Approval responsibilities",
+                        "fa": "مسئولیت‌های تأیید"
+                      },
+                      "level": 3
+                    },
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "Each workflow stage resolves its approvers from a responsibility: position(s), optional role, organization scope and (for commodity review) the commodity group mapping. Nobody is hard-coded.",
+                        "fa": "هر مرحله‌ی گردش‌کار تأییدکنندگانش را از یک مسئولیت حل می‌کند: سمت(ها)، نقش اختیاری، محدوده‌ی سازمانی و (برای بازبینی گروه کالایی) نگاشت گروه کالایی. هیچ فردی ثابت‌نویسی نشده است."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "responsibilities",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 15,
+                  "height": 420
+                },
+                "inputs": {
+                  "id": "responsibilities",
+                  "url": "/d/pc-admin-responsibilities",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "key",
+                      "width": 160
+                    },
+                    {
+                      "key": "name",
+                      "width": 200
+                    },
+                    {
+                      "key": "kind",
+                      "header": {
+                        "en": "Kind",
+                        "fa": "نوع"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "requiredAction",
+                      "header": {
+                        "en": "Required permission",
+                        "fa": "مجوز لازم"
+                      },
+                      "width": 110
+                    },
+                    {
+                      "key": "role",
+                      "header": {
+                        "en": "Role (optional)",
+                        "fa": "نقش (اختیاری)"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "scopeType",
+                      "header": {
+                        "en": "Scope",
+                        "fa": "محدوده"
+                      },
+                      "width": 110
+                    },
+                    {
+                      "key": "scopeValue",
+                      "header": {
+                        "en": "Scope ids",
+                        "fa": "شناسه‌های محدوده"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "managerLevel",
+                      "header": {
+                        "en": "Manager level",
+                        "fa": "سطح مدیر"
+                      },
+                      "width": 110,
+                      "type": "number"
+                    },
+                    {
+                      "key": "strategy",
+                      "header": {
+                        "en": "Strategy",
+                        "fa": "روش انتخاب"
+                      },
+                      "width": 110
+                    },
+                    {
+                      "key": "positions",
+                      "header": {
+                        "en": "Positions",
+                        "fa": "پست‌ها"
+                      },
+                      "width": 240
+                    },
+                    {
+                      "key": "isActive",
+                      "width": 90,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 240,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "edit",
+                          "url": "/f/pc-admin-save-responsibility?id={id}&kind={raw.kind}&requiredAction={raw.requiredAction}&roleName={raw.role}&scopeType={raw.scopeType}&scopeValue={raw.scopeValue}&selectionStrategy={raw.strategy}&isActive={raw.isActive}",
+                          "method": "get"
+                        },
+                        {
+                          "key": "cr",
+                          "label": {
+                            "en": "Add commodity responsible",
+                            "fa": "افزودن مسئول گروه"
+                          },
+                          "url": "/f/pc-admin-add-commodity-responsible?responsibilityKey={raw.key}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-commodity-responsibles",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-commodity-responsibles",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "text": {
+                        "en": "Commodity group responsibility",
+                        "fa": "مسئولیت گروه کالایی"
+                      },
+                      "level": 3
+                    },
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "Map a commodity group to the position (preferred) or, as an audited override, an employee. Only for responsibilities of source 'Commodity responsible'.",
+                        "fa": "یک گروه کالایی را به سمت (ترجیحی) یا به‌عنوان Override قابل‌ممیزی به یک کارمند نگاشت کنید. فقط برای مسئولیت‌های با منبع «مسئول گروه کالایی»."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "commodity-responsibles",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 15,
+                  "height": 420
+                },
+                "inputs": {
+                  "id": "commodity-responsibles",
+                  "url": "/d/pc-admin-commodity-responsibles",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "responsibilityKey",
+                      "header": {
+                        "en": "Responsibility",
+                        "fa": "مسئولیت"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "group",
+                      "header": {
+                        "en": "Commodity group",
+                        "fa": "گروه کالا"
+                      },
+                      "width": 300
+                    },
+                    {
+                      "key": "position",
+                      "header": {
+                        "en": "Position",
+                        "fa": "پست"
+                      },
+                      "width": 180
+                    },
+                    {
+                      "key": "employee",
+                      "header": {
+                        "en": "Employee",
+                        "fa": "کارمند"
+                      },
+                      "width": 180
+                    },
+                    {
+                      "key": "priority",
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "isActive",
+                      "width": 90,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "remove",
+                          "url": "/f/pc-admin-remove-commodity-responsible?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "texts": {
+                    "empty": {
+                      "en": "No commodity responsibility mapping yet.",
+                      "fa": "هنوز نگاشتی برای مسئولیت گروه کالایی ثبت نشده است."
+                    }
+                  }
+                }
+              },
+              {
+                "id": "h-findings",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-findings",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "text": {
+                        "en": "Configuration data quality",
+                        "fa": "کیفیت داده‌ی پیکربندی"
+                      },
+                      "level": 3
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "findings",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 15,
+                  "height": 360
+                },
+                "inputs": {
+                  "id": "findings",
+                  "url": "/d/pc-admin-findings",
+                  "idField": "code",
+                  "columns": [
+                    {
+                      "key": "severity",
+                      "header": {
+                        "en": "Severity",
+                        "fa": "شدت"
+                      },
+                      "width": 100
+                    },
+                    {
+                      "key": "code",
+                      "width": 160
+                    },
+                    {
+                      "key": "responsibilityKey",
+                      "header": {
+                        "en": "Responsibility",
+                        "fa": "مسئولیت"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "message",
+                      "header": {
+                        "en": "Message",
+                        "fa": "پیام"
+                      },
+                      "width": 480
+                    }
+                  ],
+                  "texts": {
+                    "empty": {
+                      "en": "No configuration problems detected.",
+                      "fa": "مشکلی در پیکربندی یافت نشد."
+                    }
+                  }
+                }
+              },
+              {
+                "id": "h-stages",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-stages",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "text": {
+                        "en": "Workflow stages",
+                        "fa": "مراحل گردش کار"
+                      },
+                      "level": 3
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "stages",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 15,
+                  "height": 360
+                },
+                "inputs": {
+                  "id": "stages",
+                  "url": "/d/pc-admin-stages",
+                  "idField": "name",
+                  "columns": [
+                    {
+                      "key": "order",
+                      "width": 80,
+                      "type": "number"
+                    },
+                    {
+                      "key": "name",
+                      "header": {
+                        "en": "Stage",
+                        "fa": "مرحله"
+                      },
+                      "width": 220
+                    },
+                    {
+                      "key": "responsibilityKey",
+                      "header": {
+                        "en": "Responsibility",
+                        "fa": "مسئولیت"
+                      },
+                      "width": 180
+                    },
+                    {
+                      "key": "entryCondition",
+                      "header": {
+                        "en": "Entry condition",
+                        "fa": "شرط ورود"
+                      },
+                      "width": 280
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "pc-admin-add-approver": {
+        "version": 1,
+        "title": {
+          "en": "Add an approver to a step",
+          "fa": "افزودن تأییدکننده به گام"
+        },
+        "description": {
+          "en": "Add an approver to a step",
+          "fa": "افزودن تأییدکننده به گام"
+        },
+        "payload": {
+          "id": "pc-admin-add-approver",
+          "title": {
+            "en": "Add an approver to a step",
+            "fa": "افزودن تأییدکننده به گام"
+          },
+          "submitLabel": {
+            "en": "Submit",
+            "fa": "ثبت"
+          },
+          "actionKey": "pc-admin-add-approver",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "stepKey",
+              "label": {
+                "en": "Step key",
+                "fa": "کلید گام"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "approverEmployeeId",
+              "label": {
+                "en": "Employee id",
+                "fa": "شناسه‌ی کارمند"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "pc-admin-add-commodity-responsible": {
+        "version": 1,
+        "title": {
+          "en": "Add a commodity responsible",
+          "fa": "افزودن مسئول گروه کالا"
+        },
+        "description": {
+          "en": "Add a commodity responsible",
+          "fa": "افزودن مسئول گروه کالا"
+        },
+        "payload": {
+          "id": "pc-admin-add-commodity-responsible",
+          "title": {
+            "en": "Add a commodity responsible",
+            "fa": "افزودن مسئول گروه کالا"
+          },
+          "submitLabel": {
+            "en": "Submit",
+            "fa": "ثبت"
+          },
+          "actionKey": "pc-admin-add-commodity-responsible",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "responsibilityKey",
+              "label": {
+                "en": "Responsibility key",
+                "fa": "کلید مسئولیت"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "commodityGroupId",
+              "label": {
+                "en": "Commodity group id",
+                "fa": "شناسه‌ی گروه کالا"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "positionId",
+              "label": {
+                "en": "Position id",
+                "fa": "شناسه‌ی پست"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "responsibleEmployeeId",
+              "label": {
+                "en": "Employee id",
+                "fa": "شناسه‌ی کارمند"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "priority",
+              "label": {
+                "en": "Priority",
+                "fa": "اولویت"
+              },
+              "kind": "number"
+            }
+          ]
+        }
+      },
+      "pc-admin-add-group-child": {
+        "version": 1,
+        "title": {
+          "en": "Map a group 2 under a group 1",
+          "fa": "نگاشت گروه ۲ زیر گروه ۱"
+        },
+        "description": {
+          "en": "Map a group 2 under a group 1",
+          "fa": "نگاشت گروه ۲ زیر گروه ۱"
+        },
+        "payload": {
+          "id": "pc-admin-add-group-child",
+          "title": {
+            "en": "Map a group 2 under a group 1",
+            "fa": "نگاشت گروه ۲ زیر گروه ۱"
+          },
+          "submitLabel": {
+            "en": "Submit",
+            "fa": "ثبت"
+          },
+          "actionKey": "pc-admin-add-group-child",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "parentGroupId",
+              "label": {
+                "en": "Group 1 id",
+                "fa": "شناسه‌ی گروه ۱"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "childGroupId",
+              "label": {
+                "en": "Group 2 id",
+                "fa": "شناسه‌ی گروه ۲"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "pc-admin-add-section-group": {
+        "version": 1,
+        "title": {
+          "en": "Add a commodity group to a section",
+          "fa": "افزودن گروه کالا به بخش"
+        },
+        "description": {
+          "en": "Add a commodity group to a section",
+          "fa": "افزودن گروه کالا به بخش"
+        },
+        "payload": {
+          "id": "pc-admin-add-section-group",
+          "title": {
+            "en": "Add a commodity group to a section",
+            "fa": "افزودن گروه کالا به بخش"
+          },
+          "submitLabel": {
+            "en": "Submit",
+            "fa": "ثبت"
+          },
+          "actionKey": "pc-admin-add-section-group",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "sectionId",
+              "label": {
+                "en": "Section",
+                "fa": "بخش"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "commodityGroupId",
+              "label": {
+                "en": "Commodity group id",
+                "fa": "شناسه‌ی گروه کالا"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "pc-admin-import": {
+        "version": 1,
+        "title": {
+          "en": "Import a reference workbook",
+          "fa": "ورود فایل مرجع"
+        },
+        "description": {
+          "en": "Import a reference workbook",
+          "fa": "ورود فایل مرجع"
+        },
+        "payload": {
+          "id": "pc-admin-import",
+          "title": {
+            "en": "Import reference data",
+            "fa": "Import داده‌های مرجع"
+          },
+          "submitLabel": {
+            "en": "Submit",
+            "fa": "ثبت"
+          },
+          "actionKey": "pc-admin-import",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "kind",
+              "label": {
+                "en": "Reference",
+                "fa": "مرجع"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "TechnicalClass",
+                  "label": {
+                    "en": "Technical classes",
+                    "fa": "کلاس‌های فنی"
+                  }
+                },
+                {
+                  "value": "CommodityGroup",
+                  "label": {
+                    "en": "Commodity groups",
+                    "fa": "گروه‌های کالا"
+                  }
+                },
+                {
+                  "value": "ProductFamily",
+                  "label": {
+                    "en": "Product families",
+                    "fa": "خانواده‌های محصول"
+                  }
+                },
+                {
+                  "value": "Manufacturer",
+                  "label": {
+                    "en": "Manufacturers",
+                    "fa": "سازندگان"
+                  }
+                },
+                {
+                  "value": "Supplier",
+                  "label": {
+                    "en": "Suppliers",
+                    "fa": "تأمین‌کنندگان"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "file",
+              "label": {
+                "en": "Excel file (.xlsx)",
+                "fa": "فایل Excel (.xlsx)"
+              },
+              "kind": "file",
+              "required": true,
+              "helpText": {
+                "en": "Upload an IFS .xlsx file. Rows are matched by code: new rows are added, existing rows updated; nothing is deleted.",
+                "fa": "فایل .xlsx مرجع IFS را بارگذاری کنید. ردیف‌ها بر اساس کد تطبیق می‌شوند: جدیدها افزوده و موجودها به‌روز می‌شوند؛ چیزی حذف نمی‌شود."
+              }
+            }
+          ]
+        }
+      },
+      "pc-admin-remove-approver": {
+        "version": 1,
+        "title": {
+          "en": "Remove an approver",
+          "fa": "حذف تأییدکننده"
+        },
+        "description": {
+          "en": "Remove an approver",
+          "fa": "حذف تأییدکننده"
+        },
+        "payload": {
+          "id": "pc-admin-remove-approver",
+          "title": {
+            "en": "Remove an approver",
+            "fa": "حذف تأییدکننده"
+          },
+          "submitLabel": {
+            "en": "Submit",
+            "fa": "ثبت"
+          },
+          "actionKey": "pc-admin-remove-approver",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Assignment id",
+                "fa": "شناسه‌ی انتساب"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            }
+          ]
+        }
+      },
+      "pc-admin-remove-commodity-responsible": {
+        "version": 1,
+        "title": {
+          "en": "Remove a commodity responsible",
+          "fa": "حذف مسئول گروه کالا"
+        },
+        "description": {
+          "en": "Remove a commodity responsible",
+          "fa": "حذف مسئول گروه کالا"
+        },
+        "payload": {
+          "id": "pc-admin-remove-commodity-responsible",
+          "title": {
+            "en": "Remove a commodity responsible",
+            "fa": "حذف مسئول گروه کالا"
+          },
+          "submitLabel": {
+            "en": "Submit",
+            "fa": "ثبت"
+          },
+          "actionKey": "pc-admin-remove-commodity-responsible",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "pc-admin-remove-group-child": {
+        "version": 1,
+        "title": {
+          "en": "Remove a group map",
+          "fa": "حذف نگاشت گروه"
+        },
+        "description": {
+          "en": "Remove a group map",
+          "fa": "حذف نگاشت گروه"
+        },
+        "payload": {
+          "id": "pc-admin-remove-group-child",
+          "title": {
+            "en": "Remove a group map",
+            "fa": "حذف نگاشت گروه"
+          },
+          "submitLabel": {
+            "en": "Submit",
+            "fa": "ثبت"
+          },
+          "actionKey": "pc-admin-remove-group-child",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Map id",
+                "fa": "شناسه‌ی نگاشت"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            }
+          ]
+        }
+      },
+      "pc-admin-remove-section-group": {
+        "version": 1,
+        "title": {
+          "en": "Remove a commodity group from a section",
+          "fa": "حذف گروه کالا از بخش"
+        },
+        "description": {
+          "en": "Remove a commodity group from a section",
+          "fa": "حذف گروه کالا از بخش"
+        },
+        "payload": {
+          "id": "pc-admin-remove-section-group",
+          "title": {
+            "en": "Remove a commodity group from a section",
+            "fa": "حذف گروه کالا از بخش"
+          },
+          "submitLabel": {
+            "en": "Submit",
+            "fa": "ثبت"
+          },
+          "actionKey": "pc-admin-remove-section-group",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Map id",
+                "fa": "شناسه‌ی نگاشت"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            }
+          ]
+        }
+      },
+      "pc-admin-save-responsibility": {
+        "version": 1,
+        "title": {
+          "en": "Save a responsibility",
+          "fa": "ذخیره‌ی مسئولیت"
+        },
+        "description": {
+          "en": "Save a responsibility",
+          "fa": "ذخیره‌ی مسئولیت"
+        },
+        "payload": {
+          "id": "pc-admin-save-responsibility",
+          "title": {
+            "en": "Save a responsibility",
+            "fa": "ذخیره‌ی مسئولیت"
+          },
+          "submitLabel": {
+            "en": "Submit",
+            "fa": "ثبت"
+          },
+          "actionKey": "pc-admin-save-responsibility",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Id (0 for new)",
+                "fa": "شناسه (۰ برای جدید)"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "kind",
+              "label": {
+                "en": "Source",
+                "fa": "منبع"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 50
+            },
+            {
+              "name": "requiredAction",
+              "label": {
+                "en": "Required permission",
+                "fa": "مجوز لازم"
+              },
+              "kind": "text",
+              "maxLength": 50
+            },
+            {
+              "name": "roleName",
+              "label": {
+                "en": "Role (optional)",
+                "fa": "نقش (اختیاری)"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "scopeType",
+              "label": {
+                "en": "Scope type",
+                "fa": "نوع محدوده"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 50
+            },
+            {
+              "name": "scopeValue",
+              "label": {
+                "en": "Scope ids",
+                "fa": "شناسه‌های محدوده"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "placeholder": {
+                "en": "comma separated ids",
+                "fa": "شناسه‌ها با کاما"
+              }
+            },
+            {
+              "name": "managerLevel",
+              "label": {
+                "en": "Manager level",
+                "fa": "سطح مدیر"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "selectionStrategy",
+              "label": {
+                "en": "Selection",
+                "fa": "راهبرد انتخاب"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 50
+            },
+            {
+              "name": "isActive",
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "kind": "checkbox"
+            },
+            {
+              "name": "positionIds",
+              "label": {
+                "en": "Position ids (comma separated, first = highest priority)",
+                "fa": "شناسه‌ی پست‌ها (با کاما؛ اولی بالاترین اولویت)"
+              },
+              "kind": "text",
+              "maxLength": 200
+            }
+          ]
+        }
+      },
+      "pc-admin-save-settings": {
+        "version": 1,
+        "title": {
+          "en": "Save the part number settings",
+          "fa": "ذخیره‌ی تنظیمات شماره‌ی قطعه"
+        },
+        "description": {
+          "en": "Save the part number settings",
+          "fa": "ذخیره‌ی تنظیمات شماره‌ی قطعه"
+        },
+        "payload": {
+          "id": "pc-admin-save-settings",
+          "title": {
+            "en": "Part number generation",
+            "fa": "تولید شماره‌ی قطعه"
+          },
+          "submitLabel": {
+            "en": "Submit",
+            "fa": "ثبت"
+          },
+          "actionKey": "pc-admin-save-settings",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "partNoGenerationMethod",
+              "label": {
+                "en": "Generation method",
+                "fa": "روش تولید"
+              },
+              "kind": "select",
+              "required": true,
+              "maxLength": 20,
+              "options": [
+                {
+                  "value": "MANUAL",
+                  "label": {
+                    "en": "Manual - the Part Cataloguer enters the IFS number",
+                    "fa": "دستی - Part Cataloguer شماره‌ی IFS را وارد می‌کند"
+                  }
+                },
+                {
+                  "value": "API",
+                  "label": {
+                    "en": "Automatic via API",
+                    "fa": "خودکار از طریق API"
+                  }
+                }
+              ],
+              "helpText": {
+                "en": "This only saves the setting. Part numbers are still entered manually until automatic generation is available (Phase 2).",
+                "fa": "این‌جا فقط تنظیم ذخیره می‌شود. تا زمان آماده‌شدن تولید خودکار (فاز ۲)، شماره‌ی قطعه همچنان دستی وارد می‌شود."
+              }
+            },
+            {
+              "name": "partNoFormat",
+              "label": {
+                "en": "Part number format",
+                "fa": "قالب شماره‌ی قطعه"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "helpText": {
+                "en": "YYYY = year, NNNN = sequence number (at least 3 N). Letters, digits and . _ / # - only. Required for API, optional for Manual.",
+                "fa": "YYYY = سال، NNNN = شماره‌ی ترتیبی (حداقل ۳ حرف N). فقط حروف، ارقام و . _ / # - . برای API الزامی و برای دستی اختیاری است."
+              }
+            }
+          ]
+        }
+      },
+      "pc-admin-set-section": {
+        "version": 1,
+        "title": {
+          "en": "Set a section",
+          "fa": "تنظیم بخش"
+        },
+        "description": {
+          "en": "Set a section",
+          "fa": "تنظیم بخش"
+        },
+        "payload": {
+          "id": "pc-admin-set-section",
+          "title": {
+            "en": "Set a section",
+            "fa": "تنظیم بخش"
+          },
+          "submitLabel": {
+            "en": "Submit",
+            "fa": "ثبت"
+          },
+          "actionKey": "pc-admin-set-section",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Section",
+                "fa": "بخش"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            },
+            {
+              "name": "requiresSparePartsReview",
+              "label": {
+                "en": "Requires spare parts review",
+                "fa": "نیازمند بررسی قطعات یدکی"
+              },
+              "kind": "checkbox"
+            },
+            {
+              "name": "isActive",
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "kind": "checkbox"
+            }
+          ]
+        }
+      },
+      "pc-admin-update-step": {
+        "version": 1,
+        "title": {
+          "en": "Update a workflow step",
+          "fa": "ویرایش گام مسیر"
+        },
+        "description": {
+          "en": "Update a workflow step",
+          "fa": "ویرایش گام مسیر"
+        },
+        "payload": {
+          "id": "pc-admin-update-step",
+          "title": {
+            "en": "Update a workflow step",
+            "fa": "ویرایش گام مسیر"
+          },
+          "submitLabel": {
+            "en": "Submit",
+            "fa": "ثبت"
+          },
+          "actionKey": "pc-admin-update-step",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Step id",
+                "fa": "شناسه‌ی گام"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            },
+            {
+              "name": "order",
+              "label": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "isActive",
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "kind": "checkbox"
+            },
+            {
+              "name": "conditionKey",
+              "label": {
+                "en": "Condition",
+                "fa": "شرط"
+              },
+              "kind": "text",
+              "maxLength": 100
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "pc-admin-approvers": {
+        "version": 1,
+        "title": {
+          "en": "Part Catalogue admin: Step approvers",
+          "fa": "مدیریت کاتالوگ قطعه: Step approvers"
+        },
+        "description": {
+          "en": "Part Catalogue admin: Step approvers",
+          "fa": "مدیریت کاتالوگ قطعه: Step approvers"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "PartCatalogueAdmin",
+            "action": "Approvers",
+            "args": {
+              "userRoles": "context:roles",
+              "employeeId": "context:employeeId",
+              "userId": "context:userId"
+            }
+          }
+        }
+      },
+      "pc-admin-commodity-responsibles": {
+        "version": 1,
+        "title": {
+          "en": "Part Catalogue admin: Commodity responsibles",
+          "fa": "مدیریت کاتالوگ قطعه: Commodity responsibles"
+        },
+        "description": {
+          "en": "Part Catalogue admin: Commodity responsibles",
+          "fa": "مدیریت کاتالوگ قطعه: Commodity responsibles"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "PartCatalogueAdmin",
+            "action": "CommodityResponsibles",
+            "args": {
+              "userRoles": "context:roles",
+              "employeeId": "context:employeeId",
+              "userId": "context:userId"
+            }
+          }
+        }
+      },
+      "pc-admin-counts": {
+        "version": 1,
+        "title": {
+          "en": "Part Catalogue admin: Counts",
+          "fa": "مدیریت کاتالوگ قطعه: Counts"
+        },
+        "description": {
+          "en": "Part Catalogue admin: Counts",
+          "fa": "مدیریت کاتالوگ قطعه: Counts"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "PartCatalogueAdmin",
+            "action": "Counts",
+            "args": {
+              "userRoles": "context:roles",
+              "employeeId": "context:employeeId",
+              "userId": "context:userId"
+            }
+          }
+        }
+      },
+      "pc-admin-findings": {
+        "version": 1,
+        "title": {
+          "en": "Part Catalogue admin: Findings",
+          "fa": "مدیریت کاتالوگ قطعه: Findings"
+        },
+        "description": {
+          "en": "Part Catalogue admin: Findings",
+          "fa": "مدیریت کاتالوگ قطعه: Findings"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "PartCatalogueAdmin",
+            "action": "Findings",
+            "args": {
+              "userRoles": "context:roles",
+              "employeeId": "context:employeeId",
+              "userId": "context:userId"
+            }
+          }
+        }
+      },
+      "pc-admin-group2-maps": {
+        "version": 1,
+        "title": {
+          "en": "Part Catalogue admin: Group 2 maps",
+          "fa": "مدیریت کاتالوگ قطعه: Group 2 maps"
+        },
+        "description": {
+          "en": "Part Catalogue admin: Group 2 maps",
+          "fa": "مدیریت کاتالوگ قطعه: Group 2 maps"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "PartCatalogueCommodityGroupChild",
+            "fields": [
+              "ParentGroupId",
+              "ChildGroupId",
+              "NeedsConfirmation",
+              "CommodityGroupChildId"
+            ],
+            "sort": [
+              "CommodityGroupChildId"
+            ],
+            "lookups": [
+              {
+                "name": "parent",
+                "entity": "PartCatalogueCommodityGroup",
+                "foreignKey": "ParentGroupId",
+                "label": "{Description}-{Code}"
+              },
+              {
+                "name": "child",
+                "entity": "PartCatalogueCommodityGroup",
+                "foreignKey": "ChildGroupId",
+                "label": "{Description}-{Code}"
+              }
+            ]
+          },
+          "permission": "PartCatalogue.Admin"
+        }
+      },
+      "pc-admin-section-groups": {
+        "version": 1,
+        "title": {
+          "en": "Part Catalogue admin: Section commodity groups",
+          "fa": "مدیریت کاتالوگ قطعه: Section commodity groups"
+        },
+        "description": {
+          "en": "Part Catalogue admin: Section commodity groups",
+          "fa": "مدیریت کاتالوگ قطعه: Section commodity groups"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "PartCatalogueAdmin",
+            "action": "SectionGroups",
+            "args": {
+              "userRoles": "context:roles",
+              "employeeId": "context:employeeId",
+              "userId": "context:userId"
+            }
+          }
+        }
+      },
+      "pc-admin-sections": {
+        "version": 1,
+        "title": {
+          "en": "Part Catalogue admin: Sections",
+          "fa": "مدیریت کاتالوگ قطعه: Sections"
+        },
+        "description": {
+          "en": "Part Catalogue admin: Sections",
+          "fa": "مدیریت کاتالوگ قطعه: Sections"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "PartCatalogueSection",
+            "fields": [
+              "Code",
+              "NameFa",
+              "RequiresSparePartsReview",
+              "RoutingNeedsConfirmation",
+              "IsActive",
+              "SortOrder"
+            ],
+            "sort": [
+              "SortOrder"
+            ]
+          },
+          "permission": "PartCatalogue.Admin"
+        }
+      },
+      "pc-admin-settings": {
+        "version": 1,
+        "title": {
+          "en": "Part Catalogue admin: Settings",
+          "fa": "مدیریت کاتالوگ قطعه: Settings"
+        },
+        "description": {
+          "en": "Part Catalogue admin: Settings",
+          "fa": "مدیریت کاتالوگ قطعه: Settings"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "PartCatalogueAdmin",
+            "action": "Settings",
+            "args": {
+              "userRoles": "context:roles",
+              "employeeId": "context:employeeId",
+              "userId": "context:userId"
+            }
+          }
+        }
+      },
+      "pc-admin-stages": {
+        "version": 1,
+        "title": {
+          "en": "Part Catalogue admin: Workflow stages",
+          "fa": "مدیریت کاتالوگ قطعه: Workflow stages"
+        },
+        "description": {
+          "en": "Part Catalogue admin: Workflow stages",
+          "fa": "مدیریت کاتالوگ قطعه: Workflow stages"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "PartCatalogueAdmin",
+            "action": "WorkflowStages",
+            "args": {
+              "userRoles": "context:roles",
+              "employeeId": "context:employeeId",
+              "userId": "context:userId"
+            }
+          }
+        }
+      },
+      "pc-admin-steps": {
+        "version": 1,
+        "title": {
+          "en": "Part Catalogue admin: Workflow steps",
+          "fa": "مدیریت کاتالوگ قطعه: Workflow steps"
+        },
+        "description": {
+          "en": "Part Catalogue admin: Workflow steps",
+          "fa": "مدیریت کاتالوگ قطعه: Workflow steps"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "PartCatalogueWorkflowStep",
+            "fields": [
+              "StepOrder",
+              "StepKey",
+              "NameEn",
+              "NameFa",
+              "Kind",
+              "ApproverSource",
+              "ConditionKey",
+              "IsActive",
+              "NeedsConfirmation"
+            ],
+            "sort": [
+              "StepOrder"
+            ]
+          },
+          "permission": "PartCatalogue.Admin"
+        }
+      }
+    },
+    "actions": {
+      "pc-admin-add-approver": {
+        "version": 1,
+        "title": {
+          "en": "Add an approver to a step",
+          "fa": "افزودن تأییدکننده به گام"
+        },
+        "description": {
+          "en": "Add an approver to a step",
+          "fa": "افزودن تأییدکننده به گام"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "PartCatalogueAdmin",
+            "action": "AddApprover",
+            "args": {
+              "userRoles": "context:roles",
+              "employeeId": "context:employeeId",
+              "userId": "context:userId",
+              "stepKey": "field:stepKey",
+              "approverEmployeeId": "field:approverEmployeeId"
+            }
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          },
+          "redirect": "/p/pc-admin"
+        }
+      },
+      "pc-admin-add-commodity-responsible": {
+        "version": 1,
+        "title": {
+          "en": "Add a commodity responsible",
+          "fa": "افزودن مسئول گروه کالا"
+        },
+        "description": {
+          "en": "Add a commodity responsible",
+          "fa": "افزودن مسئول گروه کالا"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "PartCatalogueAdmin",
+            "action": "AddCommodityResponsible",
+            "args": {
+              "userRoles": "context:roles",
+              "employeeId": "context:employeeId",
+              "userId": "context:userId",
+              "responsibilityKey": "field:responsibilityKey",
+              "commodityGroupId": "field:commodityGroupId",
+              "positionId": "field:positionId",
+              "responsibleEmployeeId": "field:responsibleEmployeeId",
+              "priority": "field:priority"
+            }
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          },
+          "redirect": "/p/pc-admin"
+        }
+      },
+      "pc-admin-add-group-child": {
+        "version": 1,
+        "title": {
+          "en": "Map a group 2 under a group 1",
+          "fa": "نگاشت گروه ۲ زیر گروه ۱"
+        },
+        "description": {
+          "en": "Map a group 2 under a group 1",
+          "fa": "نگاشت گروه ۲ زیر گروه ۱"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "PartCatalogueCommodityGroupChild",
+            "map": {
+              "parentGroupId": "ParentGroupId",
+              "childGroupId": "ChildGroupId"
+            },
+            "required": [
+              "ParentGroupId",
+              "ChildGroupId"
+            ],
+            "transform": {
+              "ParentGroupId": [
+                {
+                  "kind": "copyFrom",
+                  "entity": "PartCatalogueCommodityGroup",
+                  "key": "parentGroupId",
+                  "property": "CommodityGroupId"
+                }
+              ],
+              "ChildGroupId": [
+                {
+                  "kind": "copyFrom",
+                  "entity": "PartCatalogueCommodityGroup",
+                  "key": "childGroupId",
+                  "property": "CommodityGroupId"
+                }
+              ]
+            },
+            "unique": [
+              {
+                "fields": [
+                  "ParentGroupId",
+                  "ChildGroupId"
+                ],
+                "message": {
+                  "en": "Already exists.",
+                  "fa": "قبلاً ثبت شده است."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          },
+          "redirect": "/p/pc-admin"
+        }
+      },
+      "pc-admin-add-section-group": {
+        "version": 1,
+        "title": {
+          "en": "Add a commodity group to a section",
+          "fa": "افزودن گروه کالا به بخش"
+        },
+        "description": {
+          "en": "Add a commodity group to a section",
+          "fa": "افزودن گروه کالا به بخش"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "PartCatalogueSectionCommodityGroup",
+            "map": {
+              "sectionId": "SectionId",
+              "commodityGroupId": "CommodityGroupId"
+            },
+            "required": [
+              "SectionId",
+              "CommodityGroupId"
+            ],
+            "transform": {
+              "SectionId": [
+                {
+                  "kind": "copyFrom",
+                  "entity": "PartCatalogueSection",
+                  "key": "sectionId",
+                  "property": "SectionId"
+                }
+              ],
+              "CommodityGroupId": [
+                {
+                  "kind": "copyFrom",
+                  "entity": "PartCatalogueCommodityGroup",
+                  "key": "commodityGroupId",
+                  "property": "CommodityGroupId"
+                }
+              ]
+            },
+            "unique": [
+              {
+                "fields": [
+                  "SectionId",
+                  "CommodityGroupId"
+                ],
+                "message": {
+                  "en": "Already exists.",
+                  "fa": "قبلاً ثبت شده است."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          },
+          "redirect": "/p/pc-admin"
+        }
+      },
+      "pc-admin-import": {
+        "version": 1,
+        "title": {
+          "en": "Import a reference workbook",
+          "fa": "ورود فایل مرجع"
+        },
+        "description": {
+          "en": "Import a reference workbook",
+          "fa": "ورود فایل مرجع"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "PartCatalogueAdmin",
+            "action": "Import",
+            "args": {
+              "userRoles": "context:roles",
+              "employeeId": "context:employeeId",
+              "userId": "context:userId",
+              "kind": "field:kind",
+              "file": "file:file"
+            },
+            "upload": {
+              "profile": "spreadsheet",
+              "maxFileMb": 15
+            }
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          },
+          "redirect": "/p/pc-admin"
+        }
+      },
+      "pc-admin-remove-approver": {
+        "version": 1,
+        "title": {
+          "en": "Remove an approver",
+          "fa": "حذف تأییدکننده"
+        },
+        "description": {
+          "en": "Remove an approver",
+          "fa": "حذف تأییدکننده"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.delete",
+          "parameters": {
+            "entity": "PartCatalogueApproverAssignment",
+            "deactivate": "IsActive"
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          },
+          "redirect": "/p/pc-admin"
+        }
+      },
+      "pc-admin-remove-commodity-responsible": {
+        "version": 1,
+        "title": {
+          "en": "Remove a commodity responsible",
+          "fa": "حذف مسئول گروه کالا"
+        },
+        "description": {
+          "en": "Remove a commodity responsible",
+          "fa": "حذف مسئول گروه کالا"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "PartCatalogueAdmin",
+            "action": "RemoveCommodityResponsible",
+            "args": {
+              "userRoles": "context:roles",
+              "employeeId": "context:employeeId",
+              "userId": "context:userId",
+              "id": "field:id"
+            }
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          },
+          "redirect": "/p/pc-admin"
+        }
+      },
+      "pc-admin-remove-group-child": {
+        "version": 1,
+        "title": {
+          "en": "Remove a group map",
+          "fa": "حذف نگاشت گروه"
+        },
+        "description": {
+          "en": "Remove a group map",
+          "fa": "حذف نگاشت گروه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.delete",
+          "parameters": {
+            "entity": "PartCatalogueCommodityGroupChild"
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          },
+          "redirect": "/p/pc-admin"
+        }
+      },
+      "pc-admin-remove-section-group": {
+        "version": 1,
+        "title": {
+          "en": "Remove a commodity group from a section",
+          "fa": "حذف گروه کالا از بخش"
+        },
+        "description": {
+          "en": "Remove a commodity group from a section",
+          "fa": "حذف گروه کالا از بخش"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.delete",
+          "parameters": {
+            "entity": "PartCatalogueSectionCommodityGroup"
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          },
+          "redirect": "/p/pc-admin"
+        }
+      },
+      "pc-admin-save-responsibility": {
+        "version": 1,
+        "title": {
+          "en": "Save a responsibility",
+          "fa": "ذخیره‌ی مسئولیت"
+        },
+        "description": {
+          "en": "Save a responsibility",
+          "fa": "ذخیره‌ی مسئولیت"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "PartCatalogueAdmin",
+            "action": "SaveResponsibility",
+            "args": {
+              "userRoles": "context:roles",
+              "employeeId": "context:employeeId",
+              "userId": "context:userId",
+              "input": {
+                "Id": "field:id",
+                "Kind": "field:kind",
+                "RequiredAction": "field:requiredAction",
+                "RoleName": "field:roleName",
+                "ScopeType": "field:scopeType",
+                "ScopeValue": "field:scopeValue",
+                "ManagerLevel": "field:managerLevel",
+                "SelectionStrategy": "field:selectionStrategy",
+                "IsActive": "field:isActive",
+                "PositionIds": "field:positionIds"
+              }
+            }
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          },
+          "redirect": "/p/pc-admin"
+        }
+      },
+      "pc-admin-save-settings": {
+        "version": 1,
+        "title": {
+          "en": "Save the part number settings",
+          "fa": "ذخیره‌ی تنظیمات شماره‌ی قطعه"
+        },
+        "description": {
+          "en": "Save the part number settings",
+          "fa": "ذخیره‌ی تنظیمات شماره‌ی قطعه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "PartCatalogueAdmin",
+            "action": "SaveSettings",
+            "args": {
+              "userRoles": "context:roles",
+              "employeeId": "context:employeeId",
+              "userId": "context:userId",
+              "partNoGenerationMethod": "field:partNoGenerationMethod",
+              "partNoFormat": "field:partNoFormat"
+            }
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          },
+          "redirect": "/p/pc-admin"
+        }
+      },
+      "pc-admin-set-section": {
+        "version": 1,
+        "title": {
+          "en": "Set a section",
+          "fa": "تنظیم بخش"
+        },
+        "description": {
+          "en": "Set a section",
+          "fa": "تنظیم بخش"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "PartCatalogueSection",
+            "map": {
+              "requiresSparePartsReview": "RequiresSparePartsReview",
+              "isActive": "IsActive"
+            },
+            "transform": {
+              "RoutingNeedsConfirmation": [
+                {
+                  "kind": "compute",
+                  "expression": "false"
+                }
+              ]
+            }
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          },
+          "redirect": "/p/pc-admin"
+        }
+      },
+      "pc-admin-update-step": {
+        "version": 1,
+        "title": {
+          "en": "Update a workflow step",
+          "fa": "ویرایش گام مسیر"
+        },
+        "description": {
+          "en": "Update a workflow step",
+          "fa": "ویرایش گام مسیر"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "PartCatalogueWorkflowStep",
+            "map": {
+              "order": "StepOrder",
+              "isActive": "IsActive",
+              "conditionKey": "ConditionKey"
+            },
+            "transform": {
+              "NeedsConfirmation": [
+                {
+                  "kind": "compute",
+                  "expression": "false"
+                }
+              ]
+            },
+            "deny": [
+              {
+                "when": "not (values.conditionKey in ['Always', 'CriticalOrCapital', 'SectionNeedsSpareReview', 'NewManufacturer', 'PlanningMethodNotA'])",
+                "message": {
+                  "en": "Invalid selection.",
+                  "fa": "انتخاب نامعتبر است."
+                }
+              },
+              {
+                "when": "number(values.order) == null or number(values.order) < 1 or number(values.order) > 1000",
+                "message": {
+                  "en": "The order is a whole number from 1 to 1000.",
+                  "fa": "ترتیب عددی صحیح از ۱ تا ۱۰۰۰ است."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          },
+          "redirect": "/p/pc-admin"
+        }
+      }
+    }
+  }
+}

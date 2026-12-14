@@ -1,0 +1,601 @@
+{
+  "kind": "screen",
+  "key": "core.permits",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Permits to Work",
+    "fa": "مجوزهای کار"
+  },
+  "description": {
+    "en": "Permits with a status filter, or only those waiting for my approval (page definition)",
+    "fa": "مجوزها با فیلتر وضعیت، یا فقط منتظر تأیید من (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "permits",
+      "origin": {
+        "kind": "page",
+        "key": "permits"
+      }
+    },
+    "pages": {
+      "permits": {
+        "version": 1,
+        "title": {
+          "en": "Permits to Work",
+          "fa": "مجوزهای کار"
+        },
+        "description": {
+          "en": "Permits with a status filter, or only those waiting for my approval (page definition)",
+          "fa": "مجوزها با فیلتر وضعیت، یا فقط منتظر تأیید من (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "permits",
+          "regions": {
+            "content": [
+              {
+                "id": "filters",
+                "component": "page-filters",
+                "inputs": {
+                  "id": "permit-filters",
+                  "resetUrl": "/p/permits",
+                  "fields": [
+                    {
+                      "name": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      },
+                      "kind": "select",
+                      "value": "{{params.status}}",
+                      "options": [
+                        {
+                          "value": "Draft",
+                          "label": {
+                            "en": "Draft",
+                            "fa": "پیش‌نویس"
+                          }
+                        },
+                        {
+                          "value": "Submitted",
+                          "label": {
+                            "en": "Submitted",
+                            "fa": "ارسال‌شده"
+                          }
+                        },
+                        {
+                          "value": "UnderReview",
+                          "label": {
+                            "en": "UnderReview",
+                            "fa": "در بررسی"
+                          }
+                        },
+                        {
+                          "value": "Approved",
+                          "label": {
+                            "en": "Approved",
+                            "fa": "تأییدشده"
+                          }
+                        },
+                        {
+                          "value": "Issued",
+                          "label": {
+                            "en": "Issued",
+                            "fa": "صادرشده"
+                          }
+                        },
+                        {
+                          "value": "Active",
+                          "label": {
+                            "en": "Active",
+                            "fa": "فعال"
+                          }
+                        },
+                        {
+                          "value": "Suspended",
+                          "label": {
+                            "en": "Suspended",
+                            "fa": "معلق"
+                          }
+                        },
+                        {
+                          "value": "Closed",
+                          "label": {
+                            "en": "Closed",
+                            "fa": "بسته"
+                          }
+                        },
+                        {
+                          "value": "Rejected",
+                          "label": {
+                            "en": "Rejected",
+                            "fa": "ردشده"
+                          }
+                        },
+                        {
+                          "value": "Cancelled",
+                          "label": {
+                            "en": "Cancelled",
+                            "fa": "لغوشده"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "pendingMyApproval",
+                      "label": {
+                        "en": "Waiting for my approval (true)",
+                        "fa": "منتظر تأیید من (true)"
+                      },
+                      "kind": "text",
+                      "value": "{{params.pendingMyApproval}}"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "new",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "new",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/permit-create",
+                      "text": {
+                        "en": "New permit",
+                        "fa": "مجوز جدید"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/permits?pendingMyApproval=true",
+                      "text": {
+                        "en": "Waiting for my approval",
+                        "fa": "منتظر تأیید من"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "permits",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 25,
+                  "height": 560
+                },
+                "inputs": {
+                  "id": "permits",
+                  "url": "/d/permit-list?f.status={{params.status|url}}&f.pendingMyApproval={{params.pendingMyApproval|url}}",
+                  "idField": "permitId",
+                  "columns": [
+                    {
+                      "key": "permitNumber",
+                      "header": {
+                        "en": "Permit no.",
+                        "fa": "شماره مجوز"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "permitType",
+                      "header": {
+                        "en": "Type",
+                        "fa": "نوع"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "title",
+                      "width": 280
+                    },
+                    {
+                      "key": "status",
+                      "width": 110,
+                      "type": "badge",
+                      "tones": {
+                        "Active": "success",
+                        "Closed": "neutral",
+                        "Rejected": "danger",
+                        "Cancelled": "danger",
+                        "Revoked": "danger",
+                        "Suspended": "warning",
+                        "Approved": "info",
+                        "Issued": "info",
+                        "Draft": "info",
+                        "Submitted": "info"
+                      }
+                    },
+                    {
+                      "key": "currentStage",
+                      "header": {
+                        "en": "Current stage",
+                        "fa": "مرحله‌ی جاری"
+                      },
+                      "width": 150
+                    },
+                    {
+                      "key": "waitingSince",
+                      "header": {
+                        "en": "Waiting since",
+                        "fa": "در انتظار از"
+                      },
+                      "width": 170,
+                      "type": "datetime"
+                    },
+                    {
+                      "key": "priority",
+                      "width": 90
+                    },
+                    {
+                      "key": "equipment",
+                      "width": 130
+                    },
+                    {
+                      "key": "workOrder",
+                      "header": {
+                        "en": "Work order",
+                        "fa": "دستورکار"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "issuer",
+                      "header": {
+                        "en": "Issuer",
+                        "fa": "صادرکننده"
+                      },
+                      "width": 150
+                    },
+                    {
+                      "key": "receiver",
+                      "header": {
+                        "en": "Receiver",
+                        "fa": "دریافت‌کننده"
+                      },
+                      "width": 150
+                    },
+                    {
+                      "key": "validFrom",
+                      "header": {
+                        "en": "From",
+                        "fa": "از"
+                      },
+                      "width": 130,
+                      "type": "date"
+                    },
+                    {
+                      "key": "validTo",
+                      "header": {
+                        "en": "To",
+                        "fa": "تا"
+                      },
+                      "width": 130,
+                      "type": "date"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/p/permit-details?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "Permit.View"
+        }
+      }
+    },
+    "forms": {
+      "permit-create": {
+        "version": 1,
+        "title": {
+          "en": "New permit",
+          "fa": "مجوز جدید"
+        },
+        "description": {
+          "en": "New permit",
+          "fa": "مجوز جدید"
+        },
+        "payload": {
+          "id": "permit-create",
+          "title": {
+            "en": "New permit",
+            "fa": "مجوز جدید"
+          },
+          "submitLabel": {
+            "en": "Create",
+            "fa": "ایجاد"
+          },
+          "actionKey": "permit-create",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "permitType",
+              "label": {
+                "en": "Permit type",
+                "fa": "نوع مجوز"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "permit-types"
+            },
+            {
+              "name": "title",
+              "label": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 300
+            },
+            {
+              "name": "priority",
+              "label": {
+                "en": "Priority",
+                "fa": "اولویت"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Low",
+                  "label": {
+                    "en": "Low",
+                    "fa": "کم"
+                  }
+                },
+                {
+                  "value": "Medium",
+                  "label": {
+                    "en": "Medium",
+                    "fa": "متوسط"
+                  }
+                },
+                {
+                  "value": "High",
+                  "label": {
+                    "en": "High",
+                    "fa": "زیاد"
+                  }
+                },
+                {
+                  "value": "Urgent",
+                  "label": {
+                    "en": "Urgent",
+                    "fa": "فوری"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "kind": "text",
+              "maxLength": 4000
+            },
+            {
+              "name": "equipmentId",
+              "label": {
+                "en": "Equipment id",
+                "fa": "شناسه‌ی تجهیز"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "functionalLocationId",
+              "label": {
+                "en": "Functional location",
+                "fa": "مکان عملکردی"
+              },
+              "kind": "select",
+              "optionsFrom": "permit-locations"
+            },
+            {
+              "name": "workOrderId",
+              "label": {
+                "en": "Work order id",
+                "fa": "شناسه‌ی دستورکار"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "permitReceiverEmployeeId",
+              "label": {
+                "en": "Receiver",
+                "fa": "دریافت‌کننده"
+              },
+              "kind": "select",
+              "optionsFrom": "permit-receivers"
+            },
+            {
+              "name": "validFrom",
+              "label": {
+                "en": "Valid from",
+                "fa": "اعتبار از"
+              },
+              "kind": "text",
+              "placeholder": {
+                "en": "YYYY-MM-DD HH:mm",
+                "fa": "YYYY-MM-DD HH:mm"
+              },
+              "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
+              "messages": {
+                "pattern": {
+                  "en": "Type the date and the time as YYYY-MM-DD HH:mm.",
+                  "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید."
+                }
+              }
+            },
+            {
+              "name": "validTo",
+              "label": {
+                "en": "Valid to",
+                "fa": "اعتبار تا"
+              },
+              "kind": "text",
+              "placeholder": {
+                "en": "YYYY-MM-DD HH:mm",
+                "fa": "YYYY-MM-DD HH:mm"
+              },
+              "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
+              "messages": {
+                "pattern": {
+                  "en": "Type the date and the time as YYYY-MM-DD HH:mm.",
+                  "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید."
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "permit-list": {
+        "version": 1,
+        "title": {
+          "en": "Permits",
+          "fa": "مجوزهای کار"
+        },
+        "description": {
+          "en": "Permits",
+          "fa": "مجوزهای کار"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "PermitPage",
+            "action": "List",
+            "args": {
+              "userRoles": "context:roles",
+              "employeeId": "context:employeeId",
+              "status": "param:status",
+              "pendingMyApproval": "param:pendingMyApproval"
+            }
+          }
+        }
+      },
+      "permit-locations": {
+        "version": 1,
+        "title": {
+          "en": "Functional locations",
+          "fa": "مکان‌های عملکردی"
+        },
+        "description": {
+          "en": "Functional locations",
+          "fa": "مکان‌های عملکردی"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "PermitPage",
+            "action": "LocationChoices",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "permit-receivers": {
+        "version": 1,
+        "title": {
+          "en": "People",
+          "fa": "افراد"
+        },
+        "description": {
+          "en": "People",
+          "fa": "افراد"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "PermitPage",
+            "action": "ReceiverChoices",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "permit-types": {
+        "version": 1,
+        "title": {
+          "en": "Permit types",
+          "fa": "انواع مجوز"
+        },
+        "description": {
+          "en": "Permit types",
+          "fa": "انواع مجوز"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "PermitPage",
+            "action": "TypeChoices",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      }
+    },
+    "actions": {
+      "permit-create": {
+        "version": 1,
+        "title": {
+          "en": "New permit",
+          "fa": "مجوز جدید"
+        },
+        "description": {
+          "en": "New permit",
+          "fa": "مجوز جدید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "PermitPage",
+            "action": "Create",
+            "args": {
+              "employeeId": "context:employeeId",
+              "permitType": "field:permitType",
+              "title": "field:title",
+              "priority": "field:priority",
+              "description": "field:description",
+              "equipmentId": "field:equipmentId",
+              "functionalLocationId": "field:functionalLocationId",
+              "workOrderId": "field:workOrderId",
+              "permitReceiverEmployeeId": "field:permitReceiverEmployeeId",
+              "validFrom": "field:validFrom",
+              "validTo": "field:validTo"
+            }
+          },
+          "success": {
+            "en": "The permit was created.",
+            "fa": "Permit ساخته شد."
+          },
+          "redirect": "/p/permits"
+        }
+      }
+    }
+  }
+}

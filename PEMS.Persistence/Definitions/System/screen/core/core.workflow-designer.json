@@ -1,0 +1,1258 @@
+{
+  "kind": "screen",
+  "key": "core.workflow-designer",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Workflow designer",
+    "fa": "طراح گردش‌کار"
+  },
+  "description": {
+    "en": "The stages and transitions of one version (page definition)",
+    "fa": "مراحل و گذارهای یک نسخه (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "workflow-designer",
+      "origin": {
+        "kind": "page",
+        "key": "workflow-designer"
+      }
+    },
+    "pages": {
+      "workflow-designer": {
+        "version": 1,
+        "title": {
+          "en": "Workflow designer",
+          "fa": "طراح گردش‌کار"
+        },
+        "description": {
+          "en": "The stages and transitions of one version (page definition)",
+          "fa": "مراحل و گذارهای یک نسخه (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "workflow-designer",
+          "regions": {
+            "header": [
+              {
+                "id": "back",
+                "component": "button",
+                "settings": {
+                  "tone": "neutral"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Back to the list",
+                    "fa": "بازگشت به فهرست"
+                  },
+                  "href": "/p/workflow-management"
+                }
+              },
+              {
+                "id": "addstage",
+                "component": "button",
+                "settings": {
+                  "tone": "primary"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Add a stage",
+                    "fa": "افزودن مرحله"
+                  },
+                  "href": "/f/workflow-stage-add/{{params.id|url}}"
+                }
+              },
+              {
+                "id": "addtransition",
+                "component": "button",
+                "settings": {
+                  "tone": "primary"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Add a transition",
+                    "fa": "افزودن گذار"
+                  },
+                  "href": "/f/workflow-transition-add/{{params.id|url}}"
+                }
+              }
+            ],
+            "content": [
+              {
+                "id": "version",
+                "component": "record-view",
+                "inputs": {
+                  "id": "version",
+                  "fields": [
+                    {
+                      "key": "definitionName",
+                      "label": {
+                        "en": "Workflow",
+                        "fa": "گردش‌کار"
+                      }
+                    },
+                    {
+                      "key": "versionNumber",
+                      "label": {
+                        "en": "Version",
+                        "fa": "نسخه"
+                      },
+                      "type": "number"
+                    },
+                    {
+                      "key": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      }
+                    },
+                    {
+                      "key": "canEditStructure",
+                      "label": {
+                        "en": "Structure editable",
+                        "fa": "ساختار قابل ویرایش"
+                      },
+                      "type": "bool"
+                    },
+                    {
+                      "key": "runningInstances",
+                      "label": {
+                        "en": "Running instances",
+                        "fa": "نمونه‌های در حال اجرا"
+                      },
+                      "type": "number"
+                    },
+                    {
+                      "key": "lastEditor",
+                      "label": {
+                        "en": "Last editor",
+                        "fa": "آخرین ویرایشگر"
+                      }
+                    },
+                    {
+                      "key": "changeSummary",
+                      "label": {
+                        "en": "Summary",
+                        "fa": "خلاصه"
+                      },
+                      "wide": true
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/workflow-version-record",
+                    "idField": "versionId",
+                    "id": "{{params.id}}"
+                  }
+                }
+              },
+              {
+                "id": "stages",
+                "component": "data-grid",
+                "inputs": {
+                  "id": "stages",
+                  "url": "/d/workflow-stages-rows?f.versionId=eq:{{params.id|url}}",
+                  "idField": "key",
+                  "columns": [
+                    {
+                      "key": "stageOrder",
+                      "header": {
+                        "en": "Order",
+                        "fa": "ترتیب"
+                      },
+                      "width": 80,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "number"
+                    },
+                    {
+                      "key": "stageId",
+                      "header": {
+                        "en": "Id",
+                        "fa": "شناسه"
+                      },
+                      "width": 80,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "number"
+                    },
+                    {
+                      "key": "name",
+                      "width": 220,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "stageType",
+                      "header": {
+                        "en": "Type",
+                        "fa": "نوع"
+                      },
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "responsibleRole",
+                      "header": {
+                        "en": "Responsible",
+                        "fa": "مسئول"
+                      },
+                      "width": 220,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "approvalStrategy",
+                      "header": {
+                        "en": "Approval",
+                        "fa": "تأیید"
+                      },
+                      "width": 180,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "isMandatory",
+                      "header": {
+                        "en": "Mandatory",
+                        "fa": "الزامی"
+                      },
+                      "width": 100,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 520,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "edit",
+                          "url": "/f/workflow-stage-edit/{id}",
+                          "method": "get"
+                        },
+                        {
+                          "key": "delete",
+                          "label": {
+                            "en": "Remove",
+                            "fa": "حذف"
+                          },
+                          "url": "/a/workflow-stage-delete",
+                          "method": "post",
+                          "tone": "danger",
+                          "confirm": {
+                            "en": "Remove this stage and its transitions?",
+                            "fa": "این مرحله و گذارهایش حذف شود؟"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "transitions",
+                "component": "data-grid",
+                "inputs": {
+                  "id": "transitions",
+                  "url": "/d/workflow-transitions-rows?f.versionId=eq:{{params.id|url}}",
+                  "idField": "key",
+                  "columns": [
+                    {
+                      "key": "transitionId",
+                      "header": {
+                        "en": "Id",
+                        "fa": "شناسه"
+                      },
+                      "width": 80,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "number"
+                    },
+                    {
+                      "key": "fromStageId",
+                      "header": {
+                        "en": "From",
+                        "fa": "از"
+                      },
+                      "width": 80,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "number"
+                    },
+                    {
+                      "key": "toStageId",
+                      "header": {
+                        "en": "To",
+                        "fa": "به"
+                      },
+                      "width": 80,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "number"
+                    },
+                    {
+                      "key": "actionType",
+                      "header": {
+                        "en": "Action",
+                        "fa": "کنش"
+                      },
+                      "width": 140,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "label",
+                      "header": {
+                        "en": "Label",
+                        "fa": "برچسب"
+                      },
+                      "width": 200,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "requiredPermission",
+                      "header": {
+                        "en": "Permission",
+                        "fa": "مجوز"
+                      },
+                      "width": 200,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "priority",
+                      "width": 90,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "number"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 520,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "edit",
+                          "url": "/f/workflow-transition-edit/{id}",
+                          "method": "get"
+                        },
+                        {
+                          "key": "delete",
+                          "label": {
+                            "en": "Remove",
+                            "fa": "حذف"
+                          },
+                          "url": "/a/workflow-transition-delete",
+                          "method": "post",
+                          "tone": "danger",
+                          "confirm": {
+                            "en": "Remove this transition?",
+                            "fa": "این گذار حذف شود؟"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "workflow-stage-add": {
+        "version": 1,
+        "title": {
+          "en": "Add a stage",
+          "fa": "افزودن مرحله"
+        },
+        "description": {
+          "en": "Add a stage",
+          "fa": "افزودن مرحله"
+        },
+        "payload": {
+          "id": "workflow-stage-add",
+          "title": {
+            "en": "Add a stage",
+            "fa": "افزودن مرحله"
+          },
+          "submitLabel": {
+            "en": "Add",
+            "fa": "افزودن"
+          },
+          "actionKey": "workflow-stage-add",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "nameFa",
+              "label": {
+                "en": "Name (Persian)",
+                "fa": "نام (فارسی)"
+              },
+              "maxLength": 200
+            },
+            {
+              "name": "businessStatus",
+              "label": {
+                "en": "Business status",
+                "fa": "وضعیت کسب‌وکار"
+              },
+              "maxLength": 100
+            },
+            {
+              "name": "stageOrder",
+              "label": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "kind": "number",
+              "required": true,
+              "min": 0
+            },
+            {
+              "name": "responsibleRole",
+              "label": {
+                "en": "Responsible role (role name or Permission:Resource.Action)",
+                "fa": "نقش مسئول (نام نقش یا Permission:Resource.Action)"
+              },
+              "maxLength": 200,
+              "span": 2
+            },
+            {
+              "name": "responsibleEmployeeId",
+              "label": {
+                "en": "Responsible employee",
+                "fa": "کارمند مسئول"
+              },
+              "kind": "select",
+              "optionsFrom": "workflow-employees"
+            },
+            {
+              "name": "stageType",
+              "label": {
+                "en": "Stage type",
+                "fa": "نوع مرحله"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Sequential",
+                  "label": {
+                    "en": "Sequential",
+                    "fa": "Sequential"
+                  }
+                },
+                {
+                  "value": "Parallel",
+                  "label": {
+                    "en": "Parallel",
+                    "fa": "Parallel"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "approvalStrategy",
+              "label": {
+                "en": "Approval strategy",
+                "fa": "راهبرد تأیید"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "AllApprovalsRequired",
+                  "label": {
+                    "en": "AllApprovalsRequired",
+                    "fa": "AllApprovalsRequired"
+                  }
+                },
+                {
+                  "value": "MandatoryRolesOnly",
+                  "label": {
+                    "en": "MandatoryRolesOnly",
+                    "fa": "MandatoryRolesOnly"
+                  }
+                },
+                {
+                  "value": "MinimumCount",
+                  "label": {
+                    "en": "MinimumCount",
+                    "fa": "MinimumCount"
+                  }
+                },
+                {
+                  "value": "FirstResponse",
+                  "label": {
+                    "en": "FirstResponse",
+                    "fa": "FirstResponse"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "minimumApprovalCount",
+              "label": {
+                "en": "Minimum approvals",
+                "fa": "حداقل تأیید"
+              },
+              "kind": "number",
+              "min": 1
+            },
+            {
+              "name": "timeoutHours",
+              "label": {
+                "en": "Timeout (hours)",
+                "fa": "مهلت (ساعت)"
+              },
+              "kind": "number",
+              "min": 1
+            },
+            {
+              "name": "isMandatory",
+              "label": {
+                "en": "Mandatory",
+                "fa": "الزامی"
+              },
+              "kind": "switch"
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "maxLength": 500,
+              "span": 2
+            }
+          ]
+        }
+      },
+      "workflow-stage-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit a stage",
+          "fa": "ویرایش مرحله"
+        },
+        "description": {
+          "en": "Edit a stage",
+          "fa": "ویرایش مرحله"
+        },
+        "payload": {
+          "id": "workflow-stage-edit",
+          "title": {
+            "en": "Edit a stage",
+            "fa": "ویرایش مرحله"
+          },
+          "actionKey": "workflow-stage-edit",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "nameFa",
+              "label": {
+                "en": "Name (Persian)",
+                "fa": "نام (فارسی)"
+              },
+              "maxLength": 200
+            },
+            {
+              "name": "businessStatus",
+              "label": {
+                "en": "Business status",
+                "fa": "وضعیت کسب‌وکار"
+              },
+              "maxLength": 100
+            },
+            {
+              "name": "stageOrder",
+              "label": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "kind": "number",
+              "required": true,
+              "min": 0
+            },
+            {
+              "name": "responsibleRole",
+              "label": {
+                "en": "Responsible role (role name or Permission:Resource.Action)",
+                "fa": "نقش مسئول (نام نقش یا Permission:Resource.Action)"
+              },
+              "maxLength": 200,
+              "span": 2
+            },
+            {
+              "name": "responsibleEmployeeId",
+              "label": {
+                "en": "Responsible employee",
+                "fa": "کارمند مسئول"
+              },
+              "kind": "select",
+              "optionsFrom": "workflow-employees"
+            },
+            {
+              "name": "stageType",
+              "label": {
+                "en": "Stage type",
+                "fa": "نوع مرحله"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Sequential",
+                  "label": {
+                    "en": "Sequential",
+                    "fa": "Sequential"
+                  }
+                },
+                {
+                  "value": "Parallel",
+                  "label": {
+                    "en": "Parallel",
+                    "fa": "Parallel"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "approvalStrategy",
+              "label": {
+                "en": "Approval strategy",
+                "fa": "راهبرد تأیید"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "AllApprovalsRequired",
+                  "label": {
+                    "en": "AllApprovalsRequired",
+                    "fa": "AllApprovalsRequired"
+                  }
+                },
+                {
+                  "value": "MandatoryRolesOnly",
+                  "label": {
+                    "en": "MandatoryRolesOnly",
+                    "fa": "MandatoryRolesOnly"
+                  }
+                },
+                {
+                  "value": "MinimumCount",
+                  "label": {
+                    "en": "MinimumCount",
+                    "fa": "MinimumCount"
+                  }
+                },
+                {
+                  "value": "FirstResponse",
+                  "label": {
+                    "en": "FirstResponse",
+                    "fa": "FirstResponse"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "minimumApprovalCount",
+              "label": {
+                "en": "Minimum approvals",
+                "fa": "حداقل تأیید"
+              },
+              "kind": "number",
+              "min": 1
+            },
+            {
+              "name": "timeoutHours",
+              "label": {
+                "en": "Timeout (hours)",
+                "fa": "مهلت (ساعت)"
+              },
+              "kind": "number",
+              "min": 1
+            },
+            {
+              "name": "isMandatory",
+              "label": {
+                "en": "Mandatory",
+                "fa": "الزامی"
+              },
+              "kind": "switch"
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "maxLength": 500,
+              "span": 2
+            }
+          ]
+        }
+      },
+      "workflow-transition-add": {
+        "version": 1,
+        "title": {
+          "en": "Add a transition",
+          "fa": "افزودن گذار"
+        },
+        "description": {
+          "en": "Add a transition",
+          "fa": "افزودن گذار"
+        },
+        "payload": {
+          "id": "workflow-transition-add",
+          "title": {
+            "en": "Add a transition",
+            "fa": "افزودن گذار"
+          },
+          "submitLabel": {
+            "en": "Add",
+            "fa": "افزودن"
+          },
+          "actionKey": "workflow-transition-add",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "fromStageId",
+              "label": {
+                "en": "From stage id (blank = start)",
+                "fa": "از مرحله (خالی = شروع)"
+              },
+              "kind": "number",
+              "min": 1
+            },
+            {
+              "name": "toStageId",
+              "label": {
+                "en": "To stage id (blank = end)",
+                "fa": "به مرحله (خالی = پایان)"
+              },
+              "kind": "number",
+              "min": 1
+            },
+            {
+              "name": "actionType",
+              "label": {
+                "en": "Action (Approve, Reject, Return, Hold, Cancel, Skip or your own)",
+                "fa": "کنش"
+              },
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "label",
+              "label": {
+                "en": "Label",
+                "fa": "برچسب"
+              },
+              "maxLength": 200
+            },
+            {
+              "name": "labelFa",
+              "label": {
+                "en": "Label (Persian)",
+                "fa": "برچسب (فارسی)"
+              },
+              "maxLength": 200
+            },
+            {
+              "name": "requiredPermission",
+              "label": {
+                "en": "Required permission",
+                "fa": "مجوز لازم"
+              },
+              "maxLength": 200
+            },
+            {
+              "name": "conditionExpression",
+              "label": {
+                "en": "Condition expression",
+                "fa": "شرط"
+              },
+              "maxLength": 500,
+              "span": 2
+            },
+            {
+              "name": "priority",
+              "label": {
+                "en": "Priority",
+                "fa": "اولویت"
+              },
+              "kind": "number",
+              "min": 0
+            },
+            {
+              "name": "forbidInitiator",
+              "label": {
+                "en": "Forbid the initiator",
+                "fa": "ممنوعیت آغازکننده"
+              },
+              "kind": "switch"
+            }
+          ]
+        }
+      },
+      "workflow-transition-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit a transition",
+          "fa": "ویرایش گذار"
+        },
+        "description": {
+          "en": "Edit a transition",
+          "fa": "ویرایش گذار"
+        },
+        "payload": {
+          "id": "workflow-transition-edit",
+          "title": {
+            "en": "Edit a transition",
+            "fa": "ویرایش گذار"
+          },
+          "actionKey": "workflow-transition-edit",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "fromStageId",
+              "label": {
+                "en": "From stage id (blank = start)",
+                "fa": "از مرحله (خالی = شروع)"
+              },
+              "kind": "number",
+              "min": 1
+            },
+            {
+              "name": "toStageId",
+              "label": {
+                "en": "To stage id (blank = end)",
+                "fa": "به مرحله (خالی = پایان)"
+              },
+              "kind": "number",
+              "min": 1
+            },
+            {
+              "name": "actionType",
+              "label": {
+                "en": "Action (Approve, Reject, Return, Hold, Cancel, Skip or your own)",
+                "fa": "کنش"
+              },
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "label",
+              "label": {
+                "en": "Label",
+                "fa": "برچسب"
+              },
+              "maxLength": 200
+            },
+            {
+              "name": "labelFa",
+              "label": {
+                "en": "Label (Persian)",
+                "fa": "برچسب (فارسی)"
+              },
+              "maxLength": 200
+            },
+            {
+              "name": "requiredPermission",
+              "label": {
+                "en": "Required permission",
+                "fa": "مجوز لازم"
+              },
+              "maxLength": 200
+            },
+            {
+              "name": "conditionExpression",
+              "label": {
+                "en": "Condition expression",
+                "fa": "شرط"
+              },
+              "maxLength": 500,
+              "span": 2
+            },
+            {
+              "name": "priority",
+              "label": {
+                "en": "Priority",
+                "fa": "اولویت"
+              },
+              "kind": "number",
+              "min": 0
+            },
+            {
+              "name": "forbidInitiator",
+              "label": {
+                "en": "Forbid the initiator",
+                "fa": "ممنوعیت آغازکننده"
+              },
+              "kind": "switch"
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "workflow-employees": {
+        "version": 1,
+        "title": {
+          "en": "Employees",
+          "fa": "کارمندان"
+        },
+        "description": {
+          "en": "Employees",
+          "fa": "کارمندان"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "WorkflowManagement",
+            "action": "EmployeeOptions",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "workflow-stages-rows": {
+        "version": 1,
+        "title": {
+          "en": "Workflow stages",
+          "fa": "Workflow stages"
+        },
+        "description": {
+          "en": "Workflow stages rows",
+          "fa": "Workflow stages rows"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "WorkflowManagement",
+            "action": "Stages",
+            "args": {
+              "versionId": "param:versionId"
+            }
+          }
+        }
+      },
+      "workflow-transitions-rows": {
+        "version": 1,
+        "title": {
+          "en": "Workflow transitions",
+          "fa": "Workflow transitions"
+        },
+        "description": {
+          "en": "Workflow transitions rows",
+          "fa": "Workflow transitions rows"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "WorkflowManagement",
+            "action": "Transitions",
+            "args": {
+              "versionId": "param:versionId"
+            }
+          }
+        }
+      },
+      "workflow-version-record": {
+        "version": 1,
+        "title": {
+          "en": "Workflow version",
+          "fa": "Workflow version"
+        },
+        "description": {
+          "en": "Workflow version rows",
+          "fa": "Workflow version rows"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "WorkflowManagement",
+            "action": "VersionRecord",
+            "args": {
+              "versionId": "param:versionId"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "workflow-stage-add": {
+        "version": 1,
+        "title": {
+          "en": "Add a stage",
+          "fa": "افزودن مرحله"
+        },
+        "description": {
+          "en": "Add a stage",
+          "fa": "افزودن مرحله"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "WorkflowManagement",
+            "action": "SaveStage",
+            "args": {
+              "versionId": "field:id",
+              "stage": {
+                "Name": "field:name",
+                "NameFa": "field:nameFa",
+                "BusinessStatus": "field:businessStatus",
+                "StageOrder": "field:stageOrder",
+                "ResponsibleRole": "field:responsibleRole",
+                "ResponsibleEmployeeId": "field:responsibleEmployeeId",
+                "StageType": "field:stageType",
+                "ApprovalStrategy": "field:approvalStrategy",
+                "MinimumApprovalCount": "field:minimumApprovalCount",
+                "IsMandatory": "field:isMandatory",
+                "TimeoutHours": "field:timeoutHours",
+                "Description": "field:description",
+                "StageId": "literal:0"
+              }
+            }
+          },
+          "success": {
+            "en": "Stage added.",
+            "fa": "مرحله افزوده شد."
+          },
+          "redirect": "/p/workflow-management"
+        }
+      },
+      "workflow-stage-delete": {
+        "version": 1,
+        "title": {
+          "en": "Remove a stage",
+          "fa": "حذف مرحله"
+        },
+        "description": {
+          "en": "Remove a stage",
+          "fa": "حذف مرحله"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "WorkflowManagement",
+            "action": "DeleteStage",
+            "args": {
+              "id": "field:id"
+            }
+          },
+          "success": {
+            "en": "Stage removed.",
+            "fa": "مرحله حذف شد."
+          },
+          "redirect": "/p/workflow-management"
+        }
+      },
+      "workflow-stage-edit": {
+        "version": 1,
+        "title": {
+          "en": "Save a stage",
+          "fa": "ذخیره‌ی مرحله"
+        },
+        "description": {
+          "en": "Save a stage",
+          "fa": "ذخیره‌ی مرحله"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "WorkflowManagement",
+            "action": "SaveStageOf",
+            "args": {
+              "id": "field:id",
+              "stage": {
+                "Name": "field:name",
+                "NameFa": "field:nameFa",
+                "BusinessStatus": "field:businessStatus",
+                "StageOrder": "field:stageOrder",
+                "ResponsibleRole": "field:responsibleRole",
+                "ResponsibleEmployeeId": "field:responsibleEmployeeId",
+                "StageType": "field:stageType",
+                "ApprovalStrategy": "field:approvalStrategy",
+                "MinimumApprovalCount": "field:minimumApprovalCount",
+                "IsMandatory": "field:isMandatory",
+                "TimeoutHours": "field:timeoutHours",
+                "Description": "field:description"
+              }
+            },
+            "load": {
+              "operation": {
+                "model": "WorkflowManagement",
+                "action": "StageOf",
+                "args": {
+                  "id": "param:id"
+                }
+              }
+            }
+          },
+          "success": {
+            "en": "Stage saved.",
+            "fa": "مرحله ذخیره شد."
+          },
+          "redirect": "/p/workflow-management"
+        }
+      },
+      "workflow-transition-add": {
+        "version": 1,
+        "title": {
+          "en": "Add a transition",
+          "fa": "افزودن گذار"
+        },
+        "description": {
+          "en": "Add a transition",
+          "fa": "افزودن گذار"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "WorkflowManagement",
+            "action": "SaveTransition",
+            "args": {
+              "versionId": "field:id",
+              "transition": {
+                "FromStageId": "field:fromStageId",
+                "ToStageId": "field:toStageId",
+                "ActionType": "field:actionType",
+                "Label": "field:label",
+                "LabelFa": "field:labelFa",
+                "RequiredPermission": "field:requiredPermission",
+                "ConditionExpression": "field:conditionExpression",
+                "Priority": "field:priority",
+                "ForbidInitiator": "field:forbidInitiator",
+                "TransitionId": "literal:0"
+              }
+            }
+          },
+          "success": {
+            "en": "Transition added.",
+            "fa": "گذار افزوده شد."
+          },
+          "redirect": "/p/workflow-management"
+        }
+      },
+      "workflow-transition-delete": {
+        "version": 1,
+        "title": {
+          "en": "Remove a transition",
+          "fa": "حذف گذار"
+        },
+        "description": {
+          "en": "Remove a transition",
+          "fa": "حذف گذار"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "WorkflowManagement",
+            "action": "DeleteTransition",
+            "args": {
+              "id": "field:id"
+            }
+          },
+          "success": {
+            "en": "Transition removed.",
+            "fa": "گذار حذف شد."
+          },
+          "redirect": "/p/workflow-management"
+        }
+      },
+      "workflow-transition-edit": {
+        "version": 1,
+        "title": {
+          "en": "Save a transition",
+          "fa": "ذخیره‌ی گذار"
+        },
+        "description": {
+          "en": "Save a transition",
+          "fa": "ذخیره‌ی گذار"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "WorkflowManagement",
+            "action": "SaveTransitionOf",
+            "args": {
+              "id": "field:id",
+              "transition": {
+                "FromStageId": "field:fromStageId",
+                "ToStageId": "field:toStageId",
+                "ActionType": "field:actionType",
+                "Label": "field:label",
+                "LabelFa": "field:labelFa",
+                "RequiredPermission": "field:requiredPermission",
+                "ConditionExpression": "field:conditionExpression",
+                "Priority": "field:priority",
+                "ForbidInitiator": "field:forbidInitiator"
+              }
+            },
+            "load": {
+              "operation": {
+                "model": "WorkflowManagement",
+                "action": "TransitionOf",
+                "args": {
+                  "id": "param:id"
+                }
+              }
+            }
+          },
+          "success": {
+            "en": "Transition saved.",
+            "fa": "گذار ذخیره شد."
+          },
+          "redirect": "/p/workflow-management"
+        }
+      }
+    }
+  }
+}

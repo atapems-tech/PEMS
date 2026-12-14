@@ -1,0 +1,719 @@
+{
+  "kind": "screen",
+  "key": "core.report-cmms",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "CMMS / work order report",
+    "fa": "گزارش CMMS و دستورکار"
+  },
+  "description": {
+    "en": "Work orders by month, type, priority and equipment (page definition)",
+    "fa": "دستورکارها به تفکیک ماه، نوع، اولویت و تجهیز (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "report-cmms",
+      "origin": {
+        "kind": "page",
+        "key": "report-cmms"
+      }
+    },
+    "pages": {
+      "report-cmms": {
+        "version": 1,
+        "title": {
+          "en": "CMMS / work order report",
+          "fa": "گزارش CMMS و دستورکار"
+        },
+        "description": {
+          "en": "Work orders by month, type, priority and equipment (page definition)",
+          "fa": "دستورکارها به تفکیک ماه، نوع، اولویت و تجهیز (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "report-cmms",
+          "regions": {
+            "content": [
+              {
+                "id": "report-nav",
+                "component": "content-blocks",
+                "settings": {
+                  "variant": "buttons"
+                },
+                "inputs": {
+                  "id": "report-nav",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/p/report-correspondence",
+                      "text": {
+                        "en": "Correspondence",
+                        "fa": "مکاتبات"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/report-engineering",
+                      "text": {
+                        "en": "Engineering Documents",
+                        "fa": "مدارک مهندسی"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/report-vdr",
+                      "text": {
+                        "en": "VDR",
+                        "fa": "VDR"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/report-procurement",
+                      "text": {
+                        "en": "Procurement",
+                        "fa": "تدارکات"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/report-cmms",
+                      "text": {
+                        "en": "CMMS",
+                        "fa": "CMMS"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/report-operations",
+                      "text": {
+                        "en": "Operations",
+                        "fa": "عملیات"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/pc-report",
+                      "text": {
+                        "en": "Part Catalogue",
+                        "fa": "کاتالوگ قطعات"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "filters",
+                "component": "page-filters",
+                "inputs": {
+                  "id": "report-cmms-filters",
+                  "resetUrl": "/p/report-cmms",
+                  "fields": [
+                    {
+                      "name": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      },
+                      "kind": "select",
+                      "value": "{{params.status}}",
+                      "options": [
+                        {
+                          "value": "Open",
+                          "label": {
+                            "en": "Open",
+                            "fa": "Open"
+                          }
+                        },
+                        {
+                          "value": "Assigned",
+                          "label": {
+                            "en": "Assigned",
+                            "fa": "Assigned"
+                          }
+                        },
+                        {
+                          "value": "InProgress",
+                          "label": {
+                            "en": "InProgress",
+                            "fa": "InProgress"
+                          }
+                        },
+                        {
+                          "value": "OnHold",
+                          "label": {
+                            "en": "OnHold",
+                            "fa": "OnHold"
+                          }
+                        },
+                        {
+                          "value": "Completed",
+                          "label": {
+                            "en": "Completed",
+                            "fa": "Completed"
+                          }
+                        },
+                        {
+                          "value": "Closed",
+                          "label": {
+                            "en": "Closed",
+                            "fa": "Closed"
+                          }
+                        },
+                        {
+                          "value": "Cancelled",
+                          "label": {
+                            "en": "Cancelled",
+                            "fa": "Cancelled"
+                          }
+                        },
+                        {
+                          "value": "Rejected",
+                          "label": {
+                            "en": "Rejected",
+                            "fa": "Rejected"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "priority",
+                      "label": {
+                        "en": "Priority",
+                        "fa": "اولویت"
+                      },
+                      "kind": "select",
+                      "value": "{{params.priority}}",
+                      "options": [
+                        {
+                          "value": "Low",
+                          "label": {
+                            "en": "Low",
+                            "fa": "Low"
+                          }
+                        },
+                        {
+                          "value": "Normal",
+                          "label": {
+                            "en": "Normal",
+                            "fa": "Normal"
+                          }
+                        },
+                        {
+                          "value": "High",
+                          "label": {
+                            "en": "High",
+                            "fa": "High"
+                          }
+                        },
+                        {
+                          "value": "Critical",
+                          "label": {
+                            "en": "Critical",
+                            "fa": "Critical"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "fromDate",
+                      "label": {
+                        "en": "From",
+                        "fa": "از تاریخ"
+                      },
+                      "kind": "date",
+                      "value": "{{params.fromDate}}"
+                    },
+                    {
+                      "name": "toDate",
+                      "label": {
+                        "en": "To",
+                        "fa": "تا تاریخ"
+                      },
+                      "kind": "date",
+                      "value": "{{params.toDate}}"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "kpi-TotalWorkOrders",
+                "component": "kpi-tile",
+                "settings": {
+                  "iconClass": "bg-icon-slate"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Total",
+                    "fa": "کل"
+                  },
+                  "icon": "bi-clipboard-check"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/report-cmms-grid?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "idField": "field",
+                    "id": "TotalWorkOrders",
+                    "map": {
+                      "value": "value"
+                    }
+                  }
+                },
+                "col": {
+                  "sm": 6,
+                  "md": 2
+                },
+                "row": "new"
+              },
+              {
+                "id": "kpi-OpenCount",
+                "component": "kpi-tile",
+                "settings": {
+                  "iconClass": "bg-icon-red"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز"
+                  },
+                  "icon": "bi-exclamation-circle"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/report-cmms-grid?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "idField": "field",
+                    "id": "OpenCount",
+                    "map": {
+                      "value": "value"
+                    }
+                  }
+                },
+                "col": {
+                  "sm": 6,
+                  "md": 2
+                }
+              },
+              {
+                "id": "kpi-InProgressCount",
+                "component": "kpi-tile",
+                "settings": {
+                  "iconClass": "bg-icon-amber"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "In Progress",
+                    "fa": "در حال انجام"
+                  },
+                  "icon": "bi-hourglass-split"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/report-cmms-grid?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "idField": "field",
+                    "id": "InProgressCount",
+                    "map": {
+                      "value": "value"
+                    }
+                  }
+                },
+                "col": {
+                  "sm": 6,
+                  "md": 2
+                }
+              },
+              {
+                "id": "kpi-CompletedCount",
+                "component": "kpi-tile",
+                "settings": {
+                  "iconClass": "bg-icon-green"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Completed",
+                    "fa": "تکمیل‌شده"
+                  },
+                  "icon": "bi-check-circle"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/report-cmms-grid?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "idField": "field",
+                    "id": "CompletedCount",
+                    "map": {
+                      "value": "value"
+                    }
+                  }
+                },
+                "col": {
+                  "sm": 6,
+                  "md": 2
+                }
+              },
+              {
+                "id": "kpi-AvgCompletionDays",
+                "component": "kpi-tile",
+                "settings": {
+                  "iconClass": "bg-icon-purple"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Avg. Completion (days)",
+                    "fa": "میانگین زمان تکمیل (روز)"
+                  },
+                  "icon": "bi-stopwatch"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/report-cmms-grid?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "idField": "field",
+                    "id": "AvgCompletionDays",
+                    "map": {
+                      "value": "value"
+                    }
+                  }
+                },
+                "col": {
+                  "sm": 6,
+                  "md": 2
+                }
+              },
+              {
+                "id": "kpi-TotalSpareCost",
+                "component": "kpi-tile",
+                "settings": {
+                  "iconClass": "bg-icon-teal"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Spare Parts Cost",
+                    "fa": "هزینه قطعات یدکی"
+                  },
+                  "icon": "bi-currency-dollar"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/report-cmms-grid?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                    "idField": "field",
+                    "id": "TotalSpareCost",
+                    "map": {
+                      "value": "value"
+                    }
+                  }
+                },
+                "col": {
+                  "sm": 6,
+                  "md": 2
+                }
+              },
+              {
+                "id": "chart-volume-by-month",
+                "component": "def:entity-chart",
+                "inputs": {
+                  "url": "/d/report-cmms-chart-volume-by-month?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                  "labelField": "name",
+                  "series": [
+                    {
+                      "field": "number",
+                      "name": {
+                        "en": "Count",
+                        "fa": "تعداد"
+                      }
+                    }
+                  ],
+                  "kind": "bar",
+                  "ariaLabel": {
+                    "en": "Volume by month",
+                    "fa": "حجم به تفکیک ماه"
+                  },
+                  "emptyText": {
+                    "en": "No data for this period",
+                    "fa": "برای این دوره داده‌ای نیست"
+                  },
+                  "monthly": true
+                },
+                "col": {
+                  "lg": 8
+                },
+                "row": "new",
+                "card": {
+                  "title": {
+                    "en": "Work Orders (last 12 months)",
+                    "fa": "دستورکارها (۱۲ ماه اخیر)"
+                  }
+                }
+              },
+              {
+                "id": "chart-by-priority",
+                "component": "def:entity-chart",
+                "inputs": {
+                  "url": "/d/report-cmms-chart-by-priority?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                  "labelField": "name",
+                  "series": [
+                    {
+                      "field": "number",
+                      "name": {
+                        "en": "Count",
+                        "fa": "تعداد"
+                      }
+                    }
+                  ],
+                  "kind": "donut",
+                  "ariaLabel": {
+                    "en": "By priority",
+                    "fa": "بر اساس اولویت"
+                  },
+                  "emptyText": {
+                    "en": "No data for this period",
+                    "fa": "برای این دوره داده‌ای نیست"
+                  },
+                  "centerLabel": {
+                    "en": "Total",
+                    "fa": "مجموع"
+                  },
+                  "colors": {
+                    "Low": "neutral",
+                    "Medium": "primary",
+                    "High": "warning",
+                    "Critical": "negative"
+                  }
+                },
+                "col": {
+                  "lg": 4
+                },
+                "card": {
+                  "title": {
+                    "en": "By Priority",
+                    "fa": "بر اساس اولویت"
+                  }
+                }
+              },
+              {
+                "id": "chart-by-type",
+                "component": "def:entity-chart",
+                "inputs": {
+                  "url": "/d/report-cmms-chart-by-type?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                  "labelField": "name",
+                  "series": [
+                    {
+                      "field": "number",
+                      "name": {
+                        "en": "Work Orders",
+                        "fa": "دستورکارها"
+                      }
+                    }
+                  ],
+                  "kind": "hbar",
+                  "ariaLabel": {
+                    "en": "Work orders by type",
+                    "fa": "دستورکارها به تفکیک نوع"
+                  },
+                  "emptyText": {
+                    "en": "No data for this period",
+                    "fa": "برای این دوره داده‌ای نیست"
+                  },
+                  "top": 10,
+                  "sort": "-number",
+                  "othersLabel": {
+                    "en": "Other",
+                    "fa": "سایر"
+                  }
+                },
+                "col": {
+                  "lg": 6
+                },
+                "card": {
+                  "title": {
+                    "en": "By Type",
+                    "fa": "بر اساس نوع"
+                  }
+                }
+              },
+              {
+                "id": "list-top-equipment",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 10,
+                  "height": 360
+                },
+                "inputs": {
+                  "id": "list-top-equipment",
+                  "url": "/d/report-cmms-top-equipment?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                  "idField": "name",
+                  "columns": [
+                    {
+                      "key": "name",
+                      "header": {
+                        "en": "Equipment",
+                        "fa": "تجهیز"
+                      },
+                      "width": 320
+                    },
+                    {
+                      "key": "number",
+                      "header": {
+                        "en": "Count",
+                        "fa": "تعداد"
+                      },
+                      "type": "number",
+                      "width": 120
+                    }
+                  ]
+                },
+                "col": {
+                  "lg": 6
+                },
+                "card": {
+                  "title": {
+                    "en": "Top Equipment (by Work Order count)",
+                    "fa": "تجهیزات برتر (بر اساس تعداد دستورکار)"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "sources": {
+      "report-cmms-chart-by-priority": {
+        "version": 1,
+        "title": {
+          "en": "Cmms chart: By priority",
+          "fa": "نمودار cmms: بر اساس اولویت"
+        },
+        "description": {
+          "en": "Cmms chart: By priority",
+          "fa": "نمودار cmms: بر اساس اولویت"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Report",
+            "action": "Cmms",
+            "args": {
+              "status": "param:status",
+              "priority": "param:priority",
+              "fromDate": "param:fromDate",
+              "toDate": "param:toDate"
+            },
+            "where": {
+              "key": "ByPriority"
+            }
+          }
+        }
+      },
+      "report-cmms-chart-by-type": {
+        "version": 1,
+        "title": {
+          "en": "Work orders by type",
+          "fa": "دستورکارها به تفکیک نوع"
+        },
+        "description": {
+          "en": "Work orders by type",
+          "fa": "دستورکارها به تفکیک نوع"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Report",
+            "action": "Cmms",
+            "args": {
+              "status": "param:status",
+              "priority": "param:priority",
+              "fromDate": "param:fromDate",
+              "toDate": "param:toDate"
+            },
+            "where": {
+              "key": "ByType"
+            }
+          }
+        }
+      },
+      "report-cmms-chart-volume-by-month": {
+        "version": 1,
+        "title": {
+          "en": "Cmms chart: Volume by month",
+          "fa": "نمودار cmms: حجم به تفکیک ماه"
+        },
+        "description": {
+          "en": "Cmms chart: Volume by month",
+          "fa": "نمودار cmms: حجم به تفکیک ماه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Report",
+            "action": "Cmms",
+            "args": {
+              "status": "param:status",
+              "priority": "param:priority",
+              "fromDate": "param:fromDate",
+              "toDate": "param:toDate"
+            },
+            "where": {
+              "key": "VolumeByMonth"
+            }
+          }
+        }
+      },
+      "report-cmms-grid": {
+        "version": 1,
+        "title": {
+          "en": "CMMS report rows",
+          "fa": "ردیف‌های گزارش CMMS"
+        },
+        "description": {
+          "en": "CMMS report rows",
+          "fa": "ردیف‌های گزارش CMMS"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Report",
+            "action": "Cmms",
+            "args": {
+              "status": "param:status",
+              "priority": "param:priority",
+              "fromDate": "param:fromDate",
+              "toDate": "param:toDate"
+            }
+          }
+        }
+      },
+      "report-cmms-top-equipment": {
+        "version": 1,
+        "title": {
+          "en": "Top Equipment (by Work Order count)",
+          "fa": "تجهیزات برتر (بر اساس تعداد دستورکار)"
+        },
+        "description": {
+          "en": "Top Equipment (by Work Order count)",
+          "fa": "تجهیزات برتر (بر اساس تعداد دستورکار)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Report",
+            "action": "Cmms",
+            "args": {
+              "status": "param:status",
+              "priority": "param:priority",
+              "fromDate": "param:fromDate",
+              "toDate": "param:toDate"
+            },
+            "where": {
+              "key": "TopEquipment"
+            }
+          }
+        }
+      }
+    }
+  }
+}

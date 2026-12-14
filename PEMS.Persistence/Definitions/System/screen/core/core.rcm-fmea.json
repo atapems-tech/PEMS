@@ -1,0 +1,316 @@
+{
+  "kind": "screen",
+  "key": "core.rcm-fmea",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "RCM / FMEA / FMECA dashboard",
+    "fa": "داشبورد RCM / FMEA / FMECA"
+  },
+  "description": {
+    "en": "RCM / FMEA / FMECA dashboard",
+    "fa": "داشبورد RCM / FMEA / FMECA"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "rcm-fmea",
+      "origin": {
+        "kind": "page",
+        "key": "rcm-fmea"
+      }
+    },
+    "pages": {
+      "rcm-fmea": {
+        "version": 1,
+        "title": {
+          "en": "RCM / FMEA / FMECA dashboard",
+          "fa": "داشبورد RCM / FMEA / FMECA"
+        },
+        "description": {
+          "en": "RCM / FMEA / FMECA dashboard",
+          "fa": "داشبورد RCM / FMEA / FMECA"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "rcm-fmea",
+          "permission": "RCMFMEA.View",
+          "regions": {
+            "content": [
+              {
+                "id": "intro",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "intro",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "The analysis scope is the equipment class, never one analysis per equipment (Class first). A class is not called ready only because it exists or has an analysis that is not approved.",
+                        "fa": "دامنه‌ی تحلیل عمداً کلاس تجهیز است، نه تک‌تک تجهیزات (طبق «Class First»). آماده‌بودن صرفاً به دلیل وجود کلاس یا وجود یک تحلیل تأییدنشده اعلام نمی‌شود."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "figures",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 1,
+                  "height": 90
+                },
+                "inputs": {
+                  "id": "rcm-figures",
+                  "url": "/d/rcm-fmea-summary",
+                  "idField": "classesWithEquipment",
+                  "columns": [
+                    {
+                      "key": "classesWithEquipment",
+                      "header": {
+                        "en": "Classes with equipment",
+                        "fa": "کلاس‌های دارای تجهیز"
+                      },
+                      "width": 150,
+                      "type": "number"
+                    },
+                    {
+                      "key": "classesFmeaReady",
+                      "header": {
+                        "en": "FMEA ready",
+                        "fa": "FMEA آماده"
+                      },
+                      "width": 110,
+                      "type": "number"
+                    },
+                    {
+                      "key": "classesFmeaPartiallyReady",
+                      "header": {
+                        "en": "FMEA partial",
+                        "fa": "FMEA ناقص"
+                      },
+                      "width": 110,
+                      "type": "number"
+                    },
+                    {
+                      "key": "classesRcmReady",
+                      "header": {
+                        "en": "RCM ready",
+                        "fa": "RCM آماده"
+                      },
+                      "width": 110,
+                      "type": "number"
+                    },
+                    {
+                      "key": "classesRcmPartiallyReady",
+                      "header": {
+                        "en": "RCM partial",
+                        "fa": "RCM ناقص"
+                      },
+                      "width": 110,
+                      "type": "number"
+                    },
+                    {
+                      "key": "totalApprovedFMEAs",
+                      "header": {
+                        "en": "Approved FMEAs",
+                        "fa": "FMEA تاییدشده"
+                      },
+                      "width": 120,
+                      "type": "number"
+                    },
+                    {
+                      "key": "totalApprovedRCMs",
+                      "header": {
+                        "en": "Approved RCMs",
+                        "fa": "RCM تاییدشده"
+                      },
+                      "width": 120,
+                      "type": "number"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "classes",
+                "component": "def:entity-list",
+                "inputs": {
+                  "id": "rcm-fmea-classes",
+                  "url": "/d/rcm-fmea-classes",
+                  "idField": "equipmentClassId",
+                  "viewsKey": "rcm-fmea-classes",
+                  "columns": [
+                    {
+                      "key": "name",
+                      "header": {
+                        "en": "Equipment class",
+                        "fa": "کلاس تجهیز"
+                      },
+                      "width": 220
+                    },
+                    {
+                      "key": "code",
+                      "width": 120
+                    },
+                    {
+                      "key": "equipmentCount",
+                      "header": {
+                        "en": "Equipment",
+                        "fa": "تجهیز"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "functionalRequirementCount",
+                      "header": {
+                        "en": "Functions",
+                        "fa": "کارکرد"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "failureModeCount",
+                      "header": {
+                        "en": "Failure modes",
+                        "fa": "حالت خرابی"
+                      },
+                      "width": 110,
+                      "type": "number"
+                    },
+                    {
+                      "key": "failureCauseCount",
+                      "header": {
+                        "en": "Causes",
+                        "fa": "علل"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "failureEffectCount",
+                      "header": {
+                        "en": "Effects",
+                        "fa": "اثرات"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "failureConsequenceCount",
+                      "header": {
+                        "en": "Consequences",
+                        "fa": "پیامدها"
+                      },
+                      "width": 110,
+                      "type": "number"
+                    },
+                    {
+                      "key": "strategyTypeCount",
+                      "header": {
+                        "en": "Strategy types",
+                        "fa": "انواع استراتژی"
+                      },
+                      "width": 110,
+                      "type": "number"
+                    },
+                    {
+                      "key": "fmeaReadiness",
+                      "header": {
+                        "en": "FMEA",
+                        "fa": "FMEA"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "approvedFMEACount",
+                      "header": {
+                        "en": "Approved FMEAs",
+                        "fa": "FMEA تاییدشده"
+                      },
+                      "width": 120,
+                      "type": "number"
+                    },
+                    {
+                      "key": "rcmReadiness",
+                      "header": {
+                        "en": "RCM",
+                        "fa": "RCM"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "approvedRCMCount",
+                      "header": {
+                        "en": "Approved RCMs",
+                        "fa": "RCM تاییدشده"
+                      },
+                      "width": 120,
+                      "type": "number"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 100,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/p/rcm-fmea-class?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "sources": {
+      "rcm-fmea-classes": {
+        "version": 1,
+        "title": {
+          "en": "rcm-fmea-classes",
+          "fa": "rcm-fmea-classes"
+        },
+        "description": {
+          "en": "rcm-fmea-classes",
+          "fa": "rcm-fmea-classes"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "RcmFmeaPage",
+            "action": "Coverage",
+            "path": "Classes"
+          }
+        }
+      },
+      "rcm-fmea-summary": {
+        "version": 1,
+        "title": {
+          "en": "rcm-fmea-summary",
+          "fa": "rcm-fmea-summary"
+        },
+        "description": {
+          "en": "rcm-fmea-summary",
+          "fa": "rcm-fmea-summary"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "RcmFmeaPage",
+            "action": "Coverage"
+          }
+        }
+      }
+    }
+  }
+}

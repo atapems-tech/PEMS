@@ -1,0 +1,1405 @@
+{
+  "kind": "screen",
+  "key": "core.strategy-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maintenance strategy",
+    "fa": "استراتژی نگهداری"
+  },
+  "description": {
+    "en": "Maintenance strategy",
+    "fa": "استراتژی نگهداری"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "strategy-details",
+      "origin": {
+        "kind": "page",
+        "key": "strategy-details"
+      }
+    },
+    "pages": {
+      "strategy-details": {
+        "version": 1,
+        "title": {
+          "en": "Maintenance strategy",
+          "fa": "استراتژی نگهداری"
+        },
+        "description": {
+          "en": "Maintenance strategy",
+          "fa": "استراتژی نگهداری"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "strategy-details",
+          "permission": "MaintenanceStrategy.View",
+          "regions": {
+            "header": [
+              {
+                "id": "back",
+                "component": "button",
+                "settings": {
+                  "tone": "neutral"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Back to the list",
+                    "fa": "بازگشت به فهرست"
+                  },
+                  "href": "/p/strategy-list"
+                }
+              }
+            ],
+            "content": [
+              {
+                "id": "head",
+                "component": "record-view",
+                "inputs": {
+                  "id": "strategy-head",
+                  "fields": [
+                    {
+                      "key": "title",
+                      "label": {
+                        "en": "Title",
+                        "fa": "عنوان"
+                      }
+                    },
+                    {
+                      "key": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      }
+                    },
+                    {
+                      "key": "version",
+                      "label": {
+                        "en": "Version",
+                        "fa": "نسخه"
+                      },
+                      "type": "number"
+                    },
+                    {
+                      "key": "equipmentClass",
+                      "label": {
+                        "en": "Equipment class",
+                        "fa": "کلاس تجهیز"
+                      }
+                    },
+                    {
+                      "key": "strategyType",
+                      "label": {
+                        "en": "Strategy type",
+                        "fa": "نوع استراتژی"
+                      }
+                    },
+                    {
+                      "key": "failureMode",
+                      "label": {
+                        "en": "Failure mode",
+                        "fa": "حالت خرابی"
+                      }
+                    },
+                    {
+                      "key": "consequence",
+                      "label": {
+                        "en": "Consequence",
+                        "fa": "پیامد"
+                      }
+                    },
+                    {
+                      "key": "taskType",
+                      "label": {
+                        "en": "Task type",
+                        "fa": "نوع وظیفه"
+                      }
+                    },
+                    {
+                      "key": "ownerDiscipline",
+                      "label": {
+                        "en": "Owner discipline",
+                        "fa": "رشته‌ی مسئول"
+                      }
+                    },
+                    {
+                      "key": "frequency",
+                      "label": {
+                        "en": "Frequency",
+                        "fa": "تناوب"
+                      }
+                    },
+                    {
+                      "key": "source",
+                      "label": {
+                        "en": "Source",
+                        "fa": "منبع"
+                      }
+                    },
+                    {
+                      "key": "functionalFailure",
+                      "label": {
+                        "en": "Functional failure",
+                        "fa": "خرابی کارکردی"
+                      }
+                    },
+                    {
+                      "key": "failureEffect",
+                      "label": {
+                        "en": "Failure effect",
+                        "fa": "اثر خرابی"
+                      }
+                    },
+                    {
+                      "key": "cbm",
+                      "label": {
+                        "en": "CBM parameter",
+                        "fa": "پارامتر CBM"
+                      }
+                    },
+                    {
+                      "key": "thresholds",
+                      "label": {
+                        "en": "Alarm / trip",
+                        "fa": "هشدار / تریپ"
+                      }
+                    },
+                    {
+                      "key": "pfIntervalDays",
+                      "label": {
+                        "en": "P-F interval",
+                        "fa": "فاصله‌ی P-F"
+                      },
+                      "type": "number"
+                    },
+                    {
+                      "key": "inspectionIntervalDays",
+                      "label": {
+                        "en": "Inspection interval",
+                        "fa": "فاصله‌ی بازرسی"
+                      },
+                      "type": "number"
+                    },
+                    {
+                      "key": "justification",
+                      "label": {
+                        "en": "Justification",
+                        "fa": "توجیه"
+                      },
+                      "wide": true
+                    },
+                    {
+                      "key": "reviewDate",
+                      "label": {
+                        "en": "Review date",
+                        "fa": "تاریخ بازبینی"
+                      },
+                      "type": "date"
+                    },
+                    {
+                      "key": "approved",
+                      "label": {
+                        "en": "Approved by",
+                        "fa": "تاییدکننده"
+                      }
+                    },
+                    {
+                      "key": "legacyTag",
+                      "label": {
+                        "en": "Legacy tag",
+                        "fa": "تگ قدیمی"
+                      }
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/strategy-head",
+                    "idField": "id",
+                    "id": "{{params.id}}"
+                  }
+                }
+              },
+              {
+                "id": "actions",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 1,
+                  "height": 90
+                },
+                "inputs": {
+                  "id": "strategy-actions",
+                  "url": "/d/strategy-head?f.id=eq:{{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "status",
+                      "width": 140,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 900,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "edit",
+                          "url": "/f/strategy/{id}",
+                          "method": "get",
+                          "showWhen": "row.canEdit == true"
+                        },
+                        {
+                          "key": "submit",
+                          "url": "/a/strategy-submit",
+                          "method": "post",
+                          "showWhen": "row.canSubmit == true",
+                          "label": {
+                            "en": "Submit",
+                            "fa": "ارسال"
+                          }
+                        },
+                        {
+                          "key": "approve",
+                          "url": "/f/strategy-review-approve?id={id}",
+                          "method": "get",
+                          "showWhen": "row.canReview == true"
+                        },
+                        {
+                          "key": "reject",
+                          "url": "/f/strategy-review-reject?id={id}",
+                          "method": "get",
+                          "showWhen": "row.canReview == true",
+                          "tone": "danger"
+                        },
+                        {
+                          "key": "activate",
+                          "url": "/f/strategy-activate?id={id}",
+                          "method": "get",
+                          "showWhen": "row.canActivate == true",
+                          "label": {
+                            "en": "Activate",
+                            "fa": "فعال‌سازی"
+                          }
+                        },
+                        {
+                          "key": "assign",
+                          "url": "/f/strategy-assign?strategyId={id}",
+                          "method": "get",
+                          "showWhen": "row.canAssign == true",
+                          "label": {
+                            "en": "Assign",
+                            "fa": "تخصیص"
+                          }
+                        },
+                        {
+                          "key": "bulk-assign",
+                          "url": "/p/strategy-bulk-assign?strategyId={id}",
+                          "method": "get",
+                          "showWhen": "row.canAssign == true",
+                          "label": {
+                            "en": "Assign in bulk",
+                            "fa": "تخصیص گروهی"
+                          }
+                        },
+                        {
+                          "key": "retire",
+                          "url": "/f/strategy-retire?id={id}",
+                          "method": "get",
+                          "showWhen": "row.canRetire == true",
+                          "tone": "danger",
+                          "label": {
+                            "en": "Retire",
+                            "fa": "بازنشسته کردن"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "versions",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "strategy-versions",
+                  "url": "/d/strategy-versions?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "version",
+                      "width": 80,
+                      "type": "number",
+                      "header": {
+                        "en": "Version",
+                        "fa": "نسخه"
+                      }
+                    },
+                    {
+                      "key": "status",
+                      "width": 140
+                    },
+                    {
+                      "key": "approvedAt",
+                      "width": 140,
+                      "type": "date",
+                      "header": {
+                        "en": "Approved At",
+                        "fa": "زمان تأیید"
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 100,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/p/strategy-details?id={id}",
+                          "method": "get",
+                          "showWhen": "row.isCurrent == false"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "assignments",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "strategy-assignments",
+                  "url": "/d/strategy-assignments?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "tag",
+                      "width": 140,
+                      "header": {
+                        "en": "Tag",
+                        "fa": "تگ"
+                      }
+                    },
+                    {
+                      "key": "equipmentName",
+                      "width": 220,
+                      "header": {
+                        "en": "Equipment Name",
+                        "fa": "نام تجهیز"
+                      }
+                    },
+                    {
+                      "key": "equipmentClass",
+                      "width": 160,
+                      "header": {
+                        "en": "Equipment Class",
+                        "fa": "کلاس تجهیز"
+                      }
+                    },
+                    {
+                      "key": "status",
+                      "width": 110
+                    },
+                    {
+                      "key": "override",
+                      "width": 160,
+                      "header": {
+                        "en": "Override",
+                        "fa": "استثنا"
+                      }
+                    },
+                    {
+                      "key": "overrideJustification",
+                      "width": 240,
+                      "header": {
+                        "en": "Override Justification",
+                        "fa": "توجیه استثنا"
+                      }
+                    },
+                    {
+                      "key": "planCount",
+                      "width": 80,
+                      "type": "number",
+                      "header": {
+                        "en": "Plan Count",
+                        "fa": "تعداد برنامه"
+                      }
+                    },
+                    {
+                      "key": "assignedDate",
+                      "width": 120,
+                      "type": "date",
+                      "header": {
+                        "en": "Assigned Date",
+                        "fa": "تاریخ تخصیص"
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 420,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "tag",
+                          "url": "/p/strategy-tag?equipmentId={raw.equipmentId}",
+                          "method": "get",
+                          "label": {
+                            "en": "Tag",
+                            "fa": "برچسب"
+                          }
+                        },
+                        {
+                          "key": "request-override",
+                          "url": "/f/strategy-override-request?assignmentId={id}&strategyId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.canRequestOverride == true",
+                          "label": {
+                            "en": "Request override",
+                            "fa": "درخواست استثنا"
+                          }
+                        },
+                        {
+                          "key": "approve-override",
+                          "url": "/f/strategy-override-approve?assignmentId={id}&strategyId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.canDecideOverride == true",
+                          "label": {
+                            "en": "Approve override",
+                            "fa": "تأیید استثنا"
+                          }
+                        },
+                        {
+                          "key": "reject-override",
+                          "url": "/f/strategy-override-reject?assignmentId={id}&strategyId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.canDecideOverride == true",
+                          "tone": "danger",
+                          "label": {
+                            "en": "Reject override",
+                            "fa": "رد استثنا"
+                          }
+                        },
+                        {
+                          "key": "unassign",
+                          "url": "/f/strategy-unassign?assignmentId={id}&strategyId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.canUnassign == true",
+                          "tone": "danger",
+                          "label": {
+                            "en": "Unassign",
+                            "fa": "لغو تخصیص"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "plans",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "strategy-plans",
+                  "url": "/d/strategy-plans?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "planNumber",
+                      "width": 140,
+                      "header": {
+                        "en": "Plan Number",
+                        "fa": "شماره برنامه"
+                      }
+                    },
+                    {
+                      "key": "tag",
+                      "width": 140,
+                      "header": {
+                        "en": "Tag",
+                        "fa": "تگ"
+                      }
+                    },
+                    {
+                      "key": "title",
+                      "width": 240
+                    },
+                    {
+                      "key": "version",
+                      "width": 80,
+                      "header": {
+                        "en": "Version",
+                        "fa": "نسخه"
+                      }
+                    },
+                    {
+                      "key": "outOfSync",
+                      "width": 110,
+                      "type": "bool",
+                      "header": {
+                        "en": "Out Of Sync",
+                        "fa": "ناهمگام"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "history",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "strategy-history",
+                  "url": "/d/strategy-history?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "when",
+                      "width": 160,
+                      "type": "datetime",
+                      "header": {
+                        "en": "When",
+                        "fa": "زمان"
+                      }
+                    },
+                    {
+                      "key": "who",
+                      "width": 160,
+                      "header": {
+                        "en": "Who",
+                        "fa": "چه کسی"
+                      }
+                    },
+                    {
+                      "key": "action",
+                      "width": 140,
+                      "header": {
+                        "en": "Action",
+                        "fa": "اقدام"
+                      }
+                    },
+                    {
+                      "key": "fromStatus",
+                      "width": 120,
+                      "header": {
+                        "en": "From Status",
+                        "fa": "از وضعیت"
+                      }
+                    },
+                    {
+                      "key": "toStatus",
+                      "width": 120,
+                      "header": {
+                        "en": "To Status",
+                        "fa": "به وضعیت"
+                      }
+                    },
+                    {
+                      "key": "summary",
+                      "width": 280,
+                      "header": {
+                        "en": "Summary",
+                        "fa": "خلاصه"
+                      }
+                    },
+                    {
+                      "key": "comment",
+                      "width": 240,
+                      "header": {
+                        "en": "Comment",
+                        "fa": "نظر"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "strategy-activate": {
+        "version": 1,
+        "title": {
+          "en": "Activate the strategy",
+          "fa": "فعال‌سازی استراتژی"
+        },
+        "description": {
+          "en": "Activate the strategy",
+          "fa": "فعال‌سازی استراتژی"
+        },
+        "payload": {
+          "id": "strategy-activate",
+          "title": {
+            "en": "Activate the strategy",
+            "fa": "فعال‌سازی استراتژی"
+          },
+          "submitLabel": {
+            "en": "Activate the strategy",
+            "fa": "فعال‌سازی استراتژی"
+          },
+          "actionKey": "strategy-activate",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Strategy id",
+                "fa": "شناسه استراتژی"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "moveAssignments",
+              "label": {
+                "en": "Move the tags of the older version to this one",
+                "fa": "انتقال تگ‌های نسخه‌ی قبلی به این نسخه"
+              },
+              "kind": "checkbox",
+              "default": "true"
+            }
+          ]
+        }
+      },
+      "strategy-override-approve": {
+        "version": 1,
+        "title": {
+          "en": "Approve the override",
+          "fa": "تایید Override"
+        },
+        "description": {
+          "en": "Approve the override",
+          "fa": "تایید Override"
+        },
+        "payload": {
+          "id": "strategy-override-approve",
+          "title": {
+            "en": "Approve the override",
+            "fa": "تایید Override"
+          },
+          "submitLabel": {
+            "en": "Approve the override",
+            "fa": "تایید Override"
+          },
+          "actionKey": "strategy-override-approve",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "assignmentId",
+              "label": {
+                "en": "Assignment id",
+                "fa": "شناسه تخصیص"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "strategyId",
+              "label": {
+                "en": "Strategy id",
+                "fa": "شناسه استراتژی"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "comment",
+              "label": {
+                "en": "Comment",
+                "fa": "توضیح"
+              },
+              "kind": "text"
+            }
+          ]
+        }
+      },
+      "strategy-override-reject": {
+        "version": 1,
+        "title": {
+          "en": "Reject the override",
+          "fa": "رد Override"
+        },
+        "description": {
+          "en": "Reject the override",
+          "fa": "رد Override"
+        },
+        "payload": {
+          "id": "strategy-override-reject",
+          "title": {
+            "en": "Reject the override",
+            "fa": "رد Override"
+          },
+          "submitLabel": {
+            "en": "Reject the override",
+            "fa": "رد Override"
+          },
+          "actionKey": "strategy-override-reject",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "assignmentId",
+              "label": {
+                "en": "Assignment id",
+                "fa": "شناسه تخصیص"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "strategyId",
+              "label": {
+                "en": "Strategy id",
+                "fa": "شناسه استراتژی"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "comment",
+              "label": {
+                "en": "Comment",
+                "fa": "توضیح"
+              },
+              "kind": "text"
+            }
+          ]
+        }
+      },
+      "strategy-override-request": {
+        "version": 1,
+        "title": {
+          "en": "Request an override",
+          "fa": "درخواست Override"
+        },
+        "description": {
+          "en": "Request an override",
+          "fa": "درخواست Override"
+        },
+        "payload": {
+          "id": "strategy-override-request",
+          "openIn": "dialog",
+          "title": {
+            "en": "Request an override",
+            "fa": "درخواست Override"
+          },
+          "submitLabel": {
+            "en": "Request an override",
+            "fa": "درخواست Override"
+          },
+          "actionKey": "strategy-override-request",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "assignmentId",
+              "label": {
+                "en": "Assignment id",
+                "fa": "شناسه تخصیص"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "strategyId",
+              "label": {
+                "en": "Strategy id",
+                "fa": "شناسه استراتژی"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "overrideIntervalDays",
+              "label": {
+                "en": "Interval (days)",
+                "fa": "فاصله (روز)"
+              },
+              "kind": "number",
+              "min": 1
+            },
+            {
+              "name": "overrideTaskNote",
+              "label": {
+                "en": "Task note",
+                "fa": "یادداشت وظیفه"
+              },
+              "kind": "textarea",
+              "maxLength": 1000,
+              "span": 2
+            },
+            {
+              "name": "overrideJustification",
+              "label": {
+                "en": "Justification",
+                "fa": "توجیه"
+              },
+              "kind": "textarea",
+              "maxLength": 1000,
+              "span": 2,
+              "required": true,
+              "minLength": 20
+            }
+          ]
+        }
+      },
+      "strategy-retire": {
+        "version": 1,
+        "title": {
+          "en": "Retire the strategy",
+          "fa": "بایگانی استراتژی"
+        },
+        "description": {
+          "en": "Retire the strategy",
+          "fa": "بایگانی استراتژی"
+        },
+        "payload": {
+          "id": "strategy-retire",
+          "title": {
+            "en": "Retire the strategy",
+            "fa": "بایگانی استراتژی"
+          },
+          "submitLabel": {
+            "en": "Retire the strategy",
+            "fa": "بایگانی استراتژی"
+          },
+          "actionKey": "strategy-retire",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Strategy id",
+                "fa": "شناسه استراتژی"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "comment",
+              "label": {
+                "en": "Comment",
+                "fa": "توضیح"
+              },
+              "kind": "text"
+            }
+          ]
+        }
+      },
+      "strategy-review-approve": {
+        "version": 1,
+        "title": {
+          "en": "Approve the strategy",
+          "fa": "تایید استراتژی"
+        },
+        "description": {
+          "en": "Approve the strategy",
+          "fa": "تایید استراتژی"
+        },
+        "payload": {
+          "id": "strategy-review-approve",
+          "title": {
+            "en": "Approve the strategy",
+            "fa": "تایید استراتژی"
+          },
+          "submitLabel": {
+            "en": "Approve the strategy",
+            "fa": "تایید استراتژی"
+          },
+          "actionKey": "strategy-review-approve",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Strategy id",
+                "fa": "شناسه استراتژی"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "comment",
+              "label": {
+                "en": "Comment",
+                "fa": "توضیح"
+              },
+              "kind": "text"
+            }
+          ]
+        }
+      },
+      "strategy-review-reject": {
+        "version": 1,
+        "title": {
+          "en": "Reject the strategy",
+          "fa": "رد استراتژی"
+        },
+        "description": {
+          "en": "Reject the strategy",
+          "fa": "رد استراتژی"
+        },
+        "payload": {
+          "id": "strategy-review-reject",
+          "title": {
+            "en": "Reject the strategy",
+            "fa": "رد استراتژی"
+          },
+          "submitLabel": {
+            "en": "Reject the strategy",
+            "fa": "رد استراتژی"
+          },
+          "actionKey": "strategy-review-reject",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Strategy id",
+                "fa": "شناسه استراتژی"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "comment",
+              "label": {
+                "en": "Comment",
+                "fa": "توضیح"
+              },
+              "kind": "text"
+            }
+          ]
+        }
+      },
+      "strategy-unassign": {
+        "version": 1,
+        "title": {
+          "en": "Remove the tag from the strategy",
+          "fa": "حذف تگ از استراتژی"
+        },
+        "description": {
+          "en": "Remove the tag from the strategy",
+          "fa": "حذف تگ از استراتژی"
+        },
+        "payload": {
+          "id": "strategy-unassign",
+          "title": {
+            "en": "Remove the tag from the strategy",
+            "fa": "حذف تگ از استراتژی"
+          },
+          "submitLabel": {
+            "en": "Remove the tag from the strategy",
+            "fa": "حذف تگ از استراتژی"
+          },
+          "actionKey": "strategy-unassign",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "assignmentId",
+              "label": {
+                "en": "Assignment id",
+                "fa": "شناسه تخصیص"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "strategyId",
+              "label": {
+                "en": "Strategy id",
+                "fa": "شناسه استراتژی"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "comment",
+              "label": {
+                "en": "Comment",
+                "fa": "توضیح"
+              },
+              "kind": "text"
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "strategy-assignments": {
+        "version": 1,
+        "title": {
+          "en": "Strategy assignments",
+          "fa": "تخصیص‌های استراتژی"
+        },
+        "description": {
+          "en": "Strategy assignments",
+          "fa": "تخصیص‌های استراتژی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "StrategyPage",
+            "action": "Assignments",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "strategy-head": {
+        "version": 1,
+        "title": {
+          "en": "Strategy",
+          "fa": "استراتژی"
+        },
+        "description": {
+          "en": "Strategy",
+          "fa": "استراتژی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "StrategyPage",
+            "action": "Head",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "strategy-history": {
+        "version": 1,
+        "title": {
+          "en": "Strategy history",
+          "fa": "تاریخچه استراتژی"
+        },
+        "description": {
+          "en": "Strategy history",
+          "fa": "تاریخچه استراتژی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "StrategyPage",
+            "action": "History",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "strategy-plans": {
+        "version": 1,
+        "title": {
+          "en": "Plans by strategy version",
+          "fa": "برنامه‌ها بر اساس نسخه"
+        },
+        "description": {
+          "en": "Plans by strategy version",
+          "fa": "برنامه‌ها بر اساس نسخه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "StrategyPage",
+            "action": "Plans",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "strategy-versions": {
+        "version": 1,
+        "title": {
+          "en": "Strategy versions",
+          "fa": "نسخه‌های استراتژی"
+        },
+        "description": {
+          "en": "Strategy versions",
+          "fa": "نسخه‌های استراتژی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "StrategyPage",
+            "action": "Versions",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "strategy-activate": {
+        "version": 1,
+        "title": {
+          "en": "Activate the strategy",
+          "fa": "فعال‌سازی استراتژی"
+        },
+        "description": {
+          "en": "Activate the strategy",
+          "fa": "فعال‌سازی استراتژی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MaintenanceStrategy",
+            "action": "Activate",
+            "args": {
+              "id": "field:id",
+              "moveAssignments": "field:moveAssignments"
+            }
+          },
+          "success": {
+            "en": "The strategy was activated.",
+            "fa": "استراتژی فعال شد."
+          },
+          "redirect": "/p/strategy-details?id={id}"
+        }
+      },
+      "strategy-override-approve": {
+        "version": 1,
+        "title": {
+          "en": "The override decision was recorded.",
+          "fa": "تصمیم درباره‌ی Override ثبت شد."
+        },
+        "description": {
+          "en": "The override decision was recorded.",
+          "fa": "تصمیم درباره‌ی Override ثبت شد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MaintenanceStrategy",
+            "action": "DecideOverride",
+            "args": {
+              "assignmentId": "field:assignmentId",
+              "approve": "literal:true",
+              "comment": "field:comment"
+            }
+          },
+          "success": {
+            "en": "The override decision was recorded.",
+            "fa": "تصمیم درباره‌ی Override ثبت شد."
+          },
+          "redirect": "/p/strategy-details?id={strategyId}"
+        }
+      },
+      "strategy-override-reject": {
+        "version": 1,
+        "title": {
+          "en": "The override decision was recorded.",
+          "fa": "تصمیم درباره‌ی Override ثبت شد."
+        },
+        "description": {
+          "en": "The override decision was recorded.",
+          "fa": "تصمیم درباره‌ی Override ثبت شد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MaintenanceStrategy",
+            "action": "DecideOverride",
+            "args": {
+              "assignmentId": "field:assignmentId",
+              "approve": "literal:false",
+              "comment": "field:comment"
+            }
+          },
+          "success": {
+            "en": "The override decision was recorded.",
+            "fa": "تصمیم درباره‌ی Override ثبت شد."
+          },
+          "redirect": "/p/strategy-details?id={strategyId}"
+        }
+      },
+      "strategy-override-request": {
+        "version": 1,
+        "title": {
+          "en": "Request an override",
+          "fa": "درخواست Override"
+        },
+        "description": {
+          "en": "Request an override",
+          "fa": "درخواست Override"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MaintenanceStrategy",
+            "action": "RequestOverride",
+            "args": {
+              "assignmentId": "field:assignmentId",
+              "overrideIntervalDays": "field:overrideIntervalDays",
+              "overrideTaskNote": "field:overrideTaskNote",
+              "overrideJustification": "field:overrideJustification"
+            }
+          },
+          "success": {
+            "en": "The override was requested.",
+            "fa": "درخواست Override ثبت شد."
+          },
+          "redirect": "/p/strategy-details?id={strategyId}"
+        }
+      },
+      "strategy-retire": {
+        "version": 1,
+        "title": {
+          "en": "Retire the strategy",
+          "fa": "بایگانی استراتژی"
+        },
+        "description": {
+          "en": "Retire the strategy",
+          "fa": "بایگانی استراتژی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MaintenanceStrategy",
+            "action": "Retire",
+            "args": {
+              "id": "field:id",
+              "comment": "field:comment"
+            }
+          },
+          "success": {
+            "en": "The strategy was retired.",
+            "fa": "استراتژی بایگانی شد."
+          },
+          "redirect": "/p/strategy-details?id={id}"
+        }
+      },
+      "strategy-review-approve": {
+        "version": 1,
+        "title": {
+          "en": "The review was recorded.",
+          "fa": "نتیجه‌ی بازبینی ثبت شد."
+        },
+        "description": {
+          "en": "The review was recorded.",
+          "fa": "نتیجه‌ی بازبینی ثبت شد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MaintenanceStrategy",
+            "action": "Review",
+            "args": {
+              "id": "field:id",
+              "approve": "literal:true",
+              "comment": "field:comment"
+            }
+          },
+          "success": {
+            "en": "The review was recorded.",
+            "fa": "نتیجه‌ی بازبینی ثبت شد."
+          },
+          "redirect": "/p/strategy-details?id={id}"
+        }
+      },
+      "strategy-review-reject": {
+        "version": 1,
+        "title": {
+          "en": "The review was recorded.",
+          "fa": "نتیجه‌ی بازبینی ثبت شد."
+        },
+        "description": {
+          "en": "The review was recorded.",
+          "fa": "نتیجه‌ی بازبینی ثبت شد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MaintenanceStrategy",
+            "action": "Review",
+            "args": {
+              "id": "field:id",
+              "approve": "literal:false",
+              "comment": "field:comment"
+            }
+          },
+          "success": {
+            "en": "The review was recorded.",
+            "fa": "نتیجه‌ی بازبینی ثبت شد."
+          },
+          "redirect": "/p/strategy-details?id={id}"
+        }
+      },
+      "strategy-submit": {
+        "version": 1,
+        "title": {
+          "en": "Submit the strategy for review",
+          "fa": "ارسال استراتژی برای بازبینی"
+        },
+        "description": {
+          "en": "Submit the strategy for review",
+          "fa": "ارسال استراتژی برای بازبینی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MaintenanceStrategy",
+            "action": "Submit",
+            "args": {
+              "id": "field:id"
+            }
+          },
+          "success": {
+            "en": "The strategy was submitted for review.",
+            "fa": "استراتژی برای بازبینی ارسال شد."
+          },
+          "redirect": "/p/strategy-details?id={id}"
+        }
+      },
+      "strategy-unassign": {
+        "version": 1,
+        "title": {
+          "en": "Remove a tag from the strategy",
+          "fa": "حذف تگ از استراتژی"
+        },
+        "description": {
+          "en": "Remove a tag from the strategy",
+          "fa": "حذف تگ از استراتژی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MaintenanceStrategy",
+            "action": "Unassign",
+            "args": {
+              "assignmentId": "field:assignmentId",
+              "comment": "field:comment"
+            }
+          },
+          "success": {
+            "en": "The tag was removed.",
+            "fa": "تگ حذف شد."
+          },
+          "redirect": "/p/strategy-details?id={strategyId}"
+        }
+      }
+    }
+  }
+}

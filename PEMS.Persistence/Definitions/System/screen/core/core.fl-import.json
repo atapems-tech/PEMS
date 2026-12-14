@@ -1,0 +1,281 @@
+{
+  "kind": "screen",
+  "key": "core.fl-import",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Functional location import",
+    "fa": "ورود مکان‌های عملیاتی"
+  },
+  "description": {
+    "en": "Functional location import",
+    "fa": "ورود مکان‌های عملیاتی"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "fl-import",
+      "origin": {
+        "kind": "page",
+        "key": "fl-import"
+      }
+    },
+    "pages": {
+      "fl-import": {
+        "version": 1,
+        "title": {
+          "en": "Functional location import",
+          "fa": "ورود مکان‌های عملیاتی"
+        },
+        "description": {
+          "en": "Functional location import",
+          "fa": "ورود مکان‌های عملیاتی"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "fl-import",
+          "regions": {
+            "content": [
+              {
+                "id": "new",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "new",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/fl-import-upload",
+                      "text": {
+                        "en": "Upload a workbook",
+                        "fa": "بارگذاری فایل"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "batches",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 25,
+                  "height": 480
+                },
+                "inputs": {
+                  "id": "batches",
+                  "url": "/d/fl-import-batches",
+                  "idField": "batchId",
+                  "columns": [
+                    {
+                      "key": "fileName",
+                      "header": {
+                        "en": "File",
+                        "fa": "فایل"
+                      },
+                      "width": 260
+                    },
+                    {
+                      "key": "importDate",
+                      "header": {
+                        "en": "Imported",
+                        "fa": "تاریخ"
+                      },
+                      "width": 140,
+                      "type": "date"
+                    },
+                    {
+                      "key": "status",
+                      "width": 110
+                    },
+                    {
+                      "key": "importedBy",
+                      "header": {
+                        "en": "By",
+                        "fa": "توسط"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "sourceRows",
+                      "header": {
+                        "en": "Source rows",
+                        "fa": "ردیف منبع"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "expandedLocations",
+                      "header": {
+                        "en": "Expanded",
+                        "fa": "گسترش‌یافته"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "newCount",
+                      "header": {
+                        "en": "New",
+                        "fa": "جدید"
+                      },
+                      "width": 80,
+                      "type": "number"
+                    },
+                    {
+                      "key": "existingCount",
+                      "header": {
+                        "en": "Existing",
+                        "fa": "موجود"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "conflictCount",
+                      "header": {
+                        "en": "Conflicts",
+                        "fa": "متعارض"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "invalidCount",
+                      "header": {
+                        "en": "Invalid",
+                        "fa": "نامعتبر"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "label": {
+                            "en": "Review",
+                            "fa": "بررسی"
+                          },
+                          "url": "/p/fl-import-review?batchId={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "FunctionalLocationImport.View"
+        }
+      }
+    },
+    "forms": {
+      "fl-import-upload": {
+        "version": 1,
+        "title": {
+          "en": "Upload a workbook",
+          "fa": "بارگذاری فایل"
+        },
+        "description": {
+          "en": "Upload a workbook",
+          "fa": "بارگذاری فایل"
+        },
+        "payload": {
+          "id": "fl-import-upload",
+          "title": {
+            "en": "Upload a workbook",
+            "fa": "بارگذاری فایل"
+          },
+          "submitLabel": {
+            "en": "Upload",
+            "fa": "بارگذاری"
+          },
+          "actionKey": "fl-import-upload",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "file",
+              "label": {
+                "en": "Excel file (.xlsx)",
+                "fa": "فایل Excel (.xlsx)"
+              },
+              "kind": "file",
+              "required": true
+            },
+            {
+              "name": "fileName",
+              "label": {
+                "en": "File name (with extension)",
+                "fa": "نام فایل (با پسوند)"
+              },
+              "kind": "text",
+              "maxLength": 200
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "fl-import-batches": {
+        "version": 1,
+        "title": {
+          "en": "Functional location import batches",
+          "fa": "ورود مکان‌های عملیاتی Batches"
+        },
+        "description": {
+          "en": "Functional location import batches",
+          "fa": "ورود مکان‌های عملیاتی Batches"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "FunctionalLocationImport",
+            "action": "Batches"
+          }
+        }
+      }
+    },
+    "actions": {
+      "fl-import-upload": {
+        "version": 1,
+        "title": {
+          "en": "Upload a workbook",
+          "fa": "بارگذاری فایل"
+        },
+        "description": {
+          "en": "Upload a workbook",
+          "fa": "بارگذاری فایل"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "FunctionalLocationImport",
+            "action": "Upload",
+            "args": {
+              "employeeId": "context:employeeId",
+              "file": "file:file",
+              "fileName": "field:fileName"
+            },
+            "upload": {
+              "profile": "spreadsheet",
+              "maxFileMb": 20
+            }
+          },
+          "success": {
+            "en": "The file was staged; open the new batch to review it.",
+            "fa": "فایل مرحله‌بندی شد؛ دسته‌ی جدید را برای بررسی باز کنید."
+          },
+          "redirect": "/p/fl-import"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,342 @@
+{
+  "kind": "screen",
+  "key": "core.dashboard-settings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Customize dashboard",
+    "fa": "سفارشی‌سازی داشبورد"
+  },
+  "description": {
+    "en": "Choose which widgets appear on your dashboard, their order and size (page definition)",
+    "fa": "انتخاب ابزارک‌ها، ترتیب و اندازه آن‌ها (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "dashboard-settings",
+      "origin": {
+        "kind": "page",
+        "key": "dashboard-settings"
+      }
+    },
+    "pages": {
+      "dashboard-settings": {
+        "version": 1,
+        "title": {
+          "en": "Customize dashboard",
+          "fa": "سفارشی‌سازی داشبورد"
+        },
+        "description": {
+          "en": "Choose which widgets appear on your dashboard, their order and size (page definition)",
+          "fa": "انتخاب ابزارک‌ها، ترتیب و اندازه آن‌ها (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "dashboard-settings",
+          "regions": {
+            "content": [
+              {
+                "id": "links",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "links",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/dashboard-widget",
+                      "text": {
+                        "en": "Change a widget",
+                        "fa": "تغییر یک ابزارک"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/",
+                      "text": {
+                        "en": "Back to dashboard",
+                        "fa": "بازگشت به داشبورد"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "reset",
+                "component": "action-button",
+                "settings": {
+                  "tone": "danger"
+                },
+                "inputs": {
+                  "action": "dashboard-reset",
+                  "label": {
+                    "en": "Reset to default",
+                    "fa": "بازگشت به پیش‌فرض"
+                  },
+                  "icon": "bi-arrow-counterclockwise"
+                }
+              },
+              {
+                "id": "layout",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 50,
+                  "height": 460
+                },
+                "inputs": {
+                  "id": "dashboard-layout",
+                  "url": "/d/dashboard-layout-grid",
+                  "idField": "widgetKey",
+                  "columns": [
+                    {
+                      "key": "name",
+                      "header": {
+                        "en": "Widget",
+                        "fa": "ابزارک"
+                      },
+                      "width": 320
+                    },
+                    {
+                      "key": "visible",
+                      "header": {
+                        "en": "Shown",
+                        "fa": "نمایش"
+                      },
+                      "width": 100
+                    },
+                    {
+                      "key": "displayOrder",
+                      "header": {
+                        "en": "Order",
+                        "fa": "ترتیب"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "size",
+                      "header": {
+                        "en": "Size",
+                        "fa": "اندازه"
+                      },
+                      "width": 120
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "dashboard-widget": {
+        "version": 1,
+        "title": {
+          "en": "Change a dashboard widget",
+          "fa": "تغییر ابزارک داشبورد"
+        },
+        "description": {
+          "en": "Show or hide a widget and set its order and size",
+          "fa": "نمایش یا پنهان کردن ابزارک و تعیین ترتیب و اندازه"
+        },
+        "payload": {
+          "id": "dashboard-widget",
+          "title": {
+            "en": "Dashboard widget",
+            "fa": "ابزارک داشبورد"
+          },
+          "actionKey": "dashboard-widget-save",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "key",
+              "label": {
+                "en": "Widget",
+                "fa": "ابزارک"
+              },
+              "kind": "select",
+              "required": true,
+              "span": 2,
+              "optionsFrom": "dashboard-widget-options",
+              "messages": {
+                "required": {
+                  "en": "Widget is required.",
+                  "fa": "ابزارک الزامی است."
+                }
+              }
+            },
+            {
+              "name": "visible",
+              "label": {
+                "en": "Show",
+                "fa": "نمایش"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "true",
+                  "label": {
+                    "en": "Show",
+                    "fa": "نمایش"
+                  }
+                },
+                {
+                  "value": "false",
+                  "label": {
+                    "en": "Hide",
+                    "fa": "پنهان"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "displayOrder",
+              "label": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "size",
+              "label": {
+                "en": "Size",
+                "fa": "اندازه"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Small",
+                  "label": {
+                    "en": "Small",
+                    "fa": "کوچک"
+                  }
+                },
+                {
+                  "value": "Medium",
+                  "label": {
+                    "en": "Medium",
+                    "fa": "متوسط"
+                  }
+                },
+                {
+                  "value": "Large",
+                  "label": {
+                    "en": "Large",
+                    "fa": "بزرگ"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "dashboard-layout-grid": {
+        "version": 1,
+        "title": {
+          "en": "Dashboard widgets",
+          "fa": "ابزارک‌های داشبورد"
+        },
+        "description": {
+          "en": "Dashboard widgets",
+          "fa": "ابزارک‌های داشبورد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "DashboardSettings",
+            "action": "Layout",
+            "args": {
+              "userName": "context:userName"
+            }
+          }
+        }
+      },
+      "dashboard-widget-options": {
+        "version": 1,
+        "title": {
+          "en": "Dashboard widget choices",
+          "fa": "ابزارک‌های داشبورد"
+        },
+        "description": {
+          "en": "Dashboard widget choices",
+          "fa": "ابزارک‌های داشبورد"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "DashboardSettings",
+            "action": "WidgetChoices",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      }
+    },
+    "actions": {
+      "dashboard-reset": {
+        "version": 1,
+        "title": {
+          "en": "Reset the dashboard layout",
+          "fa": "بازنشانی چیدمان داشبورد"
+        },
+        "description": {
+          "en": "Reset the dashboard layout",
+          "fa": "بازنشانی چیدمان داشبورد"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "DashboardSettings",
+            "action": "Reset",
+            "args": {
+              "userName": "context:userName"
+            }
+          },
+          "success": {
+            "en": "The dashboard layout was reset.",
+            "fa": "چیدمان داشبورد بازنشانی شد."
+          },
+          "redirect": "/p/dashboard-settings"
+        }
+      },
+      "dashboard-widget-save": {
+        "version": 1,
+        "title": {
+          "en": "Save dashboard widget",
+          "fa": "ذخیره ابزارک داشبورد"
+        },
+        "description": {
+          "en": "Save dashboard widget",
+          "fa": "ذخیره ابزارک داشبورد"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "DashboardSettings",
+            "action": "SaveWidget",
+            "args": {
+              "userName": "context:userName",
+              "key": "field:key",
+              "visible": "field:visible",
+              "displayOrder": "field:displayOrder",
+              "size": "field:size"
+            }
+          },
+          "success": {
+            "en": "Dashboard preferences saved.",
+            "fa": "تنظیمات داشبورد ذخیره شد."
+          },
+          "redirect": "/p/dashboard-settings"
+        }
+      }
+    }
+  }
+}

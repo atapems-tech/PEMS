@@ -1,0 +1,1767 @@
+{
+  "kind": "screen",
+  "key": "core.task-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Task",
+    "fa": "وظیفه"
+  },
+  "description": {
+    "en": "Task",
+    "fa": "وظیفه"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "task-details",
+      "origin": {
+        "kind": "page",
+        "key": "task-details"
+      }
+    },
+    "pages": {
+      "task-details": {
+        "version": 1,
+        "title": {
+          "en": "Task",
+          "fa": "وظیفه"
+        },
+        "description": {
+          "en": "Task",
+          "fa": "وظیفه"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "task-details",
+          "permission": "Task.View",
+          "regions": {
+            "content": [
+              {
+                "id": "head",
+                "component": "record-view",
+                "settings": {
+                  "variant": "minimal"
+                },
+                "inputs": {
+                  "id": "task-head",
+                  "fields": [
+                    {
+                      "key": "key",
+                      "label": {
+                        "en": "Key",
+                        "fa": "کلید"
+                      }
+                    },
+                    {
+                      "key": "title",
+                      "label": {
+                        "en": "Title",
+                        "fa": "عنوان"
+                      },
+                      "wide": true
+                    },
+                    {
+                      "key": "type",
+                      "label": {
+                        "en": "Type",
+                        "fa": "نوع"
+                      }
+                    },
+                    {
+                      "key": "space",
+                      "label": {
+                        "en": "Space",
+                        "fa": "فضا"
+                      }
+                    },
+                    {
+                      "key": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      }
+                    },
+                    {
+                      "key": "priority",
+                      "label": {
+                        "en": "Priority",
+                        "fa": "اولویت"
+                      }
+                    },
+                    {
+                      "key": "assignee",
+                      "label": {
+                        "en": "Assignee",
+                        "fa": "مسئول"
+                      }
+                    },
+                    {
+                      "key": "reporter",
+                      "label": {
+                        "en": "Reporter",
+                        "fa": "گزارش‌دهنده"
+                      }
+                    },
+                    {
+                      "key": "assignedBy",
+                      "label": {
+                        "en": "Assigned by",
+                        "fa": "ارجاع‌دهنده"
+                      }
+                    },
+                    {
+                      "key": "sprint",
+                      "label": {
+                        "en": "Sprint",
+                        "fa": "اسپرینت"
+                      }
+                    },
+                    {
+                      "key": "points",
+                      "label": {
+                        "en": "Story points",
+                        "fa": "امتیاز"
+                      },
+                      "type": "number"
+                    },
+                    {
+                      "key": "startDate",
+                      "label": {
+                        "en": "Start date",
+                        "fa": "تاریخ شروع"
+                      },
+                      "type": "date"
+                    },
+                    {
+                      "key": "dueDate",
+                      "label": {
+                        "en": "Due date",
+                        "fa": "سررسید"
+                      },
+                      "type": "date"
+                    },
+                    {
+                      "key": "overdue",
+                      "label": {
+                        "en": "Overdue",
+                        "fa": "عقب‌افتاده"
+                      },
+                      "type": "bool"
+                    },
+                    {
+                      "key": "archived",
+                      "label": {
+                        "en": "Archived",
+                        "fa": "بایگانی‌شده"
+                      },
+                      "type": "bool"
+                    },
+                    {
+                      "key": "created",
+                      "label": {
+                        "en": "Created",
+                        "fa": "ایجاد"
+                      },
+                      "type": "date"
+                    },
+                    {
+                      "key": "completed",
+                      "label": {
+                        "en": "Completed",
+                        "fa": "تکمیل"
+                      },
+                      "type": "date"
+                    },
+                    {
+                      "key": "related",
+                      "label": {
+                        "en": "Related",
+                        "fa": "مرتبط"
+                      }
+                    },
+                    {
+                      "key": "watchers",
+                      "label": {
+                        "en": "Watchers",
+                        "fa": "ناظران"
+                      },
+                      "wide": true
+                    },
+                    {
+                      "key": "completionNote",
+                      "label": {
+                        "en": "Completion note",
+                        "fa": "یادداشت پایان"
+                      },
+                      "wide": true
+                    },
+                    {
+                      "key": "description",
+                      "label": {
+                        "en": "Description",
+                        "fa": "توضیحات"
+                      },
+                      "wide": true
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/task-head",
+                    "idField": "id",
+                    "id": "{{params.id}}"
+                  }
+                }
+              },
+              {
+                "id": "tools",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 1,
+                  "height": 110
+                },
+                "inputs": {
+                  "id": "task-tools",
+                  "url": "/d/task-head?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "key",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 1600,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "edit",
+                          "url": "/f/tm-update-item?id={id}&rowVersion={raw.rowVersion}&parentId={raw.parentId}&title={raw.title}&description={raw.description}&typeId={raw.typeId}&priority={raw.priorityCode}&storyPoints={raw.points}&startDate={raw.startDate}&dueDate={raw.dueDate}",
+                          "method": "get",
+                          "showWhen": "row.canEdit == true"
+                        },
+                        {
+                          "key": "status",
+                          "url": "/f/{raw.transitionForm}?id={id}&rowVersion={raw.rowVersion}",
+                          "method": "get",
+                          "showWhen": "row.canTransition == true",
+                          "label": {
+                            "en": "Status",
+                            "fa": "وضعیت"
+                          }
+                        },
+                        {
+                          "key": "assign",
+                          "url": "/f/tm-assign?id={id}&rowVersion={raw.rowVersion}&assigneeEmployeeId={raw.assigneeId}",
+                          "method": "get",
+                          "showWhen": "row.canAssign == true",
+                          "label": {
+                            "en": "Assign",
+                            "fa": "تخصیص"
+                          }
+                        },
+                        {
+                          "key": "comment",
+                          "url": "/f/tm-comment?id={id}",
+                          "method": "get",
+                          "showWhen": "row.canComment == true",
+                          "label": {
+                            "en": "Comment",
+                            "fa": "نظر"
+                          }
+                        },
+                        {
+                          "key": "link",
+                          "url": "/f/tm-add-link?id={id}",
+                          "method": "get",
+                          "showWhen": "row.canLink == true",
+                          "label": {
+                            "en": "Link",
+                            "fa": "پیوند"
+                          }
+                        },
+                        {
+                          "key": "subtask",
+                          "url": "/f/tm-create-subtask?parentId={id}&workSpaceId={raw.workSpaceId}&typeId={raw.subtaskTypeId}&sprintId={raw.sprintId}",
+                          "method": "get",
+                          "showWhen": "row.canCreateSubtask == true",
+                          "label": {
+                            "en": "Subtask",
+                            "fa": "زیروظیفه"
+                          }
+                        },
+                        {
+                          "key": "watch",
+                          "url": "/f/tm-watch?id={id}&watch={raw.watchNext}",
+                          "method": "get",
+                          "label": {
+                            "en": "Watch",
+                            "fa": "پیگیری"
+                          }
+                        },
+                        {
+                          "key": "archive",
+                          "url": "/f/tm-archive?id={id}&archived={raw.archiveNext}",
+                          "method": "get",
+                          "showWhen": "row.canArchive == true",
+                          "tone": "danger",
+                          "label": {
+                            "en": "Archive",
+                            "fa": "بایگانی"
+                          }
+                        },
+                        {
+                          "key": "related",
+                          "url": "{raw.relatedUrl}",
+                          "method": "get",
+                          "showWhen": "row.relatedUrl != null",
+                          "label": {
+                            "en": "Related",
+                            "fa": "مرتبط"
+                          }
+                        },
+                        {
+                          "key": "space",
+                          "url": "/p/task-backlog?key={raw.spaceKey}",
+                          "method": "get",
+                          "showWhen": "row.isLegacy == false",
+                          "label": {
+                            "en": "Space",
+                            "fa": "فضا"
+                          }
+                        },
+                        {
+                          "key": "list",
+                          "url": "/p/task-actions",
+                          "method": "get",
+                          "showWhen": "row.isLegacy == true",
+                          "label": {
+                            "en": "List",
+                            "fa": "فهرست"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-subtasks",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-subtasks",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Subtasks",
+                        "fa": "زیروظیفه‌ها"
+                      }
+                    }
+                  ]
+                },
+                "tab": {
+                  "key": "subtasks",
+                  "label": {
+                    "en": "Subtasks",
+                    "fa": "زیروظیفه‌ها"
+                  },
+                  "variant": "minimal"
+                }
+              },
+              {
+                "id": "task-subtasks",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "task-subtasks",
+                  "url": "/d/task-subtasks?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "key",
+                      "width": 110
+                    },
+                    {
+                      "key": "title",
+                      "width": 320
+                    },
+                    {
+                      "key": "type",
+                      "width": 110
+                    },
+                    {
+                      "key": "status",
+                      "width": 120
+                    },
+                    {
+                      "key": "priority",
+                      "width": 100
+                    },
+                    {
+                      "key": "assignee",
+                      "width": 160,
+                      "header": {
+                        "en": "Assignee",
+                        "fa": "مسئول"
+                      }
+                    },
+                    {
+                      "key": "dueDate",
+                      "width": 110,
+                      "type": "date",
+                      "header": {
+                        "en": "Due date",
+                        "fa": "مهلت"
+                      }
+                    },
+                    {
+                      "key": "points",
+                      "width": 80,
+                      "type": "number",
+                      "header": {
+                        "en": "Points",
+                        "fa": "امتیاز"
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/p/task-details?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "tab": {
+                  "key": "subtasks",
+                  "label": {
+                    "en": "Subtasks",
+                    "fa": "زیروظیفه‌ها"
+                  }
+                }
+              },
+              {
+                "id": "h-links",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-links",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Links",
+                        "fa": "پیوندها"
+                      }
+                    }
+                  ]
+                },
+                "tab": {
+                  "key": "links",
+                  "label": {
+                    "en": "Links",
+                    "fa": "پیوندها"
+                  }
+                }
+              },
+              {
+                "id": "task-links",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "task-links",
+                  "url": "/d/task-links?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "type",
+                      "width": 200
+                    },
+                    {
+                      "key": "otherKey",
+                      "width": 120,
+                      "header": {
+                        "en": "Other Key",
+                        "fa": "کلید دیگر"
+                      }
+                    },
+                    {
+                      "key": "otherTitle",
+                      "width": 320,
+                      "header": {
+                        "en": "Other Title",
+                        "fa": "عنوان دیگر"
+                      }
+                    },
+                    {
+                      "key": "otherStatus",
+                      "width": 140,
+                      "header": {
+                        "en": "Other Status",
+                        "fa": "وضعیت دیگر"
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 240,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/p/task-details?id={raw.otherId}",
+                          "method": "get",
+                          "showWhen": "row.visible == true"
+                        },
+                        {
+                          "key": "remove",
+                          "url": "/f/tm-remove-link?id={{params.id}}&linkId={id}",
+                          "method": "get",
+                          "showWhen": "row.canRemove == true",
+                          "tone": "danger"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "tab": {
+                  "key": "links",
+                  "label": {
+                    "en": "Links",
+                    "fa": "پیوندها"
+                  }
+                }
+              },
+              {
+                "id": "h-comments",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-comments",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Comments",
+                        "fa": "نظرها"
+                      }
+                    }
+                  ]
+                },
+                "tab": {
+                  "key": "comments",
+                  "label": {
+                    "en": "Comments",
+                    "fa": "نظرها"
+                  }
+                }
+              },
+              {
+                "id": "task-comments",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "task-comments",
+                  "url": "/d/task-comments?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "author",
+                      "width": 180,
+                      "header": {
+                        "en": "Author",
+                        "fa": "نویسنده"
+                      }
+                    },
+                    {
+                      "key": "created",
+                      "width": 150,
+                      "type": "datetime",
+                      "header": {
+                        "en": "Created",
+                        "fa": "ایجاد"
+                      }
+                    },
+                    {
+                      "key": "body",
+                      "width": 480,
+                      "header": {
+                        "en": "Body",
+                        "fa": "متن"
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 160,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "delete",
+                          "url": "/f/tm-delete-comment?id={{params.id}}&commentId={id}",
+                          "method": "get",
+                          "showWhen": "row.canDelete == true",
+                          "tone": "danger"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "tab": {
+                  "key": "comments",
+                  "label": {
+                    "en": "Comments",
+                    "fa": "نظرها"
+                  }
+                }
+              },
+              {
+                "id": "h-history",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-history",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "History",
+                        "fa": "تاریخچه"
+                      }
+                    }
+                  ]
+                },
+                "tab": {
+                  "key": "history",
+                  "label": {
+                    "en": "History",
+                    "fa": "تاریخچه"
+                  }
+                }
+              },
+              {
+                "id": "task-history",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "task-history",
+                  "url": "/d/task-history?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "when",
+                      "width": 160,
+                      "type": "datetime",
+                      "header": {
+                        "en": "When",
+                        "fa": "زمان"
+                      }
+                    },
+                    {
+                      "key": "who",
+                      "width": 160,
+                      "header": {
+                        "en": "Who",
+                        "fa": "چه کسی"
+                      }
+                    },
+                    {
+                      "key": "action",
+                      "width": 160,
+                      "header": {
+                        "en": "Action",
+                        "fa": "اقدام"
+                      }
+                    },
+                    {
+                      "key": "changes",
+                      "width": 480,
+                      "header": {
+                        "en": "Changes",
+                        "fa": "تغییرات"
+                      }
+                    }
+                  ]
+                },
+                "tab": {
+                  "key": "history",
+                  "label": {
+                    "en": "History",
+                    "fa": "تاریخچه"
+                  }
+                }
+              }
+            ],
+            "header": [
+              {
+                "id": "back",
+                "component": "button",
+                "settings": {
+                  "tone": "neutral"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Back to tasks",
+                    "fa": "بازگشت به فهرست"
+                  },
+                  "href": "/p/task-all-work"
+                }
+              },
+              {
+                "id": "change-status",
+                "component": "button",
+                "settings": {
+                  "tone": "primary"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Change status",
+                    "fa": "تغییر وضعیت"
+                  },
+                  "href": "/f/task-update-status?taskItemId={{params.id|url}}"
+                }
+              },
+              {
+                "id": "add-subtask",
+                "component": "button",
+                "settings": {
+                  "tone": "neutral"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Add subtask",
+                    "fa": "افزودن زیروظیفه"
+                  },
+                  "href": "/f/tm-create-subtask?parentId={{params.id|url}}"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "tm-add-link": {
+        "version": 1,
+        "title": {
+          "en": "Add a link",
+          "fa": "افزودن پیوند"
+        },
+        "description": {
+          "en": "Add a link",
+          "fa": "افزودن پیوند"
+        },
+        "payload": {
+          "id": "tm-add-link",
+          "title": {
+            "en": "Add a link",
+            "fa": "افزودن پیوند"
+          },
+          "submitLabel": {
+            "en": "Add a link",
+            "fa": "افزودن پیوند"
+          },
+          "actionKey": "tm-add-link",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Task id",
+                "fa": "شناسه وظیفه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "linkType",
+              "label": {
+                "en": "Link type",
+                "fa": "نوع پیوند"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Blocks",
+                  "label": {
+                    "en": "blocks",
+                    "fa": "مانع است برای"
+                  }
+                },
+                {
+                  "value": "RelatesTo",
+                  "label": {
+                    "en": "relates to",
+                    "fa": "مرتبط با"
+                  }
+                },
+                {
+                  "value": "Duplicates",
+                  "label": {
+                    "en": "duplicates",
+                    "fa": "تکرار"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "target",
+              "label": {
+                "en": "Target (key or #id)",
+                "fa": "مقصد (کلید یا #شناسه)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 30
+            }
+          ]
+        }
+      },
+      "tm-archive": {
+        "version": 1,
+        "title": {
+          "en": "Archive or restore the task",
+          "fa": "بایگانی یا بازگردانی وظیفه"
+        },
+        "description": {
+          "en": "Archive or restore the task",
+          "fa": "بایگانی یا بازگردانی وظیفه"
+        },
+        "payload": {
+          "id": "tm-archive",
+          "title": {
+            "en": "Archive or restore the task",
+            "fa": "بایگانی یا بازگردانی وظیفه"
+          },
+          "submitLabel": {
+            "en": "Archive or restore the task",
+            "fa": "بایگانی یا بازگردانی وظیفه"
+          },
+          "actionKey": "tm-archive",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Task id",
+                "fa": "شناسه وظیفه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "archived",
+              "label": {
+                "en": "Archive (true) or restore (false)",
+                "fa": "بایگانی (true) یا بازگردانی (false)"
+              },
+              "kind": "text",
+              "required": true
+            }
+          ]
+        }
+      },
+      "tm-assign": {
+        "version": 1,
+        "title": {
+          "en": "Assign the task",
+          "fa": "تخصیص وظیفه"
+        },
+        "description": {
+          "en": "Assign the task",
+          "fa": "تخصیص وظیفه"
+        },
+        "payload": {
+          "id": "tm-assign",
+          "title": {
+            "en": "Assign the task",
+            "fa": "تخصیص وظیفه"
+          },
+          "submitLabel": {
+            "en": "Assign the task",
+            "fa": "تخصیص وظیفه"
+          },
+          "actionKey": "tm-assign",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Task id",
+                "fa": "شناسه وظیفه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "rowVersion",
+              "label": {
+                "en": "Row version",
+                "fa": "نسخه‌ی رکورد"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "assigneeEmployeeId",
+              "label": {
+                "en": "Assignee",
+                "fa": "مسئول"
+              },
+              "kind": "select",
+              "optionsFrom": "tm-item-assignee-options-opts",
+              "optionsArgs": {
+                "id": "id"
+              }
+            }
+          ]
+        }
+      },
+      "tm-comment": {
+        "version": 1,
+        "title": {
+          "en": "Add a comment",
+          "fa": "افزودن نظر"
+        },
+        "description": {
+          "en": "Add a comment",
+          "fa": "افزودن نظر"
+        },
+        "payload": {
+          "id": "tm-comment",
+          "title": {
+            "en": "Add a comment",
+            "fa": "افزودن نظر"
+          },
+          "submitLabel": {
+            "en": "Add a comment",
+            "fa": "افزودن نظر"
+          },
+          "actionKey": "tm-comment",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Task id",
+                "fa": "شناسه وظیفه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "body",
+              "label": {
+                "en": "Comment",
+                "fa": "نظر"
+              },
+              "kind": "textarea",
+              "required": true,
+              "maxLength": 5000,
+              "span": 2
+            }
+          ]
+        }
+      },
+      "tm-create-subtask": {
+        "version": 1,
+        "title": {
+          "en": "New subtask",
+          "fa": "زیروظیفه‌ی جدید"
+        },
+        "description": {
+          "en": "New subtask",
+          "fa": "زیروظیفه‌ی جدید"
+        },
+        "payload": {
+          "id": "tm-create-subtask",
+          "title": {
+            "en": "New subtask",
+            "fa": "زیروظیفه‌ی جدید"
+          },
+          "submitLabel": {
+            "en": "New subtask",
+            "fa": "زیروظیفه‌ی جدید"
+          },
+          "actionKey": "tm-create-subtask",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "parentId",
+              "label": {
+                "en": "Parent id",
+                "fa": "شناسه والد"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "workSpaceId",
+              "label": {
+                "en": "Space id",
+                "fa": "شناسه فضا"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "typeId",
+              "label": {
+                "en": "Type id",
+                "fa": "شناسه نوع"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "sprintId",
+              "label": {
+                "en": "Sprint id",
+                "fa": "شناسه اسپرینت"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "title",
+              "label": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 300,
+              "span": 2
+            }
+          ]
+        }
+      },
+      "tm-delete-comment": {
+        "version": 1,
+        "title": {
+          "en": "Delete the comment",
+          "fa": "حذف نظر"
+        },
+        "description": {
+          "en": "Delete the comment",
+          "fa": "حذف نظر"
+        },
+        "payload": {
+          "id": "tm-delete-comment",
+          "title": {
+            "en": "Delete the comment",
+            "fa": "حذف نظر"
+          },
+          "submitLabel": {
+            "en": "Delete the comment",
+            "fa": "حذف نظر"
+          },
+          "actionKey": "tm-delete-comment",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Task id",
+                "fa": "شناسه وظیفه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "commentId",
+              "label": {
+                "en": "Comment id",
+                "fa": "شناسه نظر"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "tm-remove-link": {
+        "version": 1,
+        "title": {
+          "en": "Remove the link",
+          "fa": "حذف پیوند"
+        },
+        "description": {
+          "en": "Remove the link",
+          "fa": "حذف پیوند"
+        },
+        "payload": {
+          "id": "tm-remove-link",
+          "title": {
+            "en": "Remove the link",
+            "fa": "حذف پیوند"
+          },
+          "submitLabel": {
+            "en": "Remove the link",
+            "fa": "حذف پیوند"
+          },
+          "actionKey": "tm-remove-link",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Task id",
+                "fa": "شناسه وظیفه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "linkId",
+              "label": {
+                "en": "Link id",
+                "fa": "شناسه پیوند"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "tm-update-item": {
+        "version": 1,
+        "title": {
+          "en": "Edit the task",
+          "fa": "ویرایش وظیفه"
+        },
+        "description": {
+          "en": "Edit the task",
+          "fa": "ویرایش وظیفه"
+        },
+        "payload": {
+          "id": "tm-update-item",
+          "title": {
+            "en": "Edit the task",
+            "fa": "ویرایش وظیفه"
+          },
+          "submitLabel": {
+            "en": "Edit the task",
+            "fa": "ویرایش وظیفه"
+          },
+          "actionKey": "tm-update-item",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Task id",
+                "fa": "شناسه وظیفه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "rowVersion",
+              "label": {
+                "en": "Row version",
+                "fa": "نسخه‌ی رکورد"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "parentId",
+              "label": {
+                "en": "Parent id",
+                "fa": "شناسه والد"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "title",
+              "label": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 300,
+              "span": 2
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textarea",
+              "maxLength": 8000,
+              "span": 2
+            },
+            {
+              "name": "typeId",
+              "label": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "kind": "select",
+              "optionsFrom": "tm-item-type-options-opts",
+              "optionsArgs": {
+                "id": "id"
+              }
+            },
+            {
+              "name": "priority",
+              "label": {
+                "en": "Priority",
+                "fa": "اولویت"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Low",
+                  "label": {
+                    "en": "Low",
+                    "fa": "کم"
+                  }
+                },
+                {
+                  "value": "Normal",
+                  "label": {
+                    "en": "Normal",
+                    "fa": "عادی"
+                  }
+                },
+                {
+                  "value": "High",
+                  "label": {
+                    "en": "High",
+                    "fa": "زیاد"
+                  }
+                },
+                {
+                  "value": "Urgent",
+                  "label": {
+                    "en": "Urgent",
+                    "fa": "فوری"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "storyPoints",
+              "label": {
+                "en": "Story points",
+                "fa": "امتیاز"
+              },
+              "kind": "number",
+              "min": 0,
+              "max": 1000,
+              "step": "0.5"
+            },
+            {
+              "name": "startDate",
+              "label": {
+                "en": "Start date",
+                "fa": "تاریخ شروع"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "dueDate",
+              "label": {
+                "en": "Due date",
+                "fa": "سررسید"
+              },
+              "kind": "date"
+            }
+          ]
+        }
+      },
+      "tm-watch": {
+        "version": 1,
+        "title": {
+          "en": "Watch or stop watching",
+          "fa": "پیگیری یا توقف پیگیری"
+        },
+        "description": {
+          "en": "Watch or stop watching",
+          "fa": "پیگیری یا توقف پیگیری"
+        },
+        "payload": {
+          "id": "tm-watch",
+          "title": {
+            "en": "Watch or stop watching",
+            "fa": "پیگیری یا توقف پیگیری"
+          },
+          "submitLabel": {
+            "en": "Watch or stop watching",
+            "fa": "پیگیری یا توقف پیگیری"
+          },
+          "actionKey": "tm-watch",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Task id",
+                "fa": "شناسه وظیفه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "watch",
+              "label": {
+                "en": "Watch (true) or stop (false)",
+                "fa": "پیگیری (true) یا توقف (false)"
+              },
+              "kind": "text",
+              "required": true
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "task-comments": {
+        "version": 1,
+        "title": {
+          "en": "Comments",
+          "fa": "نظرها"
+        },
+        "description": {
+          "en": "Comments",
+          "fa": "نظرها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "TaskManagerPage",
+            "action": "TaskComments",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "task-head": {
+        "version": 1,
+        "title": {
+          "en": "Task",
+          "fa": "وظیفه"
+        },
+        "description": {
+          "en": "Task",
+          "fa": "وظیفه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "TaskManagerPage",
+            "action": "TaskHead",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "task-history": {
+        "version": 1,
+        "title": {
+          "en": "History",
+          "fa": "تاریخچه"
+        },
+        "description": {
+          "en": "History",
+          "fa": "تاریخچه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "TaskManagerPage",
+            "action": "TaskHistory",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "task-links": {
+        "version": 1,
+        "title": {
+          "en": "Links",
+          "fa": "پیوندها"
+        },
+        "description": {
+          "en": "Links",
+          "fa": "پیوندها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "TaskManagerPage",
+            "action": "TaskLinks",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "task-subtasks": {
+        "version": 1,
+        "title": {
+          "en": "Subtasks",
+          "fa": "زیروظیفه‌ها"
+        },
+        "description": {
+          "en": "Subtasks",
+          "fa": "زیروظیفه‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "TaskManagerPage",
+            "action": "TaskSubtasks",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "tm-item-assignee-options-opts": {
+        "version": 1,
+        "title": {
+          "en": "Assignees of a task",
+          "fa": "مسئول‌های وظیفه"
+        },
+        "description": {
+          "en": "Assignees of a task",
+          "fa": "مسئول‌های وظیفه"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "TaskManagerPage",
+            "action": "TaskAssigneeOptions",
+            "value": "value",
+            "label": "label",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "tm-item-type-options-opts": {
+        "version": 1,
+        "title": {
+          "en": "Types of a task",
+          "fa": "انواع وظیفه"
+        },
+        "description": {
+          "en": "Types of a task",
+          "fa": "انواع وظیفه"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "TaskManagerPage",
+            "action": "TaskTypeOptions",
+            "value": "value",
+            "label": "label",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "tm-add-link": {
+        "version": 1,
+        "title": {
+          "en": "Add a link",
+          "fa": "افزودن پیوند"
+        },
+        "description": {
+          "en": "Add a link",
+          "fa": "افزودن پیوند"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "AddLink",
+            "args": {
+              "id": "field:id",
+              "linkType": "field:linkType",
+              "target": "field:target"
+            }
+          },
+          "success": {
+            "en": "The change was saved.",
+            "fa": "تغییر ذخیره شد."
+          },
+          "redirect": "/p/task-details?id={id}",
+          "redirectBack": true
+        }
+      },
+      "tm-archive": {
+        "version": 1,
+        "title": {
+          "en": "Archive or restore a task",
+          "fa": "بایگانی یا بازیابی وظیفه"
+        },
+        "description": {
+          "en": "Archive or restore a task",
+          "fa": "بایگانی یا بازیابی وظیفه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "Archive",
+            "args": {
+              "id": "field:id",
+              "archived": "field:archived"
+            }
+          },
+          "success": {
+            "en": "The change was saved.",
+            "fa": "تغییر ذخیره شد."
+          },
+          "redirect": "/p/task-details?id={id}",
+          "redirectBack": true
+        }
+      },
+      "tm-assign": {
+        "version": 1,
+        "title": {
+          "en": "Assign a task",
+          "fa": "ارجاع وظیفه"
+        },
+        "description": {
+          "en": "Assign a task",
+          "fa": "ارجاع وظیفه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "Assign",
+            "args": {
+              "id": "field:id",
+              "assigneeEmployeeId": "field:assigneeEmployeeId",
+              "rowVersion": "field:rowVersion"
+            }
+          },
+          "success": {
+            "en": "The change was saved.",
+            "fa": "تغییر ذخیره شد."
+          },
+          "redirect": "/p/task-details?id={id}",
+          "redirectBack": true
+        }
+      },
+      "tm-comment": {
+        "version": 1,
+        "title": {
+          "en": "Add a comment",
+          "fa": "افزودن نظر"
+        },
+        "description": {
+          "en": "Add a comment",
+          "fa": "افزودن نظر"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "Comment",
+            "args": {
+              "id": "field:id",
+              "body": "field:body"
+            }
+          },
+          "success": {
+            "en": "The comment was added.",
+            "fa": "نظر افزوده شد."
+          },
+          "redirect": "/p/task-details?id={id}",
+          "redirectBack": true
+        }
+      },
+      "tm-create-subtask": {
+        "version": 1,
+        "title": {
+          "en": "The task was created.",
+          "fa": "وظیفه ایجاد شد."
+        },
+        "description": {
+          "en": "The task was created.",
+          "fa": "وظیفه ایجاد شد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "CreateItem",
+            "args": {
+              "workSpaceId": "field:workSpaceId",
+              "parentId": "field:parentId",
+              "typeId": "field:typeId",
+              "sprintId": "field:sprintId",
+              "title": "field:title"
+            }
+          },
+          "success": {
+            "en": "The task was created.",
+            "fa": "وظیفه ایجاد شد."
+          },
+          "redirect": "/p/task-details?id={parentId}"
+        }
+      },
+      "tm-delete-comment": {
+        "version": 1,
+        "title": {
+          "en": "Delete a comment",
+          "fa": "حذف نظر"
+        },
+        "description": {
+          "en": "Delete a comment",
+          "fa": "حذف نظر"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "DeleteComment",
+            "args": {
+              "commentId": "field:commentId"
+            }
+          },
+          "success": {
+            "en": "The comment was deleted.",
+            "fa": "نظر حذف شد."
+          },
+          "redirect": "/p/task-details?id={id}",
+          "redirectBack": true
+        }
+      },
+      "tm-remove-link": {
+        "version": 1,
+        "title": {
+          "en": "Remove a link",
+          "fa": "حذف پیوند"
+        },
+        "description": {
+          "en": "Remove a link",
+          "fa": "حذف پیوند"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "RemoveLink",
+            "args": {
+              "linkId": "field:linkId"
+            }
+          },
+          "success": {
+            "en": "The change was saved.",
+            "fa": "تغییر ذخیره شد."
+          },
+          "redirect": "/p/task-details?id={id}",
+          "redirectBack": true
+        }
+      },
+      "tm-update-item": {
+        "version": 1,
+        "title": {
+          "en": "The change was saved.",
+          "fa": "تغییر ذخیره شد."
+        },
+        "description": {
+          "en": "The change was saved.",
+          "fa": "تغییر ذخیره شد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "UpdateItem",
+            "args": {
+              "id": "field:id",
+              "title": "field:title",
+              "description": "field:description",
+              "typeId": "field:typeId",
+              "priority": "field:priority",
+              "dueDate": "field:dueDate",
+              "startDate": "field:startDate",
+              "parentId": "field:parentId",
+              "storyPoints": "field:storyPoints",
+              "rowVersion": "field:rowVersion"
+            }
+          },
+          "success": {
+            "en": "The change was saved.",
+            "fa": "تغییر ذخیره شد."
+          },
+          "redirect": "/p/task-details?id={id}"
+        }
+      },
+      "tm-watch": {
+        "version": 1,
+        "title": {
+          "en": "Watch or unwatch a task",
+          "fa": "دنبال‌کردن وظیفه"
+        },
+        "description": {
+          "en": "Watch or unwatch a task",
+          "fa": "دنبال‌کردن وظیفه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "Watch",
+            "args": {
+              "id": "field:id",
+              "watch": "field:watch"
+            }
+          },
+          "success": {
+            "en": "The change was saved.",
+            "fa": "تغییر ذخیره شد."
+          },
+          "redirect": "/p/task-details?id={id}",
+          "redirectBack": true
+        }
+      }
+    }
+  }
+}

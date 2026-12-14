@@ -12,7 +12,38 @@
     "fa": "دوره‌های نظرسنجی. برگردانده از نوع رکورد survey-campaign (SCRUM-1270): جدول آن یک بار با همه‌ی ردیف‌ها به [survey].[campaign] می‌رود."
   },
   "payload": {
-    "titleField": "title",
+    "model": {
+      "module": "survey",
+      "slug": "campaign",
+      "titleField": "title",
+      "legacy": {
+        "recordType": "survey-campaign",
+        "columns": {
+          "questionnaireId": "questionnaire",
+          "titleFa": "title-fa",
+          "openDate": "open-date",
+          "closeDate": "close-date"
+        },
+        "views": [
+          {
+            "key": "survey-campaign",
+            "columns": {
+              "questionnaireName": "questionnaire"
+            }
+          }
+        ]
+      },
+      "origin": {
+        "kind": "model",
+        "key": "survey.campaign",
+        "props": [
+          "titleField",
+          "fields",
+          "rules",
+          "legacy"
+        ]
+      }
+    },
     "fields": [
       {
         "slug": "questionnaire",
@@ -95,29 +126,14 @@
         "multiline": true
       }
     ],
-    "rules": [
-      {
-        "when": "diffDays(values['close-date'], values['open-date']) < 0",
-        "field": "close-date",
-        "message": {
-          "fa": "تاریخ پایان دوره پیش از شروع آن است.",
-          "en": "The campaign closes before it opens."
-        }
-      }
-    ],
-    "legacy": {
-      "recordType": "survey-campaign",
-      "columns": {
-        "questionnaireId": "questionnaire",
-        "titleFa": "title-fa",
-        "openDate": "open-date",
-        "closeDate": "close-date"
-      },
-      "views": [
+    "rules": {
+      "validation": [
         {
-          "key": "survey-campaign",
-          "columns": {
-            "questionnaireName": "questionnaire"
+          "when": "diffDays(values['close-date'], values['open-date']) < 0",
+          "field": "close-date",
+          "message": {
+            "fa": "تاریخ پایان دوره پیش از شروع آن است.",
+            "en": "The campaign closes before it opens."
           }
         }
       ]

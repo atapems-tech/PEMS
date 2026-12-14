@@ -1,0 +1,552 @@
+{
+  "kind": "model",
+  "key": "corp-strategy.objective",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هدف راهبردی",
+    "en": "Strategic objective"
+  },
+  "description": {
+    "fa": "جدول هدف راهبردی",
+    "en": "Table of strategic objective records"
+  },
+  "payload": {
+    "model": {
+      "module": "corp-strategy",
+      "slug": "objective",
+      "titleField": "title",
+      "legacy": {
+        "recordType": "corp-strategy-objective"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "corp-strategy-objective",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "unique"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 10,
+        "required": true,
+        "unique": true,
+        "searchable": true,
+        "sortable": "asc"
+      },
+      {
+        "name": "perspective",
+        "type": "lookup",
+        "title": {
+          "fa": "منظر",
+          "en": "Perspective"
+        },
+        "target": "corp-strategy-perspective",
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "maxLength": 400,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 400,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "macroStrategyId",
+        "type": "lookup",
+        "title": {
+          "fa": "استراتژی کلان",
+          "en": "Macro strategy"
+        },
+        "target": "corp-strategy-macro-strategy"
+      },
+      {
+        "name": "indicatorCode",
+        "type": "text",
+        "title": {
+          "fa": "کد شاخص",
+          "en": "Indicator code"
+        },
+        "maxLength": 40,
+        "searchable": true
+      },
+      {
+        "name": "indicatorId",
+        "type": "lookup",
+        "title": {
+          "fa": "شاخص (بانک شاخص‌ها)",
+          "en": "Indicator (indicator bank)"
+        },
+        "target": "indicators.indicator"
+      },
+      {
+        "name": "unitOfMeasure",
+        "type": "text",
+        "title": {
+          "fa": "واحد اندازه‌گیری",
+          "en": "Unit of measure"
+        },
+        "maxLength": 20
+      },
+      {
+        "name": "direction",
+        "type": "lookup",
+        "title": {
+          "fa": "جهت",
+          "en": "Direction"
+        },
+        "target": "corp-strategy-direction",
+        "required": true
+      },
+      {
+        "name": "baseline",
+        "type": "decimal",
+        "title": {
+          "fa": "مبنا",
+          "en": "Baseline"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "name": "approvedWeight",
+        "type": "number",
+        "title": {
+          "fa": "وزن مصوب",
+          "en": "Approved weight"
+        },
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "swotImportance",
+        "type": "decimal",
+        "title": {
+          "fa": "اهمیت SWOT (جمع وزن عوامل پوشش‌داده‌شده)",
+          "en": "SWOT importance (sum of the weights of the factors addressed)"
+        },
+        "precision": 9,
+        "scale": 4,
+        "min": 0
+      },
+      {
+        "name": "unitImportance",
+        "type": "decimal",
+        "title": {
+          "fa": "میانگین اهمیت از دید واحدها",
+          "en": "Mean importance by the units"
+        },
+        "precision": 6,
+        "scale": 2,
+        "rollup": {
+          "recordType": "corp-strategy-unit-importance",
+          "parent": "objectiveId",
+          "measure": "avg",
+          "field": "score",
+          "where": {
+            "isActive": true
+          }
+        }
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت تصویب",
+          "en": "Approval status"
+        },
+        "workflow": "corp-strategy-scorecard-approval"
+      }
+    ],
+    "rules": {
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلاً ثبت شده است.",
+            "en": "This code already exists."
+          }
+        }
+      ]
+    },
+    "access": {
+      "permissions": {
+        "read": "CorpStrategy.View",
+        "create": "CorpStrategy.Edit",
+        "edit": "CorpStrategy.Edit",
+        "delete": "CorpStrategy.Edit"
+      }
+    },
+    "pages": {
+      "corp-strategy-weights": {
+        "version": 1,
+        "title": {
+          "fa": "وزن اهداف راهبردی",
+          "en": "Strategic objective weights"
+        },
+        "description": {
+          "fa": "سهم اهمیت SWOT و اهمیت واحدها در کنار وزن مصوب هر هدف",
+          "en": "Share of SWOT importance and of unit importance beside the approved weight of each objective"
+        },
+        "payload": {
+          "layout": "dashboard-page",
+          "route": "corp-strategy-weights",
+          "regions": {
+            "main": [
+              {
+                "id": "objective-weights",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "corp-strategy-objective-weights",
+                  "title": {
+                    "fa": "وزن هر هدف",
+                    "en": "Weight of each objective"
+                  },
+                  "url": "/d/corp-strategy-objective-weights",
+                  "idField": "code",
+                  "columns": [
+                    {
+                      "key": "code",
+                      "width": 100
+                    },
+                    {
+                      "key": "swotShare",
+                      "header": {
+                        "fa": "سهم اهمیت SWOT (از ۱)",
+                        "en": "SWOT importance share (of 1)"
+                      },
+                      "width": 130,
+                      "type": "number"
+                    },
+                    {
+                      "key": "unitShare",
+                      "header": {
+                        "fa": "سهم اهمیت واحدها (از ۱)",
+                        "en": "Unit importance share (of 1)"
+                      },
+                      "width": 130,
+                      "type": "number"
+                    },
+                    {
+                      "key": "computed",
+                      "header": {
+                        "fa": "وزن محاسبه‌شده (درصد)",
+                        "en": "Computed weight (%)"
+                      },
+                      "width": 130,
+                      "type": "number"
+                    },
+                    {
+                      "key": "approved",
+                      "header": {
+                        "fa": "وزن مصوب",
+                        "en": "Approved weight"
+                      },
+                      "width": 130,
+                      "type": "number"
+                    }
+                  ]
+                }
+              }
+            ],
+            "side": [
+              {
+                "id": "weights-guide",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "weights-guide",
+                  "blocks": [
+                    {
+                      "type": "paragraph",
+                      "text": {
+                        "fa": "وزن محاسبه‌شده = α × سهم اهمیت SWOT + (۱ − α) × سهم اهمیت واحدها؛ α در تنظیمات استراتژی ثبت می‌شود (پیش‌فرض ۵۰٪). وزن‌های مصوب عدد صحیح با جمع ۱۰۰ هستند.",
+                        "en": "Computed weight = α × SWOT importance share + (1 − α) × unit importance share; α is kept in the strategy settings (default 50%). Approved weights are whole numbers summing to 100."
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "sources": {
+      "corp-strategy-map-objectives": {
+        "version": 1,
+        "title": {
+          "fa": "اهداف نقشه‌ی استراتژی",
+          "en": "Strategy map objectives"
+        },
+        "description": {
+          "fa": "اهداف فعال با کد منظرشان برای لایه‌های نقشه",
+          "en": "Active objectives with their perspective code for the map layers"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "corp-strategy-objective",
+            "fields": [
+              "code",
+              "title",
+              "titleFa",
+              "perspective",
+              "isActive"
+            ],
+            "search": [
+              "code",
+              "title",
+              "titleFa"
+            ],
+            "sort": [
+              "code"
+            ],
+            "where": {
+              "isActive": true
+            },
+            "lookups": [
+              {
+                "name": "perspectiveCode",
+                "field": "perspective",
+                "label": "code"
+              }
+            ]
+          }
+        }
+      },
+      "corp-strategy-objective-grid": {
+        "version": 1,
+        "title": {
+          "fa": "ردیف‌های هدف راهبردی",
+          "en": "Strategic objective rows"
+        },
+        "description": {
+          "fa": "خواندن جدول هدف راهبردی",
+          "en": "Reads the strategic objective table"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "corp-strategy-objective",
+            "fields": [
+              "code",
+              "perspective",
+              "title",
+              "titleFa",
+              "macroStrategyId",
+              "indicatorCode",
+              "indicatorId",
+              "unitOfMeasure",
+              "direction",
+              "baseline",
+              "approvedWeight",
+              "swotImportance",
+              "unitImportance",
+              "status",
+              "isActive"
+            ],
+            "search": [
+              "code",
+              "title",
+              "titleFa",
+              "indicatorCode"
+            ],
+            "sort": [
+              "code"
+            ],
+            "lookups": [
+              {
+                "name": "perspectiveName",
+                "field": "perspective",
+                "label": "title"
+              },
+              {
+                "name": "macroStrategyName",
+                "field": "macroStrategyId",
+                "label": "title"
+              },
+              {
+                "name": "indicatorName",
+                "field": "indicatorId",
+                "label": "name"
+              },
+              {
+                "name": "directionName",
+                "field": "direction",
+                "label": "title"
+              }
+            ]
+          }
+        }
+      },
+      "corp-strategy-objective-weights": {
+        "version": 1,
+        "title": {
+          "fa": "وزن اهداف راهبردی",
+          "en": "Strategic objective weights"
+        },
+        "description": {
+          "fa": "خواندن تجمیعی برای داشبورد پایش",
+          "en": "Aggregate read for the monitoring dashboard"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "corp-strategy-objective",
+            "measures": [
+              {
+                "name": "swot",
+                "fn": "sum",
+                "field": "swotImportance"
+              },
+              {
+                "name": "swotShare",
+                "fn": "share",
+                "of": "swot"
+              },
+              {
+                "name": "unit",
+                "fn": "sum",
+                "field": "unitImportance"
+              },
+              {
+                "name": "unitShare",
+                "fn": "share",
+                "of": "unit"
+              },
+              {
+                "name": "approved",
+                "fn": "sum",
+                "field": "approvedWeight"
+              },
+              {
+                "name": "computed",
+                "fn": "expr",
+                "settings": "corp-strategy-settings",
+                "expr": "settings.swotAlpha == null ? null : round((settings.swotAlpha / 100 * coalesce(measures.swotShare, 0) + (1 - settings.swotAlpha / 100) * coalesce(measures.unitShare, 0)) * 100, 2)"
+              }
+            ],
+            "where": {
+              "isActive": true
+            },
+            "groupBy": [
+              "code"
+            ]
+          }
+        }
+      },
+      "corp-strategy-objective-workflow": {
+        "version": 1,
+        "title": {
+          "fa": "گردش کار هدف راهبردی",
+          "en": "Strategic objective workflow"
+        },
+        "description": {
+          "fa": "مراحل، اقدام‌ها و تاریخچه‌ی گردش کار یک رکورد",
+          "en": "A record's workflow stages, actions and history"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-workflow",
+          "parameters": {
+            "recordType": "corp-strategy-objective",
+            "workflow": "corp-strategy-scorecard-approval"
+          }
+        }
+      },
+      "corp-strategy-total-objectives": {
+        "version": 1,
+        "title": {
+          "fa": "تعداد اهداف راهبردی",
+          "en": "Strategic objectives count"
+        },
+        "description": {
+          "fa": "خواندن تجمیعی برای داشبورد پایش",
+          "en": "Aggregate read for the monitoring dashboard"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "corp-strategy-objective",
+            "measures": [
+              {
+                "name": "value",
+                "fn": "count"
+              }
+            ],
+            "where": {
+              "isActive": true
+            }
+          }
+        }
+      },
+      "corp-strategy-weight-by-objective": {
+        "version": 1,
+        "title": {
+          "fa": "سهم وزن هر هدف",
+          "en": "Weight share of each objective"
+        },
+        "description": {
+          "fa": "خواندن تجمیعی برای داشبورد پایش",
+          "en": "Aggregate read for the monitoring dashboard"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "corp-strategy-objective",
+            "measures": [
+              {
+                "name": "weight",
+                "fn": "sum",
+                "field": "approvedWeight"
+              },
+              {
+                "name": "share",
+                "fn": "share",
+                "of": "weight"
+              }
+            ],
+            "where": {
+              "isActive": true
+            },
+            "groupBy": [
+              "code"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

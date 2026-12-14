@@ -1,0 +1,301 @@
+{
+  "kind": "model",
+  "key": "services.travel-cost-line",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ردیف هزینه‌ی ایاب‌وذهاب",
+    "en": "Travel cost row"
+  },
+  "description": {
+    "en": "Travel cost row. Converted from the record type services-travel-cost-line (SCRUM-1308): its table [mod].[services_travel_cost_line] moves to [services].[travel-cost-line] once, with every row.",
+    "fa": "ردیف هزینه‌ی ایاب‌وذهاب. برگردانده از نوع رکورد services-travel-cost-line (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[travel-cost-line] می‌رود."
+  },
+  "payload": {
+    "model": {
+      "module": "services",
+      "slug": "travel-cost-line",
+      "titleField": "person",
+      "legacy": {
+        "recordType": "services-travel-cost-line",
+        "columns": {
+          "claimId": "claim",
+          "tripDate": "trip-date"
+        },
+        "choices": [
+          {
+            "column": "natureId",
+            "field": "nature",
+            "recordType": "services-trip-nature",
+            "value": "code"
+          }
+        ],
+        "views": [
+          {
+            "key": "services-travel-cost-line",
+            "columns": {
+              "natureName": "nature"
+            }
+          }
+        ]
+      },
+      "origin": {
+        "kind": "model",
+        "key": "services.travel-cost-line",
+        "props": [
+          "titleField",
+          "fields",
+          "legacy"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "slug": "claim",
+        "type": "lookup",
+        "title": {
+          "fa": "هزینه‌ی ایاب‌وذهاب",
+          "en": "Claim"
+        },
+        "required": true,
+        "target": "services.travel-cost-claim"
+      },
+      {
+        "slug": "trip-date",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ",
+          "en": "Date"
+        },
+        "required": true
+      },
+      {
+        "slug": "person",
+        "type": "text",
+        "title": {
+          "fa": "شخص",
+          "en": "Person"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "origin",
+        "type": "text",
+        "title": {
+          "fa": "مبدأ",
+          "en": "Origin"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "destination",
+        "type": "text",
+        "title": {
+          "fa": "مقصد",
+          "en": "Destination"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "slug": "nature",
+        "type": "choice",
+        "title": {
+          "fa": "ماهیت",
+          "en": "Nature"
+        },
+        "required": true,
+        "choices": [
+          {
+            "slug": "mission",
+            "title": {
+              "fa": "مأموریت",
+              "en": "Business mission"
+            }
+          },
+          {
+            "slug": "guest",
+            "title": {
+              "fa": "مهمان",
+              "en": "Guest"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "amount",
+        "type": "decimal",
+        "title": {
+          "fa": "مبلغ",
+          "en": "Amount"
+        },
+        "precision": 18,
+        "scale": 0,
+        "required": true,
+        "min": 0
+      },
+      {
+        "slug": "notes",
+        "type": "text",
+        "title": {
+          "fa": "توضیحات",
+          "en": "Notes"
+        },
+        "maxLength": 400
+      }
+    ],
+    "sources": {
+      "services.travel-cost-line.total-travel-cost": {
+        "version": 1,
+        "title": {
+          "fa": "هزینه‌ی ایاب‌وذهاب (کل)",
+          "en": "Travel cost (total)"
+        },
+        "description": {
+          "fa": "هزینه‌ی ایاب‌وذهاب (کل)",
+          "en": "Travel cost (total)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "services.travel-cost-line",
+            "groupBy": "is-active",
+            "measures": [
+              {
+                "name": "value",
+                "fn": "sum",
+                "field": "amount"
+              }
+            ],
+            "where": {
+              "is-active": true
+            },
+            "filterable": [
+              "trip-date"
+            ]
+          },
+          "permission": "services.travel-cost-line.read"
+        }
+      },
+      "services.travel-cost-line.travel-cost-by-kind": {
+        "version": 1,
+        "title": {
+          "fa": "هزینه‌ی سفر به تفکیک ماهیت",
+          "en": "Travel cost by nature"
+        },
+        "description": {
+          "fa": "هزینه‌ی سفر به تفکیک ماهیت",
+          "en": "Travel cost by nature"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "services.travel-cost-line",
+            "groupBy": "nature",
+            "measures": [
+              {
+                "name": "rows",
+                "fn": "count"
+              },
+              {
+                "name": "total",
+                "fn": "sum",
+                "field": "amount"
+              }
+            ]
+          },
+          "permission": "services.travel-cost-line.read"
+        }
+      },
+      "services.travel-cost-line.travel-cost-claim-total": {
+        "version": 1,
+        "title": {
+          "fa": "جمع هزینه‌ی ایاب‌وذهاب",
+          "en": "Travel cost claim total"
+        },
+        "description": {
+          "fa": "جمع هزینه‌ی ایاب‌وذهاب",
+          "en": "Travel cost claim total"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "services.travel-cost-line",
+            "groupBy": "claim",
+            "measures": [
+              {
+                "name": "rows",
+                "fn": "count"
+              },
+              {
+                "name": "total",
+                "fn": "sum",
+                "field": "amount"
+              }
+            ],
+            "filterable": [
+              "claim"
+            ]
+          },
+          "permission": "services.travel-cost-line.read"
+        }
+      }
+    },
+    "actions": {
+      "services.travel-cost-line.create": {
+        "version": 1,
+        "title": {
+          "fa": "افزودن ردیف هزینه",
+          "en": "Add a travel cost row"
+        },
+        "description": {
+          "fa": "افزودن ردیف هزینه",
+          "en": "Add a travel cost row"
+        },
+        "payload": {
+          "kind": "convention",
+          "redirectBack": true
+        }
+      },
+      "services.travel-cost-line.delete": {
+        "version": 1,
+        "title": {
+          "fa": "حذف ردیف هزینه",
+          "en": "Delete a travel cost row"
+        },
+        "description": {
+          "fa": "حذف ردیف هزینه",
+          "en": "Delete a travel cost row"
+        },
+        "payload": {
+          "kind": "convention",
+          "confirm": {
+            "fa": "این ردیف حذف شود؟",
+            "en": "Delete this row?"
+          },
+          "redirectBack": true
+        }
+      },
+      "services.travel-cost-line.edit": {
+        "version": 1,
+        "title": {
+          "fa": "ویرایش ردیف هزینه",
+          "en": "Edit a travel cost row"
+        },
+        "description": {
+          "fa": "ویرایش ردیف هزینه",
+          "en": "Edit a travel cost row"
+        },
+        "payload": {
+          "kind": "convention",
+          "redirectBack": true
+        }
+      }
+    }
+  }
+}

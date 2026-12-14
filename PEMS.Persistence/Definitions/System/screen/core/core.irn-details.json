@@ -1,0 +1,1495 @@
+{
+  "kind": "screen",
+  "key": "core.irn-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Incoming receipt",
+    "fa": "رسید ورودی"
+  },
+  "description": {
+    "en": "One IRN: lines, inspection result, disposition, QA approval, receiving against PO lines (page definition)",
+    "fa": "یک IRN: اقلام، نتیجه‌ی بازرسی، Disposition، تأیید QA، دریافت از خطوط سفارش (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "irn-details",
+      "origin": {
+        "kind": "page",
+        "key": "irn-details"
+      }
+    },
+    "pages": {
+      "irn-details": {
+        "version": 1,
+        "title": {
+          "en": "Incoming receipt",
+          "fa": "رسید ورودی"
+        },
+        "description": {
+          "en": "One IRN: lines, inspection result, disposition, QA approval, receiving against PO lines (page definition)",
+          "fa": "یک IRN: اقلام، نتیجه‌ی بازرسی، Disposition، تأیید QA، دریافت از خطوط سفارش (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "irn-details",
+          "regions": {
+            "content": [
+              {
+                "id": "record",
+                "component": "record-view",
+                "inputs": {
+                  "id": "irn-record",
+                  "fields": [
+                    {
+                      "key": "irnNumber",
+                      "label": {
+                        "en": "IRN",
+                        "fa": "IRN"
+                      },
+                      "mono": true
+                    },
+                    {
+                      "key": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      }
+                    },
+                    {
+                      "key": "vendor",
+                      "label": {
+                        "en": "Vendor",
+                        "fa": "فروشنده"
+                      }
+                    },
+                    {
+                      "key": "warehouse",
+                      "label": {
+                        "en": "Warehouse",
+                        "fa": "انبار"
+                      }
+                    },
+                    {
+                      "key": "purchaseOrder",
+                      "label": {
+                        "en": "Purchase order",
+                        "fa": "سفارش خرید"
+                      }
+                    },
+                    {
+                      "key": "receivedBy",
+                      "label": {
+                        "en": "Received by",
+                        "fa": "دریافت‌کننده"
+                      }
+                    },
+                    {
+                      "key": "receivingDate",
+                      "label": {
+                        "en": "Receiving date",
+                        "fa": "تاریخ دریافت"
+                      },
+                      "type": "date"
+                    },
+                    {
+                      "key": "notes",
+                      "label": {
+                        "en": "Notes",
+                        "fa": "یادداشت"
+                      },
+                      "wide": true
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/irn-detail",
+                    "idField": "irnReceiptId",
+                    "id": "{{params.id}}"
+                  }
+                }
+              },
+              {
+                "id": "actions",
+                "component": "content-blocks",
+                "settings": {
+                  "variant": "buttons"
+                },
+                "inputs": {
+                  "id": "actions",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/irn-add-line?irnReceiptId={{params.id}}",
+                      "text": {
+                        "en": "Add a line (Draft only)",
+                        "fa": "افزودن قلم (فقط پیش‌نویس)"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/irn-submit?id={{params.id}}",
+                      "text": {
+                        "en": "Submit for inspection",
+                        "fa": "ارسال برای بازرسی"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/irn-cancel?id={{params.id}}",
+                      "text": {
+                        "en": "Cancel the IRN",
+                        "fa": "لغو IRN"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/irn-disposition?id={{params.id}}",
+                      "text": {
+                        "en": "Record the disposition (every line)",
+                        "fa": "ثبت Disposition (همه‌ی اقلام)"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/irn-disposition-lines?id={{params.id}}",
+                      "text": {
+                        "en": "Record the disposition (chosen lines)",
+                        "fa": "ثبت Disposition (اقلام انتخابی)"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/irn-approve?id={{params.id}}",
+                      "text": {
+                        "en": "QA decision (approve or reject the disposition)",
+                        "fa": "تصمیم QA (تأیید یا رد Disposition)"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/irn-receive-from-po?id={{params.id}}",
+                      "text": {
+                        "en": "Receive against an order line",
+                        "fa": "دریافت از خط سفارش"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/irn-osd?id={{params.id}}",
+                      "text": {
+                        "en": "OS&D report",
+                        "fa": "گزارش OS&D"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/irn-receipts",
+                      "text": {
+                        "en": "Back to the list",
+                        "fa": "بازگشت به فهرست"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "irnLines",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "irnLines",
+                  "title": {
+                    "en": "Lines",
+                    "fa": "اقلام"
+                  },
+                  "url": "/d/irn-lines?f.id={{params.id|url}}",
+                  "idField": "irnReceiptLineId",
+                  "columns": [
+                    {
+                      "key": "material",
+                      "header": {
+                        "en": "Material",
+                        "fa": "ماده"
+                      },
+                      "width": 300
+                    },
+                    {
+                      "key": "received",
+                      "header": {
+                        "en": "Received",
+                        "fa": "دریافتی"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "accepted",
+                      "header": {
+                        "en": "Accepted",
+                        "fa": "پذیرفته"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "rejected",
+                      "header": {
+                        "en": "Rejected",
+                        "fa": "ردشده"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "hold",
+                      "header": {
+                        "en": "Hold",
+                        "fa": "معلق"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "unit",
+                      "width": 70
+                    },
+                    {
+                      "key": "rejectionAction",
+                      "header": {
+                        "en": "Rejection decision",
+                        "fa": "تصمیم رد"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "holdResolution",
+                      "header": {
+                        "en": "Hold resolved (accepted / rejected)",
+                        "fa": "رفع تعلیق (پذیرفته / ردشده)"
+                      },
+                      "width": 180
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 260,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "reject",
+                          "label": {
+                            "en": "Decide the rejection",
+                            "fa": "تصمیم درباره‌ی رد"
+                          },
+                          "url": "/f/irn-decide-rejection?id={{params.id}}&lineId={id}",
+                          "method": "get"
+                        },
+                        {
+                          "key": "hold",
+                          "label": {
+                            "en": "Resolve the hold",
+                            "fa": "رفع تعلیق"
+                          },
+                          "url": "/f/irn-resolve-hold?id={{params.id}}&lineId={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "irnPoLines",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "irnPoLines",
+                  "title": {
+                    "en": "Order lines",
+                    "fa": "خطوط سفارش"
+                  },
+                  "url": "/d/irn-po-lines?f.id={{params.id|url}}",
+                  "idField": "purchaseOrderLineId",
+                  "columns": [
+                    {
+                      "key": "lineNo",
+                      "header": {
+                        "en": "No",
+                        "fa": "ردیف"
+                      },
+                      "width": 70,
+                      "type": "number"
+                    },
+                    {
+                      "key": "description",
+                      "header": {
+                        "en": "Description",
+                        "fa": "شرح"
+                      },
+                      "width": 260
+                    },
+                    {
+                      "key": "material",
+                      "header": {
+                        "en": "Material",
+                        "fa": "ماده"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "warehouse",
+                      "header": {
+                        "en": "Delivery warehouse",
+                        "fa": "انبار تحویل"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "ordered",
+                      "header": {
+                        "en": "Ordered",
+                        "fa": "سفارش"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "received",
+                      "header": {
+                        "en": "Received",
+                        "fa": "دریافتی"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "inQc",
+                      "header": {
+                        "en": "In QC",
+                        "fa": "در QC"
+                      },
+                      "width": 80,
+                      "type": "number"
+                    },
+                    {
+                      "key": "accepted",
+                      "header": {
+                        "en": "Accepted",
+                        "fa": "پذیرفته"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "onHold",
+                      "header": {
+                        "en": "On hold",
+                        "fa": "معلق"
+                      },
+                      "width": 80,
+                      "type": "number"
+                    },
+                    {
+                      "key": "outstanding",
+                      "header": {
+                        "en": "Outstanding",
+                        "fa": "باقی‌مانده"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "inspectionPending",
+                      "header": {
+                        "en": "Inspection required, not released",
+                        "fa": "بازرسی لازم است، آزاد نشده"
+                      },
+                      "width": 70,
+                      "type": "icon",
+                      "icon": "bi-hourglass-split"
+                    },
+                    {
+                      "key": "inspectionReleased",
+                      "header": {
+                        "en": "Released",
+                        "fa": "آزاد شده"
+                      },
+                      "width": 70,
+                      "type": "icon",
+                      "icon": "bi-check-circle"
+                    },
+                    {
+                      "key": "notCatalogued",
+                      "header": {
+                        "en": "Not catalogued",
+                        "fa": "بدون کد کالا"
+                      },
+                      "width": 70,
+                      "type": "icon",
+                      "icon": "bi-slash-circle"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 180,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "receive",
+                          "label": {
+                            "en": "Receive this line",
+                            "fa": "دریافت این خط"
+                          },
+                          "url": "/f/irn-receive-from-po?id={{params.id}}&purchaseOrderLineId={id}&quantity={raw.outstanding}",
+                          "method": "get",
+                          "showWhen": "row.canReceive == true"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "irnDispositions",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "irnDispositions",
+                  "title": {
+                    "en": "Dispositions",
+                    "fa": "Dispositionها"
+                  },
+                  "url": "/d/irn-dispositions?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "date",
+                      "width": 150,
+                      "type": "date"
+                    },
+                    {
+                      "key": "by",
+                      "header": {
+                        "en": "By",
+                        "fa": "توسط"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "result",
+                      "header": {
+                        "en": "Result",
+                        "fa": "نتیجه"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "notes",
+                      "header": {
+                        "en": "Notes",
+                        "fa": "یادداشت"
+                      },
+                      "width": 260
+                    },
+                    {
+                      "key": "workflowOutcome",
+                      "header": {
+                        "en": "Workflow outcome",
+                        "fa": "نتیجه‌ی گردش‌کار"
+                      },
+                      "width": 150
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "irnHistory",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "irnHistory",
+                  "title": {
+                    "en": "Status history",
+                    "fa": "تاریخچه‌ی وضعیت"
+                  },
+                  "url": "/d/irn-history?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "date",
+                      "width": 150,
+                      "type": "date"
+                    },
+                    {
+                      "key": "from",
+                      "header": {
+                        "en": "From",
+                        "fa": "از"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "to",
+                      "header": {
+                        "en": "To",
+                        "fa": "به"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "by",
+                      "header": {
+                        "en": "By",
+                        "fa": "توسط"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "reason",
+                      "width": 260
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "IRN.View"
+        }
+      }
+    },
+    "forms": {
+      "irn-add-line": {
+        "version": 1,
+        "title": {
+          "en": "Add a line",
+          "fa": "افزودن قلم"
+        },
+        "description": {
+          "en": "Add a line",
+          "fa": "افزودن قلم"
+        },
+        "payload": {
+          "id": "irn-add-line",
+          "title": {
+            "en": "Add a line",
+            "fa": "افزودن قلم"
+          },
+          "submitLabel": {
+            "en": "Add",
+            "fa": "افزودن"
+          },
+          "actionKey": "irn-add-line",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "irnReceiptId",
+              "label": {
+                "en": "IRN id",
+                "fa": "شناسه‌ی IRN"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "materialItemId",
+              "label": {
+                "en": "Material",
+                "fa": "ماده"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "irn-stock-materials"
+            },
+            {
+              "name": "receivedQuantity",
+              "label": {
+                "en": "Received quantity",
+                "fa": "مقدار دریافتی"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "irn-approve": {
+        "version": 1,
+        "title": {
+          "en": "QA decision on the disposition",
+          "fa": "تصمیم QA درباره‌ی Disposition"
+        },
+        "description": {
+          "en": "QA decision on the disposition",
+          "fa": "تصمیم QA درباره‌ی Disposition"
+        },
+        "payload": {
+          "id": "irn-approve",
+          "title": {
+            "en": "QA decision on the disposition",
+            "fa": "تصمیم QA درباره‌ی Disposition"
+          },
+          "submitLabel": {
+            "en": "Decide",
+            "fa": "ثبت تصمیم"
+          },
+          "actionKey": "irn-approve",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "IRN id",
+                "fa": "شناسه‌ی IRN"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "decision",
+              "label": {
+                "en": "Decision",
+                "fa": "تصمیم"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Approve",
+                  "label": {
+                    "en": "Approve (post the accepted quantity to stock)",
+                    "fa": "تأیید (ثبت مقدار پذیرفته در موجودی)"
+                  }
+                },
+                {
+                  "value": "Reject",
+                  "label": {
+                    "en": "Reject (back for re-inspection)",
+                    "fa": "رد (بازگشت برای بازرسی مجدد)"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "comment",
+              "label": {
+                "en": "Comment",
+                "fa": "توضیح"
+              },
+              "kind": "textArea",
+              "maxLength": 1000
+            }
+          ]
+        }
+      },
+      "irn-cancel": {
+        "version": 1,
+        "title": {
+          "en": "Cancel the IRN",
+          "fa": "لغو IRN"
+        },
+        "description": {
+          "en": "Cancel the IRN",
+          "fa": "لغو IRN"
+        },
+        "payload": {
+          "id": "irn-cancel",
+          "title": {
+            "en": "Cancel the IRN",
+            "fa": "لغو IRN"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "irn-cancel",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "IRN id",
+                "fa": "شناسه‌ی IRN"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "maxLength": 500
+            }
+          ]
+        }
+      },
+      "irn-decide-rejection": {
+        "version": 1,
+        "title": {
+          "en": "The buyer's decision on a rejected line",
+          "fa": "تصمیم خریدار درباره‌ی قلم ردشده"
+        },
+        "description": {
+          "en": "The buyer's decision on a rejected line",
+          "fa": "تصمیم خریدار درباره‌ی قلم ردشده"
+        },
+        "payload": {
+          "id": "irn-decide-rejection",
+          "title": {
+            "en": "The buyer's decision on a rejected line",
+            "fa": "تصمیم خریدار درباره‌ی قلم ردشده"
+          },
+          "submitLabel": {
+            "en": "Decide",
+            "fa": "ثبت تصمیم"
+          },
+          "actionKey": "irn-decide-rejection",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "IRN id",
+                "fa": "شناسه‌ی IRN"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "lineId",
+              "label": {
+                "en": "Line id",
+                "fa": "شناسه‌ی قلم"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "action",
+              "label": {
+                "en": "Decision",
+                "fa": "تصمیم"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Replace",
+                  "label": {
+                    "en": "Replace",
+                    "fa": "جایگزینی"
+                  }
+                },
+                {
+                  "value": "CloseShort",
+                  "label": {
+                    "en": "Close short",
+                    "fa": "بستن با کسری"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "irn-disposition": {
+        "version": 1,
+        "title": {
+          "en": "Record the disposition of every line",
+          "fa": "ثبت Disposition همه‌ی اقلام"
+        },
+        "description": {
+          "en": "Record the disposition of every line",
+          "fa": "ثبت Disposition همه‌ی اقلام"
+        },
+        "payload": {
+          "id": "irn-disposition",
+          "title": {
+            "en": "Record the disposition of every line",
+            "fa": "ثبت Disposition همه‌ی اقلام"
+          },
+          "submitLabel": {
+            "en": "Record",
+            "fa": "ثبت"
+          },
+          "actionKey": "irn-disposition",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "IRN id",
+                "fa": "شناسه‌ی IRN"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "mode",
+              "label": {
+                "en": "Result",
+                "fa": "نتیجه"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "AcceptAll",
+                  "label": {
+                    "en": "Accept everything",
+                    "fa": "پذیرش همه"
+                  }
+                },
+                {
+                  "value": "RejectAll",
+                  "label": {
+                    "en": "Reject everything",
+                    "fa": "رد همه"
+                  }
+                },
+                {
+                  "value": "HoldAll",
+                  "label": {
+                    "en": "Hold everything",
+                    "fa": "تعلیق همه"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "notes",
+              "label": {
+                "en": "Notes",
+                "fa": "یادداشت"
+              },
+              "kind": "textArea",
+              "maxLength": 1000
+            }
+          ],
+          "submitConfirm": {
+            "en": "Record this disposition and start QA approval?",
+            "fa": "این تفکیک ثبت و تأیید کنترل کیفیت شروع شود؟"
+          }
+        }
+      },
+      "irn-disposition-lines": {
+        "version": 1,
+        "title": {
+          "en": "Record the disposition of chosen lines",
+          "fa": "ثبت Disposition اقلام انتخابی"
+        },
+        "description": {
+          "en": "Record the disposition of chosen lines",
+          "fa": "ثبت Disposition اقلام انتخابی"
+        },
+        "payload": {
+          "id": "irn-disposition-lines",
+          "title": {
+            "en": "Record the disposition of chosen lines",
+            "fa": "ثبت Disposition اقلام انتخابی"
+          },
+          "submitLabel": {
+            "en": "Record",
+            "fa": "ثبت"
+          },
+          "actionKey": "irn-disposition-lines",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "IRN id",
+                "fa": "شناسه‌ی IRN"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "lines",
+              "label": {
+                "en": "Lines: lineId:accepted:rejected:hold, separated by semicolons (every line of the receipt)",
+                "fa": "اقلام: شناسه:پذیرفته:ردشده:معلق، با نقطه‌ویرگول (همه‌ی اقلام رسید)"
+              },
+              "kind": "textArea",
+              "required": true,
+              "maxLength": 2000
+            },
+            {
+              "name": "notes",
+              "label": {
+                "en": "Notes",
+                "fa": "یادداشت"
+              },
+              "kind": "textArea",
+              "maxLength": 1000
+            }
+          ],
+          "submitConfirm": {
+            "en": "Record this disposition and start QA approval?",
+            "fa": "این تفکیک ثبت و تأیید کنترل کیفیت شروع شود؟"
+          }
+        }
+      },
+      "irn-receive-from-po": {
+        "version": 1,
+        "title": {
+          "en": "Receive against an order line",
+          "fa": "دریافت از خط سفارش"
+        },
+        "description": {
+          "en": "Receive against an order line",
+          "fa": "دریافت از خط سفارش"
+        },
+        "payload": {
+          "id": "irn-receive-from-po",
+          "title": {
+            "en": "Receive against an order line",
+            "fa": "دریافت از خط سفارش"
+          },
+          "submitLabel": {
+            "en": "Add PO lines to this receipt",
+            "fa": "افزودن ردیف‌های PO به این رسید"
+          },
+          "actionKey": "irn-receive-from-po",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "IRN id",
+                "fa": "شناسه‌ی IRN"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "purchaseOrderLineId",
+              "label": {
+                "en": "Order line id",
+                "fa": "شناسه‌ی خط سفارش"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "quantity",
+              "label": {
+                "en": "Quantity",
+                "fa": "مقدار"
+              },
+              "kind": "number",
+              "required": true,
+              "helpText": {
+                "en": "Enter the quantity that arrived for each line; leave 0 for lines that did not arrive. More than the open quantity is allowed but reported.",
+                "fa": "مقدار رسیده برای هر ردیف را وارد کنید؛ برای ردیف‌هایی که نرسیده‌اند ۰ بگذارید. بیشتر از مقدار باز مجاز است ولی گزارش می‌شود."
+              }
+            }
+          ]
+        }
+      },
+      "irn-resolve-hold": {
+        "version": 1,
+        "title": {
+          "en": "Resolve a hold",
+          "fa": "رفع تعلیق"
+        },
+        "description": {
+          "en": "Resolve a hold",
+          "fa": "رفع تعلیق"
+        },
+        "payload": {
+          "id": "irn-resolve-hold",
+          "title": {
+            "en": "Resolve a hold",
+            "fa": "رفع تعلیق"
+          },
+          "submitLabel": {
+            "en": "Resolve Hold",
+            "fa": "تعیین تکلیف Hold"
+          },
+          "actionKey": "irn-resolve-hold",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "IRN id",
+                "fa": "شناسه‌ی IRN"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "lineId",
+              "label": {
+                "en": "Line id",
+                "fa": "شناسه‌ی قلم"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "accepted",
+              "label": {
+                "en": "Accepted quantity",
+                "fa": "مقدار پذیرفته"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "rejected",
+              "label": {
+                "en": "Rejected quantity",
+                "fa": "مقدار ردشده"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "notes",
+              "label": {
+                "en": "Notes",
+                "fa": "یادداشت"
+              },
+              "kind": "textArea",
+              "maxLength": 1000,
+              "span": 2
+            }
+          ],
+          "submitConfirm": {
+            "en": "Resolve this Hold? The accepted part is posted to stock.",
+            "fa": "تعیین تکلیف این Hold؟ بخش پذیرفته‌شده به موجودی اضافه می‌شود."
+          }
+        }
+      },
+      "irn-submit": {
+        "version": 1,
+        "title": {
+          "en": "Submit for inspection",
+          "fa": "ارسال برای بازرسی"
+        },
+        "description": {
+          "en": "Submit for inspection",
+          "fa": "ارسال برای بازرسی"
+        },
+        "payload": {
+          "id": "irn-submit",
+          "title": {
+            "en": "Submit for inspection",
+            "fa": "ارسال برای بازرسی"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "irn-submit",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "IRN id",
+                "fa": "شناسه‌ی IRN"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "maxLength": 500
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "irn-dispositions": {
+        "version": 1,
+        "title": {
+          "en": "IRN dispositions",
+          "fa": "IRN dispositions"
+        },
+        "description": {
+          "en": "IRN dispositions",
+          "fa": "IRN dispositions"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Irn",
+            "action": "Dispositions",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "irn-history": {
+        "version": 1,
+        "title": {
+          "en": "IRN status history",
+          "fa": "IRN status history"
+        },
+        "description": {
+          "en": "IRN status history",
+          "fa": "IRN status history"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Irn",
+            "action": "History",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "irn-lines": {
+        "version": 1,
+        "title": {
+          "en": "IRN lines",
+          "fa": "IRN lines"
+        },
+        "description": {
+          "en": "IRN lines",
+          "fa": "IRN lines"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Irn",
+            "action": "Lines",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "irn-po-lines": {
+        "version": 1,
+        "title": {
+          "en": "Order lines of the IRN",
+          "fa": "Order lines of the IRN"
+        },
+        "description": {
+          "en": "Order lines of the IRN",
+          "fa": "Order lines of the IRN"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Irn",
+            "action": "PoLines",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "irn-stock-materials": {
+        "version": 1,
+        "title": {
+          "en": "Stock materials",
+          "fa": "مواد انباری"
+        },
+        "description": {
+          "en": "Stock materials",
+          "fa": "مواد انباری"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "Irn",
+            "action": "StockMaterials",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      }
+    },
+    "actions": {
+      "irn-add-line": {
+        "version": 1,
+        "title": {
+          "en": "Add a line",
+          "fa": "افزودن قلم"
+        },
+        "description": {
+          "en": "Add a line",
+          "fa": "افزودن قلم"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Irn",
+            "action": "AddLine",
+            "args": {
+              "irnReceiptId": "field:irnReceiptId",
+              "materialItemId": "field:materialItemId",
+              "receivedQuantity": "field:receivedQuantity"
+            }
+          },
+          "success": {
+            "en": "The line was added.",
+            "fa": "قلم افزوده شد."
+          },
+          "redirect": "/p/irn-details?id={irnReceiptId}"
+        }
+      },
+      "irn-approve": {
+        "version": 1,
+        "title": {
+          "en": "QA decision on the disposition",
+          "fa": "تصمیم QA درباره‌ی Disposition"
+        },
+        "description": {
+          "en": "QA decision on the disposition",
+          "fa": "تصمیم QA درباره‌ی Disposition"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Irn",
+            "action": "Approve",
+            "args": {
+              "userRoles": "context:roles",
+              "id": "field:id",
+              "decision": "field:decision",
+              "comment": "field:comment",
+              "employeeId": "context:employeeId",
+              "ip": "context:ip",
+              "userAgent": "context:userAgent"
+            }
+          },
+          "success": {
+            "en": "The QA decision was recorded.",
+            "fa": "تصمیم QA ثبت شد."
+          },
+          "redirect": "/p/irn-details?id={id}"
+        }
+      },
+      "irn-cancel": {
+        "version": 1,
+        "title": {
+          "en": "Cancel the IRN",
+          "fa": "لغو IRN"
+        },
+        "description": {
+          "en": "Cancel the IRN",
+          "fa": "لغو IRN"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Irn",
+            "action": "Cancel",
+            "args": {
+              "irnReceiptId": "field:id",
+              "reason": "field:reason",
+              "changedByEmployeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The IRN was cancelled.",
+            "fa": "IRN لغو شد."
+          },
+          "redirect": "/p/irn-details?id={id}"
+        }
+      },
+      "irn-decide-rejection": {
+        "version": 1,
+        "title": {
+          "en": "Decide the rejection",
+          "fa": "تصمیم درباره‌ی رد"
+        },
+        "description": {
+          "en": "Decide the rejection",
+          "fa": "تصمیم درباره‌ی رد"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Irn",
+            "action": "DecideRejection",
+            "args": {
+              "irnReceiptLineId": "field:lineId",
+              "action": "field:action"
+            }
+          },
+          "success": {
+            "en": "The decision was recorded.",
+            "fa": "تصمیم ثبت شد."
+          },
+          "redirect": "/p/irn-details?id={id}"
+        }
+      },
+      "irn-disposition": {
+        "version": 1,
+        "title": {
+          "en": "Record the disposition",
+          "fa": "ثبت Disposition"
+        },
+        "description": {
+          "en": "Record the disposition",
+          "fa": "ثبت Disposition"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Irn",
+            "action": "Disposition",
+            "args": {
+              "id": "field:id",
+              "mode": "field:mode",
+              "notes": "field:notes",
+              "employeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "Disposition recorded - awaiting QA approval.",
+            "fa": "Disposition ثبت شد - در انتظار تأیید QA."
+          },
+          "redirect": "/p/irn-details?id={id}"
+        }
+      },
+      "irn-disposition-lines": {
+        "version": 1,
+        "title": {
+          "en": "Record the disposition of chosen lines",
+          "fa": "ثبت Disposition اقلام انتخابی"
+        },
+        "description": {
+          "en": "Record the disposition of chosen lines",
+          "fa": "ثبت Disposition اقلام انتخابی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Irn",
+            "action": "DispositionLines",
+            "args": {
+              "id": "field:id",
+              "lines": "field:lines",
+              "notes": "field:notes",
+              "employeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "Disposition recorded - awaiting QA approval.",
+            "fa": "Disposition ثبت شد - در انتظار تأیید QA."
+          },
+          "redirect": "/p/irn-details?id={id}"
+        }
+      },
+      "irn-receive-from-po": {
+        "version": 1,
+        "title": {
+          "en": "Receive against an order line",
+          "fa": "دریافت از خط سفارش"
+        },
+        "description": {
+          "en": "Receive against an order line",
+          "fa": "دریافت از خط سفارش"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Irn",
+            "action": "ReceiveFromPo",
+            "args": {
+              "id": "field:id",
+              "purchaseOrderLineId": "field:purchaseOrderLineId",
+              "quantity": "field:quantity"
+            }
+          },
+          "success": {
+            "en": "The line was received.",
+            "fa": "قلم دریافت شد."
+          },
+          "redirect": "/p/irn-details?id={id}"
+        }
+      },
+      "irn-resolve-hold": {
+        "version": 1,
+        "title": {
+          "en": "Resolve the hold",
+          "fa": "رفع تعلیق"
+        },
+        "description": {
+          "en": "Resolve the hold",
+          "fa": "رفع تعلیق"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Irn",
+            "action": "ResolveHold",
+            "args": {
+              "irnReceiptLineId": "field:lineId",
+              "accepted": "field:accepted",
+              "rejected": "field:rejected",
+              "notes": "field:notes"
+            }
+          },
+          "success": {
+            "en": "The hold was resolved.",
+            "fa": "تعلیق رفع شد."
+          },
+          "redirect": "/p/irn-details?id={id}"
+        }
+      },
+      "irn-submit": {
+        "version": 1,
+        "title": {
+          "en": "Submit for inspection",
+          "fa": "ارسال برای بازرسی"
+        },
+        "description": {
+          "en": "Submit for inspection",
+          "fa": "ارسال برای بازرسی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Irn",
+            "action": "Submit",
+            "args": {
+              "irnReceiptId": "field:id",
+              "reason": "field:reason",
+              "changedByEmployeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The IRN was submitted for inspection.",
+            "fa": "IRN برای بازرسی ارسال شد."
+          },
+          "redirect": "/p/irn-details?id={id}"
+        }
+      }
+    }
+  }
+}

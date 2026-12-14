@@ -1,0 +1,384 @@
+{
+  "kind": "screen",
+  "key": "core.production-schedule",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Production Schedule & Capacity",
+    "fa": "برنامه زمان‌بندی و ظرفیت تولید"
+  },
+  "description": {
+    "en": "Master production schedule (MPS) and work-center capacity load profile (page definition)",
+    "fa": "برنامه زمان‌بندی اصلی تولید (MPS) و پروفایل ظرفیت مراکز کار (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "production-schedule",
+      "origin": {
+        "kind": "page",
+        "key": "production-schedule"
+      }
+    },
+    "pages": {
+      "production-schedule": {
+        "version": 1,
+        "title": {
+          "en": "Production Schedule & Capacity",
+          "fa": "برنامه زمان‌بندی و ظرفیت تولید"
+        },
+        "description": {
+          "en": "Master production schedule (MPS) and work-center capacity load profile (page definition)",
+          "fa": "برنامه زمان‌بندی اصلی تولید (MPS) و پروفایل ظرفیت مراکز کار (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "production-schedule",
+          "regions": {
+            "content": [
+              {
+                "id": "filters",
+                "component": "page-filters",
+                "inputs": {
+                  "id": "production-schedule-filters",
+                  "resetUrl": "/p/production-schedule",
+                  "fields": [
+                    {
+                      "name": "from",
+                      "label": "From (YYYY-MM-DD)",
+                      "kind": "text",
+                      "value": "{{params.from}}"
+                    },
+                    {
+                      "name": "to",
+                      "label": "To (YYYY-MM-DD)",
+                      "kind": "text",
+                      "value": "{{params.to}}"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "nav",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "nav",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/p/production-dashboard",
+                      "text": {
+                        "en": "Dashboard",
+                        "fa": "داشبورد"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/production-orders",
+                      "text": {
+                        "en": "Production orders",
+                        "fa": "سفارش‌های تولید"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/production-recipes",
+                      "text": {
+                        "en": "Recipes & BOM",
+                        "fa": "فرمول‌ها و BOM"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/production-oee",
+                      "text": {
+                        "en": "OEE Analytics",
+                        "fa": "تحلیل OEE"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-load",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-load",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "text": {
+                        "en": "Work-center capacity & load",
+                        "fa": "ظرفیت و بار مراکز کار"
+                      },
+                      "level": 3
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "load",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 25,
+                  "height": 340
+                },
+                "inputs": {
+                  "id": "work-center-load",
+                  "url": "/d/production-work-center-load?f.from={{params.from|url}}&f.to={{params.to|url}}",
+                  "idField": "productionWorkCenterId",
+                  "columns": [
+                    {
+                      "key": "workCenterCode",
+                      "header": {
+                        "en": "Code",
+                        "fa": "کد"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "workCenterName",
+                      "header": {
+                        "en": "Work center",
+                        "fa": "مرکز کار"
+                      },
+                      "width": 220
+                    },
+                    {
+                      "key": "scheduledOrderCount",
+                      "header": {
+                        "en": "Orders",
+                        "fa": "تعداد سفارش"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "totalPlannedQuantity",
+                      "header": {
+                        "en": "Planned qty",
+                        "fa": "مقدار برنامه"
+                      },
+                      "width": 120,
+                      "type": "number"
+                    },
+                    {
+                      "key": "scheduledHours",
+                      "header": {
+                        "en": "Scheduled (h)",
+                        "fa": "ساعات برنامه‌ریزی"
+                      },
+                      "width": 120,
+                      "type": "number"
+                    },
+                    {
+                      "key": "availableHours",
+                      "header": {
+                        "en": "Available (h)",
+                        "fa": "ظرفیت (ساعت)"
+                      },
+                      "width": 120,
+                      "type": "number"
+                    },
+                    {
+                      "key": "utilizationPercent",
+                      "header": {
+                        "en": "Util %",
+                        "fa": "درصد اشغال"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "loadStatus",
+                      "header": {
+                        "en": "Status",
+                        "fa": "وضعیت بار"
+                      },
+                      "width": 120
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-mps",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-mps",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "text": {
+                        "en": "Master production schedule (MPS)",
+                        "fa": "برنامه زمان‌بندی اصلی تولید (MPS)"
+                      },
+                      "level": 3
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "schedule",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 25,
+                  "height": 480
+                },
+                "inputs": {
+                  "id": "mps-schedule",
+                  "url": "/d/production-schedule?f.from={{params.from|url}}&f.to={{params.to|url}}&f.workCenterId={{params.workCenterId|url}}",
+                  "idField": "productionOrderId",
+                  "columns": [
+                    {
+                      "key": "orderNumber",
+                      "header": {
+                        "en": "Order",
+                        "fa": "سفارش"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "materialCode",
+                      "header": {
+                        "en": "Material",
+                        "fa": "کد ماده"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "materialDescription",
+                      "header": {
+                        "en": "Description",
+                        "fa": "شرح"
+                      },
+                      "width": 220
+                    },
+                    {
+                      "key": "workCenterCode",
+                      "header": {
+                        "en": "Work center",
+                        "fa": "مرکز کار"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "plannedQuantity",
+                      "header": {
+                        "en": "Planned",
+                        "fa": "مقدار"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "uomCode",
+                      "header": {
+                        "en": "Unit",
+                        "fa": "واحد"
+                      },
+                      "width": 70
+                    },
+                    {
+                      "key": "plannedStartDate",
+                      "header": {
+                        "en": "Start",
+                        "fa": "شروع"
+                      },
+                      "width": 120,
+                      "type": "date"
+                    },
+                    {
+                      "key": "plannedFinishDate",
+                      "header": {
+                        "en": "Finish",
+                        "fa": "پایان"
+                      },
+                      "width": 120,
+                      "type": "date"
+                    },
+                    {
+                      "key": "status",
+                      "width": 110
+                    },
+                    {
+                      "key": "scheduleHealth",
+                      "header": {
+                        "en": "Health",
+                        "fa": "سلامت برنامه"
+                      },
+                      "width": 110
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 110,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/p/production-order-details?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "Production.View"
+        }
+      }
+    },
+    "sources": {
+      "production-schedule": {
+        "version": 1,
+        "title": {
+          "en": "Master production schedule",
+          "fa": "برنامه زمان‌بندی تولید (MPS)"
+        },
+        "description": {
+          "en": "Active production orders ordered by planned schedule",
+          "fa": "سفارش‌های تولید فعال به ترتیب برنامه زمان‌بندی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Production",
+            "action": "Schedule",
+            "args": {
+              "from": "param:from",
+              "to": "param:to",
+              "workCenterId": "param:workCenterId"
+            }
+          }
+        }
+      },
+      "production-work-center-load": {
+        "version": 1,
+        "title": {
+          "en": "Work-center capacity & load",
+          "fa": "ظرفیت و بار مراکز کار"
+        },
+        "description": {
+          "en": "Work-center utilization and overload profile over the selected planning horizon",
+          "fa": "درصد اشغال و پروفایل بار مراکز کار در افق برنامه‌ریزی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Production",
+            "action": "WorkCenterLoad",
+            "args": {
+              "from": "param:from",
+              "to": "param:to"
+            }
+          }
+        }
+      }
+    }
+  }
+}

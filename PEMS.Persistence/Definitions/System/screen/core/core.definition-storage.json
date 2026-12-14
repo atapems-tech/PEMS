@@ -1,0 +1,246 @@
+{
+  "kind": "screen",
+  "key": "core.definition-storage",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Definition storage",
+    "fa": "حجم ذخیره تعریف‌ها"
+  },
+  "description": {
+    "en": "The definitions that take the most space; versions are kept forever",
+    "fa": "تعریف‌های پرحجم؛ نسخه‌ها همیشه نگهداری می‌شوند"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "definition-storage",
+      "origin": {
+        "kind": "page",
+        "key": "definition-storage"
+      }
+    },
+    "pages": {
+      "definition-storage": {
+        "version": 1,
+        "title": {
+          "en": "Definition storage",
+          "fa": "حجم ذخیره تعریف‌ها"
+        },
+        "description": {
+          "en": "The definitions that take the most space; versions are kept forever",
+          "fa": "تعریف‌های پرحجم؛ نسخه‌ها همیشه نگهداری می‌شوند"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "definition-storage",
+          "permission": "Definitions.View",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/definition-largest-grid",
+            "idField": "ref",
+            "columns": [
+              {
+                "key": "kind",
+                "header": {
+                  "en": "Kind",
+                  "fa": "نوع"
+                },
+                "width": 110
+              },
+              {
+                "key": "key",
+                "width": 260
+              },
+              {
+                "key": "versions",
+                "header": {
+                  "en": "Versions",
+                  "fa": "نسخه‌ها"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "totalBytes",
+                "header": {
+                  "en": "All versions, bytes",
+                  "fa": "حجم همه نسخه‌ها"
+                },
+                "width": 170,
+                "type": "number"
+              }
+            ]
+          },
+          "regions": {
+            "content": [
+              {
+                "id": "growth-title",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "growth-title",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Growth per month",
+                        "fa": "رشد در هر ماه"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "growth",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 24,
+                  "height": 260
+                },
+                "inputs": {
+                  "id": "definition-growth",
+                  "url": "/d/definition-growth-grid",
+                  "idField": "month",
+                  "columns": [
+                    {
+                      "key": "month",
+                      "header": {
+                        "en": "Month",
+                        "fa": "ماه"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "versions",
+                      "header": {
+                        "en": "Versions created",
+                        "fa": "نسخه‌های ایجادشده"
+                      },
+                      "width": 160,
+                      "type": "number"
+                    },
+                    {
+                      "key": "bytes",
+                      "header": {
+                        "en": "Payload bytes",
+                        "fa": "حجم داده"
+                      },
+                      "width": 160,
+                      "type": "number"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "health-title",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "health-title",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Store health: policy, size warning and cache",
+                        "fa": "وضعیت ذخیره: سیاست، هشدار حجم و حافظه نهان"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "health",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 20,
+                  "height": 320
+                },
+                "inputs": {
+                  "id": "definition-health",
+                  "url": "/d/definition-health-grid",
+                  "idField": "metric",
+                  "columns": [
+                    {
+                      "key": "metric",
+                      "header": {
+                        "en": "Measure",
+                        "fa": "شاخص"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "value",
+                      "header": {
+                        "en": "Value",
+                        "fa": "مقدار"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "note",
+                      "width": 420
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "sources": {
+      "definition-growth-grid": {
+        "version": 1,
+        "title": {
+          "en": "Definition storage growth per month",
+          "fa": "رشد حجم تعریف‌ها در هر ماه"
+        },
+        "description": {
+          "en": "Definition storage growth per month",
+          "fa": "رشد حجم تعریف‌ها در هر ماه"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "definition-growth",
+          "permission": "Definitions.View",
+          "parameters": {}
+        }
+      },
+      "definition-health-grid": {
+        "version": 1,
+        "title": {
+          "en": "Definition store health",
+          "fa": "وضعیت ذخیره تعریف‌ها"
+        },
+        "description": {
+          "en": "Definition store health",
+          "fa": "وضعیت ذخیره تعریف‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "definition-health",
+          "permission": "Definitions.View",
+          "parameters": {}
+        }
+      },
+      "definition-largest-grid": {
+        "version": 1,
+        "title": {
+          "en": "Largest definitions",
+          "fa": "بزرگ‌ترین تعریف‌ها"
+        },
+        "description": {
+          "en": "Largest definitions",
+          "fa": "بزرگ‌ترین تعریف‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "definition-largest",
+          "permission": "Definitions.View",
+          "parameters": {}
+        }
+      }
+    }
+  }
+}

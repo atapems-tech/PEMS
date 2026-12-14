@@ -12,7 +12,29 @@
     "en": "The unit of publishing: name, owner, status, who published it and when."
   },
   "payload": {
-    "titleField": "name",
+    "model": {
+      "module": "admin",
+      "slug": "change-set",
+      "titleField": "name",
+      "origin": {
+        "kind": "model",
+        "key": "admin.change-set",
+        "props": [
+          "titleField",
+          "fields",
+          "indexes"
+        ]
+      }
+    },
+    "storage": {
+      "indexes": [
+        {
+          "fields": [
+            "status"
+          ]
+        }
+      ]
+    },
     "fields": [
       {
         "slug": "name",
@@ -96,13 +118,6 @@
           "fa": "زمان انتشار",
           "en": "Published at"
         }
-      }
-    ],
-    "indexes": [
-      {
-        "fields": [
-          "status"
-        ]
       }
     ]
   }

@@ -1,0 +1,50 @@
+{
+  "kind": "screen",
+  "key": "productivity.standardization.list",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "اقدام‌های استانداردسازی",
+    "en": "Standardization actions"
+  },
+  "description": {
+    "en": "List of standardization actions (page definition)",
+    "fa": "فهرست اقدام‌های استانداردسازی (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "productivity",
+      "slug": "standardization.list",
+      "purpose": "list",
+      "buttons": [
+        "new",
+        "export",
+        "edit",
+        "toggle"
+      ],
+      "fields": [
+        "project",
+        "action",
+        "owner",
+        "due-date",
+        "step-status"
+      ],
+      "sort": "-project",
+      "newLabel": {
+        "fa": "اقدام استانداردسازی جدید",
+        "en": "New standardization action"
+      },
+      "origin": {
+        "kind": "screen",
+        "key": "productivity.standardization.list",
+        "props": [
+          "purpose",
+          "buttons",
+          "fields",
+          "sort",
+          "newLabel"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,253 @@
+{
+  "kind": "model",
+  "key": "supply.purchase-route",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مسیر خرید",
+    "en": "Purchase route"
+  },
+  "payload": {
+    "model": {
+      "module": "supply",
+      "slug": "purchase-route",
+      "titleField": "code",
+      "legacy": {
+        "recordType": "supply-purchase-route"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "supply-purchase-route",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "listPage",
+          "defaults"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "شماره",
+          "en": "Number"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "RT-{jyyyy}-{seq:4}",
+        "searchable": true,
+        "sortable": "desc"
+      },
+      {
+        "name": "requestReference",
+        "type": "text",
+        "title": {
+          "fa": "شماره‌ی درخواست",
+          "en": "Request number"
+        },
+        "maxLength": 60,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "subject",
+        "type": "text",
+        "title": {
+          "fa": "موضوع",
+          "en": "Subject"
+        },
+        "maxLength": 200,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "purchaseModelId",
+        "type": "lookup",
+        "title": {
+          "fa": "مدل خرید",
+          "en": "Purchase model"
+        },
+        "target": "supply-purchase-model",
+        "required": true
+      },
+      {
+        "name": "estimatedValue",
+        "type": "decimal",
+        "title": {
+          "fa": "مبلغ برآوردی",
+          "en": "Estimated value"
+        },
+        "precision": 18,
+        "scale": 2,
+        "required": true,
+        "min": 0
+      },
+      {
+        "name": "dealLevel",
+        "type": "text",
+        "title": {
+          "fa": "سطح معامله",
+          "en": "Deal level"
+        },
+        "maxLength": 20,
+        "compute": "values.estimatedValue <= 50000 ? 'MINOR' : values.estimatedValue <= 500000 ? 'MEDIUM' : 'MAJOR'"
+      },
+      {
+        "name": "sealedOpening",
+        "type": "bool",
+        "title": {
+          "fa": "نیاز به بازگشایی پاکات",
+          "en": "Sealed opening needed"
+        },
+        "compute": "values.estimatedValue > 50000"
+      },
+      {
+        "name": "splitSuspected",
+        "type": "bool",
+        "title": {
+          "fa": "احتمال خرد کردن معامله",
+          "en": "Possible split purchase"
+        },
+        "default": false
+      },
+      {
+        "name": "splitNote",
+        "type": "text",
+        "title": {
+          "fa": "توضیح بررسی خرد کردن",
+          "en": "Split check note"
+        },
+        "multiline": true
+      },
+      {
+        "name": "buyer",
+        "type": "user",
+        "title": {
+          "fa": "کارشناس خرید",
+          "en": "Buyer"
+        }
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "workflow": "supply-route-approval"
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "Supply.View",
+        "create": "Supply.Route",
+        "edit": "Supply.Route",
+        "delete": "Supply.Approve"
+      }
+    },
+    "list": {
+      "page": "/p/supply-routes"
+    },
+    "defaults": {
+      "buyer": "$user"
+    },
+    "sources": {
+      "supply-purchase-route-grid": {
+        "version": 1,
+        "title": {
+          "fa": "فهرست مسیر خرید",
+          "en": "Purchase route list"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "supply-purchase-route",
+            "fields": [
+              "code",
+              "requestReference",
+              "subject",
+              "purchaseModelId",
+              "estimatedValue",
+              "dealLevel",
+              "sealedOpening",
+              "splitSuspected",
+              "buyer",
+              "status",
+              "isActive"
+            ],
+            "search": [
+              "code",
+              "requestReference",
+              "subject"
+            ],
+            "sort": [
+              "-code"
+            ],
+            "lookups": [
+              {
+                "name": "purchaseModelIdName",
+                "field": "purchaseModelId",
+                "label": "title"
+              }
+            ]
+          }
+        }
+      },
+      "supply-stats-routes": {
+        "version": 1,
+        "title": {
+          "fa": "درخواست‌های مسیردهی‌شده",
+          "en": "Routed requests"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "supply-purchase-route",
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              },
+              {
+                "name": "value",
+                "fn": "sum",
+                "field": "estimatedValue"
+              }
+            ]
+          }
+        }
+      },
+      "supply-stats-routes-by-level": {
+        "version": 1,
+        "title": {
+          "fa": "درخواست‌ها به تفکیک سطح معامله",
+          "en": "Requests by deal level"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "supply-purchase-route",
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              },
+              {
+                "name": "value",
+                "fn": "sum",
+                "field": "estimatedValue"
+              }
+            ],
+            "groupBy": "dealLevel"
+          }
+        }
+      }
+    }
+  }
+}

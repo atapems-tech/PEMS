@@ -1,0 +1,172 @@
+{
+  "kind": "screen",
+  "key": "core.uoms",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Units of measure",
+    "fa": "واحدهای اندازه‌گیری"
+  },
+  "description": {
+    "en": "Units of measure list (page definition)",
+    "fa": "فهرست واحدهای اندازه‌گیری (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "uoms",
+      "origin": {
+        "kind": "page",
+        "key": "uoms"
+      }
+    },
+    "pages": {
+      "uoms": {
+        "version": 1,
+        "title": {
+          "en": "Units of measure",
+          "fa": "واحدهای اندازه‌گیری"
+        },
+        "description": {
+          "en": "Units of measure list (page definition)",
+          "fa": "فهرست واحدهای اندازه‌گیری (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "uoms",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/uoms-grid",
+            "idField": "materialUOMId",
+            "viewsKey": "uoms",
+            "columns": [
+              {
+                "key": "code",
+                "width": 140
+              },
+              {
+                "key": "name",
+                "width": 240
+              },
+              {
+                "key": "description",
+                "width": 300
+              },
+              {
+                "key": "conversionFactor",
+                "header": {
+                  "en": "Conversion factor",
+                  "fa": "ضریب تبدیل"
+                },
+                "width": 140,
+                "type": "number"
+              },
+              {
+                "key": "isActive",
+                "width": 100,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 280,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/uoms/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/uoms-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "en": "Change the status?",
+                      "fa": "وضعیت تغییر کند؟"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/uoms",
+            "newLabel": {
+              "en": "New unit of measure",
+              "fa": "واحد اندازه‌گیری جدید"
+            }
+          },
+          "details": {
+            "title": {
+              "en": "Units of measure details",
+              "fa": "جزئیات واحدهای اندازه‌گیری"
+            },
+            "description": {
+              "en": "Details of one record (page definition)",
+              "fa": "جزئیات یک رکورد (تعریف صفحه)"
+            },
+            "payload": {
+              "layout": "detail-page",
+              "template": "entity-details",
+              "args": {
+                "id": "uoms-record",
+                "url": "/d/uoms-grid",
+                "idField": "materialUOMId",
+                "fields": [
+                  {
+                    "key": "code",
+                    "label": {
+                      "en": "Code",
+                      "fa": "کد"
+                    }
+                  },
+                  {
+                    "key": "name",
+                    "label": {
+                      "en": "Name",
+                      "fa": "نام"
+                    }
+                  },
+                  {
+                    "key": "description",
+                    "label": {
+                      "en": "Description",
+                      "fa": "توضیحات"
+                    },
+                    "wide": true
+                  },
+                  {
+                    "key": "conversionFactor",
+                    "label": {
+                      "en": "Conversion factor",
+                      "fa": "ضریب تبدیل"
+                    },
+                    "type": "number"
+                  },
+                  {
+                    "key": "isActive",
+                    "label": {
+                      "en": "Active",
+                      "fa": "فعال"
+                    },
+                    "type": "bool"
+                  }
+                ],
+                "backUrl": "/p/uoms",
+                "backLabel": {
+                  "en": "Back to the list",
+                  "fa": "بازگشت به فهرست"
+                },
+                "editUrl": "/f/uoms",
+                "editLabel": {
+                  "en": "Edit",
+                  "fa": "ویرایش"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

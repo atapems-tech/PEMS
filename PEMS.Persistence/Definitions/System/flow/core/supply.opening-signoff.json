@@ -1,0 +1,67 @@
+{
+  "kind": "flow",
+  "key": "supply.opening-signoff",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "امضای صورتجلسه‌ی بازگشایی",
+    "en": "Opening minutes sign-off"
+  },
+  "payload": {
+    "flow": {
+      "module": "Supply",
+      "context": "OpeningMinutes",
+      "name": "Opening minutes sign-off",
+      "origin": {
+        "kind": "workflow",
+        "key": "supply-opening-signoff",
+        "props": [
+          "module",
+          "context",
+          "name",
+          "stages",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "key": "opened",
+        "name": "Opened, waiting for signatures",
+        "nameFa": "بازگشایی‌شده، در انتظار امضا",
+        "order": 1,
+        "stageType": "Sequential",
+        "responsibleRole": "Supply.Committee",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "opened",
+        "action": "Start",
+        "priority": 0
+      },
+      {
+        "from": "opened",
+        "to": null,
+        "action": "Approve",
+        "priority": 0
+      },
+      {
+        "from": "opened",
+        "to": null,
+        "action": "Reject",
+        "priority": 0
+      }
+    ],
+    "legacy": {
+      "workflow": "supply-opening-signoff",
+      "recordType": "supply-opening-minutes",
+      "stages": {
+        "opened": "opened"
+      }
+    }
+  }
+}

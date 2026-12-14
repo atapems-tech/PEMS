@@ -1,0 +1,2590 @@
+{
+  "kind": "screen",
+  "key": "core.rcm-fmea-class",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "RCM / FMEA of an equipment class",
+    "fa": "RCM / FMEA یک کلاس تجهیز"
+  },
+  "description": {
+    "en": "RCM / FMEA of an equipment class",
+    "fa": "RCM / FMEA یک کلاس تجهیز"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "rcm-fmea-class",
+      "origin": {
+        "kind": "page",
+        "key": "rcm-fmea-class"
+      }
+    },
+    "pages": {
+      "rcm-fmea-class": {
+        "version": 1,
+        "title": {
+          "en": "RCM / FMEA of an equipment class",
+          "fa": "RCM / FMEA یک کلاس تجهیز"
+        },
+        "description": {
+          "en": "RCM / FMEA of an equipment class",
+          "fa": "RCM / FMEA یک کلاس تجهیز"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "rcm-fmea-class",
+          "permission": "RCMFMEA.View",
+          "regions": {
+            "content": [
+              {
+                "id": "record",
+                "component": "record-view",
+                "inputs": {
+                  "id": "rcm-class-record",
+                  "fields": [
+                    {
+                      "key": "name",
+                      "label": {
+                        "en": "Equipment class",
+                        "fa": "کلاس تجهیز"
+                      }
+                    },
+                    {
+                      "key": "code",
+                      "label": {
+                        "en": "Code",
+                        "fa": "کد"
+                      }
+                    },
+                    {
+                      "key": "equipmentCount",
+                      "label": {
+                        "en": "Equipment",
+                        "fa": "تجهیز"
+                      }
+                    },
+                    {
+                      "key": "fmeaReadiness",
+                      "label": {
+                        "en": "FMEA readiness",
+                        "fa": "آمادگی FMEA"
+                      }
+                    },
+                    {
+                      "key": "rcmReadiness",
+                      "label": {
+                        "en": "RCM readiness",
+                        "fa": "آمادگی RCM"
+                      }
+                    },
+                    {
+                      "key": "strategyTypeCount",
+                      "label": {
+                        "en": "Strategy types",
+                        "fa": "انواع استراتژی"
+                      }
+                    },
+                    {
+                      "key": "approvedFMEACount",
+                      "label": {
+                        "en": "Approved FMEAs",
+                        "fa": "FMEA تاییدشده"
+                      }
+                    },
+                    {
+                      "key": "draftFMEACount",
+                      "label": {
+                        "en": "Draft FMEAs",
+                        "fa": "FMEA پیش‌نویس"
+                      }
+                    },
+                    {
+                      "key": "approvedRCMCount",
+                      "label": {
+                        "en": "Approved RCMs",
+                        "fa": "RCM تاییدشده"
+                      }
+                    },
+                    {
+                      "key": "draftRCMCount",
+                      "label": {
+                        "en": "Draft RCMs",
+                        "fa": "RCM پیش‌نویس"
+                      }
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/rcm-fmea-readiness",
+                    "idField": "equipmentClassId",
+                    "id": "{{params.id}}"
+                  }
+                }
+              },
+              {
+                "id": "links",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "rcm-links",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/p/rcm-fmea",
+                      "text": {
+                        "en": "Back to the coverage matrix",
+                        "fa": "بازگشت به ماتریس پوشش"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "functional-actions",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "rcm-functional-actions",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/rcm-functional-requirement-create?equipmentClassId={{params.id|url}}",
+                      "text": {
+                        "en": "New functional requirement",
+                        "fa": "کارکرد الزامی جدید"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/rcm-functional-failure-create?equipmentClassId={{params.id|url}}",
+                      "text": {
+                        "en": "New functional failure",
+                        "fa": "خرابی کارکردی جدید"
+                      }
+                    }
+                  ]
+                },
+                "tab": {
+                  "key": "functional",
+                  "label": {
+                    "en": "Functional requirements",
+                    "fa": "الزامات کارکردی"
+                  },
+                  "icon": "bi-bullseye",
+                  "showCount": false
+                }
+              },
+              {
+                "id": "fr",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "fr",
+                  "title": {
+                    "en": "Functional requirements",
+                    "fa": "الزامات کارکردی"
+                  },
+                  "url": "/d/rcm-fmea-functional-requirements?f.id={{params.id|url}}",
+                  "idField": "functionalRequirementId",
+                  "columns": [
+                    {
+                      "key": "label",
+                      "header": {
+                        "en": "Functional requirement",
+                        "fa": "الزام کارکردی"
+                      },
+                      "width": 420
+                    }
+                  ]
+                },
+                "tab": {
+                  "key": "functional",
+                  "label": {
+                    "en": "Functional requirements",
+                    "fa": "الزامات کارکردی"
+                  },
+                  "icon": "bi-bullseye",
+                  "showCount": false
+                }
+              },
+              {
+                "id": "ff",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "ff",
+                  "title": {
+                    "en": "Functional failures",
+                    "fa": "خرابی‌های کارکردی"
+                  },
+                  "url": "/d/rcm-fmea-functional-failures?f.id={{params.id|url}}",
+                  "idField": "functionalFailureId",
+                  "columns": [
+                    {
+                      "key": "requirementCode",
+                      "header": {
+                        "en": "Requirement",
+                        "fa": "الزام"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "code",
+                      "width": 110
+                    },
+                    {
+                      "key": "title",
+                      "width": 240
+                    },
+                    {
+                      "key": "failureDefinition",
+                      "header": {
+                        "en": "Failure definition",
+                        "fa": "تعریف خرابی"
+                      },
+                      "width": 320
+                    }
+                  ]
+                },
+                "tab": {
+                  "key": "functional",
+                  "label": {
+                    "en": "Functional requirements",
+                    "fa": "الزامات کارکردی"
+                  },
+                  "icon": "bi-bullseye",
+                  "showCount": false
+                }
+              },
+              {
+                "id": "fmea-actions",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "rcm-fmea-actions",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/rcm-fmea-create-draft?equipmentClassId={{params.id|url}}",
+                      "text": {
+                        "en": "New FMEA draft",
+                        "fa": "پیش‌نویس FMEA جدید"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/rcm-fmea-add-item?equipmentClassId={{params.id|url}}",
+                      "text": {
+                        "en": "Add an FMEA item",
+                        "fa": "افزودن مورد FMEA"
+                      }
+                    }
+                  ]
+                },
+                "tab": {
+                  "key": "fmea",
+                  "label": {
+                    "en": "FMEA",
+                    "fa": "FMEA"
+                  },
+                  "icon": "bi-list-check",
+                  "showCount": false
+                }
+              },
+              {
+                "id": "fmea",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "fmea",
+                  "title": {
+                    "en": "FMEA analyses",
+                    "fa": "تحلیل‌های FMEA"
+                  },
+                  "url": "/d/rcm-fmea-analyses?f.id={{params.id|url}}",
+                  "idField": "fmeaAnalysisId",
+                  "columns": [
+                    {
+                      "key": "title",
+                      "header": {
+                        "en": "FMEA",
+                        "fa": "FMEA"
+                      },
+                      "width": 240
+                    },
+                    {
+                      "key": "revision",
+                      "header": {
+                        "en": "Rev",
+                        "fa": "ویرایش"
+                      },
+                      "width": 70,
+                      "type": "number"
+                    },
+                    {
+                      "key": "status",
+                      "width": 120
+                    },
+                    {
+                      "key": "preparedBy",
+                      "header": {
+                        "en": "Prepared by",
+                        "fa": "تهیه‌کننده"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "approvedBy",
+                      "header": {
+                        "en": "Approved by",
+                        "fa": "تاییدکننده"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "approvedAt",
+                      "header": {
+                        "en": "Approved",
+                        "fa": "تایید"
+                      },
+                      "width": 120,
+                      "type": "date"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 240,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "submit",
+                          "label": {
+                            "en": "Submit for review",
+                            "fa": "ارسال برای بازبینی"
+                          },
+                          "url": "/f/rcm-fmea-submit?fmeaAnalysisId={id}&equipmentClassId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.status == 'DRAFT'"
+                        },
+                        {
+                          "key": "approve",
+                          "url": "/f/rcm-fmea-approve?fmeaAnalysisId={id}&equipmentClassId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.status == 'UNDER_REVIEW'"
+                        },
+                        {
+                          "key": "reject",
+                          "label": {
+                            "en": "Reject to draft",
+                            "fa": "رد به پیش‌نویس"
+                          },
+                          "url": "/f/rcm-fmea-reject?fmeaAnalysisId={id}&equipmentClassId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.status == 'UNDER_REVIEW'"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "tab": {
+                  "key": "fmea",
+                  "label": {
+                    "en": "FMEA",
+                    "fa": "FMEA"
+                  },
+                  "icon": "bi-list-check",
+                  "showCount": false
+                }
+              },
+              {
+                "id": "items",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "items",
+                  "title": {
+                    "en": "FMEA items",
+                    "fa": "موارد FMEA"
+                  },
+                  "url": "/d/rcm-fmea-items?f.id={{params.id|url}}",
+                  "idField": "fmeaItemId",
+                  "columns": [
+                    {
+                      "key": "analysisTitle",
+                      "header": {
+                        "en": "FMEA",
+                        "fa": "FMEA"
+                      },
+                      "width": 180
+                    },
+                    {
+                      "key": "failureModeName",
+                      "header": {
+                        "en": "Failure mode",
+                        "fa": "حالت خرابی"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "failureCauseName",
+                      "header": {
+                        "en": "Cause",
+                        "fa": "علت"
+                      },
+                      "width": 150
+                    },
+                    {
+                      "key": "failureEffectName",
+                      "header": {
+                        "en": "Effect",
+                        "fa": "اثر"
+                      },
+                      "width": 150
+                    },
+                    {
+                      "key": "failureConsequenceName",
+                      "header": {
+                        "en": "Consequence",
+                        "fa": "پیامد"
+                      },
+                      "width": 150
+                    },
+                    {
+                      "key": "severity",
+                      "header": {
+                        "en": "S",
+                        "fa": "S"
+                      },
+                      "width": 60,
+                      "type": "number"
+                    },
+                    {
+                      "key": "occurrence",
+                      "header": {
+                        "en": "O",
+                        "fa": "O"
+                      },
+                      "width": 60,
+                      "type": "number"
+                    },
+                    {
+                      "key": "detectability",
+                      "header": {
+                        "en": "D",
+                        "fa": "D"
+                      },
+                      "width": 60,
+                      "type": "number"
+                    },
+                    {
+                      "key": "riskPriorityNumber",
+                      "header": {
+                        "en": "RPN",
+                        "fa": "RPN"
+                      },
+                      "width": 70,
+                      "type": "number"
+                    },
+                    {
+                      "key": "strategyTypeName",
+                      "header": {
+                        "en": "Strategy type",
+                        "fa": "نوع استراتژی"
+                      },
+                      "width": 150
+                    }
+                  ]
+                },
+                "tab": {
+                  "key": "fmea",
+                  "label": {
+                    "en": "FMEA",
+                    "fa": "FMEA"
+                  },
+                  "icon": "bi-list-check",
+                  "showCount": false
+                }
+              },
+              {
+                "id": "rcm-actions",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "rcm-rcm-actions",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/rcm-create-draft?equipmentClassId={{params.id|url}}",
+                      "text": {
+                        "en": "New RCM draft (from an approved FMEA)",
+                        "fa": "پیش‌نویس RCM جدید (از FMEA تاییدشده)"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/rcm-add-decision?equipmentClassId={{params.id|url}}",
+                      "text": {
+                        "en": "Add an RCM decision",
+                        "fa": "افزودن تصمیم RCM"
+                      }
+                    }
+                  ]
+                },
+                "tab": {
+                  "key": "rcm",
+                  "label": {
+                    "en": "RCM",
+                    "fa": "RCM"
+                  },
+                  "icon": "bi-diagram-3",
+                  "showCount": false
+                }
+              },
+              {
+                "id": "rcm",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "rcm",
+                  "title": {
+                    "en": "RCM analyses",
+                    "fa": "تحلیل‌های RCM"
+                  },
+                  "url": "/d/rcm-fmea-rcm-analyses?f.id={{params.id|url}}",
+                  "idField": "rcmAnalysisId",
+                  "columns": [
+                    {
+                      "key": "rcmAnalysisId",
+                      "header": {
+                        "en": "RCM",
+                        "fa": "RCM"
+                      },
+                      "width": 80,
+                      "type": "number"
+                    },
+                    {
+                      "key": "revision",
+                      "header": {
+                        "en": "Rev",
+                        "fa": "ویرایش"
+                      },
+                      "width": 70,
+                      "type": "number"
+                    },
+                    {
+                      "key": "status",
+                      "width": 120
+                    },
+                    {
+                      "key": "preparedBy",
+                      "header": {
+                        "en": "Prepared by",
+                        "fa": "تهیه‌کننده"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "approvedBy",
+                      "header": {
+                        "en": "Approved by",
+                        "fa": "تاییدکننده"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "approvedAt",
+                      "header": {
+                        "en": "Approved",
+                        "fa": "تایید"
+                      },
+                      "width": 120,
+                      "type": "date"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 240,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "submit",
+                          "label": {
+                            "en": "Submit for review",
+                            "fa": "ارسال برای بازبینی"
+                          },
+                          "url": "/f/rcm-submit?rcmAnalysisId={id}&equipmentClassId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.status == 'DRAFT'"
+                        },
+                        {
+                          "key": "approve",
+                          "url": "/f/rcm-approve?rcmAnalysisId={id}&equipmentClassId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.status == 'UNDER_REVIEW'"
+                        },
+                        {
+                          "key": "reject",
+                          "label": {
+                            "en": "Reject to draft",
+                            "fa": "رد به پیش‌نویس"
+                          },
+                          "url": "/f/rcm-reject?rcmAnalysisId={id}&equipmentClassId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.status == 'UNDER_REVIEW'"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "tab": {
+                  "key": "rcm",
+                  "label": {
+                    "en": "RCM",
+                    "fa": "RCM"
+                  },
+                  "icon": "bi-diagram-3",
+                  "showCount": false
+                }
+              },
+              {
+                "id": "decisions",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "decisions",
+                  "title": {
+                    "en": "RCM decisions",
+                    "fa": "تصمیم‌های RCM"
+                  },
+                  "url": "/d/rcm-fmea-decisions?f.id={{params.id|url}}",
+                  "idField": "rcmDecisionId",
+                  "columns": [
+                    {
+                      "key": "rcmRevision",
+                      "header": {
+                        "en": "RCM rev",
+                        "fa": "ویرایش RCM"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "failureModeName",
+                      "header": {
+                        "en": "Failure mode",
+                        "fa": "حالت خرابی"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "decisionType",
+                      "header": {
+                        "en": "Decision",
+                        "fa": "تصمیم"
+                      },
+                      "width": 170
+                    },
+                    {
+                      "key": "strategyTypeName",
+                      "header": {
+                        "en": "Strategy type",
+                        "fa": "نوع استراتژی"
+                      },
+                      "width": 150
+                    },
+                    {
+                      "key": "pmTemplateName",
+                      "header": {
+                        "en": "PM template",
+                        "fa": "الگوی PM"
+                      },
+                      "width": 150
+                    },
+                    {
+                      "key": "consequenceCategory",
+                      "header": {
+                        "en": "Consequence",
+                        "fa": "پیامد"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "status",
+                      "width": 110
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 220,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "approve",
+                          "url": "/f/rcm-decision-approve?rcmDecisionId={id}&equipmentClassId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.status == 'DRAFT'"
+                        },
+                        {
+                          "key": "apply",
+                          "label": {
+                            "en": "Apply to equipment",
+                            "fa": "اعمال روی تجهیز"
+                          },
+                          "url": "/f/rcm-decision-apply?rcmDecisionId={id}&equipmentClassId={{params.id}}",
+                          "method": "get",
+                          "showWhen": "row.status == 'APPROVED'"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "tab": {
+                  "key": "rcm",
+                  "label": {
+                    "en": "RCM",
+                    "fa": "RCM"
+                  },
+                  "icon": "bi-diagram-3",
+                  "showCount": false
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "rcm-add-decision": {
+        "version": 1,
+        "title": {
+          "en": "Add an RCM decision",
+          "fa": "افزودن تصمیم RCM"
+        },
+        "description": {
+          "en": "Add an RCM decision",
+          "fa": "افزودن تصمیم RCM"
+        },
+        "payload": {
+          "id": "rcm-add-decision",
+          "title": {
+            "en": "Add an RCM decision",
+            "fa": "افزودن تصمیم RCM"
+          },
+          "actionKey": "rcm-add-decision",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "equipmentClassId",
+              "label": {
+                "en": "Equipment class id",
+                "fa": "شناسه کلاس تجهیز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "rcmAnalysisId",
+              "label": {
+                "en": "Draft RCM",
+                "fa": "RCM پیش‌نویس"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "rcm-draft-rcm-options",
+              "optionsArgs": {
+                "equipmentClassId": "equipmentClassId"
+              }
+            },
+            {
+              "name": "fmeaItemId",
+              "label": {
+                "en": "FMEA item (failure mode)",
+                "fa": "مورد FMEA (حالت خرابی)"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "rcm-approved-fmea-item-options",
+              "optionsArgs": {
+                "equipmentClassId": "equipmentClassId"
+              }
+            },
+            {
+              "name": "decisionType",
+              "label": {
+                "en": "Decision type",
+                "fa": "نوع تصمیم"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "CONDITION_BASED",
+                  "label": {
+                    "en": "Condition based",
+                    "fa": "مبتنی بر وضعیت"
+                  }
+                },
+                {
+                  "value": "PREDICTIVE",
+                  "label": {
+                    "en": "Predictive",
+                    "fa": "پیش‌بینانه"
+                  }
+                },
+                {
+                  "value": "TIME_BASED",
+                  "label": {
+                    "en": "Time based",
+                    "fa": "مبتنی بر زمان"
+                  }
+                },
+                {
+                  "value": "USAGE_BASED",
+                  "label": {
+                    "en": "Usage based",
+                    "fa": "مبتنی بر مصرف"
+                  }
+                },
+                {
+                  "value": "FAILURE_FINDING",
+                  "label": {
+                    "en": "Failure finding",
+                    "fa": "کشف خرابی"
+                  }
+                },
+                {
+                  "value": "RUN_TO_FAILURE",
+                  "label": {
+                    "en": "Run to failure",
+                    "fa": "اجرا تا خرابی"
+                  }
+                },
+                {
+                  "value": "REDESIGN",
+                  "label": {
+                    "en": "Redesign",
+                    "fa": "طراحی مجدد"
+                  }
+                },
+                {
+                  "value": "NO_SCHEDULED_MAINTENANCE",
+                  "label": {
+                    "en": "No scheduled maintenance",
+                    "fa": "بدون نگهداری برنامه‌ای"
+                  }
+                },
+                {
+                  "value": "OTHER",
+                  "label": {
+                    "en": "Other",
+                    "fa": "سایر"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "maintenanceStrategyTypeId",
+              "label": {
+                "en": "Strategy type",
+                "fa": "نوع استراتژی"
+              },
+              "kind": "select",
+              "optionsFrom": "rcm-strategy-type-options"
+            },
+            {
+              "name": "recommendedPMTemplateId",
+              "label": {
+                "en": "PM template (optional)",
+                "fa": "الگوی PM (اختیاری)"
+              },
+              "kind": "select",
+              "optionsFrom": "rcm-pm-template-options",
+              "optionsArgs": {
+                "equipmentClassId": "equipmentClassId"
+              }
+            },
+            {
+              "name": "consequenceCategory",
+              "label": {
+                "en": "Consequence category",
+                "fa": "دسته پیامد"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Safety",
+                  "label": {
+                    "en": "Safety",
+                    "fa": "ایمنی"
+                  }
+                },
+                {
+                  "value": "Environmental",
+                  "label": {
+                    "en": "Environmental",
+                    "fa": "محیط زیست"
+                  }
+                },
+                {
+                  "value": "Operational",
+                  "label": {
+                    "en": "Operational",
+                    "fa": "عملیاتی"
+                  }
+                },
+                {
+                  "value": "Economic",
+                  "label": {
+                    "en": "Economic",
+                    "fa": "اقتصادی"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "rationale",
+              "label": {
+                "en": "Rationale",
+                "fa": "توجیه"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            }
+          ]
+        }
+      },
+      "rcm-approve": {
+        "version": 1,
+        "title": {
+          "en": "Approve the RCM",
+          "fa": "تأیید RCM"
+        },
+        "description": {
+          "en": "Approve the RCM",
+          "fa": "تأیید RCM"
+        },
+        "payload": {
+          "id": "rcm-approve",
+          "title": {
+            "en": "Approve the RCM",
+            "fa": "تأیید RCM"
+          },
+          "submitLabel": {
+            "en": "Approve the RCM",
+            "fa": "تأیید RCM"
+          },
+          "actionKey": "rcm-approve",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "equipmentClassId",
+              "label": {
+                "en": "Equipment class id",
+                "fa": "شناسه کلاس تجهیز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "rcmAnalysisId",
+              "label": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "rcm-create-draft": {
+        "version": 1,
+        "title": {
+          "en": "New RCM draft",
+          "fa": "پیش‌نویس RCM جدید"
+        },
+        "description": {
+          "en": "New RCM draft",
+          "fa": "پیش‌نویس RCM جدید"
+        },
+        "payload": {
+          "id": "rcm-create-draft",
+          "title": {
+            "en": "New RCM draft",
+            "fa": "پیش‌نویس RCM جدید"
+          },
+          "actionKey": "rcm-create-draft",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "equipmentClassId",
+              "label": {
+                "en": "Equipment class id",
+                "fa": "شناسه کلاس تجهیز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "fmeaAnalysisId",
+              "label": {
+                "en": "Based on the approved FMEA",
+                "fa": "بر اساس FMEA تاییدشده"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "rcm-approved-fmea-options",
+              "optionsArgs": {
+                "equipmentClassId": "equipmentClassId"
+              }
+            }
+          ]
+        }
+      },
+      "rcm-decision-apply": {
+        "version": 1,
+        "title": {
+          "en": "Apply the RCM decision to equipment",
+          "fa": "اعمال تصمیم RCM روی تجهیز"
+        },
+        "description": {
+          "en": "Apply the RCM decision to equipment",
+          "fa": "اعمال تصمیم RCM روی تجهیز"
+        },
+        "payload": {
+          "id": "rcm-decision-apply",
+          "openIn": "dialog",
+          "title": {
+            "en": "Apply the RCM decision to equipment",
+            "fa": "اعمال تصمیم RCM روی تجهیز"
+          },
+          "submitLabel": {
+            "en": "Apply (creates or updates the operational strategy)",
+            "fa": "اعمال (استراتژی عملیاتی را می‌سازد یا به‌روز می‌کند)"
+          },
+          "actionKey": "rcm-decision-apply",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "equipmentClassId",
+              "label": {
+                "en": "Equipment class id",
+                "fa": "شناسه کلاس تجهیز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "rcmDecisionId",
+              "label": {
+                "en": "RCM decision id",
+                "fa": "شناسه تصمیم RCM"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "equipmentId",
+              "label": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "rcm-equipment-options",
+              "optionsArgs": {
+                "equipmentClassId": "equipmentClassId"
+              }
+            }
+          ]
+        }
+      },
+      "rcm-decision-approve": {
+        "version": 1,
+        "title": {
+          "en": "Approve the RCM decision",
+          "fa": "تأیید تصمیم RCM"
+        },
+        "description": {
+          "en": "Approve the RCM decision",
+          "fa": "تأیید تصمیم RCM"
+        },
+        "payload": {
+          "id": "rcm-decision-approve",
+          "title": {
+            "en": "Approve the RCM decision",
+            "fa": "تأیید تصمیم RCM"
+          },
+          "submitLabel": {
+            "en": "Approve the RCM decision",
+            "fa": "تأیید تصمیم RCM"
+          },
+          "actionKey": "rcm-decision-approve",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "equipmentClassId",
+              "label": {
+                "en": "Equipment class id",
+                "fa": "شناسه کلاس تجهیز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "rcmDecisionId",
+              "label": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "rcm-fmea-add-item": {
+        "version": 1,
+        "title": {
+          "en": "Add an FMEA item",
+          "fa": "افزودن مورد FMEA"
+        },
+        "description": {
+          "en": "Add an FMEA item",
+          "fa": "افزودن مورد FMEA"
+        },
+        "payload": {
+          "id": "rcm-fmea-add-item",
+          "title": {
+            "en": "Add an FMEA item",
+            "fa": "افزودن مورد FMEA"
+          },
+          "actionKey": "rcm-fmea-add-item",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "equipmentClassId",
+              "label": {
+                "en": "Equipment class id",
+                "fa": "شناسه کلاس تجهیز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "fmeaAnalysisId",
+              "label": {
+                "en": "Draft FMEA",
+                "fa": "FMEA پیش‌نویس"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "rcm-draft-fmea-options",
+              "optionsArgs": {
+                "equipmentClassId": "equipmentClassId"
+              }
+            },
+            {
+              "name": "failureModeId",
+              "label": {
+                "en": "Failure mode",
+                "fa": "حالت خرابی"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "rcm-failure-mode-options",
+              "optionsArgs": {
+                "equipmentClassId": "equipmentClassId"
+              }
+            },
+            {
+              "name": "functionalFailureId",
+              "label": {
+                "en": "Functional failure (optional)",
+                "fa": "خرابی کارکردی (اختیاری)"
+              },
+              "kind": "select",
+              "optionsFrom": "rcm-functional-failure-options",
+              "optionsArgs": {
+                "equipmentClassId": "equipmentClassId"
+              }
+            },
+            {
+              "name": "detectionMethod",
+              "label": {
+                "en": "Detection method",
+                "fa": "روش تشخیص"
+              },
+              "kind": "text",
+              "maxLength": 500
+            },
+            {
+              "name": "existingControl",
+              "label": {
+                "en": "Existing control",
+                "fa": "کنترل موجود"
+              },
+              "kind": "text",
+              "maxLength": 500
+            },
+            {
+              "name": "recommendedAction",
+              "label": {
+                "en": "Recommended action",
+                "fa": "اقدام پیشنهادی"
+              },
+              "kind": "text",
+              "maxLength": 500
+            },
+            {
+              "name": "severity",
+              "label": {
+                "en": "Severity (1-10)",
+                "fa": "شدت (۱ تا ۱۰)"
+              },
+              "kind": "number",
+              "min": 1,
+              "max": 10
+            },
+            {
+              "name": "occurrence",
+              "label": {
+                "en": "Occurrence (1-10)",
+                "fa": "وقوع (۱ تا ۱۰)"
+              },
+              "kind": "number",
+              "min": 1,
+              "max": 10
+            },
+            {
+              "name": "detectability",
+              "label": {
+                "en": "Detectability (1-10)",
+                "fa": "قابلیت تشخیص (۱ تا ۱۰)"
+              },
+              "kind": "number",
+              "min": 1,
+              "max": 10
+            },
+            {
+              "name": "maintenanceStrategyTypeId",
+              "label": {
+                "en": "Strategy type",
+                "fa": "نوع استراتژی"
+              },
+              "kind": "select",
+              "optionsFrom": "rcm-strategy-type-options"
+            }
+          ]
+        }
+      },
+      "rcm-fmea-approve": {
+        "version": 1,
+        "title": {
+          "en": "Approve the FMEA",
+          "fa": "تأیید FMEA"
+        },
+        "description": {
+          "en": "Approve the FMEA",
+          "fa": "تأیید FMEA"
+        },
+        "payload": {
+          "id": "rcm-fmea-approve",
+          "title": {
+            "en": "Approve the FMEA",
+            "fa": "تأیید FMEA"
+          },
+          "submitLabel": {
+            "en": "Approve the FMEA",
+            "fa": "تأیید FMEA"
+          },
+          "actionKey": "rcm-fmea-approve",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "equipmentClassId",
+              "label": {
+                "en": "Equipment class id",
+                "fa": "شناسه کلاس تجهیز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "fmeaAnalysisId",
+              "label": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "rcm-fmea-create-draft": {
+        "version": 1,
+        "title": {
+          "en": "New FMEA draft",
+          "fa": "پیش‌نویس FMEA جدید"
+        },
+        "description": {
+          "en": "New FMEA draft",
+          "fa": "پیش‌نویس FMEA جدید"
+        },
+        "payload": {
+          "id": "rcm-fmea-create-draft",
+          "title": {
+            "en": "New FMEA draft",
+            "fa": "پیش‌نویس FMEA جدید"
+          },
+          "actionKey": "rcm-fmea-create-draft",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "equipmentClassId",
+              "label": {
+                "en": "Equipment class id",
+                "fa": "شناسه کلاس تجهیز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "title",
+              "label": {
+                "en": "Analysis title",
+                "fa": "عنوان تحلیل"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "text",
+              "maxLength": 2000
+            }
+          ]
+        }
+      },
+      "rcm-fmea-reject": {
+        "version": 1,
+        "title": {
+          "en": "Reject the FMEA to draft",
+          "fa": "رد FMEA به پیش‌نویس"
+        },
+        "description": {
+          "en": "Reject the FMEA to draft",
+          "fa": "رد FMEA به پیش‌نویس"
+        },
+        "payload": {
+          "id": "rcm-fmea-reject",
+          "title": {
+            "en": "Reject the FMEA to draft",
+            "fa": "رد FMEA به پیش‌نویس"
+          },
+          "submitLabel": {
+            "en": "Reject the FMEA to draft",
+            "fa": "رد FMEA به پیش‌نویس"
+          },
+          "actionKey": "rcm-fmea-reject",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "equipmentClassId",
+              "label": {
+                "en": "Equipment class id",
+                "fa": "شناسه کلاس تجهیز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "fmeaAnalysisId",
+              "label": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "rcm-fmea-submit": {
+        "version": 1,
+        "title": {
+          "en": "Submit the FMEA for review",
+          "fa": "ارسال FMEA برای بازبینی"
+        },
+        "description": {
+          "en": "Submit the FMEA for review",
+          "fa": "ارسال FMEA برای بازبینی"
+        },
+        "payload": {
+          "id": "rcm-fmea-submit",
+          "title": {
+            "en": "Submit the FMEA for review",
+            "fa": "ارسال FMEA برای بازبینی"
+          },
+          "submitLabel": {
+            "en": "Submit the FMEA for review",
+            "fa": "ارسال FMEA برای بازبینی"
+          },
+          "actionKey": "rcm-fmea-submit",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "equipmentClassId",
+              "label": {
+                "en": "Equipment class id",
+                "fa": "شناسه کلاس تجهیز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "fmeaAnalysisId",
+              "label": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "rcm-functional-failure-create": {
+        "version": 1,
+        "title": {
+          "en": "New functional failure",
+          "fa": "خرابی کارکردی جدید"
+        },
+        "description": {
+          "en": "New functional failure",
+          "fa": "خرابی کارکردی جدید"
+        },
+        "payload": {
+          "id": "rcm-functional-failure-create",
+          "openIn": "dialog",
+          "title": {
+            "en": "New functional failure",
+            "fa": "خرابی کارکردی جدید"
+          },
+          "actionKey": "rcm-functional-failure-create",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "equipmentClassId",
+              "label": {
+                "en": "Equipment class id",
+                "fa": "شناسه کلاس تجهیز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "functionalRequirementId",
+              "label": {
+                "en": "Functional requirement",
+                "fa": "کارکرد الزامی"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "rcm-functional-requirement-options",
+              "optionsArgs": {
+                "equipmentClassId": "equipmentClassId"
+              }
+            },
+            {
+              "name": "code",
+              "label": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 50
+            },
+            {
+              "name": "title",
+              "label": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "failureDefinition",
+              "label": {
+                "en": "Failure definition",
+                "fa": "تعریف خرابی"
+              },
+              "kind": "textArea",
+              "maxLength": 2000
+            }
+          ]
+        }
+      },
+      "rcm-functional-requirement-create": {
+        "version": 1,
+        "title": {
+          "en": "New functional requirement",
+          "fa": "کارکرد الزامی جدید"
+        },
+        "description": {
+          "en": "New functional requirement",
+          "fa": "کارکرد الزامی جدید"
+        },
+        "payload": {
+          "id": "rcm-functional-requirement-create",
+          "openIn": "dialog",
+          "title": {
+            "en": "New functional requirement",
+            "fa": "کارکرد الزامی جدید"
+          },
+          "actionKey": "rcm-functional-requirement-create",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "equipmentClassId",
+              "label": {
+                "en": "Equipment class id",
+                "fa": "شناسه کلاس تجهیز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "code",
+              "label": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 50
+            },
+            {
+              "name": "title",
+              "label": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "requiredFunction",
+              "label": {
+                "en": "Required function",
+                "fa": "کارکرد الزامی"
+              },
+              "kind": "text",
+              "maxLength": 500
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 2000
+            }
+          ]
+        }
+      },
+      "rcm-reject": {
+        "version": 1,
+        "title": {
+          "en": "Reject the RCM to draft",
+          "fa": "رد RCM به پیش‌نویس"
+        },
+        "description": {
+          "en": "Reject the RCM to draft",
+          "fa": "رد RCM به پیش‌نویس"
+        },
+        "payload": {
+          "id": "rcm-reject",
+          "title": {
+            "en": "Reject the RCM to draft",
+            "fa": "رد RCM به پیش‌نویس"
+          },
+          "submitLabel": {
+            "en": "Reject the RCM to draft",
+            "fa": "رد RCM به پیش‌نویس"
+          },
+          "actionKey": "rcm-reject",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "equipmentClassId",
+              "label": {
+                "en": "Equipment class id",
+                "fa": "شناسه کلاس تجهیز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "rcmAnalysisId",
+              "label": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      },
+      "rcm-submit": {
+        "version": 1,
+        "title": {
+          "en": "Submit the RCM for review",
+          "fa": "ارسال RCM برای بازبینی"
+        },
+        "description": {
+          "en": "Submit the RCM for review",
+          "fa": "ارسال RCM برای بازبینی"
+        },
+        "payload": {
+          "id": "rcm-submit",
+          "title": {
+            "en": "Submit the RCM for review",
+            "fa": "ارسال RCM برای بازبینی"
+          },
+          "submitLabel": {
+            "en": "Submit the RCM for review",
+            "fa": "ارسال RCM برای بازبینی"
+          },
+          "actionKey": "rcm-submit",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "equipmentClassId",
+              "label": {
+                "en": "Equipment class id",
+                "fa": "شناسه کلاس تجهیز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "rcmAnalysisId",
+              "label": {
+                "en": "Id",
+                "fa": "شناسه"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "rcm-approved-fmea-item-options": {
+        "version": 1,
+        "title": {
+          "en": "rcm-approved-fmea-item-options",
+          "fa": "rcm-approved-fmea-item-options"
+        },
+        "description": {
+          "en": "rcm-approved-fmea-item-options",
+          "fa": "rcm-approved-fmea-item-options"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "RcmFmeaPage",
+            "action": "ApprovedFmeaItemOptions",
+            "value": "value",
+            "label": "label",
+            "args": {
+              "equipmentClassId": "param:equipmentClassId"
+            }
+          }
+        }
+      },
+      "rcm-approved-fmea-options": {
+        "version": 1,
+        "title": {
+          "en": "rcm-approved-fmea-options",
+          "fa": "rcm-approved-fmea-options"
+        },
+        "description": {
+          "en": "rcm-approved-fmea-options",
+          "fa": "rcm-approved-fmea-options"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "FMEAAnalysis",
+            "value": "FMEAAnalysisId",
+            "label": "{Title} (Rev. {Revision})",
+            "where": {
+              "EquipmentClassId": "param:equipmentClassId",
+              "IsActive": true,
+              "Status": "APPROVED"
+            },
+            "orderBy": "-Revision",
+            "limit": 5000
+          }
+        }
+      },
+      "rcm-draft-fmea-options": {
+        "version": 1,
+        "title": {
+          "en": "rcm-draft-fmea-options",
+          "fa": "rcm-draft-fmea-options"
+        },
+        "description": {
+          "en": "rcm-draft-fmea-options",
+          "fa": "rcm-draft-fmea-options"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "FMEAAnalysis",
+            "value": "FMEAAnalysisId",
+            "label": "{Title} (Rev. {Revision})",
+            "where": {
+              "EquipmentClassId": "param:equipmentClassId",
+              "IsActive": true,
+              "Status": "DRAFT"
+            },
+            "orderBy": "-Revision",
+            "limit": 5000
+          }
+        }
+      },
+      "rcm-draft-rcm-options": {
+        "version": 1,
+        "title": {
+          "en": "rcm-draft-rcm-options",
+          "fa": "rcm-draft-rcm-options"
+        },
+        "description": {
+          "en": "rcm-draft-rcm-options",
+          "fa": "rcm-draft-rcm-options"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "RCMAnalysis",
+            "value": "RCMAnalysisId",
+            "label": "RCM Rev. {Revision}",
+            "where": {
+              "EquipmentClassId": "param:equipmentClassId",
+              "IsActive": true,
+              "Status": "DRAFT"
+            },
+            "orderBy": "-Revision",
+            "limit": 5000
+          }
+        }
+      },
+      "rcm-equipment-options": {
+        "version": 1,
+        "title": {
+          "en": "rcm-equipment-options",
+          "fa": "rcm-equipment-options"
+        },
+        "description": {
+          "en": "rcm-equipment-options",
+          "fa": "rcm-equipment-options"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Equipment",
+            "value": "EquipmentId",
+            "label": "{TagNumber} - {Name}",
+            "active": "IsActive",
+            "orderBy": "TagNumber",
+            "where": {
+              "EquipmentClassId": "param:equipmentClassId"
+            },
+            "limit": 5000
+          }
+        }
+      },
+      "rcm-failure-mode-options": {
+        "version": 1,
+        "title": {
+          "en": "rcm-failure-mode-options",
+          "fa": "rcm-failure-mode-options"
+        },
+        "description": {
+          "en": "rcm-failure-mode-options",
+          "fa": "rcm-failure-mode-options"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "FailureMode",
+            "value": "FailureModeId",
+            "label": "Name",
+            "active": "IsActive",
+            "orderBy": "Name",
+            "where": {
+              "EquipmentClassId": "param:equipmentClassId"
+            },
+            "limit": 5000
+          }
+        }
+      },
+      "rcm-fmea-analyses": {
+        "version": 1,
+        "title": {
+          "en": "rcm-fmea-analyses",
+          "fa": "rcm-fmea-analyses"
+        },
+        "description": {
+          "en": "rcm-fmea-analyses",
+          "fa": "rcm-fmea-analyses"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "FMEAAnalysis",
+            "fields": [
+              "Title",
+              "Revision",
+              "Status",
+              "PreparedBy",
+              "ApprovedBy",
+              "ApprovedAt"
+            ],
+            "where": {
+              "IsActive": true,
+              "EquipmentClassId": "param:id"
+            },
+            "sort": [
+              "-Revision"
+            ]
+          }
+        }
+      },
+      "rcm-fmea-decisions": {
+        "version": 1,
+        "title": {
+          "en": "rcm-fmea-decisions",
+          "fa": "rcm-fmea-decisions"
+        },
+        "description": {
+          "en": "rcm-fmea-decisions",
+          "fa": "rcm-fmea-decisions"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "RcmFmeaPage",
+            "action": "RcmDecisions",
+            "args": {
+              "equipmentClassId": "param:id"
+            }
+          }
+        }
+      },
+      "rcm-fmea-functional-failures": {
+        "version": 1,
+        "title": {
+          "en": "rcm-fmea-functional-failures",
+          "fa": "rcm-fmea-functional-failures"
+        },
+        "description": {
+          "en": "rcm-fmea-functional-failures",
+          "fa": "rcm-fmea-functional-failures"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "FunctionalFailure",
+            "fields": [
+              "FunctionalRequirementId",
+              "Code",
+              "Title",
+              "FailureDefinition"
+            ],
+            "where": {
+              "IsActive": true,
+              "FunctionalRequirement.EquipmentClassId": "param:id"
+            },
+            "sort": [
+              "Title"
+            ],
+            "lookups": [
+              {
+                "name": "requirementCode",
+                "entity": "FunctionalRequirement",
+                "foreignKey": "FunctionalRequirementId",
+                "label": "Code"
+              }
+            ]
+          }
+        }
+      },
+      "rcm-fmea-functional-requirements": {
+        "version": 1,
+        "title": {
+          "en": "Functional requirements",
+          "fa": "الزامات کارکردی"
+        },
+        "description": {
+          "en": "Functional requirements",
+          "fa": "الزامات کارکردی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "FunctionalRequirement",
+            "fields": [
+              "Code",
+              "Title"
+            ],
+            "where": {
+              "IsActive": true,
+              "EquipmentClassId": "param:id"
+            },
+            "sort": [
+              "Code"
+            ],
+            "computed": [
+              {
+                "name": "label",
+                "expression": "Code + \" - \" + Title"
+              }
+            ]
+          }
+        }
+      },
+      "rcm-fmea-items": {
+        "version": 1,
+        "title": {
+          "en": "rcm-fmea-items",
+          "fa": "rcm-fmea-items"
+        },
+        "description": {
+          "en": "rcm-fmea-items",
+          "fa": "rcm-fmea-items"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "RcmFmeaPage",
+            "action": "FmeaItems",
+            "args": {
+              "equipmentClassId": "param:id"
+            }
+          }
+        }
+      },
+      "rcm-fmea-rcm-analyses": {
+        "version": 1,
+        "title": {
+          "en": "rcm-fmea-rcm-analyses",
+          "fa": "rcm-fmea-rcm-analyses"
+        },
+        "description": {
+          "en": "rcm-fmea-rcm-analyses",
+          "fa": "rcm-fmea-rcm-analyses"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "RCMAnalysis",
+            "fields": [
+              "Revision",
+              "Status",
+              "PreparedBy",
+              "ApprovedBy",
+              "ApprovedAt"
+            ],
+            "where": {
+              "IsActive": true,
+              "EquipmentClassId": "param:id"
+            },
+            "sort": [
+              "-Revision"
+            ]
+          }
+        }
+      },
+      "rcm-fmea-readiness": {
+        "version": 1,
+        "title": {
+          "en": "rcm-fmea-readiness",
+          "fa": "rcm-fmea-readiness"
+        },
+        "description": {
+          "en": "rcm-fmea-readiness",
+          "fa": "rcm-fmea-readiness"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "RcmFmeaPage",
+            "action": "Readiness",
+            "args": {
+              "equipmentClassId": "param:id"
+            }
+          }
+        }
+      },
+      "rcm-functional-failure-options": {
+        "version": 1,
+        "title": {
+          "en": "rcm-functional-failure-options",
+          "fa": "rcm-functional-failure-options"
+        },
+        "description": {
+          "en": "rcm-functional-failure-options",
+          "fa": "rcm-functional-failure-options"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "FunctionalFailure",
+            "value": "FunctionalFailureId",
+            "label": "Title",
+            "active": "IsActive",
+            "orderBy": "Title",
+            "where": {
+              "FunctionalRequirement.EquipmentClassId": "param:equipmentClassId"
+            }
+          }
+        }
+      },
+      "rcm-functional-requirement-options": {
+        "version": 1,
+        "title": {
+          "en": "rcm-functional-requirement-options",
+          "fa": "rcm-functional-requirement-options"
+        },
+        "description": {
+          "en": "rcm-functional-requirement-options",
+          "fa": "rcm-functional-requirement-options"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "FunctionalRequirement",
+            "value": "FunctionalRequirementId",
+            "label": "{Code} - {Title}",
+            "active": "IsActive",
+            "orderBy": "Code",
+            "where": {
+              "EquipmentClassId": "param:equipmentClassId"
+            }
+          }
+        }
+      },
+      "rcm-pm-template-options": {
+        "version": 1,
+        "title": {
+          "en": "rcm-pm-template-options",
+          "fa": "rcm-pm-template-options"
+        },
+        "description": {
+          "en": "rcm-pm-template-options",
+          "fa": "rcm-pm-template-options"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "PMTemplate",
+            "value": "PMTemplateId",
+            "label": "Name",
+            "active": "IsActive",
+            "orderBy": "Name",
+            "where": {
+              "EquipmentClassId": "param:equipmentClassId"
+            },
+            "limit": 5000
+          }
+        }
+      },
+      "rcm-strategy-type-options": {
+        "version": 1,
+        "title": {
+          "en": "rcm-strategy-type-options",
+          "fa": "rcm-strategy-type-options"
+        },
+        "description": {
+          "en": "rcm-strategy-type-options",
+          "fa": "rcm-strategy-type-options"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "MaintenanceStrategyType",
+            "value": "MaintenanceStrategyTypeId",
+            "label": "Name",
+            "active": "IsActive",
+            "orderBy": "Name"
+          }
+        }
+      }
+    },
+    "actions": {
+      "rcm-add-decision": {
+        "version": 1,
+        "title": {
+          "en": "Add RCM decision",
+          "fa": "افزودن تصمیم RCM"
+        },
+        "description": {
+          "en": "Add RCM decision",
+          "fa": "افزودن تصمیم RCM"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "RcmFmea",
+            "action": "AddRcmDecision",
+            "args": {
+              "rcmAnalysisId": "field:rcmAnalysisId",
+              "fmeaItemId": "field:fmeaItemId",
+              "decisionType": "field:decisionType",
+              "consequenceCategory": "field:consequenceCategory",
+              "maintenanceStrategyTypeId": "field:maintenanceStrategyTypeId",
+              "recommendedPMTemplateId": "field:recommendedPMTemplateId",
+              "rationale": "field:rationale"
+            }
+          },
+          "success": {
+            "en": "RCM decision added.",
+            "fa": "تصمیم RCM اضافه شد."
+          },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
+        }
+      },
+      "rcm-approve": {
+        "version": 1,
+        "title": {
+          "en": "Approve RCM",
+          "fa": "تأیید RCM"
+        },
+        "description": {
+          "en": "Approve RCM",
+          "fa": "تأیید RCM"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "RcmFmea",
+            "action": "ApproveRcm",
+            "args": {
+              "rcmAnalysisId": "field:rcmAnalysisId"
+            }
+          },
+          "success": {
+            "en": "RCM approved.",
+            "fa": "RCM تایید شد."
+          },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
+        }
+      },
+      "rcm-create-draft": {
+        "version": 1,
+        "title": {
+          "en": "Create RCM draft",
+          "fa": "ایجاد پیش‌نویس RCM"
+        },
+        "description": {
+          "en": "Create RCM draft",
+          "fa": "ایجاد پیش‌نویس RCM"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "RcmFmea",
+            "action": "CreateRcmDraft",
+            "args": {
+              "equipmentClassId": "field:equipmentClassId",
+              "fmeaAnalysisId": "field:fmeaAnalysisId"
+            }
+          },
+          "success": {
+            "en": "RCM draft created.",
+            "fa": "پیش‌نویس RCM ساخته شد."
+          },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
+        }
+      },
+      "rcm-decision-apply": {
+        "version": 1,
+        "title": {
+          "en": "Apply RCM decision",
+          "fa": "اعمال تصمیم RCM"
+        },
+        "description": {
+          "en": "Apply RCM decision",
+          "fa": "اعمال تصمیم RCM"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "RcmFmea",
+            "action": "ApplyRcmDecision",
+            "args": {
+              "rcmDecisionId": "field:rcmDecisionId",
+              "equipmentId": "field:equipmentId"
+            }
+          },
+          "success": {
+            "en": "The maintenance strategy was created or updated.",
+            "fa": "Maintenance Strategy ساخته یا به‌روزرسانی شد."
+          },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
+        }
+      },
+      "rcm-decision-approve": {
+        "version": 1,
+        "title": {
+          "en": "Approve RCM decision",
+          "fa": "تأیید تصمیم RCM"
+        },
+        "description": {
+          "en": "Approve RCM decision",
+          "fa": "تأیید تصمیم RCM"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "RcmFmea",
+            "action": "ApproveRcmDecision",
+            "args": {
+              "rcmDecisionId": "field:rcmDecisionId"
+            }
+          },
+          "success": {
+            "en": "RCM decision approved.",
+            "fa": "تصمیم RCM تایید شد."
+          },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
+        }
+      },
+      "rcm-fmea-add-item": {
+        "version": 1,
+        "title": {
+          "en": "Add FMEA item",
+          "fa": "افزودن ردیف FMEA"
+        },
+        "description": {
+          "en": "Add FMEA item",
+          "fa": "افزودن ردیف FMEA"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "RcmFmea",
+            "action": "AddFmeaItem",
+            "args": {
+              "fmeaAnalysisId": "field:fmeaAnalysisId",
+              "failureModeId": "field:failureModeId",
+              "functionalFailureId": "field:functionalFailureId",
+              "detectionMethod": "field:detectionMethod",
+              "existingControl": "field:existingControl",
+              "recommendedAction": "field:recommendedAction",
+              "severity": "field:severity",
+              "occurrence": "field:occurrence",
+              "detectability": "field:detectability",
+              "maintenanceStrategyTypeId": "field:maintenanceStrategyTypeId",
+              "standardReferenceId": "field:standardReferenceId"
+            }
+          },
+          "success": {
+            "en": "FMEA item added.",
+            "fa": "ردیف FMEA اضافه شد."
+          },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
+        }
+      },
+      "rcm-fmea-approve": {
+        "version": 1,
+        "title": {
+          "en": "Approve FMEA",
+          "fa": "تأیید FMEA"
+        },
+        "description": {
+          "en": "Approve FMEA",
+          "fa": "تأیید FMEA"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "RcmFmea",
+            "action": "ApproveFmea",
+            "args": {
+              "fmeaAnalysisId": "field:fmeaAnalysisId"
+            }
+          },
+          "success": {
+            "en": "FMEA approved.",
+            "fa": "FMEA تایید شد."
+          },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
+        }
+      },
+      "rcm-fmea-create-draft": {
+        "version": 1,
+        "title": {
+          "en": "Create FMEA draft",
+          "fa": "ایجاد پیش‌نویس FMEA"
+        },
+        "description": {
+          "en": "Create FMEA draft",
+          "fa": "ایجاد پیش‌نویس FMEA"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "RcmFmea",
+            "action": "CreateFmeaDraft",
+            "args": {
+              "equipmentClassId": "field:equipmentClassId",
+              "title": "field:title",
+              "description": "field:description"
+            }
+          },
+          "success": {
+            "en": "FMEA draft created.",
+            "fa": "پیش‌نویس FMEA ساخته شد."
+          },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
+        }
+      },
+      "rcm-fmea-reject": {
+        "version": 1,
+        "title": {
+          "en": "Reject FMEA",
+          "fa": "رد FMEA"
+        },
+        "description": {
+          "en": "Reject FMEA",
+          "fa": "رد FMEA"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "RcmFmea",
+            "action": "RejectFmea",
+            "args": {
+              "fmeaAnalysisId": "field:fmeaAnalysisId"
+            }
+          },
+          "success": {
+            "en": "Returned to DRAFT.",
+            "fa": "به DRAFT بازگشت داده شد."
+          },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
+        }
+      },
+      "rcm-fmea-submit": {
+        "version": 1,
+        "title": {
+          "en": "Submit FMEA for review",
+          "fa": "ارسال FMEA برای بازبینی"
+        },
+        "description": {
+          "en": "Submit FMEA for review",
+          "fa": "ارسال FMEA برای بازبینی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "RcmFmea",
+            "action": "SubmitFmea",
+            "args": {
+              "fmeaAnalysisId": "field:fmeaAnalysisId"
+            }
+          },
+          "success": {
+            "en": "Submitted for review.",
+            "fa": "برای بازبینی ارسال شد."
+          },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
+        }
+      },
+      "rcm-functional-failure-create": {
+        "version": 1,
+        "title": {
+          "en": "Create functional failure",
+          "fa": "ایجاد شکست عملکردی"
+        },
+        "description": {
+          "en": "Create functional failure",
+          "fa": "ایجاد شکست عملکردی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "FunctionalFailure",
+            "map": {
+              "functionalRequirementId": "FunctionalRequirementId",
+              "code": "Code",
+              "title": "Title",
+              "failureDefinition": "FailureDefinition"
+            },
+            "required": [
+              "FunctionalRequirementId",
+              "Code",
+              "Title"
+            ],
+            "defaults": {
+              "IsActive": true,
+              "CreatedDate": "$now"
+            }
+          },
+          "success": {
+            "en": "Functional failure created.",
+            "fa": "Functional Failure ساخته شد."
+          },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
+        }
+      },
+      "rcm-functional-requirement-create": {
+        "version": 1,
+        "title": {
+          "en": "Create functional requirement",
+          "fa": "ایجاد نیازمندی عملکردی"
+        },
+        "description": {
+          "en": "Create functional requirement",
+          "fa": "ایجاد نیازمندی عملکردی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "FunctionalRequirement",
+            "map": {
+              "code": "Code",
+              "title": "Title",
+              "equipmentClassId": "EquipmentClassId",
+              "description": "Description",
+              "requiredFunction": "RequiredFunction"
+            },
+            "required": [
+              "EquipmentClassId",
+              "Code",
+              "Title"
+            ],
+            "defaults": {
+              "IsActive": true,
+              "CreatedDate": "$now"
+            },
+            "unique": [
+              {
+                "fields": [
+                  "EquipmentClassId",
+                  "Code"
+                ],
+                "message": {
+                  "en": "A functional requirement with this code already exists on this class.",
+                  "fa": "Functional Requirement ای با همین کد از قبل روی این کلاس وجود دارد."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Functional requirement created.",
+            "fa": "Functional Requirement ساخته شد."
+          },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
+        }
+      },
+      "rcm-reject": {
+        "version": 1,
+        "title": {
+          "en": "Reject RCM",
+          "fa": "رد RCM"
+        },
+        "description": {
+          "en": "Reject RCM",
+          "fa": "رد RCM"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "RcmFmea",
+            "action": "RejectRcm",
+            "args": {
+              "rcmAnalysisId": "field:rcmAnalysisId"
+            }
+          },
+          "success": {
+            "en": "Returned to DRAFT.",
+            "fa": "به DRAFT بازگشت داده شد."
+          },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
+        }
+      },
+      "rcm-submit": {
+        "version": 1,
+        "title": {
+          "en": "Submit RCM for review",
+          "fa": "ارسال RCM برای بازبینی"
+        },
+        "description": {
+          "en": "Submit RCM for review",
+          "fa": "ارسال RCM برای بازبینی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "RcmFmea",
+            "action": "SubmitRcm",
+            "args": {
+              "rcmAnalysisId": "field:rcmAnalysisId"
+            }
+          },
+          "success": {
+            "en": "Submitted for review.",
+            "fa": "برای بازبینی ارسال شد."
+          },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,396 @@
+{
+  "kind": "model",
+  "key": "corp-strategy.micro-objective",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هدف خرد",
+    "en": "Micro objective"
+  },
+  "description": {
+    "fa": "جدول هدف خرد",
+    "en": "Table of micro objective records"
+  },
+  "payload": {
+    "model": {
+      "module": "corp-strategy",
+      "slug": "micro-objective",
+      "titleField": "code",
+      "legacy": {
+        "recordType": "corp-strategy-micro-objective"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "corp-strategy-micro-objective",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "unique"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 20,
+        "required": true,
+        "unique": true,
+        "searchable": true,
+        "sortable": "asc"
+      },
+      {
+        "name": "unitStrategyId",
+        "type": "lookup",
+        "title": {
+          "fa": "استراتژی واحد",
+          "en": "Unit strategy"
+        },
+        "target": "corp-strategy-unit-strategy",
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "maxLength": 400,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 400,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "indicatorCode",
+        "type": "text",
+        "title": {
+          "fa": "کد شاخص",
+          "en": "Indicator code"
+        },
+        "maxLength": 40,
+        "searchable": true
+      },
+      {
+        "name": "indicatorId",
+        "type": "lookup",
+        "title": {
+          "fa": "شاخص (بانک شاخص‌ها)",
+          "en": "Indicator (indicator bank)"
+        },
+        "target": "indicators.indicator"
+      },
+      {
+        "name": "period",
+        "type": "lookup",
+        "title": {
+          "fa": "دوره‌ی پایش",
+          "en": "Monitoring period"
+        },
+        "target": "corp-strategy-period"
+      },
+      {
+        "name": "direction",
+        "type": "lookup",
+        "title": {
+          "fa": "جهت",
+          "en": "Direction"
+        },
+        "target": "corp-strategy-direction"
+      },
+      {
+        "name": "baseline",
+        "type": "decimal",
+        "title": {
+          "fa": "مبنا",
+          "en": "Baseline"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "name": "target",
+        "type": "decimal",
+        "title": {
+          "fa": "هدف",
+          "en": "Target"
+        },
+        "precision": 18,
+        "scale": 4
+      },
+      {
+        "name": "unitOfMeasure",
+        "type": "text",
+        "title": {
+          "fa": "واحد اندازه‌گیری",
+          "en": "Unit of measure"
+        },
+        "maxLength": 20
+      },
+      {
+        "name": "weight",
+        "type": "number",
+        "title": {
+          "fa": "وزن",
+          "en": "Weight"
+        },
+        "min": 0,
+        "max": 100
+      }
+    ],
+    "rules": {
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلاً ثبت شده است.",
+            "en": "This code already exists."
+          }
+        }
+      ]
+    },
+    "access": {
+      "permissions": {
+        "read": "CorpStrategy.View",
+        "create": "CorpStrategy.UnitEdit",
+        "edit": "CorpStrategy.UnitEdit",
+        "delete": "CorpStrategy.Edit"
+      }
+    },
+    "forms": {
+      "corp-strategy-micro-objective": {
+        "version": 1,
+        "title": {
+          "fa": "هدف خرد جدید",
+          "en": "New micro objective"
+        },
+        "description": {
+          "en": "New micro objective / Edit: Micro objective (one form, create and edit modes)",
+          "fa": "هدف خرد جدید / ویرایش: هدف خرد (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "corp-strategy-micro-objective",
+          "openIn": "dialog",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "code",
+              "label": {
+                "fa": "کد",
+                "en": "Code"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 20
+            },
+            {
+              "name": "unitStrategyId",
+              "label": {
+                "fa": "استراتژی واحد",
+                "en": "Unit strategy"
+              },
+              "kind": "select",
+              "optionsFrom": "corp-strategy-unit-strategy-options",
+              "required": true
+            },
+            {
+              "name": "title",
+              "label": {
+                "fa": "عنوان (انگلیسی)",
+                "en": "Title (English)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 400
+            },
+            {
+              "name": "titleFa",
+              "label": {
+                "fa": "عنوان (فارسی)",
+                "en": "Title (Persian)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 400
+            },
+            {
+              "name": "indicatorCode",
+              "label": {
+                "fa": "کد شاخص",
+                "en": "Indicator code"
+              },
+              "kind": "text",
+              "maxLength": 40
+            },
+            {
+              "name": "indicatorId",
+              "label": {
+                "fa": "شاخص (بانک شاخص‌ها)",
+                "en": "Indicator (indicator bank)"
+              },
+              "kind": "select",
+              "optionsFrom": "indicators.indicator.options"
+            },
+            {
+              "name": "period",
+              "label": {
+                "fa": "دوره‌ی پایش",
+                "en": "Monitoring period"
+              },
+              "kind": "select",
+              "optionsFrom": "corp-strategy-period-options"
+            },
+            {
+              "name": "direction",
+              "label": {
+                "fa": "جهت",
+                "en": "Direction"
+              },
+              "kind": "select",
+              "optionsFrom": "corp-strategy-direction-options"
+            },
+            {
+              "name": "baseline",
+              "label": {
+                "fa": "مبنا",
+                "en": "Baseline"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "target",
+              "label": {
+                "fa": "هدف",
+                "en": "Target"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "unitOfMeasure",
+              "label": {
+                "fa": "واحد اندازه‌گیری",
+                "en": "Unit of measure"
+              },
+              "kind": "text",
+              "maxLength": 20
+            },
+            {
+              "name": "weight",
+              "label": {
+                "fa": "وزن",
+                "en": "Weight"
+              },
+              "kind": "number",
+              "min": 0,
+              "max": 100
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "هدف خرد جدید",
+                "en": "New micro objective"
+              },
+              "submitLabel": {
+                "fa": "ثبت",
+                "en": "Save"
+              },
+              "actionKey": "corp-strategy-micro-objective-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش: هدف خرد",
+                "en": "Edit: Micro objective"
+              },
+              "actionKey": "corp-strategy-micro-objective-update",
+              "warnOnLeave": true
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "corp-strategy-micro-objective-grid": {
+        "version": 1,
+        "title": {
+          "fa": "ردیف‌های هدف خرد",
+          "en": "Micro objective rows"
+        },
+        "description": {
+          "fa": "خواندن جدول هدف خرد",
+          "en": "Reads the micro objective table"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "corp-strategy-micro-objective",
+            "fields": [
+              "code",
+              "unitStrategyId",
+              "title",
+              "titleFa",
+              "indicatorCode",
+              "indicatorId",
+              "period",
+              "direction",
+              "baseline",
+              "target",
+              "unitOfMeasure",
+              "weight",
+              "isActive"
+            ],
+            "search": [
+              "code",
+              "title",
+              "titleFa",
+              "indicatorCode"
+            ],
+            "sort": [
+              "code"
+            ],
+            "lookups": [
+              {
+                "name": "unitStrategyName",
+                "field": "unitStrategyId",
+                "label": "title"
+              },
+              {
+                "name": "indicatorName",
+                "field": "indicatorId",
+                "label": "name"
+              },
+              {
+                "name": "periodName",
+                "field": "period",
+                "label": "title"
+              },
+              {
+                "name": "directionName",
+                "field": "direction",
+                "label": "title"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

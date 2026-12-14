@@ -1,0 +1,141 @@
+{
+  "kind": "model",
+  "key": "erm.criteria",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "معیارهای ریسک",
+    "en": "Risk criteria"
+  },
+  "description": {
+    "fa": "آستانه‌های امتیاز یک نسخه از معیارها؛ مقیاس‌ها در روش مرجع آمده است.",
+    "en": "Scoring thresholds of a criteria version; the scales are in the reference procedure."
+  },
+  "payload": {
+    "model": {
+      "module": "erm",
+      "slug": "criteria",
+      "titleField": "title",
+      "legacy": {
+        "recordType": "erm-criteria"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "erm-criteria",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان نسخه (انگلیسی)",
+          "en": "Version title (English)"
+        },
+        "maxLength": 200,
+        "required": true,
+        "searchable": true,
+        "sortable": "asc"
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان نسخه (فارسی)",
+          "en": "Version title (Persian)"
+        },
+        "maxLength": 200,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "mediumFrom",
+        "type": "number",
+        "title": {
+          "fa": "متوسط از عدد اولویت",
+          "en": "Medium from RPN"
+        },
+        "min": 1,
+        "max": 25,
+        "default": 6
+      },
+      {
+        "name": "highFrom",
+        "type": "number",
+        "title": {
+          "fa": "بالا از عدد اولویت",
+          "en": "High from RPN"
+        },
+        "min": 1,
+        "max": 25,
+        "default": 10
+      },
+      {
+        "name": "approvedOn",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ تصویب",
+          "en": "Approved on"
+        }
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "workflow": "erm-approval",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        }
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "Erm.View",
+        "create": "Erm.Configure",
+        "edit": "Erm.Configure",
+        "delete": "Erm.Configure"
+      }
+    },
+    "sources": {
+      "erm-criteria-grid": {
+        "version": 1,
+        "title": {
+          "fa": "فهرست معیارهای ریسک",
+          "en": "Risk criteria list"
+        },
+        "description": {
+          "fa": "خواندن فهرست برای صفحه.",
+          "en": "List read for the page."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "erm-criteria",
+            "fields": [
+              "title",
+              "titleFa",
+              "mediumFrom",
+              "highFrom",
+              "approvedOn",
+              "status",
+              "isActive"
+            ],
+            "search": [
+              "title",
+              "titleFa"
+            ],
+            "sort": [
+              "title"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

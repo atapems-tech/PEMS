@@ -1,0 +1,432 @@
+{
+  "kind": "screen",
+  "key": "core.roles",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Roles",
+    "fa": "نقش‌ها"
+  },
+  "description": {
+    "en": "Roles list (page definition)",
+    "fa": "فهرست نقش‌ها (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "roles",
+      "origin": {
+        "kind": "page",
+        "key": "roles"
+      }
+    },
+    "pages": {
+      "roles": {
+        "version": 1,
+        "title": {
+          "en": "Roles",
+          "fa": "نقش‌ها"
+        },
+        "description": {
+          "en": "Roles list (page definition)",
+          "fa": "فهرست نقش‌ها (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "roles",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/roles-grid",
+            "viewsKey": "roles",
+            "columns": [
+              {
+                "key": "name",
+                "width": 180
+              },
+              {
+                "key": "displayName",
+                "header": {
+                  "en": "Display name",
+                  "fa": "نام نمایشی"
+                },
+                "width": 200
+              },
+              {
+                "key": "description",
+                "width": 280
+              },
+              {
+                "key": "category",
+                "header": {
+                  "en": "Category",
+                  "fa": "دسته"
+                },
+                "width": 120
+              },
+              {
+                "key": "domain",
+                "header": {
+                  "en": "Domain",
+                  "fa": "حوزه"
+                },
+                "width": 120
+              },
+              {
+                "key": "isSystemRole",
+                "header": {
+                  "en": "System role",
+                  "fa": "نقش سیستمی"
+                },
+                "width": 110,
+                "type": "bool"
+              },
+              {
+                "key": "users",
+                "header": {
+                  "en": "Users",
+                  "fa": "کاربران"
+                },
+                "width": 100,
+                "type": "number"
+              },
+              {
+                "key": "permissions",
+                "header": {
+                  "en": "Permissions",
+                  "fa": "مجوزها"
+                },
+                "width": 110,
+                "type": "number"
+              },
+              {
+                "key": "sortOrder",
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 280,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "delete",
+                    "url": "/a/roles-delete",
+                    "method": "post",
+                    "tone": "danger",
+                    "confirm": {
+                      "en": "Delete this record?",
+                      "fa": "این رکورد حذف شود؟"
+                    },
+                    "showWhen": "row.isSystemRole == false"
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/roles-create",
+            "newLabel": {
+              "en": "New role",
+              "fa": "نقش جدید"
+            }
+          },
+          "details": {
+            "title": {
+              "en": "Roles details",
+              "fa": "جزئیات نقش‌ها"
+            },
+            "description": {
+              "en": "Details of one record (page definition)",
+              "fa": "جزئیات یک رکورد (تعریف صفحه)"
+            },
+            "payload": {
+              "layout": "detail-page",
+              "template": "entity-details",
+              "args": {
+                "id": "roles-record",
+                "url": "/d/roles-grid",
+                "idField": "id",
+                "fields": [
+                  {
+                    "key": "name",
+                    "label": {
+                      "en": "Name",
+                      "fa": "نام"
+                    }
+                  },
+                  {
+                    "key": "displayName",
+                    "label": {
+                      "en": "Display name",
+                      "fa": "نام نمایشی"
+                    }
+                  },
+                  {
+                    "key": "description",
+                    "label": {
+                      "en": "Description",
+                      "fa": "توضیحات"
+                    },
+                    "wide": true
+                  },
+                  {
+                    "key": "category",
+                    "label": {
+                      "en": "Category",
+                      "fa": "دسته"
+                    }
+                  },
+                  {
+                    "key": "domain",
+                    "label": {
+                      "en": "Domain",
+                      "fa": "حوزه"
+                    }
+                  },
+                  {
+                    "key": "isSystemRole",
+                    "label": {
+                      "en": "System role",
+                      "fa": "نقش سیستمی"
+                    },
+                    "type": "bool"
+                  },
+                  {
+                    "key": "users",
+                    "label": {
+                      "en": "Users",
+                      "fa": "کاربران"
+                    },
+                    "type": "number"
+                  },
+                  {
+                    "key": "permissions",
+                    "label": {
+                      "en": "Permissions",
+                      "fa": "مجوزها"
+                    },
+                    "type": "number"
+                  },
+                  {
+                    "key": "sortOrder",
+                    "label": {
+                      "en": "Order",
+                      "fa": "ترتیب"
+                    },
+                    "type": "number"
+                  }
+                ],
+                "backUrl": "/p/roles",
+                "backLabel": {
+                  "en": "Back to the list",
+                  "fa": "بازگشت به فهرست"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "forms": {
+      "roles-create": {
+        "version": 1,
+        "title": {
+          "en": "Create role",
+          "fa": "ایجاد نقش"
+        },
+        "description": {
+          "en": "Create a new role",
+          "fa": "ایجاد نقش جدید"
+        },
+        "payload": {
+          "id": "roles-create",
+          "title": {
+            "en": "New role",
+            "fa": "نقش جدید"
+          },
+          "submitLabel": {
+            "en": "Create",
+            "fa": "ایجاد"
+          },
+          "actionKey": "roles-create",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "name",
+              "label": {
+                "en": "Role name (English, no spaces)",
+                "fa": "نام نقش (انگلیسی، بدون فاصله)"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "minLength": 2,
+              "pattern": "[A-Za-z][A-Za-z0-9_]*",
+              "messages": {
+                "pattern": {
+                  "en": "Use English letters, digits and underscore, starting with a letter.",
+                  "fa": "فقط حروف انگلیسی، عدد و زیرخط؛ با حرف شروع شود."
+                },
+                "required": {
+                  "en": "Role name (English, no spaces) is required.",
+                  "fa": "نام نقش (انگلیسی، بدون فاصله) الزامی است."
+                }
+              },
+              "required": true
+            },
+            {
+              "name": "displayName",
+              "label": {
+                "en": "Display name",
+                "fa": "نام نمایشی"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 500,
+              "span": 2
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "roles-grid": {
+        "version": 1,
+        "title": {
+          "en": "Roles rows",
+          "fa": "ردیف‌های نقش‌ها"
+        },
+        "description": {
+          "en": "The rows of the roles grid",
+          "fa": "ردیف‌های جدول نقش‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "ApplicationRole",
+            "fields": [
+              "Name",
+              "DisplayName",
+              "Description",
+              "Category",
+              "Domain",
+              "IsSystemRole",
+              "SortOrder"
+            ],
+            "search": [
+              "Name",
+              "DisplayName",
+              "Description"
+            ],
+            "sort": [
+              "SortOrder",
+              "Name"
+            ],
+            "counts": [
+              {
+                "name": "users",
+                "entity": "IdentityUserRole",
+                "foreignKey": "RoleId"
+              },
+              {
+                "name": "permissions",
+                "entity": "RolePermissionGrant",
+                "foreignKey": "RoleId",
+                "where": {
+                  "IsActive": true
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "roles-create": {
+        "version": 1,
+        "title": {
+          "en": "Create role",
+          "fa": "ایجاد نقش"
+        },
+        "description": {
+          "en": "Create role",
+          "fa": "ایجاد نقش"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "ApplicationRole",
+            "map": {
+              "name": "Name",
+              "displayName": "DisplayName",
+              "description": "Description"
+            },
+            "required": [
+              "Name"
+            ],
+            "defaults": {},
+            "unique": [
+              {
+                "fields": [
+                  "Name"
+                ],
+                "message": {
+                  "en": "A role with this name already exists.",
+                  "fa": "نقشی با این نام از قبل وجود دارد."
+                }
+              }
+            ],
+            "redirect": "/Admin/PermissionMatrix#role-{Name}"
+          },
+          "success": {
+            "en": "Role created.",
+            "fa": "نقش ایجاد شد."
+          },
+          "redirect": "/p/roles"
+        }
+      },
+      "roles-delete": {
+        "version": 1,
+        "title": {
+          "en": "Delete",
+          "fa": "حذف"
+        },
+        "description": {
+          "en": "Delete",
+          "fa": "حذف"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.delete",
+          "parameters": {
+            "entity": "ApplicationRole",
+            "deny": [
+              {
+                "when": "row.IsSystemRole or row.Name in ['ContractManager', 'DisciplineEngineer', 'DocumentController', 'EngineeringManager', 'EngineeringSupervisor', 'Finance', 'HSE', 'Legal', 'MaintenanceEngineer', 'QAManager', 'SystemAdmin', 'Viewer']",
+                "message": {
+                  "en": "System roles cannot be deleted.",
+                  "fa": "نقش‌های سیستمی حذف نمی‌شوند."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Role deleted.",
+            "fa": "نقش حذف شد."
+          },
+          "redirect": "/p/roles"
+        }
+      }
+    }
+  }
+}

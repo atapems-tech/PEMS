@@ -1,0 +1,1385 @@
+{
+  "kind": "screen",
+  "key": "core.task-backlog",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Backlog",
+    "fa": "بک‌لاگ"
+  },
+  "description": {
+    "en": "Backlog",
+    "fa": "بک‌لاگ"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "task-backlog",
+      "origin": {
+        "kind": "page",
+        "key": "task-backlog"
+      }
+    },
+    "pages": {
+      "task-backlog": {
+        "version": 1,
+        "title": {
+          "en": "Backlog",
+          "fa": "بک‌لاگ"
+        },
+        "description": {
+          "en": "Backlog",
+          "fa": "بک‌لاگ"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "task-backlog",
+          "permission": "Task.View",
+          "regions": {
+            "content": [
+              {
+                "id": "head",
+                "component": "record-view",
+                "inputs": {
+                  "id": "task-backlog-head",
+                  "fields": [
+                    {
+                      "key": "name",
+                      "label": {
+                        "en": "Space",
+                        "fa": "فضا"
+                      }
+                    },
+                    {
+                      "key": "key",
+                      "label": {
+                        "en": "Key",
+                        "fa": "کلید"
+                      }
+                    },
+                    {
+                      "key": "role",
+                      "label": {
+                        "en": "Role",
+                        "fa": "نقش"
+                      }
+                    },
+                    {
+                      "key": "description",
+                      "label": {
+                        "en": "Description",
+                        "fa": "توضیحات"
+                      },
+                      "wide": true
+                    },
+                    {
+                      "key": "hint",
+                      "label": {
+                        "en": "Hint",
+                        "fa": "راهنما"
+                      },
+                      "wide": true
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/task-backlog-head",
+                    "idField": "key",
+                    "id": "{{params.key}}"
+                  }
+                }
+              },
+              {
+                "id": "tools",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 1,
+                  "height": 90
+                },
+                "inputs": {
+                  "id": "task-backlog-tools",
+                  "url": "/d/task-backlog-head?f.key={{params.key|url}}",
+                  "idField": "key",
+                  "columns": [
+                    {
+                      "key": "name",
+                      "width": 240,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 760,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "board",
+                          "url": "/p/task-board?key={raw.key}",
+                          "method": "get",
+                          "label": {
+                            "en": "Board",
+                            "fa": "برد"
+                          }
+                        },
+                        {
+                          "key": "filter",
+                          "url": "/p/task-all-work?spaceKey={raw.key}&statusCategory=NotDone",
+                          "method": "get",
+                          "label": {
+                            "en": "Filter",
+                            "fa": "فیلتر"
+                          }
+                        },
+                        {
+                          "key": "create",
+                          "url": "/f/tm-create-item?workSpaceId={raw.id}",
+                          "method": "get",
+                          "showWhen": "row.canCreate == true",
+                          "label": {
+                            "en": "Create",
+                            "fa": "ایجاد"
+                          }
+                        },
+                        {
+                          "key": "new-sprint",
+                          "url": "/f/tm-create-sprint?workSpaceId={raw.id}&key={raw.key}",
+                          "method": "get",
+                          "showWhen": "row.canManageSprints == true",
+                          "label": {
+                            "en": "New sprint",
+                            "fa": "اسپرینت جدید"
+                          }
+                        },
+                        {
+                          "key": "spaces",
+                          "url": "/p/task-manager",
+                          "method": "get",
+                          "label": {
+                            "en": "Spaces",
+                            "fa": "فضاها"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "sprints",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "task-backlog-sprints",
+                  "url": "/d/task-backlog-sprints?f.key={{params.key|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "name",
+                      "width": 200
+                    },
+                    {
+                      "key": "state",
+                      "width": 110,
+                      "header": {
+                        "en": "State",
+                        "fa": "حالت"
+                      }
+                    },
+                    {
+                      "key": "period",
+                      "width": 200,
+                      "header": {
+                        "en": "Period",
+                        "fa": "دوره"
+                      }
+                    },
+                    {
+                      "key": "counts",
+                      "width": 220,
+                      "header": {
+                        "en": "Counts",
+                        "fa": "تعداد‌ها"
+                      }
+                    },
+                    {
+                      "key": "goal",
+                      "width": 300,
+                      "header": {
+                        "en": "Goal",
+                        "fa": "هدف"
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 360,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "start",
+                          "url": "/f/tm-start-sprint?sprintId={id}&key={{params.key}}",
+                          "method": "get",
+                          "showWhen": "row.canStart == true",
+                          "label": {
+                            "en": "Start",
+                            "fa": "شروع"
+                          }
+                        },
+                        {
+                          "key": "complete",
+                          "url": "/f/tm-complete-sprint?sprintId={id}&key={{params.key}}",
+                          "method": "get",
+                          "showWhen": "row.canComplete == true",
+                          "label": {
+                            "en": "Complete",
+                            "fa": "تکمیل"
+                          }
+                        },
+                        {
+                          "key": "edit",
+                          "url": "/f/tm-update-sprint?sprintId={id}&key={{params.key}}&name={raw.name}&goal={raw.goal}",
+                          "method": "get",
+                          "showWhen": "row.canManage == true"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "items",
+                "component": "data-grid",
+                "settings": {
+                  "selectable": true
+                },
+                "inputs": {
+                  "id": "task-backlog-items",
+                  "url": "/d/task-backlog-items?f.key={{params.key|url}}",
+                  "idField": "id",
+                  "viewsKey": "task-backlog-items",
+                  "columns": [
+                    {
+                      "key": "key",
+                      "width": 110
+                    },
+                    {
+                      "key": "title",
+                      "width": 320
+                    },
+                    {
+                      "key": "type",
+                      "width": 110
+                    },
+                    {
+                      "key": "status",
+                      "width": 120
+                    },
+                    {
+                      "key": "priority",
+                      "width": 100
+                    },
+                    {
+                      "key": "assignee",
+                      "width": 160,
+                      "header": {
+                        "en": "Assignee",
+                        "fa": "مسئول"
+                      }
+                    },
+                    {
+                      "key": "dueDate",
+                      "width": 110,
+                      "type": "date",
+                      "header": {
+                        "en": "Due date",
+                        "fa": "مهلت"
+                      }
+                    },
+                    {
+                      "key": "overdue",
+                      "width": 90,
+                      "type": "bool",
+                      "header": {
+                        "en": "Overdue",
+                        "fa": "عقب‌افتاده"
+                      }
+                    },
+                    {
+                      "key": "points",
+                      "width": 80,
+                      "type": "number",
+                      "header": {
+                        "en": "Points",
+                        "fa": "امتیاز"
+                      }
+                    },
+                    {
+                      "key": "sprint",
+                      "width": 160,
+                      "header": {
+                        "en": "Sprint",
+                        "fa": "اسپرینت"
+                      }
+                    },
+                    {
+                      "key": "archived",
+                      "width": 90,
+                      "type": "bool",
+                      "header": {
+                        "en": "Archived",
+                        "fa": "بایگانی‌شده"
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 360,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/Task/Details/{id}",
+                          "method": "get"
+                        },
+                        {
+                          "key": "up",
+                          "url": "/a/tm-rank-up",
+                          "method": "post",
+                          "showWhen": "row.canRank == true",
+                          "label": {
+                            "en": "Move up",
+                            "fa": "بالا"
+                          }
+                        },
+                        {
+                          "key": "down",
+                          "url": "/a/tm-rank-down",
+                          "method": "post",
+                          "showWhen": "row.canRank == true",
+                          "label": {
+                            "en": "Move down",
+                            "fa": "پایین"
+                          }
+                        },
+                        {
+                          "key": "sprint",
+                          "url": "/f/tm-set-sprint?id={id}&key={{params.key}}",
+                          "method": "get",
+                          "showWhen": "row.canRank == true",
+                          "label": {
+                            "en": "Sprint",
+                            "fa": "اسپرینت"
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "bulkActions": [
+                    {
+                      "key": "status",
+                      "label": {
+                        "en": "Change status",
+                        "fa": "تغییر وضعیت"
+                      },
+                      "formUrl": "/f/tm-bulk-status?key={{params.key|url}}"
+                    },
+                    {
+                      "key": "assign",
+                      "label": {
+                        "en": "Assign",
+                        "fa": "تخصیص"
+                      },
+                      "formUrl": "/f/tm-bulk-assign?key={{params.key|url}}"
+                    },
+                    {
+                      "key": "sprint",
+                      "label": {
+                        "en": "Move to sprint",
+                        "fa": "انتقال به اسپرینت"
+                      },
+                      "formUrl": "/f/tm-bulk-sprint?key={{params.key|url}}"
+                    },
+                    {
+                      "key": "archive",
+                      "label": {
+                        "en": "Archive",
+                        "fa": "بایگانی"
+                      },
+                      "formUrl": "/f/tm-bulk-archive?key={{params.key|url}}"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "tm-bulk-archive": {
+        "version": 1,
+        "title": {
+          "en": "Archive the selected tasks",
+          "fa": "بایگانی وظایف انتخاب‌شده"
+        },
+        "description": {
+          "en": "Archive the selected tasks",
+          "fa": "بایگانی وظایف انتخاب‌شده"
+        },
+        "payload": {
+          "id": "tm-bulk-archive",
+          "title": {
+            "en": "Archive the selected tasks",
+            "fa": "بایگانی وظایف انتخاب‌شده"
+          },
+          "submitLabel": {
+            "en": "Archive the selected tasks",
+            "fa": "بایگانی وظایف انتخاب‌شده"
+          },
+          "actionKey": "tm-bulk-archive",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "ids",
+              "label": {
+                "en": "Task ids (comma separated)",
+                "fa": "شناسه وظایف (جدا شده با ویرگول)"
+              },
+              "kind": "text",
+              "required": true,
+              "span": 2
+            },
+            {
+              "name": "key",
+              "label": {
+                "en": "Space key",
+                "fa": "کلید فضا"
+              },
+              "kind": "text",
+              "required": true
+            },
+            {
+              "name": "value",
+              "label": {
+                "en": "Archive (true) or restore (false)",
+                "fa": "بایگانی (true) یا بازگردانی (false)"
+              },
+              "kind": "text",
+              "default": "true"
+            }
+          ]
+        }
+      },
+      "tm-bulk-assign": {
+        "version": 1,
+        "title": {
+          "en": "Assign the selected tasks",
+          "fa": "تخصیص وظایف انتخاب‌شده"
+        },
+        "description": {
+          "en": "Assign the selected tasks",
+          "fa": "تخصیص وظایف انتخاب‌شده"
+        },
+        "payload": {
+          "id": "tm-bulk-assign",
+          "title": {
+            "en": "Assign the selected tasks",
+            "fa": "تخصیص وظایف انتخاب‌شده"
+          },
+          "submitLabel": {
+            "en": "Assign the selected tasks",
+            "fa": "تخصیص وظایف انتخاب‌شده"
+          },
+          "actionKey": "tm-bulk-assign",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "ids",
+              "label": {
+                "en": "Task ids (comma separated)",
+                "fa": "شناسه وظایف (جدا شده با ویرگول)"
+              },
+              "kind": "text",
+              "required": true,
+              "span": 2
+            },
+            {
+              "name": "key",
+              "label": {
+                "en": "Space key",
+                "fa": "کلید فضا"
+              },
+              "kind": "text",
+              "required": true
+            },
+            {
+              "name": "value",
+              "label": {
+                "en": "Assignee",
+                "fa": "مسئول"
+              },
+              "kind": "select",
+              "optionsFrom": "tm-assignee-key-options-opts",
+              "optionsArgs": {
+                "key": "key"
+              }
+            }
+          ]
+        }
+      },
+      "tm-bulk-sprint": {
+        "version": 1,
+        "title": {
+          "en": "Move the selected tasks to a sprint",
+          "fa": "انتقال وظایف انتخاب‌شده به اسپرینت"
+        },
+        "description": {
+          "en": "Move the selected tasks to a sprint",
+          "fa": "انتقال وظایف انتخاب‌شده به اسپرینت"
+        },
+        "payload": {
+          "id": "tm-bulk-sprint",
+          "title": {
+            "en": "Move the selected tasks to a sprint",
+            "fa": "انتقال وظایف انتخاب‌شده به اسپرینت"
+          },
+          "submitLabel": {
+            "en": "Move the selected tasks to a sprint",
+            "fa": "انتقال وظایف انتخاب‌شده به اسپرینت"
+          },
+          "actionKey": "tm-bulk-sprint",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "ids",
+              "label": {
+                "en": "Task ids (comma separated)",
+                "fa": "شناسه وظایف (جدا شده با ویرگول)"
+              },
+              "kind": "text",
+              "required": true,
+              "span": 2
+            },
+            {
+              "name": "key",
+              "label": {
+                "en": "Space key",
+                "fa": "کلید فضا"
+              },
+              "kind": "text",
+              "required": true
+            },
+            {
+              "name": "value",
+              "label": {
+                "en": "Sprint",
+                "fa": "اسپرینت"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "tm-sprint-key-options-opts",
+              "optionsArgs": {
+                "key": "key"
+              }
+            }
+          ]
+        }
+      },
+      "tm-bulk-status": {
+        "version": 1,
+        "title": {
+          "en": "Change the status of the selected tasks",
+          "fa": "تغییر وضعیت وظایف انتخاب‌شده"
+        },
+        "description": {
+          "en": "Change the status of the selected tasks",
+          "fa": "تغییر وضعیت وظایف انتخاب‌شده"
+        },
+        "payload": {
+          "id": "tm-bulk-status",
+          "title": {
+            "en": "Change the status of the selected tasks",
+            "fa": "تغییر وضعیت وظایف انتخاب‌شده"
+          },
+          "submitLabel": {
+            "en": "Change the status of the selected tasks",
+            "fa": "تغییر وضعیت وظایف انتخاب‌شده"
+          },
+          "actionKey": "tm-bulk-status",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "ids",
+              "label": {
+                "en": "Task ids (comma separated)",
+                "fa": "شناسه وظایف (جدا شده با ویرگول)"
+              },
+              "kind": "text",
+              "required": true,
+              "span": 2
+            },
+            {
+              "name": "key",
+              "label": {
+                "en": "Space key",
+                "fa": "کلید فضا"
+              },
+              "kind": "text",
+              "required": true
+            },
+            {
+              "name": "value",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "tm-status-options-opts",
+              "optionsArgs": {
+                "key": "key"
+              }
+            }
+          ]
+        }
+      },
+      "tm-complete-sprint": {
+        "version": 1,
+        "title": {
+          "en": "Complete the sprint",
+          "fa": "اتمام اسپرینت"
+        },
+        "description": {
+          "en": "Complete the sprint",
+          "fa": "اتمام اسپرینت"
+        },
+        "payload": {
+          "id": "tm-complete-sprint",
+          "title": {
+            "en": "Complete the sprint",
+            "fa": "اتمام اسپرینت"
+          },
+          "submitLabel": {
+            "en": "Complete the sprint",
+            "fa": "اتمام اسپرینت"
+          },
+          "actionKey": "tm-complete-sprint",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "sprintId",
+              "label": {
+                "en": "Sprint id",
+                "fa": "شناسه اسپرینت"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "key",
+              "label": {
+                "en": "Space key",
+                "fa": "کلید فضا"
+              },
+              "kind": "text",
+              "required": true
+            },
+            {
+              "name": "moveTo",
+              "label": {
+                "en": "Move the unfinished tasks to",
+                "fa": "انتقال کارهای ناتمام به"
+              },
+              "kind": "select",
+              "optionsFrom": "tm-future-sprint-options-opts",
+              "optionsArgs": {
+                "key": "key"
+              }
+            }
+          ]
+        }
+      },
+      "tm-create-sprint": {
+        "version": 1,
+        "title": {
+          "en": "New sprint",
+          "fa": "اسپرینت جدید"
+        },
+        "description": {
+          "en": "New sprint",
+          "fa": "اسپرینت جدید"
+        },
+        "payload": {
+          "id": "tm-create-sprint",
+          "title": {
+            "en": "New sprint",
+            "fa": "اسپرینت جدید"
+          },
+          "submitLabel": {
+            "en": "New sprint",
+            "fa": "اسپرینت جدید"
+          },
+          "actionKey": "tm-create-sprint",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "workSpaceId",
+              "label": {
+                "en": "Space id",
+                "fa": "شناسه فضا"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "key",
+              "label": {
+                "en": "Space key",
+                "fa": "کلید فضا"
+              },
+              "kind": "text",
+              "required": true
+            },
+            {
+              "name": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 150
+            },
+            {
+              "name": "goal",
+              "label": {
+                "en": "Goal",
+                "fa": "هدف"
+              },
+              "kind": "text",
+              "maxLength": 1000,
+              "span": 2
+            },
+            {
+              "name": "startDate",
+              "label": {
+                "en": "Start date",
+                "fa": "تاریخ شروع"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "endDate",
+              "label": {
+                "en": "End date",
+                "fa": "تاریخ پایان"
+              },
+              "kind": "date"
+            }
+          ]
+        }
+      },
+      "tm-set-sprint": {
+        "version": 1,
+        "title": {
+          "en": "Move the task to a sprint",
+          "fa": "انتقال وظیفه به اسپرینت"
+        },
+        "description": {
+          "en": "Move the task to a sprint",
+          "fa": "انتقال وظیفه به اسپرینت"
+        },
+        "payload": {
+          "id": "tm-set-sprint",
+          "title": {
+            "en": "Move the task to a sprint",
+            "fa": "انتقال وظیفه به اسپرینت"
+          },
+          "submitLabel": {
+            "en": "Move the task to a sprint",
+            "fa": "انتقال وظیفه به اسپرینت"
+          },
+          "actionKey": "tm-set-sprint",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Task id",
+                "fa": "شناسه وظیفه"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "key",
+              "label": {
+                "en": "Space key",
+                "fa": "کلید فضا"
+              },
+              "kind": "text",
+              "required": true
+            },
+            {
+              "name": "sprintId",
+              "label": {
+                "en": "Sprint",
+                "fa": "اسپرینت"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "tm-sprint-key-options-opts",
+              "optionsArgs": {
+                "key": "key"
+              }
+            }
+          ]
+        }
+      },
+      "tm-start-sprint": {
+        "version": 1,
+        "title": {
+          "en": "Start the sprint",
+          "fa": "شروع اسپرینت"
+        },
+        "description": {
+          "en": "Start the sprint",
+          "fa": "شروع اسپرینت"
+        },
+        "payload": {
+          "id": "tm-start-sprint",
+          "title": {
+            "en": "Start the sprint",
+            "fa": "شروع اسپرینت"
+          },
+          "submitLabel": {
+            "en": "Start the sprint",
+            "fa": "شروع اسپرینت"
+          },
+          "actionKey": "tm-start-sprint",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "sprintId",
+              "label": {
+                "en": "Sprint id",
+                "fa": "شناسه اسپرینت"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "key",
+              "label": {
+                "en": "Space key",
+                "fa": "کلید فضا"
+              },
+              "kind": "text",
+              "required": true
+            }
+          ]
+        }
+      },
+      "tm-update-sprint": {
+        "version": 1,
+        "title": {
+          "en": "Edit the sprint",
+          "fa": "ویرایش اسپرینت"
+        },
+        "description": {
+          "en": "Edit the sprint",
+          "fa": "ویرایش اسپرینت"
+        },
+        "payload": {
+          "id": "tm-update-sprint",
+          "title": {
+            "en": "Edit the sprint",
+            "fa": "ویرایش اسپرینت"
+          },
+          "submitLabel": {
+            "en": "Edit the sprint",
+            "fa": "ویرایش اسپرینت"
+          },
+          "actionKey": "tm-update-sprint",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "sprintId",
+              "label": {
+                "en": "Sprint id",
+                "fa": "شناسه اسپرینت"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "key",
+              "label": {
+                "en": "Space key",
+                "fa": "کلید فضا"
+              },
+              "kind": "text",
+              "required": true
+            },
+            {
+              "name": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 150
+            },
+            {
+              "name": "goal",
+              "label": {
+                "en": "Goal",
+                "fa": "هدف"
+              },
+              "kind": "text",
+              "maxLength": 1000,
+              "span": 2
+            },
+            {
+              "name": "startDate",
+              "label": {
+                "en": "Start date",
+                "fa": "تاریخ شروع"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "endDate",
+              "label": {
+                "en": "End date",
+                "fa": "تاریخ پایان"
+              },
+              "kind": "date"
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "task-backlog-head": {
+        "version": 1,
+        "title": {
+          "en": "Backlog of a space",
+          "fa": "بک‌لاگ فضا"
+        },
+        "description": {
+          "en": "Backlog of a space",
+          "fa": "بک‌لاگ فضا"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "TaskManagerPage",
+            "action": "BacklogHead",
+            "args": {
+              "key": "param:key"
+            }
+          }
+        }
+      },
+      "task-backlog-items": {
+        "version": 1,
+        "title": {
+          "en": "Tasks of a backlog",
+          "fa": "وظایف بک‌لاگ"
+        },
+        "description": {
+          "en": "Tasks of a backlog",
+          "fa": "وظایف بک‌لاگ"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "TaskManagerPage",
+            "action": "BacklogItems",
+            "args": {
+              "key": "param:key"
+            }
+          }
+        }
+      },
+      "task-backlog-sprints": {
+        "version": 1,
+        "title": {
+          "en": "Sprints of a space",
+          "fa": "اسپرینت‌های فضا"
+        },
+        "description": {
+          "en": "Sprints of a space",
+          "fa": "اسپرینت‌های فضا"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "TaskManagerPage",
+            "action": "BacklogSprints",
+            "args": {
+              "key": "param:key"
+            }
+          }
+        }
+      },
+      "tm-future-sprint-options-opts": {
+        "version": 1,
+        "title": {
+          "en": "Future sprints (with the backlog)",
+          "fa": "اسپرینت‌های آینده (با بک‌لاگ)"
+        },
+        "description": {
+          "en": "Future sprints (with the backlog)",
+          "fa": "اسپرینت‌های آینده (با بک‌لاگ)"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "TaskManagerPage",
+            "action": "FutureSprintOptions",
+            "value": "value",
+            "label": "label",
+            "args": {
+              "key": "param:key"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "tm-bulk-archive": {
+        "version": 1,
+        "title": {
+          "en": "The selected tasks were changed.",
+          "fa": "وظایف انتخاب‌شده تغییر کرد."
+        },
+        "description": {
+          "en": "The selected tasks were changed.",
+          "fa": "وظایف انتخاب‌شده تغییر کرد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "Bulk",
+            "args": {
+              "ids": "field:ids",
+              "bulkAction": "literal:archive",
+              "value": "field:value"
+            }
+          },
+          "success": {
+            "en": "The selected tasks were changed.",
+            "fa": "وظایف انتخاب‌شده تغییر کرد."
+          },
+          "redirect": "/p/task-backlog?key={key}"
+        }
+      },
+      "tm-bulk-assign": {
+        "version": 1,
+        "title": {
+          "en": "The selected tasks were changed.",
+          "fa": "وظایف انتخاب‌شده تغییر کرد."
+        },
+        "description": {
+          "en": "The selected tasks were changed.",
+          "fa": "وظایف انتخاب‌شده تغییر کرد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "Bulk",
+            "args": {
+              "ids": "field:ids",
+              "bulkAction": "literal:assign",
+              "value": "field:value"
+            }
+          },
+          "success": {
+            "en": "The selected tasks were changed.",
+            "fa": "وظایف انتخاب‌شده تغییر کرد."
+          },
+          "redirect": "/p/task-backlog?key={key}"
+        }
+      },
+      "tm-bulk-sprint": {
+        "version": 1,
+        "title": {
+          "en": "The selected tasks were changed.",
+          "fa": "وظایف انتخاب‌شده تغییر کرد."
+        },
+        "description": {
+          "en": "The selected tasks were changed.",
+          "fa": "وظایف انتخاب‌شده تغییر کرد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "Bulk",
+            "args": {
+              "ids": "field:ids",
+              "bulkAction": "literal:sprint",
+              "value": "field:value"
+            }
+          },
+          "success": {
+            "en": "The selected tasks were changed.",
+            "fa": "وظایف انتخاب‌شده تغییر کرد."
+          },
+          "redirect": "/p/task-backlog?key={key}"
+        }
+      },
+      "tm-bulk-status": {
+        "version": 1,
+        "title": {
+          "en": "The selected tasks were changed.",
+          "fa": "وظایف انتخاب‌شده تغییر کرد."
+        },
+        "description": {
+          "en": "The selected tasks were changed.",
+          "fa": "وظایف انتخاب‌شده تغییر کرد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "Bulk",
+            "args": {
+              "ids": "field:ids",
+              "bulkAction": "literal:status",
+              "value": "field:value"
+            }
+          },
+          "success": {
+            "en": "The selected tasks were changed.",
+            "fa": "وظایف انتخاب‌شده تغییر کرد."
+          },
+          "redirect": "/p/task-backlog?key={key}"
+        }
+      },
+      "tm-complete-sprint": {
+        "version": 1,
+        "title": {
+          "en": "Complete a sprint",
+          "fa": "پایان اسپرینت"
+        },
+        "description": {
+          "en": "Complete a sprint",
+          "fa": "پایان اسپرینت"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "CompleteSprint",
+            "args": {
+              "sprintId": "field:sprintId",
+              "moveTo": "field:moveTo"
+            }
+          },
+          "success": {
+            "en": "The sprint was completed.",
+            "fa": "اسپرینت پایان یافت."
+          },
+          "redirect": "/p/task-backlog?key={key}",
+          "redirectBack": true
+        }
+      },
+      "tm-create-sprint": {
+        "version": 1,
+        "title": {
+          "en": "Create a sprint",
+          "fa": "ساخت اسپرینت"
+        },
+        "description": {
+          "en": "Create a sprint",
+          "fa": "ساخت اسپرینت"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "CreateSprint",
+            "args": {
+              "workSpaceId": "field:workSpaceId",
+              "name": "field:name",
+              "goal": "field:goal",
+              "startDate": "field:startDate",
+              "endDate": "field:endDate"
+            }
+          },
+          "success": {
+            "en": "The change was saved.",
+            "fa": "تغییر ذخیره شد."
+          },
+          "redirect": "/p/task-backlog?key={key}",
+          "redirectBack": true
+        }
+      },
+      "tm-rank-down": {
+        "version": 1,
+        "title": {
+          "en": "The task was moved down.",
+          "fa": "وظیفه پایین‌تر رفت."
+        },
+        "description": {
+          "en": "The task was moved down.",
+          "fa": "وظیفه پایین‌تر رفت."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "Rank",
+            "args": {
+              "id": "field:id",
+              "up": "literal:false"
+            }
+          },
+          "success": {
+            "en": "The task was moved down.",
+            "fa": "وظیفه پایین‌تر رفت."
+          },
+          "redirect": "/TaskManager/Index"
+        }
+      },
+      "tm-rank-up": {
+        "version": 1,
+        "title": {
+          "en": "The task was moved up.",
+          "fa": "وظیفه بالاتر رفت."
+        },
+        "description": {
+          "en": "The task was moved up.",
+          "fa": "وظیفه بالاتر رفت."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "Rank",
+            "args": {
+              "id": "field:id",
+              "up": "literal:true"
+            }
+          },
+          "success": {
+            "en": "The task was moved up.",
+            "fa": "وظیفه بالاتر رفت."
+          },
+          "redirect": "/TaskManager/Index"
+        }
+      },
+      "tm-set-sprint": {
+        "version": 1,
+        "title": {
+          "en": "Move a task to a sprint",
+          "fa": "انتقال وظیفه به اسپرینت"
+        },
+        "description": {
+          "en": "Move a task to a sprint",
+          "fa": "انتقال وظیفه به اسپرینت"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "SetSprint",
+            "args": {
+              "id": "field:id",
+              "sprintId": "field:sprintId"
+            }
+          },
+          "success": {
+            "en": "The change was saved.",
+            "fa": "تغییر ذخیره شد."
+          },
+          "redirect": "/p/task-backlog?key={key}",
+          "redirectBack": true
+        }
+      },
+      "tm-start-sprint": {
+        "version": 1,
+        "title": {
+          "en": "Start a sprint",
+          "fa": "شروع اسپرینت"
+        },
+        "description": {
+          "en": "Start a sprint",
+          "fa": "شروع اسپرینت"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "StartSprint",
+            "args": {
+              "sprintId": "field:sprintId"
+            }
+          },
+          "success": {
+            "en": "The sprint was started.",
+            "fa": "اسپرینت شروع شد."
+          },
+          "redirect": "/p/task-backlog?key={key}",
+          "redirectBack": true
+        }
+      },
+      "tm-update-sprint": {
+        "version": 1,
+        "title": {
+          "en": "Edit a sprint",
+          "fa": "ویرایش اسپرینت"
+        },
+        "description": {
+          "en": "Edit a sprint",
+          "fa": "ویرایش اسپرینت"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "UpdateSprint",
+            "args": {
+              "sprintId": "field:sprintId",
+              "name": "field:name",
+              "goal": "field:goal",
+              "startDate": "field:startDate",
+              "endDate": "field:endDate"
+            }
+          },
+          "success": {
+            "en": "The change was saved.",
+            "fa": "تغییر ذخیره شد."
+          },
+          "redirect": "/p/task-backlog?key={key}",
+          "redirectBack": true
+        }
+      }
+    }
+  }
+}

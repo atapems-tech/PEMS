@@ -1,0 +1,164 @@
+{
+  "kind": "model",
+  "key": "supply.opening-minutes",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "صورتجلسه‌ی بازگشایی",
+    "en": "Opening minutes"
+  },
+  "payload": {
+    "model": {
+      "module": "supply",
+      "slug": "opening-minutes",
+      "titleField": "code",
+      "legacy": {
+        "recordType": "supply-opening-minutes"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "supply-opening-minutes",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "listPage",
+          "defaults"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "شماره",
+          "en": "Number"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "OM-{jyyyy}-{seq:4}",
+        "searchable": true,
+        "sortable": "desc"
+      },
+      {
+        "name": "tenderReference",
+        "type": "text",
+        "title": {
+          "fa": "شماره‌ی مناقصه یا استعلام",
+          "en": "Tender or inquiry number"
+        },
+        "maxLength": 60,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "routeId",
+        "type": "lookup",
+        "title": {
+          "fa": "مسیر خرید",
+          "en": "Purchase route"
+        },
+        "target": "supply-purchase-route"
+      },
+      {
+        "name": "openingDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ بازگشایی",
+          "en": "Opening date"
+        },
+        "required": true
+      },
+      {
+        "name": "secretary",
+        "type": "user",
+        "title": {
+          "fa": "دبیر",
+          "en": "Secretary"
+        }
+      },
+      {
+        "name": "members",
+        "type": "text",
+        "title": {
+          "fa": "اعضای حاضر",
+          "en": "Members present"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "notes",
+        "type": "text",
+        "title": {
+          "fa": "توضیحات",
+          "en": "Notes"
+        },
+        "multiline": true
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "workflow": "supply-opening-signoff"
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "Supply.View",
+        "create": "Supply.Tender",
+        "edit": "Supply.Tender",
+        "delete": "Supply.Approve"
+      }
+    },
+    "list": {
+      "page": "/p/supply-openings"
+    },
+    "defaults": {
+      "secretary": "$user"
+    },
+    "sources": {
+      "supply-opening-minutes-grid": {
+        "version": 1,
+        "title": {
+          "fa": "فهرست صورتجلسه‌ی بازگشایی",
+          "en": "Opening minutes list"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "supply-opening-minutes",
+            "fields": [
+              "code",
+              "tenderReference",
+              "routeId",
+              "openingDate",
+              "secretary",
+              "status",
+              "isActive"
+            ],
+            "search": [
+              "code",
+              "tenderReference"
+            ],
+            "sort": [
+              "-code"
+            ],
+            "lookups": [
+              {
+                "name": "routeIdName",
+                "field": "routeId",
+                "label": "code"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

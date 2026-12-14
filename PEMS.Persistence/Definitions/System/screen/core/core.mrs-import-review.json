@@ -1,0 +1,897 @@
+{
+  "kind": "screen",
+  "key": "core.mrs-import-review",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "MRS Import Review",
+    "fa": "بررسی ورود MRS"
+  },
+  "description": {
+    "en": "The rows of one batch: filter by match status, commit or reject rows or a whole status (page definition)",
+    "fa": "ردیف‌های یک دسته: فیلتر بر اساس وضعیت تطبیق، تأیید یا رد ردیف‌ها یا یک وضعیت کامل (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "mrs-import-review",
+      "origin": {
+        "kind": "page",
+        "key": "mrs-import-review"
+      }
+    },
+    "pages": {
+      "mrs-import-review": {
+        "version": 1,
+        "title": {
+          "en": "MRS Import Review",
+          "fa": "بررسی ورود MRS"
+        },
+        "description": {
+          "en": "The rows of one batch: filter by match status, commit or reject rows or a whole status (page definition)",
+          "fa": "ردیف‌های یک دسته: فیلتر بر اساس وضعیت تطبیق، تأیید یا رد ردیف‌ها یا یک وضعیت کامل (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "mrs-import-review",
+          "regions": {
+            "content": [
+              {
+                "id": "t-file",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "File",
+                    "fa": "فایل"
+                  },
+                  "icon": "bi-file-earmark-excel"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/mrs-import-batch?f.mrsImportBatchId=eq:{{params.batchId|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "sourceFileName"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-rows",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "Rows",
+                    "fa": "ردیف‌ها"
+                  },
+                  "icon": "bi-list-ol"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/mrs-import-batch?f.mrsImportBatchId=eq:{{params.batchId|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "totalRows"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-new",
+                "component": "kpi-tile",
+                "settings": {
+                  "tone": "success"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "New",
+                    "fa": "جدید"
+                  },
+                  "icon": "bi-plus-circle"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/mrs-import-batch?f.mrsImportBatchId=eq:{{params.batchId|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "newCount"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-matched",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "Matched",
+                    "fa": "منطبق"
+                  },
+                  "icon": "bi-link-45deg"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/mrs-import-batch?f.mrsImportBatchId=eq:{{params.batchId|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "matchedCount"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-dup",
+                "component": "kpi-tile",
+                "settings": {
+                  "tone": "warning"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Duplicate in batch",
+                    "fa": "تکراری در دسته"
+                  },
+                  "icon": "bi-files"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/mrs-import-batch?f.mrsImportBatchId=eq:{{params.batchId|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "duplicateCount"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-invalid",
+                "component": "kpi-tile",
+                "settings": {
+                  "tone": "danger"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Invalid",
+                    "fa": "نامعتبر"
+                  },
+                  "icon": "bi-x-octagon"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/mrs-import-batch?f.mrsImportBatchId=eq:{{params.batchId|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "invalidCount"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-approved",
+                "component": "kpi-tile",
+                "settings": {
+                  "tone": "success"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Approved",
+                    "fa": "تأییدشده"
+                  },
+                  "icon": "bi-check-circle"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/mrs-import-batch?f.mrsImportBatchId=eq:{{params.batchId|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "approvedCount"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "filters",
+                "component": "page-filters",
+                "inputs": {
+                  "id": "mrs-filters",
+                  "resetUrl": "/p/mrs-import-review?batchId={{params.batchId}}",
+                  "fields": [
+                    {
+                      "name": "batchId",
+                      "label": {
+                        "en": "Batch id",
+                        "fa": "شناسه‌ی دسته"
+                      },
+                      "kind": "text",
+                      "value": "{{params.batchId}}"
+                    },
+                    {
+                      "name": "matchStatus",
+                      "label": {
+                        "en": "Match status",
+                        "fa": "وضعیت تطبیق"
+                      },
+                      "kind": "select",
+                      "value": "{{params.matchStatus}}",
+                      "options": [
+                        {
+                          "value": "New",
+                          "label": {
+                            "en": "New",
+                            "fa": "جدید"
+                          }
+                        },
+                        {
+                          "value": "MatchedExisting",
+                          "label": {
+                            "en": "MatchedExisting",
+                            "fa": "منطبق با موجود"
+                          }
+                        },
+                        {
+                          "value": "DuplicateInBatch",
+                          "label": {
+                            "en": "DuplicateInBatch",
+                            "fa": "تکراری در دسته"
+                          }
+                        },
+                        {
+                          "value": "Invalid",
+                          "label": {
+                            "en": "Invalid",
+                            "fa": "نامعتبر"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "actions",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "actions",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/mrs-import-commit?batchId={{params.batchId}}",
+                      "text": {
+                        "en": "Commit chosen rows",
+                        "fa": "تأیید ردیف‌های انتخابی"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/mrs-import-reject?batchId={{params.batchId}}",
+                      "text": {
+                        "en": "Reject chosen rows",
+                        "fa": "رد ردیف‌های انتخابی"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/mrs-import-commit-status?batchId={{params.batchId}}&matchStatus={{params.matchStatus}}",
+                      "text": {
+                        "en": "Commit every row of the chosen status (whole batch)",
+                        "fa": "تأیید همه‌ی ردیف‌های یک وضعیت (کل دسته)"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/f/mrs-import-reject-status?batchId={{params.batchId}}&matchStatus={{params.matchStatus}}",
+                      "text": {
+                        "en": "Reject every row of the chosen status (whole batch)",
+                        "fa": "رد همه‌ی ردیف‌های یک وضعیت (کل دسته)"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/mrs-import",
+                      "text": {
+                        "en": "Back to the batches",
+                        "fa": "بازگشت به دسته‌ها"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "rows",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 50,
+                  "height": 560,
+                  "selectable": true
+                },
+                "inputs": {
+                  "id": "rows",
+                  "url": "/d/mrs-import-rows?f.mrsImportBatchId=eq:{{params.batchId|url}}&f.matchStatus={{params.matchStatus|url}}",
+                  "idField": "mrsImportRowId",
+                  "columns": [
+                    {
+                      "key": "rawMrsNo",
+                      "header": {
+                        "en": "MRS no",
+                        "fa": "شماره MRS"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "rawItemCode",
+                      "header": {
+                        "en": "Item code",
+                        "fa": "کد قلم"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "rawSupplier",
+                      "header": {
+                        "en": "Supplier",
+                        "fa": "تأمین‌کننده"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "rawPoNo",
+                      "header": {
+                        "en": "PO",
+                        "fa": "سفارش"
+                      },
+                      "width": 100
+                    },
+                    {
+                      "key": "rawDescription",
+                      "header": {
+                        "en": "Description",
+                        "fa": "شرح"
+                      },
+                      "width": 260
+                    },
+                    {
+                      "key": "rawUom",
+                      "header": {
+                        "en": "Unit",
+                        "fa": "واحد"
+                      },
+                      "width": 70
+                    },
+                    {
+                      "key": "rawQtyReceived",
+                      "header": {
+                        "en": "Received",
+                        "fa": "دریافتی"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "rawQtyIssued",
+                      "header": {
+                        "en": "Issued",
+                        "fa": "تحویلی"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "rawInventory",
+                      "header": {
+                        "en": "Inventory",
+                        "fa": "موجودی"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "rawDateReceived",
+                      "header": {
+                        "en": "Date",
+                        "fa": "تاریخ"
+                      },
+                      "width": 110,
+                      "type": "date"
+                    },
+                    {
+                      "key": "resolvedWarehouseCode",
+                      "header": {
+                        "en": "Warehouse",
+                        "fa": "انبار"
+                      },
+                      "width": 100
+                    },
+                    {
+                      "key": "matchStatus",
+                      "header": {
+                        "en": "Match",
+                        "fa": "تطبیق"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "matchedMaterial",
+                      "header": {
+                        "en": "Matched material",
+                        "fa": "ماده‌ی منطبق"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "reviewStatus",
+                      "header": {
+                        "en": "Review",
+                        "fa": "بررسی"
+                      },
+                      "width": 110
+                    },
+                    {
+                      "key": "errorMessage",
+                      "header": {
+                        "en": "Error",
+                        "fa": "خطا"
+                      },
+                      "width": 220
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 260,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "commit",
+                          "label": {
+                            "en": "Commit this row",
+                            "fa": "تأیید این ردیف"
+                          },
+                          "url": "/f/mrs-import-commit?batchId={{params.batchId}}&ids={id}",
+                          "method": "get"
+                        },
+                        {
+                          "key": "reject",
+                          "label": {
+                            "en": "Reject this row",
+                            "fa": "رد این ردیف"
+                          },
+                          "url": "/f/mrs-import-reject?batchId={{params.batchId}}&ids={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "bulkActions": [
+                    {
+                      "key": "commit",
+                      "label": {
+                        "en": "Commit Selected",
+                        "fa": "تایید انتخاب‌شده‌ها"
+                      },
+                      "formUrl": "/f/mrs-import-commit?batchId={{params.batchId}}"
+                    },
+                    {
+                      "key": "reject",
+                      "label": {
+                        "en": "Reject Selected",
+                        "fa": "رد انتخاب‌شده‌ها"
+                      },
+                      "formUrl": "/f/mrs-import-reject?batchId={{params.batchId}}",
+                      "tone": "danger"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "MrsImport.View"
+        }
+      }
+    },
+    "forms": {
+      "mrs-import-commit": {
+        "version": 1,
+        "title": {
+          "en": "Commit rows",
+          "fa": "تأیید ردیف‌ها"
+        },
+        "description": {
+          "en": "Commit rows",
+          "fa": "تأیید ردیف‌ها"
+        },
+        "payload": {
+          "id": "mrs-import-commit",
+          "title": {
+            "en": "Commit rows",
+            "fa": "تأیید ردیف‌ها"
+          },
+          "submitLabel": {
+            "en": "Commit",
+            "fa": "تأیید"
+          },
+          "actionKey": "mrs-import-commit",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "batchId",
+              "label": {
+                "en": "Batch id",
+                "fa": "شناسه‌ی دسته"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "ids",
+              "label": {
+                "en": "Row ids, separated by commas",
+                "fa": "شناسه‌ی ردیف‌ها، با ویرگول"
+              },
+              "kind": "text",
+              "required": true
+            }
+          ]
+        }
+      },
+      "mrs-import-commit-status": {
+        "version": 1,
+        "title": {
+          "en": "Commit a whole match status",
+          "fa": "تأیید یک وضعیت کامل"
+        },
+        "description": {
+          "en": "Commit a whole match status",
+          "fa": "تأیید یک وضعیت کامل"
+        },
+        "payload": {
+          "id": "mrs-import-commit-status",
+          "title": {
+            "en": "Commit a whole match status",
+            "fa": "تأیید یک وضعیت کامل"
+          },
+          "submitLabel": {
+            "en": "Commit",
+            "fa": "تأیید"
+          },
+          "actionKey": "mrs-import-commit-status",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "batchId",
+              "label": {
+                "en": "Batch id",
+                "fa": "شناسه‌ی دسته"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "matchStatus",
+              "label": {
+                "en": "Match status",
+                "fa": "وضعیت تطبیق"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "New",
+                  "label": {
+                    "en": "New",
+                    "fa": "جدید"
+                  }
+                },
+                {
+                  "value": "MatchedExisting",
+                  "label": {
+                    "en": "MatchedExisting",
+                    "fa": "منطبق با موجود"
+                  }
+                },
+                {
+                  "value": "DuplicateInBatch",
+                  "label": {
+                    "en": "DuplicateInBatch",
+                    "fa": "تکراری در دسته"
+                  }
+                },
+                {
+                  "value": "Invalid",
+                  "label": {
+                    "en": "Invalid",
+                    "fa": "نامعتبر"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "mrs-import-reject": {
+        "version": 1,
+        "title": {
+          "en": "Reject rows",
+          "fa": "رد ردیف‌ها"
+        },
+        "description": {
+          "en": "Reject rows",
+          "fa": "رد ردیف‌ها"
+        },
+        "payload": {
+          "id": "mrs-import-reject",
+          "title": {
+            "en": "Reject rows",
+            "fa": "رد ردیف‌ها"
+          },
+          "submitLabel": {
+            "en": "Reject",
+            "fa": "رد"
+          },
+          "actionKey": "mrs-import-reject",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "batchId",
+              "label": {
+                "en": "Batch id",
+                "fa": "شناسه‌ی دسته"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "ids",
+              "label": {
+                "en": "Row ids, separated by commas",
+                "fa": "شناسه‌ی ردیف‌ها، با ویرگول"
+              },
+              "kind": "text",
+              "required": true
+            }
+          ]
+        }
+      },
+      "mrs-import-reject-status": {
+        "version": 1,
+        "title": {
+          "en": "Reject a whole match status",
+          "fa": "رد یک وضعیت کامل"
+        },
+        "description": {
+          "en": "Reject a whole match status",
+          "fa": "رد یک وضعیت کامل"
+        },
+        "payload": {
+          "id": "mrs-import-reject-status",
+          "title": {
+            "en": "Reject a whole match status",
+            "fa": "رد یک وضعیت کامل"
+          },
+          "submitLabel": {
+            "en": "Reject",
+            "fa": "رد"
+          },
+          "actionKey": "mrs-import-reject-status",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "batchId",
+              "label": {
+                "en": "Batch id",
+                "fa": "شناسه‌ی دسته"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "matchStatus",
+              "label": {
+                "en": "Match status",
+                "fa": "وضعیت تطبیق"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "New",
+                  "label": {
+                    "en": "New",
+                    "fa": "جدید"
+                  }
+                },
+                {
+                  "value": "MatchedExisting",
+                  "label": {
+                    "en": "MatchedExisting",
+                    "fa": "منطبق با موجود"
+                  }
+                },
+                {
+                  "value": "DuplicateInBatch",
+                  "label": {
+                    "en": "DuplicateInBatch",
+                    "fa": "تکراری در دسته"
+                  }
+                },
+                {
+                  "value": "Invalid",
+                  "label": {
+                    "en": "Invalid",
+                    "fa": "نامعتبر"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "mrs-import-rows": {
+        "version": 1,
+        "title": {
+          "en": "MRS import rows",
+          "fa": "ردیف‌های ورود MRS"
+        },
+        "description": {
+          "en": "MRS import rows",
+          "fa": "ردیف‌های ورود MRS"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "MrsImportRow",
+            "fields": [
+              "MrsImportRowId",
+              "MrsImportBatchId",
+              "RawMrsNo",
+              "RawItemCode",
+              "RawSupplier",
+              "RawPoNo",
+              "RawDescription",
+              "RawUom",
+              "RawQtyReceived",
+              "RawQtyIssued",
+              "RawInventory",
+              "RawDateReceived",
+              "ResolvedWarehouseCode",
+              "MatchStatus",
+              "MatchedMaterialItemId",
+              "ReviewStatus",
+              "ErrorMessage"
+            ],
+            "sort": [
+              "MrsImportRowId"
+            ],
+            "lookups": [
+              {
+                "name": "matchedMaterial",
+                "entity": "MaterialItem",
+                "foreignKey": "MatchedMaterialItemId",
+                "label": "MaterialCode"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "mrs-import-commit": {
+        "version": 1,
+        "title": {
+          "en": "Commit rows",
+          "fa": "تأیید ردیف‌ها"
+        },
+        "description": {
+          "en": "Commit rows",
+          "fa": "تأیید ردیف‌ها"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MrsImport",
+            "action": "Commit",
+            "args": {
+              "batchId": "field:batchId",
+              "rowIds": "field:ids",
+              "employeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The rows were committed.",
+            "fa": "ردیف‌ها تأیید شدند."
+          },
+          "redirect": "/p/mrs-import-review?batchId={batchId}"
+        }
+      },
+      "mrs-import-commit-status": {
+        "version": 1,
+        "title": {
+          "en": "Commit a whole match status",
+          "fa": "تأیید یک وضعیت کامل"
+        },
+        "description": {
+          "en": "Commit a whole match status",
+          "fa": "تأیید یک وضعیت کامل"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MrsImport",
+            "action": "CommitByStatus",
+            "args": {
+              "batchId": "field:batchId",
+              "matchStatus": "field:matchStatus",
+              "employeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The rows of the status were committed.",
+            "fa": "ردیف‌های این وضعیت تأیید شدند."
+          },
+          "redirect": "/p/mrs-import-review?batchId={batchId}"
+        }
+      },
+      "mrs-import-reject": {
+        "version": 1,
+        "title": {
+          "en": "Reject rows",
+          "fa": "رد ردیف‌ها"
+        },
+        "description": {
+          "en": "Reject rows",
+          "fa": "رد ردیف‌ها"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MrsImport",
+            "action": "Reject",
+            "args": {
+              "batchId": "field:batchId",
+              "rowIds": "field:ids",
+              "employeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The rows were rejected.",
+            "fa": "ردیف‌ها رد شدند."
+          },
+          "redirect": "/p/mrs-import-review?batchId={batchId}"
+        }
+      },
+      "mrs-import-reject-status": {
+        "version": 1,
+        "title": {
+          "en": "Reject a whole match status",
+          "fa": "رد یک وضعیت کامل"
+        },
+        "description": {
+          "en": "Reject a whole match status",
+          "fa": "رد یک وضعیت کامل"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MrsImport",
+            "action": "RejectByStatus",
+            "args": {
+              "batchId": "field:batchId",
+              "matchStatus": "field:matchStatus",
+              "employeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The rows of the status were rejected.",
+            "fa": "ردیف‌های این وضعیت رد شدند."
+          },
+          "redirect": "/p/mrs-import-review?batchId={batchId}"
+        }
+      }
+    }
+  }
+}

@@ -199,6 +199,23 @@ def check_bilingual(kind: str, payload: dict, bad, twins: dict[str, set[str]]) -
                     bad(f"{at}/{name}", f"{name} is a text in fa and en")
 
 
+CONTAINERS = {"model", "flow", "screen", "module"}   # SCRUM-1313: the four sectioned kinds (docs/guidelines/14-four-kinds-structure.md)
+
+
+def old_documents(root: dict) -> list[dict]:
+    """SCRUM-1313: the old documents a container of the four kinds holds (tools/unify/convert.py unpack), so their bilingual rules still apply."""
+    if root.get("kind") not in CONTAINERS or not isinstance(root.get("payload"), dict):
+        return []
+    sys.path.insert(0, str(ROOT / "tools" / "unify"))
+    try:
+        from convert import unpack   # noqa: PLC0415
+        return unpack(root)
+    except (ImportError, KeyError, TypeError, AttributeError):
+        return []   # a container the converter did not make: its sections are checked as texts only
+    finally:
+        sys.path.pop(0)
+
+
 def check_definition(rel: str, text: str, known: set[str], content: bool, twins: dict[str, set[str]] | None = None) -> list[str]:
     out = []
 
@@ -241,6 +258,9 @@ def check_definition(rel: str, text: str, known: set[str], content: bool, twins:
     check_texts(root, "", bad)
     if isinstance(root.get("payload"), dict):
         check_bilingual(kind, root["payload"], bad, twins or {})
+        for old in old_documents(root):   # SCRUM-1313: an old payload inside a section keeps its old kind's rule
+            if isinstance(old.get("payload"), dict):
+                check_bilingual(old["kind"], old["payload"], lambda p, m, o=old: bad(f"[{o['kind']} {o['key']}]{p}", m), twins or {})
     if content:
         check_unsafe(root.get("payload"), "/payload", bad)
     return out
@@ -253,10 +273,12 @@ def check_definitions(changed: set[str]) -> list[str]:
     files = {path.relative_to(base).as_posix(): path.read_text(encoding="utf-8-sig") for path in sorted(base.rglob("*.json"))}
     twins: dict[str, set[str]] = {}
     for rel, text in files.items():
-        if rel.startswith("record-type/"):
+        if rel.startswith(("record-type/", "model/")):
             try:
                 doc = json.loads(text)
-                twins[doc["key"]] = record_twins(doc["payload"])
+                for old in [doc] + old_documents(doc):   # SCRUM-1313: a record type now sits in a model container
+                    if old.get("kind") == "record-type":
+                        twins[old["key"]] = record_twins(old["payload"])
             except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
                 pass   # reported by check_definition
     for rel, text in files.items():
@@ -327,6 +349,14 @@ def self_test() -> int:
     expect(any("/title" in p for p in check_definition("form/m/a.json", json.dumps(dict(good, title="A")), known, True)), "a one-language title refused")
     rt = dict(good, kind="record-type", payload={"fields": [{"name": "titleFa", "type": "text", "title": {"fa": "ع", "en": "T"}}]})
     expect(any("twin" in p for p in check_definition("record-type/m/a.json", json.dumps(rt), known_all, True)), "a Persian twin without its English field refused")
+    # SCRUM-1313: the bilingual rules of an old payload still apply inside a container of the four kinds
+    known4 = known | {"model", "flow"}
+    rt_in_model = dict(good, kind="model", key="m.a", payload={"model": {"module": "m", "slug": "a", "origin": {"kind": "record-type", "key": "m-a", "props": ["fields"]}},
+                                                              "fields": [{"name": "titleFa", "type": "text"}]})
+    expect(any("[record-type m-a]" in p and "twin" in p for p in check_definition("model/m/m.a.json", json.dumps(rt_in_model), known4, True)), "a record type in a model container keeps its twin rule")
+    wf_in_flow = dict(good, kind="flow", key="m.w", payload={"flow": {"name": "W", "origin": {"kind": "workflow", "key": "m-w", "props": ["name", "stages", "transitions"]}},
+                                                            "statuses": [{"key": "s", "name": "S"}], "transitions": []})
+    expect(any("[workflow m-w]" in p and "nameFa" in p for p in check_definition("flow/m/m.w.json", json.dumps(wf_in_flow), known4, True)), "a workflow in a flow container keeps its stage rule")
     rows = lambda values: dict(good, kind="reference-data", payload={"list": "x", "recordType": "m-cat", "owner": "platform", "rows": [{"key": "A", "values": values}]})
     tw = {"m-cat": {"title"}}
     expect(check_definition("reference-data/m/a.json", json.dumps(rows({"title": "Hand", "titleFa": "دستی"})), known_all, True, tw) == [], "a row with both languages passes")

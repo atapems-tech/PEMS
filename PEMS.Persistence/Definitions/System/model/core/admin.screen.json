@@ -12,7 +12,32 @@
     "en": "One row per screen that differs from the model's default; a module screen has no model."
   },
   "payload": {
-    "titleField": "slug",
+    "model": {
+      "module": "admin",
+      "slug": "screen",
+      "titleField": "slug",
+      "origin": {
+        "kind": "model",
+        "key": "admin.screen",
+        "props": [
+          "titleField",
+          "fields",
+          "indexes"
+        ]
+      }
+    },
+    "storage": {
+      "indexes": [
+        {
+          "fields": [
+            "module",
+            "model",
+            "slug"
+          ],
+          "unique": true
+        }
+      ]
+    },
     "fields": [
       {
         "slug": "slug",
@@ -150,16 +175,6 @@
             }
           }
         ]
-      }
-    ],
-    "indexes": [
-      {
-        "fields": [
-          "module",
-          "model",
-          "slug"
-        ],
-        "unique": true
       }
     ]
   }

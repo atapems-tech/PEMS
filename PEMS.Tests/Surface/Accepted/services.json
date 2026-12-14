@@ -1,1 +1,418 @@
-[]
+[
+  {
+    "pointer": "/menus/services/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.report.read",
+    "reason": "R1 conversion: the section shows on the report screen's read permission (services.report.read), which the permission set gives every role that had Services.View (replaces); the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-accommodation/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.report.read",
+    "reason": "R1 conversion: a subheading follows the section's rule, now services.report.read; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-accommodation-inspection/url",
+    "old": "/p/services-accommodation-inspection",
+    "new": "/services/accommodation-inspection",
+    "reason": "R1 conversion: the link opens the model or module-screen address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-accommodation-inspection/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.accommodation-inspection.read",
+    "reason": "R1 conversion: the link needs the read permission of its model or screen, which replaces Services.View for every role that had it; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-catering/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.report.read",
+    "reason": "R1 conversion: a subheading follows the section's rule, now services.report.read; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-cleaning-checklist/url",
+    "old": "/p/services-cleaning-checklist",
+    "new": "/services/cleaning-checklist",
+    "reason": "R1 conversion: the link opens the model or module-screen address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-cleaning-checklist/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.cleaning-checklist.read",
+    "reason": "R1 conversion: the link needs the read permission of its model or screen, which replaces Services.View for every role that had it; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-day-labour-request/url",
+    "old": "/p/services-day-labour-request",
+    "new": "/services/day-labour-request",
+    "reason": "R1 conversion: the link opens the model or module-screen address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-day-labour-request/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.day-labour-request.read",
+    "reason": "R1 conversion: the link needs the read permission of its model or screen, which replaces Services.View for every role that had it; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-flight-request/url",
+    "old": "/p/services-flight-request",
+    "new": "/services/flight-request",
+    "reason": "R1 conversion: the link opens the model or module-screen address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-flight-request/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.flight-request.read",
+    "reason": "R1 conversion: the link needs the read permission of its model or screen, which replaces Services.View for every role that had it; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-general/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.report.read",
+    "reason": "R1 conversion: a subheading follows the section's rule, now services.report.read; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-general-dashboard/url",
+    "old": "/p/services-general-dashboard",
+    "new": "/services/general-dashboard",
+    "reason": "R1 conversion: the link opens the model or module-screen address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-general-dashboard/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.general-dashboard.read",
+    "reason": "R1 conversion: the link needs the read permission of its model or screen, which replaces Services.View for every role that had it; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-grounds-log/url",
+    "old": "/p/services-grounds-log",
+    "new": "/services/grounds-log",
+    "reason": "R1 conversion: the link opens the model or module-screen address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-grounds-log/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.grounds-log.read",
+    "reason": "R1 conversion: the link needs the read permission of its model or screen, which replaces Services.View for every role that had it; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-kitchen-inspection/url",
+    "old": "/p/services-kitchen-inspection",
+    "new": "/services/kitchen-inspection",
+    "reason": "R1 conversion: the link opens the model or module-screen address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-kitchen-inspection/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.kitchen-inspection.read",
+    "reason": "R1 conversion: the link needs the read permission of its model or screen, which replaces Services.View for every role that had it; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-meal-count/url",
+    "old": "/p/services-meal-count",
+    "new": "/services/meal-count",
+    "reason": "R1 conversion: the link opens the model or module-screen address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-meal-count/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.meal-count.read",
+    "reason": "R1 conversion: the link needs the read permission of its model or screen, which replaces Services.View for every role that had it; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-menu-plan/url",
+    "old": "/p/services-menu-plan",
+    "new": "/services/menu-plan",
+    "reason": "R1 conversion: the link opens the model or module-screen address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-menu-plan/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.menu-plan.read",
+    "reason": "R1 conversion: the link needs the read permission of its model or screen, which replaces Services.View for every role that had it; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-pantry-checklist/url",
+    "old": "/p/services-pantry-checklist",
+    "new": "/services/pantry-checklist",
+    "reason": "R1 conversion: the link opens the model or module-screen address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-pantry-checklist/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.pantry-checklist.read",
+    "reason": "R1 conversion: the link needs the read permission of its model or screen, which replaces Services.View for every role that had it; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-person-group/url",
+    "old": "/p/services-person-group",
+    "new": "/services/person-group",
+    "reason": "R1 conversion: the link opens the model or module-screen address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-person-group/rule",
+    "old": "Perm:Services.Manage",
+    "new": "Perm:services.person-group.write",
+    "reason": "R1 conversion: the person-group link needs services.person-group.write, which replaces Services.Manage for every role that had it; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-quota-delivery/url",
+    "old": "/p/services-quota-delivery",
+    "new": "/services/quota-delivery",
+    "reason": "R1 conversion: the link opens the model or module-screen address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-quota-delivery/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.quota-delivery.read",
+    "reason": "R1 conversion: the link needs the read permission of its model or screen, which replaces Services.View for every role that had it; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-report/url",
+    "old": "/p/services-report",
+    "new": "/services/report",
+    "reason": "R1 conversion: the link opens the model or module-screen address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-report/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.report.read",
+    "reason": "R1 conversion: the link needs the read permission of its model or screen, which replaces Services.View for every role that had it; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-settings/url",
+    "old": "/p/services-settings",
+    "new": "/services/settings",
+    "reason": "R1 conversion: the link opens the model or module-screen address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-settings/rule",
+    "old": "Perm:Services.Manage",
+    "new": "Perm:services.settings.write",
+    "reason": "R1 conversion: the settings link needs services.settings.write, which replaces Services.Manage for every role that had it; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-shuttle-log/url",
+    "old": "/p/services-shuttle-log",
+    "new": "/services/shuttle-log",
+    "reason": "R1 conversion: the link opens the model or module-screen address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-shuttle-log/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.shuttle-log.read",
+    "reason": "R1 conversion: the link needs the read permission of its model or screen, which replaces Services.View for every role that had it; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-sport/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.report.read",
+    "reason": "R1 conversion: a subheading follows the section's rule, now services.report.read; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-sport-activity-plan/url",
+    "old": "/p/services-sport-activity-plan",
+    "new": "/services/sport-activity-plan",
+    "reason": "R1 conversion: the link opens the model or module-screen address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-sport-activity-plan/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.sport-activity-plan.read",
+    "reason": "R1 conversion: the link needs the read permission of its model or screen, which replaces Services.View for every role that had it; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-sport-dashboard/url",
+    "old": "/p/services-sport-dashboard",
+    "new": "/services/sport-dashboard",
+    "reason": "R1 conversion: the link opens the model or module-screen address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-sport-dashboard/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.sport-dashboard.read",
+    "reason": "R1 conversion: the link needs the read permission of its model or screen, which replaces Services.View for every role that had it; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-staff-evaluation/url",
+    "old": "/p/services-staff-evaluation",
+    "new": "/services/staff-evaluation",
+    "reason": "R1 conversion: the link opens the model or module-screen address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-staff-evaluation/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.staff-evaluation.read",
+    "reason": "R1 conversion: the link needs the read permission of its model or screen, which replaces Services.View for every role that had it; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-taxi-request/url",
+    "old": "/p/services-taxi-request",
+    "new": "/services/taxi-request",
+    "reason": "R1 conversion: the link opens the model or module-screen address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-taxi-request/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.taxi-request.read",
+    "reason": "R1 conversion: the link needs the read permission of its model or screen, which replaces Services.View for every role that had it; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-travel/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.report.read",
+    "reason": "R1 conversion: a subheading follows the section's rule, now services.report.read; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-travel-cost-claim/url",
+    "old": "/p/services-travel-cost-claim",
+    "new": "/services/travel-cost-claim",
+    "reason": "R1 conversion: the link opens the model or module-screen address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-travel-cost-claim/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.travel-cost-claim.read",
+    "reason": "R1 conversion: the link needs the read permission of its model or screen, which replaces Services.View for every role that had it; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-travel-dashboard/url",
+    "old": "/p/services-travel-dashboard",
+    "new": "/services/travel-dashboard",
+    "reason": "R1 conversion: the link opens the model or module-screen address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-travel-dashboard/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.travel-dashboard.read",
+    "reason": "R1 conversion: the link needs the read permission of its model or screen, which replaces Services.View for every role that had it; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-vehicle-handover/url",
+    "old": "/p/services-vehicle-handover",
+    "new": "/services/vehicle-handover",
+    "reason": "R1 conversion: the link opens the model or module-screen address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-vehicle-handover/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.vehicle-handover.read",
+    "reason": "R1 conversion: the link needs the read permission of its model or screen, which replaces Services.View for every role that had it; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-vehicle-request/url",
+    "old": "/p/services-vehicle-request",
+    "new": "/services/vehicle-request",
+    "reason": "R1 conversion: the link opens the model or module-screen address; the old address redirects there (legacy-redirects).",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  },
+  {
+    "pointer": "/menus/services-vehicle-request/rule",
+    "old": "Perm:Services.View",
+    "new": "Perm:services.vehicle-request.read",
+    "reason": "R1 conversion: the link needs the read permission of its model or screen, which replaces Services.View for every role that had it; the same roles see it.",
+    "jira": "SCRUM-1308",
+    "kind": "change"
+  }
+]

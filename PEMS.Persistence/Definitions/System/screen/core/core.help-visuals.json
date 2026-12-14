@@ -1,0 +1,235 @@
+{
+  "kind": "screen",
+  "key": "core.help-visuals",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Help visuals",
+    "fa": "تصاویر راهنما"
+  },
+  "description": {
+    "en": "The visuals of one article: open it from the articles list (page definition)",
+    "fa": "تصاویر یک مقاله (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "help-visuals",
+      "origin": {
+        "kind": "page",
+        "key": "help-visuals"
+      }
+    },
+    "pages": {
+      "help-visuals": {
+        "version": 1,
+        "title": {
+          "en": "Help visuals",
+          "fa": "تصاویر راهنما"
+        },
+        "description": {
+          "en": "The visuals of one article: open it from the articles list (page definition)",
+          "fa": "تصاویر یک مقاله (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "help-visuals",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/help-visuals-rows?f.helpArticleId=eq:{{params.id|url}}",
+            "idField": "helpVisualId",
+            "columns": [
+              {
+                "key": "visualType",
+                "header": {
+                  "en": "Type",
+                  "fa": "نوع"
+                },
+                "width": 170
+              },
+              {
+                "key": "captionEn",
+                "header": {
+                  "en": "Caption",
+                  "fa": "عنوان"
+                },
+                "width": 300
+              },
+              {
+                "key": "displayOrder",
+                "header": {
+                  "en": "Order",
+                  "fa": "ترتیب"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "isPublished",
+                "header": {
+                  "en": "Published",
+                  "fa": "منتشرشده"
+                },
+                "width": 110,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 420,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/help-visual/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "publish",
+                    "label": {
+                      "en": "Publish",
+                      "fa": "انتشار"
+                    },
+                    "url": "/a/help-visual-publish",
+                    "method": "post",
+                    "showWhen": "row.isPublished == false"
+                  },
+                  {
+                    "key": "unpublish",
+                    "label": {
+                      "en": "Unpublish",
+                      "fa": "لغو انتشار"
+                    },
+                    "url": "/a/help-visual-unpublish",
+                    "method": "post",
+                    "showWhen": "row.isPublished == true"
+                  },
+                  {
+                    "key": "delete",
+                    "url": "/a/help-visual-delete",
+                    "method": "post",
+                    "tone": "danger",
+                    "confirm": {
+                      "en": "Delete this visual?",
+                      "fa": "این تصویر حذف شود؟"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "sources": {
+      "help-visuals-rows": {
+        "version": 1,
+        "title": {
+          "en": "Help visuals",
+          "fa": "Help visuals"
+        },
+        "description": {
+          "en": "Help visuals",
+          "fa": "Help visuals"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Help",
+            "action": "Visuals",
+            "args": {
+              "articleId": "param:helpArticleId"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "help-visual-delete": {
+        "version": 1,
+        "title": {
+          "en": "Delete a visual",
+          "fa": "حذف تصویر"
+        },
+        "description": {
+          "en": "Delete a visual",
+          "fa": "حذف تصویر"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Help",
+            "action": "DeleteVisual",
+            "args": {
+              "visualId": "field:id"
+            }
+          },
+          "success": {
+            "en": "Visual deleted.",
+            "fa": "تصویر حذف شد."
+          },
+          "redirect": "/p/help-admin"
+        }
+      },
+      "help-visual-publish": {
+        "version": 1,
+        "title": {
+          "en": "Publish a visual",
+          "fa": "انتشار تصویر"
+        },
+        "description": {
+          "en": "Publish a visual",
+          "fa": "انتشار تصویر"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Help",
+            "action": "VisualSetPublished",
+            "args": {
+              "visualId": "field:id",
+              "isPublished": "literal:true"
+            }
+          },
+          "success": {
+            "en": "Visual published.",
+            "fa": "تصویر منتشر شد."
+          },
+          "redirect": "/p/help-admin"
+        }
+      },
+      "help-visual-unpublish": {
+        "version": 1,
+        "title": {
+          "en": "Unpublish a visual",
+          "fa": "لغو انتشار تصویر"
+        },
+        "description": {
+          "en": "Unpublish a visual",
+          "fa": "لغو انتشار تصویر"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Help",
+            "action": "VisualSetPublished",
+            "args": {
+              "visualId": "field:id",
+              "isPublished": "literal:false"
+            }
+          },
+          "success": {
+            "en": "Visual unpublished.",
+            "fa": "انتشار تصویر لغو شد."
+          },
+          "redirect": "/p/help-admin"
+        }
+      }
+    }
+  }
+}

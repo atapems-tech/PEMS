@@ -12,7 +12,36 @@
     "en": "One row per participant of a status's parallel vote, written on entry; the participant's vote (approve, reject or comment) is written on it once: task, record, status, participant, decision, comment, voter and time."
   },
   "payload": {
-    "system": true,
+    "model": {
+      "module": "admin",
+      "slug": "workflow-vote",
+      "system": true,
+      "origin": {
+        "kind": "model",
+        "key": "admin.workflow-vote",
+        "props": [
+          "system",
+          "fields",
+          "indexes"
+        ]
+      }
+    },
+    "storage": {
+      "indexes": [
+        {
+          "fields": [
+            "task"
+          ]
+        },
+        {
+          "fields": [
+            "module",
+            "model",
+            "record"
+          ]
+        }
+      ]
+    },
     "fields": [
       {
         "slug": "task",
@@ -107,20 +136,6 @@
           "fa": "زمان رأی",
           "en": "Voted at"
         }
-      }
-    ],
-    "indexes": [
-      {
-        "fields": [
-          "task"
-        ]
-      },
-      {
-        "fields": [
-          "module",
-          "model",
-          "record"
-        ]
       }
     ]
   }
