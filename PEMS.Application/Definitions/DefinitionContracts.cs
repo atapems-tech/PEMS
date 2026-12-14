@@ -104,6 +104,12 @@ public interface IDefinitionService
     /// <summary>Exports the published version, or <paramref name="version"/> when given.</summary>
     Task<DefinitionOutcome<DefinitionPackage>> ExportAsync(int id, int? version, CancellationToken ct = default);
     Task<DefinitionOutcome<DefinitionImportResult>> ImportAsync(DefinitionPackage package, string actor, CancellationToken ct = default);
+
+    /// <summary>
+    /// SCRUM-1315: the stored container (model, flow, screen or module) that holds the old definition (<paramref name="kind"/>, <paramref name="key"/>), or null when none does; the designers
+    /// edit an old key through it. The default (a store without containers): none.
+    /// </summary>
+    Task<HeldDefinition?> HolderAsync(string appKey, string kind, string key, CancellationToken ct = default) => Task.FromResult<HeldDefinition?>(null);
 }
 
 /// <param name="TitleJson">The title as TranslatableText JSON ({"fa": "...", "en": "..."}); null when the owner does not carry one.</param>
@@ -161,6 +167,12 @@ public interface IDefinitionShipper
     /// routes now serve them; the customized version stays as a retired version, and its key is added to <paramref name="retiredCustomized"/> so the seeder can say so).
     /// </summary>
     Task<int> RetireSupersededAsync(IReadOnlyList<ShippedDefinition> package, string actor, CancellationToken ct = default, ICollection<string>? retiredCustomized = null) => Task.FromResult(0);
+
+    /// <summary>
+    /// SCRUM-1315: after the four kinds shipped as containers, archives every published old row a stored container now holds (Retired, no longer served; the row, its history and its grants
+    /// stay, nothing is deleted). Idempotent. A customized or customer row archived this way is added to <paramref name="archivedCustomized"/>. Returns how many were archived.
+    /// </summary>
+    Task<int> ArchiveHeldAsync(string actor, CancellationToken ct = default, ICollection<string>? archivedCustomized = null) => Task.FromResult(0);
 }
 
 /// <summary>One reason a product update cannot be applied to a customised form (SCRUM-515, 797): the form, the field, the code and the readable reason.</summary>

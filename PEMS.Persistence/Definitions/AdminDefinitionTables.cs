@@ -247,10 +247,14 @@ public sealed class AdminDefinitionWriter(PEMSDbContext db, DefinitionStore stor
         try
         {
             if (!await AdminDefinitionTables.ReadyAsync(db, ct)) return;
+            // SCRUM-1315: what the store serves under (kind, key): the container that holds it (its head), else its own row (never a container as itself)
+            var held = (await store.SectionsAsync(ct)).Find(kind, key, appKey);
+            var (rowKind, rowKey) = held is null ? (kind, key) : (held.ContainerKind, held.ContainerKey);
             var def = await db.Definitions.AsNoTracking().Include(d => d.PublishedVersion).ThenInclude(v => v!.References)
-                .FirstOrDefaultAsync(d => d.AppKey == appKey && d.Kind == kind && d.Key == key, ct);
+                .FirstOrDefaultAsync(d => d.AppKey == appKey && d.Kind == rowKind && d.Key == rowKey, ct);
             if (def?.PublishedVersion is not { } v) return;
-            await AdminDefinitionTables.WriteAsync(db, AdminDefinitionSync.From(def, v, actor), ct);
+            if (held is null && DefinitionSections.IsStoredContainer(kind, v.PayloadJson)) return;
+            await AdminDefinitionTables.WriteAsync(db, held is null ? AdminDefinitionSync.From(def, v, actor) : AdminDefinitionSync.FromHeld(held, def, v, actor), ct);
             await AdminDefinitionTables.BumpStampAsync(db, store, kind, ct);
         }
         catch (DbException ex)
@@ -272,6 +276,11 @@ public static class AdminDefinitionSync
         => new(def.Kind, def.Key, v.VersionNumber, v.PayloadJson, v.ContentHash, def.TitleJson, def.Origin == DefinitionOrigin.System, def.IsCustomized, v.ChangeSummary, v.PublishedAtUtc, actor,
             v.References.Select(r => new DefinitionRef(r.ToKind, r.ToKey, r.Role)).ToList());
 
+    /// <summary>SCRUM-1315: an old definition a stored container gives (its head, flat), written under its old kind and key with the container's version, origin and references.</summary>
+    internal static AdminDefinitionTables.Published FromHeld(HeldDefinition held, Definition container, DefinitionVersion v, string actor)
+        => new(held.Definition.Kind, held.Definition.Key, v.VersionNumber, held.Definition.PayloadJson, held.Definition.ContentHash, held.Definition.TitleJson ?? container.TitleJson,
+            container.Origin == DefinitionOrigin.System, container.IsCustomized, v.ChangeSummary, v.PublishedAtUtc, actor, v.References.Select(r => new DefinitionRef(r.ToKind, r.ToKey, r.Role)).ToList());
+
     public static async Task<IReadOnlyList<string>> SyncAsync(IServiceProvider services, CancellationToken ct = default)
     {
         var problems = new List<string>();
@@ -282,6 +291,11 @@ public static class AdminDefinitionSync
         try { if (!await AdminDefinitionTables.ReadyAsync(db, ct)) return problems; }
         catch (DbException ex) { problems.Add("admin tables: " + ex.Message); return problems; }
         var copied = 0;
+        // SCRUM-1315: the four kinds are stored as containers; what each admin table lists is what the store serves under the old kind and key: the container's head, else the row itself
+        var index = await store.SectionsAsync(ct);
+        var containerKinds = DefinitionSections.ContainerKinds.ToList();
+        var containers = (await db.Definitions.AsNoTracking().Include(d => d.PublishedVersion).ThenInclude(v => v!.References)
+            .Where(d => d.AppKey == "core" && containerKinds.Contains(d.Kind) && d.PublishedVersionId != null).ToListAsync(ct)).ToDictionary(d => (d.Kind, d.Key));
         foreach (var kind in SlugKinds.DefinitionKinds)
         {
             var changed = false;
@@ -290,17 +304,23 @@ public static class AdminDefinitionSync
                 var admin = (await AdminDefinitionTables.ListAsync(db, kind, ct)).ToDictionary(r => r.Key, StringComparer.Ordinal);
                 var defs = await db.Definitions.AsNoTracking().Include(d => d.PublishedVersion).ThenInclude(v => v!.References)
                     .Where(d => d.AppKey == "core" && d.Kind == kind).ToListAsync(ct);
+                var items = new Dictionary<string, AdminDefinitionTables.Published?>(StringComparer.Ordinal);
                 foreach (var def in defs.Where(d => Slug.TryParseKey(kind, d.Key, out _, out _, out _)))
+                    items[def.Key] = def.PublishedVersion is { } own && !DefinitionSections.IsStoredContainer(kind, own.PayloadJson) ? From(def, own, own.PublishedBy ?? "system") : null;
+                foreach (var held in index.All.Where(h => h.Definition.Kind == kind && h.Definition.AppKey == "core" && Slug.TryParseKey(kind, h.Definition.Key, out _, out _, out _)))
+                    if (containers.TryGetValue((held.ContainerKind, held.ContainerKey), out var container) && container.PublishedVersion is { } cv)
+                        items[held.Definition.Key] = FromHeld(held, container, cv, cv.PublishedBy ?? "system");
+                foreach (var (key, published) in items)
                 {
-                    admin.TryGetValue(def.Key, out var row);
-                    if (def.PublishedVersion is not { } v)
+                    admin.TryGetValue(key, out var row);
+                    if (published is null)
                     {
-                        if (row is not null) { await AdminDefinitionTables.RetireAsync(db, kind, def.Key, "system", ct); changed = true; }
+                        if (row is not null) { await AdminDefinitionTables.RetireAsync(db, kind, key, "system", ct); changed = true; }
                         continue;
                     }
                     // the newer write wins: a row the admin tables already have at this content, or changed there after this version was published, stays
-                    if (row is not null && (AdminDefinitionTables.Hash(row.PayloadJson) == v.ContentHash && row.Version == v.VersionNumber || row.ChangedAtUtc > (v.PublishedAtUtc ?? DateTime.MinValue))) continue;
-                    if (await AdminDefinitionTables.WriteAsync(db, From(def, v, v.PublishedBy ?? "system"), ct)) { copied++; changed = true; }
+                    if (row is not null && (AdminDefinitionTables.Hash(row.PayloadJson) == published.ContentHash && row.Version == published.Version || row.ChangedAtUtc > (published.PublishedAtUtc ?? DateTime.MinValue))) continue;
+                    if (await AdminDefinitionTables.WriteAsync(db, published, ct)) { copied++; changed = true; }
                 }
             }
             catch (DbException ex) { problems.Add($"admin {kind}: {ex.Message}"); }

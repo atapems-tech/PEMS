@@ -115,7 +115,7 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         var appKey = string.IsNullOrWhiteSpace(c.AppKey) ? "core" : c.AppKey.Trim();
         var kind = (c.Kind ?? "").Trim();
         var key = (c.Key ?? "").Trim();
-        if (!_kinds.ContainsKey(kind)) errors.Add(Err("/kind", "unknown-kind", "Def_Err_UnknownKind", $"'{kind}' is not a registered definition kind."));
+        if (!Known(kind)) errors.Add(Err("/kind", "unknown-kind", "Def_Err_UnknownKind", $"'{kind}' is not a registered definition kind."));
         if (key.Length is 0 or > 200 || !KeyPattern.IsMatch(key)) errors.Add(Err("/key", "invalid-key", "Def_Err_InvalidKey", "Use lower-case letters, digits and . _ - (for example work-orders.list)."));
         if (appKey.Length > 100 || !AppKeyPattern.IsMatch(appKey)) errors.Add(Err("/appKey", "invalid-app-key", "Def_Err_InvalidAppKey", "Use lower-case letters, digits and -."));
         if (!IsJsonValue(c.TitleJson)) errors.Add(Err("/title", "invalid-json", "Def_Err_InvalidJson", "The title must be a string or a language map."));
@@ -160,10 +160,14 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         if (def.Revision != expectedEnvelopeRevision) return DefinitionOutcome<DefinitionVersionPayload>.Stale();
         if (OpenDraft(def) != null) return DefinitionOutcome<DefinitionVersionPayload>.Fail(DefinitionFailure.Conflict, "draft-exists");
         var source = fromVersion is { } n ? def.Versions.FirstOrDefault(v => v.VersionNumber == n && v.Status is DefinitionStatus.Published or DefinitionStatus.Retired) : def.PublishedVersion;
-        if (source == null) return DefinitionOutcome<DefinitionVersionPayload>.Fail(DefinitionFailure.Conflict, fromVersion != null ? "version-not-found" : "no-published-version");
+        // SCRUM-1315: an archived old row that a stored container holds opens its draft from what the container holds now (its publish goes back into the container)
+        var held = source == null && fromVersion == null ? await HeldAsync(def, ct) : null;
+        if (source == null && held == null) return DefinitionOutcome<DefinitionVersionPayload>.Fail(DefinitionFailure.Conflict, fromVersion != null ? "version-not-found" : "no-published-version");
 
         Touch(def, expectedEnvelopeRevision);
-        var draft = NewVersion(def.Versions.Max(v => v.VersionNumber) + 1, source.PayloadJson, $"Draft from version {source.VersionNumber}", DateTime.UtcNow, actor, source.DefinitionVersionId);
+        var draft = source != null
+            ? NewVersion(def.Versions.Max(v => v.VersionNumber) + 1, source.PayloadJson, $"Draft from version {source.VersionNumber}", DateTime.UtcNow, actor, source.DefinitionVersionId)
+            : NewVersion(def.Versions.Max(v => v.VersionNumber) + 1, held!.Definition.PayloadJson, $"Draft from the {held.ContainerKind} {held.ContainerKey}", DateTime.UtcNow, actor, null);
         draft.Definition = def;
         _db.DefinitionVersions.Add(draft);
         if (!await SaveAsync(ct)) return DefinitionOutcome<DefinitionVersionPayload>.Stale();
@@ -216,12 +220,15 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         var errors = Check(def!.Kind, draft.PayloadJson).Concat(OwnershipErrors(def, draft.PayloadJson)).ToList();
         if (errors.Count == 0) errors.AddRange(await KeyedErrorsAsync(def, draft.PayloadJson, ct));   // SCRUM-1262
         if (errors.Count > 0) return DefinitionOutcome<DefinitionDetail>.Invalid(errors);
+        var (fold, foldProblem) = await FoldAsync(def, draft.PayloadJson, ct);   // SCRUM-1315
+        if (foldProblem != null) return DefinitionOutcome<DefinitionDetail>.Invalid(new[] { foldProblem });
 
         Touch(draft, expectedDraftRevision);
         MarkValidated(draft, actor);
         await ReplaceReferencesAsync(draft, def.Kind, ct);
         await PublishVersionAsync(def, draft, actor, ct);
-        return await SaveDetailAsync(def, ct, evictKind: def.Kind);
+        if (fold != null) await ApplyFoldAsync(fold, def, draft, actor, ct);
+        return await SaveDetailAsync(def, ct, evictKind: def.Kind, alsoEvict: fold?.Container.Kind);
     }
 
     public async Task<DefinitionOutcome<DefinitionDetail>> RollbackAsync(int id, int toVersion, long expectedEnvelopeRevision, string actor, CancellationToken ct = default, string? changeSummary = null)
@@ -235,6 +242,8 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         if (target.DefinitionVersionId == def.PublishedVersionId) return DefinitionOutcome<DefinitionDetail>.Fail(DefinitionFailure.Conflict, "already-published");
         var errors = Check(def.Kind, target.PayloadJson);
         if (errors.Count > 0) return DefinitionOutcome<DefinitionDetail>.Invalid(errors);
+        var (fold, foldProblem) = await FoldAsync(def, target.PayloadJson, ct);   // SCRUM-1315
+        if (foldProblem != null) return DefinitionOutcome<DefinitionDetail>.Invalid(new[] { foldProblem });
 
         Touch(def, expectedEnvelopeRevision);
         var now = DateTime.UtcNow;
@@ -245,7 +254,8 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         MarkValidated(copy, actor);
         await ReplaceReferencesAsync(copy, def.Kind, ct);
         await PublishVersionAsync(def, copy, actor, ct, envelopeAlreadyTouched: true);
-        return await SaveDetailAsync(def, ct, evictKind: def.Kind);
+        if (fold != null) await ApplyFoldAsync(fold, def, copy, actor, ct);
+        return await SaveDetailAsync(def, ct, evictKind: def.Kind, alsoEvict: fold?.Container.Kind);
     }
 
     public async Task<DefinitionOutcome<DefinitionUpstream>> GetUpstreamAsync(int id, CancellationToken ct = default)
@@ -398,7 +408,7 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         {
             var item = package.Items[i];
             var at = $"/items/{i}";
-            if (!_kinds.ContainsKey(item.Kind)) errors.Add(Err(at + "/kind", "unknown-kind", "Def_Err_UnknownKind", $"'{item.Kind}' is not a registered definition kind."));
+            if (!Known(item.Kind)) errors.Add(Err(at + "/kind", "unknown-kind", "Def_Err_UnknownKind", $"'{item.Kind}' is not a registered definition kind."));
             if (item.Key.Length is 0 or > 200 || !KeyPattern.IsMatch(item.Key)) errors.Add(Err(at + "/key", "invalid-key", "Def_Err_InvalidKey", "The key is not valid."));
             if (item.AppKey.Length is 0 or > 100 || !AppKeyPattern.IsMatch(item.AppKey)) errors.Add(Err(at + "/appKey", "invalid-app-key", "Def_Err_InvalidAppKey", "The app key is not valid."));
             if (!IsJsonValue(item.TitleJson)) errors.Add(Err(at + "/title", "invalid-json", "Def_Err_InvalidJson", "The title must be a string or a language map."));
@@ -406,7 +416,7 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
             if (perr != null) { errors.Add(perr with { Pointer = at + "/payload" }); continue; }
             if (!string.Equals(Hash(canonical!), item.ContentHash, StringComparison.OrdinalIgnoreCase))
                 errors.Add(Err(at + "/contentHash", "hash-mismatch", "Def_Err_Hash", "The payload does not match its content hash; the package was changed."));
-            if (_kinds.ContainsKey(item.Kind))
+            if (Known(item.Kind))
                 errors.AddRange(Check(item.Kind, canonical!).Select(e => e with { Pointer = at + "/payload" + e.Pointer }));
             if (package.Items.Take(i).Any(o => o.AppKey == item.AppKey && o.Kind == item.Kind && o.Key == item.Key))
                 errors.Add(Err(at + "/key", "duplicate-in-package", "Def_Err_Duplicate", "The same definition appears twice in the package."));
@@ -464,7 +474,7 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         {
             _db.ChangeTracker.Clear();   // each item is read, written and saved on its own: the entities of the earlier items are not needed (thousands of tracked definitions made every later save slower and exhausted memory)
             var at = $"{item.Kind}/{item.AppKey}/{item.Key}";
-            if (!_kinds.ContainsKey(item.Kind)) { problems.Add($"{at}: '{item.Kind}' is not a registered definition kind."); continue; }
+            if (!Known(item.Kind)) { problems.Add($"{at}: '{item.Kind}' is not a registered definition kind."); continue; }
             if (!KeyPattern.IsMatch(item.Key) || !AppKeyPattern.IsMatch(item.AppKey)) { problems.Add($"{at}: the key is not valid."); continue; }
             if (!IsJsonValue(item.TitleJson)) { problems.Add($"{at}: the title must be a string or a language map."); continue; }
             var canonical = Canonicalize(item.PayloadJson, out var perr);
@@ -545,13 +555,149 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
 
     private static DefinitionVersion? OpenDraft(Definition d) => d.Versions.FirstOrDefault(v => v.Status is DefinitionStatus.Draft or DefinitionStatus.Validated);
 
-    private IReadOnlyList<DefinitionFieldError> Check(string kind, string canonicalPayload) =>
-        _kinds.TryGetValue(kind, out var k) ? k.Validate(canonicalPayload, _limits) : new[] { Err("/kind", "unknown-kind", "Def_Err_UnknownKind", $"'{kind}' is not a registered definition kind.") };
+    private IReadOnlyList<DefinitionFieldError> Check(string kind, string canonicalPayload)
+    {
+        if (ContainerOf(kind, canonicalPayload) is { } container) return CheckContainer(kind, container);   // SCRUM-1315
+        return _kinds.TryGetValue(kind, out var k) ? k.Validate(canonicalPayload, _limits) : new[] { Err("/kind", "unknown-kind", "Def_Err_UnknownKind", $"'{kind}' is not a registered definition kind.") };
+    }
+
+    // ------------------------------------------------------------------ the four kinds stored (SCRUM-1315)
+
+    /// <summary>SCRUM-1315: a kind the store accepts: a registered kind, or one of the four container kinds (a flow has no handler of its own; what it holds is checked by its old kind).</summary>
+    private bool Known(string kind) => _kinds.ContainsKey(kind) || DefinitionSections.IsContainerKind(kind);
+
+    /// <summary>SCRUM-1315: the sections of a stored container, or null when the payload is not one (an old kind, or a model, screen or module of today's flat shape).</summary>
+    private static JsonObject? ContainerOf(string kind, string payloadJson)
+    {
+        if (!DefinitionSections.IsContainerKind(kind)) return null;
+        try { return JsonNode.Parse(payloadJson) is JsonObject payload && DefinitionSections.IsSectioned(kind, payload) ? payload : null; }
+        catch (JsonException) { return null; }
+    }
+
+    /// <summary>SCRUM-1315: a container is checked as the loader checks its file: its sections, then every definition it gives by its old kind, each problem at its place in the container.</summary>
+    private IReadOnlyList<DefinitionFieldError> CheckContainer(string kind, JsonObject payload)
+    {
+        var container = DefinitionSections.Expand(kind, "", payload);
+        var errors = container.Problems.ToList();
+        foreach (var held in container.Definitions)
+        {
+            if (!_kinds.TryGetValue(held.Kind, out var handler)) { errors.Add(Err(held.Pointer, "unknown-kind", "Def_Err_UnknownKind", $"'{held.Kind}' is not a registered definition kind.")); continue; }
+            if (Encoding.UTF8.GetByteCount(held.PayloadJson) > _limits.MaxPayloadBytes) { errors.Add(Err(held.Pointer, "too-large", "Def_Err_TooLarge", $"The payload is larger than {_limits.MaxPayloadBytes} bytes.")); continue; }
+            errors.AddRange(handler.Validate(held.PayloadJson, _limits).Select(e => e with { Pointer = held.Pointer + e.Pointer }));
+        }
+        return errors;
+    }
+
+    /// <summary>SCRUM-1315: the references of a payload: a container's are those of every definition it gives.</summary>
+    private IEnumerable<DefinitionRef> ReferencesOf(string kind, string payloadJson)
+    {
+        if (ContainerOf(kind, payloadJson) is not { } container) return _kinds[kind].References(payloadJson);
+        return DefinitionSections.Expand(kind, "", container).Definitions.Where(h => _kinds.ContainsKey(h.Kind)).SelectMany(h => _kinds[h.Kind].References(h.PayloadJson)).ToList();
+    }
+
+    public async Task<HeldDefinition?> HolderAsync(string appKey, string kind, string key, CancellationToken ct = default) => (await _store.SectionsAsync(ct)).Find(kind, key, appKey);
+
+    /// <summary>SCRUM-1315: the container that holds the old row <paramref name="def"/> (never the row itself), or null.</summary>
+    private async Task<HeldDefinition?> HeldAsync(Definition def, CancellationToken ct)
+        => (await _store.SectionsAsync(ct)).Find(def.Kind, def.Key, def.AppKey) is { SameRow: false } held ? held : null;
+
+    private sealed record Fold(Definition Container, string Canonical);
+
+    /// <summary>
+    /// SCRUM-1315 (the old-key edit path): a publish of an old (kind, key) that a stored container holds is routed into that container: the published payload is put back in its place
+    /// (<see cref="DefinitionSections.Replace"/>) and the container gets a new published version in the same save, so the engines, which read the container, serve the edit. Null when no
+    /// container holds the row; a problem when the container has an open draft or the payload cannot be put back.
+    /// </summary>
+    private async Task<(Fold? Fold, DefinitionFieldError? Problem)> FoldAsync(Definition def, string payloadJson, CancellationToken ct)
+    {
+        if (await HeldAsync(def, ct) is not { } held) return (null, null);
+        var container = await _db.Definitions.Include(d => d.Versions).Include(d => d.PublishedVersion)
+            .FirstOrDefaultAsync(d => d.AppKey == held.ContainerAppKey && d.Kind == held.ContainerKind && d.Key == held.ContainerKey, ct);
+        if (container?.PublishedVersion is not { } current) return (null, null);
+        if (OpenDraft(container) != null)
+            return (null, Err("", "draft-exists", "Def_Err_DraftExists", $"The {container.Kind} {container.Key} that holds this definition has an open draft; publish or discard it first."));
+        if (JsonNode.Parse(current.PayloadJson) is not JsonObject payload || DefinitionSections.Locate(container.Kind, container.Key, payload, def.Kind, def.Key) is not { } place) return (null, null);
+        if (JsonNode.Parse(payloadJson) is not JsonObject flat) return (null, Err("", "type", "Def_Err_Type", "The payload must be a JSON object."));
+        if (DefinitionSections.Replace(container.Kind, payload, place, flat) is { } problem) return (null, Err("", "container", "Def_Err_Type", problem));
+        var canonical = Canonicalize(payload.ToJsonString(), out var error);
+        if (error != null) return (null, error);
+        var invalid = Check(container.Kind, canonical!);
+        return invalid.Count > 0 ? (null, invalid[0]) : (new Fold(container, canonical!), null);
+    }
+
+    private async Task ApplyFoldAsync(Fold fold, Definition from, DefinitionVersion published, string actor, CancellationToken ct)
+    {
+        var container = fold.Container;
+        var next = NewVersion(container.Versions.Max(v => v.VersionNumber) + 1, fold.Canonical, $"{from.Kind} {from.Key}: version {published.VersionNumber}", DateTime.UtcNow, actor, container.PublishedVersionId);
+        next.Definition = container;
+        _db.DefinitionVersions.Add(next);
+        MarkValidated(next, actor);
+        await ReplaceReferencesAsync(next, container.Kind, ct);
+        await PublishVersionAsync(container, next, actor, ct);
+    }
+
+    /// <summary>The old kinds a container may hold (members and heads): their rows are archived once a stored container holds them (SCRUM-1315).</summary>
+    public static readonly IReadOnlyList<string> ArchivedKinds =
+        ["record-type", "workflow", "page", "form", "data-source", "action", "permission-set", "help-article", "route", "reference-data", "model", "screen", "module"];
+
+    /// <summary>
+    /// SCRUM-1315 (start-up, after the containers shipped): every published old row that a stored container now holds (an old kind, or a model, screen or module of the old shape under a key
+    /// another container gives) is archived: its published version becomes Retired and it is no longer served; the row, its history and its grants stay, and nothing is deleted. A container
+    /// row is never archived. Idempotent: an archived row has no published version, so a second run finds nothing. A customized or customer row is archived too (its version stays in the
+    /// history) and named in <paramref name="archivedCustomized"/>, so the seeder can say so.
+    /// </summary>
+    public async Task<int> ArchiveHeldAsync(string actor, CancellationToken ct = default, ICollection<string>? archivedCustomized = null)
+    {
+        var index = await DefinitionStore.BuildSectionsAsync(_db, ct);
+        if (index.Count == 0) return 0;
+        var kinds = ArchivedKinds.ToList();
+        var published = await _db.Definitions.AsNoTracking().Where(d => kinds.Contains(d.Kind) && d.PublishedVersionId != null)
+            .Select(d => new { d.DefinitionId, d.Kind, d.Key, d.AppKey }).ToListAsync(ct);
+        var ids = published.Where(d => index.Find(d.Kind, d.Key, d.AppKey) is { SameRow: false } && !index.IsContainer(d.Kind, d.Key, d.AppKey)).Select(d => d.DefinitionId).ToList();
+        var archived = 0;
+        var touched = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var batch in ids.Chunk(200))
+        {
+            var rows = await _db.Definitions.Include(d => d.PublishedVersion).Where(d => batch.Contains(d.DefinitionId)).ToListAsync(ct);
+            var now = DateTime.UtcNow;
+            foreach (var def in rows)
+            {
+                if (def.PublishedVersion is not { } version || DefinitionSections.IsStoredContainer(def.Kind, version.PayloadJson)) continue;
+                if (def.IsCustomized || def.Origin == DefinitionOrigin.Customer) archivedCustomized?.Add($"{def.Kind} {def.Key}");
+                version.Status = DefinitionStatus.Retired;          // kept: the row, its history and its grants stay; it is no longer served
+                version.RetiredAtUtc = now;
+                def.PublishedVersion = null;
+                def.PublishedVersionId = null;
+                Touch(def, def.Revision);
+                touched.Add(def.Kind);
+                archived++;
+            }
+            await _db.SaveChangesAsync(ct);
+            _db.ChangeTracker.Clear();
+        }
+        foreach (var kind in touched)
+        {
+            var stamp = await _db.DefinitionStamps.FirstOrDefaultAsync(s => s.Kind == kind, ct);
+            if (stamp == null) _db.DefinitionStamps.Add(new DefinitionStamp { Kind = kind, Value = 1 });
+            else { _db.Entry(stamp).Property(s => s.Value).OriginalValue = stamp.Value; stamp.Value++; }
+            await _db.SaveChangesAsync(ct);
+            _store.Evict(kind);
+        }
+        _db.ChangeTracker.Clear();
+        return archived;
+    }
 
     /// <summary>SCRUM-1262: the findings of the keyed checks of the definition's kind (<see cref="IDefinitionKeyedCheck"/>) on <paramref name="payloadJson"/>.</summary>
     private async Task<IReadOnlyList<DefinitionFieldError>> KeyedErrorsAsync(Definition def, string payloadJson, CancellationToken ct)
     {
         var found = new List<DefinitionFieldError>();
+        if (ContainerOf(def.Kind, payloadJson) is { } container)   // SCRUM-1315: a container's checks are those of every definition it gives, each at its place
+        {
+            foreach (var held in DefinitionSections.Expand(def.Kind, def.Key, container).Definitions)
+                foreach (var check in _keyedChecks.Where(c => c.Kind == held.Kind))
+                    found.AddRange((await check.CheckAsync(held.AppKey ?? def.AppKey, held.Key, held.PayloadJson, ct)).Select(e => e with { Pointer = held.Pointer + e.Pointer }));
+            return found;
+        }
         foreach (var check in _keyedChecks.Where(c => c.Kind == def.Kind))
             found.AddRange(await check.CheckAsync(def.AppKey, def.Key, payloadJson, ct));
         return found;
@@ -568,7 +714,7 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
     {
         if (v.DefinitionVersionId != 0)
             _db.DefinitionReferences.RemoveRange(await _db.DefinitionReferences.Where(r => r.FromVersionId == v.DefinitionVersionId).ToListAsync(ct));
-        foreach (var r in _kinds[kind].References(v.PayloadJson).Distinct())
+        foreach (var r in ReferencesOf(kind, v.PayloadJson).Distinct())
             v.References.Add(new DefinitionReference { ToKind = r.ToKind, ToKey = r.ToKey, Role = r.Role });
     }
 
@@ -614,16 +760,24 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         catch (DbUpdateException) { _db.ChangeTracker.Clear(); return false; }
     }
 
-    private async Task<DefinitionOutcome<DefinitionDetail>> SaveDetailAsync(Definition def, CancellationToken ct, string? evictKind = null)
+    private async Task<DefinitionOutcome<DefinitionDetail>> SaveDetailAsync(Definition def, CancellationToken ct, string? evictKind = null, string? alsoEvict = null)
     {
         if (!await SaveAsync(ct)) return DefinitionOutcome<DefinitionDetail>.Stale();
         if (evictKind != null) _store.Evict(evictKind);
+        if (alsoEvict != null) _store.Evict(alsoEvict);   // SCRUM-1315: the container an old-key publish went into
         if (evictKind != null && def.PublishedVersion is { } published)   // a publish or a rollback: SCRUM-1252, what follows it (each hook logs its own problems; the publish stands)
-            foreach (var hook in _published)
-            {
-                try { await hook.PublishedAsync(def.Kind, def.Key, def.AppKey, published.PublishedBy ?? "system", ct); }
-                catch (Exception ex) when (ex is not OperationCanceledException) { DefinitionPublishScope.Current?.Fail($"{def.Kind} {def.Key}: {ex.Message}"); }   // SCRUM-1257: inside a change set the set fails
-            }
+        {
+            var targets = new List<(string Kind, string Key)> { (def.Kind, def.Key) };
+            // SCRUM-1315: a container's head under another kind or key (a flow's workflow, a model's record type) is published with it, so what follows its publish follows too
+            if (ContainerOf(def.Kind, published.PayloadJson) is { } container && DefinitionSections.Head(def.Kind, def.Key, container) is { } head && (head.Kind, head.Key) != (def.Kind, def.Key))
+                targets.Add((head.Kind, head.Key));
+            foreach (var (kind, key) in targets)
+                foreach (var hook in _published)
+                {
+                    try { await hook.PublishedAsync(kind, key, def.AppKey, published.PublishedBy ?? "system", ct); }
+                    catch (Exception ex) when (ex is not OperationCanceledException) { DefinitionPublishScope.Current?.Fail($"{kind} {key}: {ex.Message}"); }   // SCRUM-1257: inside a change set the set fails
+                }
+        }
         return DefinitionOutcome<DefinitionDetail>.Ok(Detail(def));
     }
 

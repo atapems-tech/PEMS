@@ -427,6 +427,50 @@ public sealed class DefinitionSectionsTests : IDisposable
         Assert.Null(await ConvertedKeys.FlowOfWorkflowAsync(store, "erm-approval"));
         Assert.Null(await ConvertedKeys.ModelOfRecordTypeAsync(store, "maturity-assessment"));
     }
+
+    // ---- SCRUM-1315: the four kinds stored ----
+
+    [Fact]
+    public void SCRUM_1315_the_index_serves_old_keys_from_stored_containers_and_never_a_container_as_itself()
+    {
+        var screen = new JsonObject { ["forms"] = new JsonObject { ["f1"] = Entry("""{"id":"f1"}""") } };
+        var index = DefinitionSectionIndex.Build([
+            new StoredContainer("screen", "m.s", "core", 3, screen.ToJsonString(), """{"en":"S","fa":"ص"}"""),
+            new StoredContainer("model", "m.flat", "core", 1, """{"fields":[]}""", null),   // today's flat shape: an old row, not a container
+        ]);
+        var held = index.Find("form", "f1");
+        Assert.NotNull(held);
+        Same("""{"id":"f1"}""", held!.Definition.PayloadJson);
+        Assert.Equal(("screen", "m.s", false), (held.ContainerKind, held.ContainerKey, held.SameRow));
+        Assert.True(index.IsContainer("screen", "m.s"));
+        Assert.False(index.IsContainer("model", "m.flat"));
+        Assert.Null(index.Find("model", "m.flat"));
+        Assert.Null(DefinitionSections.FlatOf("screen", "m.s", screen.ToJsonString()));
+        Same("""{"fields":[]}""", DefinitionSections.FlatOf("model", "m.flat", """{"fields":[]}""")!);
+    }
+
+    [Fact]
+    public void SCRUM_1315_an_old_document_put_back_into_its_container_reads_back_as_edited_and_keeps_what_the_converter_added()
+    {
+        var (kind, key, payload) = SpecSections.Pack("record-type", "hr-employee", O("""{"titleField":"name","fields":[{"name":"name"}],"permissions":{"read":"R"},"rules":[]}"""));
+        payload["forms"] = new JsonObject { ["hr-employee.new"] = Entry("""{"id":"a"}""") };
+        var head = DefinitionSections.Head(kind, key, payload)!;
+        var edited = O(head.PayloadJson);
+        edited["titleField"] = "code";
+        edited.Remove("rules");
+        edited["search"] = O("""{"fields":["code"]}""");
+        Assert.Null(DefinitionSections.Replace(kind, payload, head, edited));
+        Same(edited.ToJsonString(), DefinitionSections.Head(kind, key, payload)!.PayloadJson);
+        Assert.Equal("hr-employee", payload["model"]!["legacy"]!["recordType"]!.GetValue<string>());
+
+        // a member: its payload is replaced, its title stays; the designers' edit goes the same way
+        Assert.Null(DefinitionSections.Edit(kind, key, payload, "form", "hr-employee.new", form => { form["id"] = "b"; return null; }));
+        Same("""{"id":"b"}""", payload["forms"]!["hr-employee.new"]!["payload"]!.ToJsonString());
+        Assert.Equal("Old", payload["forms"]!["hr-employee.new"]!["title"]!["en"]!.GetValue<string>());
+        // a property no section takes is refused, not dropped
+        edited["nonsense"] = 1;
+        Assert.NotNull(DefinitionSections.Replace(kind, payload, DefinitionSections.Head(kind, key, payload)!, edited));
+    }
 }
 
 /// <summary>

@@ -1,3 +1,5 @@
+using System.Text;
+using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using PEMS.Application.Definitions;
@@ -18,8 +20,11 @@ public static class SystemDefinitionSeeder
     {
         var kinds = services.GetServices<IDefinitionKind>().ToList();
         var limits = services.GetService<DefinitionLimits>() ?? new DefinitionLimits();
-        var package = LoadPackage(kinds, limits, folder ?? Path.Combine(AppContext.BaseDirectory, FolderName));
-        var result = await services.GetRequiredService<IDefinitionShipper>().ShipAsync(package, "system", ct);
+        var root = folder ?? Path.Combine(AppContext.BaseDirectory, FolderName);
+        var package = LoadPackage(kinds, limits, root);   // checks every file (a bad file stops the start); the old definitions they give, by old kind and key
+        // SCRUM-1315: the definition tables store the files as they are, the four kinds (model, flow, screen, module) as containers; the engines read the old keys through them
+        var containers = LoadContainers(root);
+        var result = await services.GetRequiredService<IDefinitionShipper>().ShipAsync(containers, "system", ct);
         var log = services.GetService<ILoggerFactory>()?.CreateLogger("SystemDefinitionSeeder");
         log?.LogInformation("System definitions: {Created} created, {Upgraded} upgraded, {Unchanged} unchanged, {Kept} kept as customized, {Customer} owned by customers.", result.Created, result.Upgraded, result.Unchanged, result.KeptCustomized, result.CustomerOwned);
         foreach (var problem in result.Problems) log?.LogError("System definition not shipped: {Problem}", problem);
@@ -29,12 +34,38 @@ public static class SystemDefinitionSeeder
         if (upgraded > 0) log?.LogInformation("Definitions upgraded to settings and inputs: {Count} versions.", upgraded);
         // SCRUM-1236: System rows the package no longer ships and the engine now derives (a conventional record action) are retired, unless a customer changed them
         var retiredCustomized = new List<string>();
-        var retired = package.Count == 0 ? 0 : await services.GetRequiredService<IDefinitionShipper>().RetireSupersededAsync(package, "system", ct, retiredCustomized);
+        // SCRUM-1315: judged by the old definitions the containers give (as before the move), plus the container rows themselves, which are shipped
+        var shipped = package.Concat(containers.Where(c => c.Kind != DefinitionSections.Model)).ToList();
+        var retired = package.Count == 0 ? 0 : await services.GetRequiredService<IDefinitionShipper>().RetireSupersededAsync(shipped, "system", ct, retiredCustomized);
         if (retired > 0) log?.LogInformation("System definitions retired, now derived by convention: {Count}.", retired);
         // SCRUM-1270: a customized definition of a module converted to models is retired too; its version stays in the history, to be carried into the module's models or screens by hand
         foreach (var key in retiredCustomized) log?.LogWarning("Customized definition retired, its module now runs on models: {Definition}. Its customized version stays in the history.", key);
+        // SCRUM-1315: the old rows a stored container now holds are archived once (kept, no longer served; nothing is deleted)
+        var archivedCustomized = new List<string>();
+        var archived = containers.Count == 0 ? 0 : await services.GetRequiredService<IDefinitionShipper>().ArchiveHeldAsync("system", ct, archivedCustomized);
+        if (archived > 0) log?.LogInformation("Old definition rows archived, now served from their model, flow, screen or module: {Count}.", archived);
+        foreach (var key in archivedCustomized) log?.LogWarning("Customized definition archived, its container now serves it: {Definition}. Its customized version stays in the history.", key);
         services.GetService<ModuleSwitch>()?.Changed();   // SCRUM-1030: the module definitions may have changed; the appliers that follow read the switch again
         return result;
+    }
+
+    /// <summary>
+    /// SCRUM-1315: every file of the package as it is, one shipped definition per file (a container under its own kind and key, with its sections), for the definition tables. The files are
+    /// checked by <see cref="LoadPackage"/> first; this only reads their envelopes.
+    /// </summary>
+    public static IReadOnlyList<ShippedDefinition> LoadContainers(string folder)
+    {
+        if (!Directory.Exists(folder)) return [];
+        var found = new List<ShippedDefinition>();
+        foreach (var file in Directory.EnumerateFiles(folder, "*.json", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal))
+        {
+            if (JsonNode.Parse(File.ReadAllText(file, Encoding.UTF8)) is not JsonObject root || root["payload"] is not JsonObject payload) continue;
+            var kind = (string?)root["kind"];
+            var key = (string?)root["key"];
+            if (string.IsNullOrWhiteSpace(kind) || string.IsNullOrWhiteSpace(key)) continue;
+            found.Add(new ShippedDefinition(kind, key, (string?)root["appKey"] ?? "core", root["title"]?.ToJsonString() ?? "{}", root["description"]?.ToJsonString(), payload.ToJsonString()));
+        }
+        return found.OrderBy(d => d.Kind, StringComparer.Ordinal).ThenBy(d => d.AppKey, StringComparer.Ordinal).ThenBy(d => d.Key, StringComparer.Ordinal).ToList();
     }
 
     /// <summary>Reads and checks the package with the same loader as the files (every text in both languages, every kind validated); a bad file stops the start.</summary>

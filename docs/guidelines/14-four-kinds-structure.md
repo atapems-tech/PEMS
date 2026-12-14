@@ -201,3 +201,28 @@ kinds (record-type twins, workflow stage names, help texts, reference rows) on t
 | **total** | **791** |
 
 Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file unplaced.
+
+## 10. Storage (SCRUM-1315)
+
+- **One store, four kinds.** The definition tables (`Definitions`, `DefinitionVersions`, `DefinitionReferences`) keep their shape. The
+  seeder stores every file as it is: one row per container, of kind `model`, `flow`, `screen` or `module`, with its sections as the
+  payload (`SystemDefinitionSeeder.LoadContainers`). A container is checked as its file is: its sections, then each definition it gives
+  by its old kind (`DefinitionService.CheckContainer`); its references are those of the definitions it gives.
+- **Old keys answer from the containers.** `DefinitionSectionIndex` is built from the published container rows by the section loader
+  (`DefinitionSections.Expand`). The database store answers every old (kind, key) from it first (`DefinitionStore.SectionsAsync`), then
+  the `[admin]` tables, then a row of its own; a container is never served as itself. The index is rebuilt when a container kind's
+  stamp moves (a publish), and a cached entry of any kind is checked against its own stamp plus the four container kinds' stamps.
+- **Old rows are archived, never deleted.** At start, after the containers shipped, every published old row that a stored container
+  holds (record-type, workflow, page, form, data-source, action, permission-set, help-article, route, reference-data, and model, screen
+  and module rows of the old shape under a key another container gives) gets its published version `Retired` and no published version
+  (`DefinitionService.ArchiveHeldAsync`). `Retired` already means "kept, not served". The rows, their history and their grants stay.
+  A second run finds nothing. A customized or customer row archived this way is logged by name; its version stays in the history.
+  Deleting them is SCRUM-1314, only on the owner's go.
+- **Same-key rows.** A model, screen or module whose head kept its old key is the same row as its container: the shipped container is a
+  new version of it, and the old flat version stays in its history. A customized one keeps its flat version published (the shipped
+  container waits beside it as a retired version) until it is reset to the shipped version.
+- **The old-key edit path.** A publish or rollback of an old row a container holds is put back into the container
+  (`DefinitionSections.Replace`) and the container gets a new published version in the same save. A draft of an archived old row opens
+  from what the container holds now. The designers (`KindDesigner`, `DefinitionDesigner`) edit an old key inside its container
+  (`DefinitionSections.Edit`), and read it as its old document.
+- **The `[admin]` tables** list what the store serves under the old kind and key: the container's head (flat), else the row itself.

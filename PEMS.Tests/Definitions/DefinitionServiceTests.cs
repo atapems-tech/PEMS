@@ -373,4 +373,78 @@ public class DefinitionServiceTests
         Assert.Equal(DefinitionFailure.Concurrency, (await s.UpdateEnvelopeAsync(d.Summary.Id, "\"x\"", null, d.Summary.Revision, User)).Failure);
         Assert.Equal(DefinitionFailure.Invalid, (await s.UpdateEnvelopeAsync(d.Summary.Id, "{bad", null, r.Value.Summary.Revision, User)).Failure);
     }
+
+    // ---- SCRUM-1315: the four kinds stored, the old rows archived ----
+
+    private const string ScreenTitle = """{"en":"Items","fa":"موارد"}""";
+
+    /// <summary>A screen container (no head) holding the form items.new with <paramref name="form"/> as its payload.</summary>
+    private static string ItemsScreen(string form) => new System.Text.Json.Nodes.JsonObject
+    {
+        ["forms"] = new System.Text.Json.Nodes.JsonObject
+        {
+            ["items.new"] = new System.Text.Json.Nodes.JsonObject
+            {
+                ["version"] = 1, ["title"] = System.Text.Json.Nodes.JsonNode.Parse("""{"en":"Item form","fa":"فرم مورد"}"""), ["payload"] = System.Text.Json.Nodes.JsonNode.Parse(form),
+            },
+        },
+    }.ToJsonString();
+
+    private static readonly string HeldForm = DefinitionTestWorld.Form.Replace("\"en\":\"Item\"", "\"en\":\"Item held\"", StringComparison.Ordinal);
+
+    [Fact]
+    public async Task SCRUM_1315_start_up_stores_the_container_and_archives_the_old_row_it_holds_once_deleting_nothing()
+    {
+        var w = new DefinitionTestWorld();
+        var (s, _, db) = w.NewService();
+        // a database of before the move: the form shipped as an old row
+        Assert.True((await s.ShipAsync([new ShippedDefinition("form", "items.new", "core", """{"en":"Item form","fa":"فرم مورد"}""", null, DefinitionTestWorld.Form)], "system")).Ok);
+
+        // the start-up: the container ships as one row of its own kind, then the old row it holds is archived
+        var shipped = await s.ShipAsync([new ShippedDefinition("screen", "items.screen", "core", ScreenTitle, null, ItemsScreen(HeldForm))], "system");
+        Assert.True(shipped.Ok, string.Join("; ", shipped.Problems));
+        var versionsBefore = await db.DefinitionVersions.CountAsync();
+        Assert.Equal(1, await s.ArchiveHeldAsync("system"));
+        Assert.Equal(0, await s.ArchiveHeldAsync("system"));   // idempotent: an archived row is not published any more
+
+        using var check = w.NewContext();
+        Assert.Equal(versionsBefore, await check.DefinitionVersions.CountAsync());   // nothing deleted
+        var old = await check.Definitions.Include(d => d.Versions).SingleAsync(d => d.Kind == "form" && d.Key == "items.new");
+        Assert.Null(old.PublishedVersionId);
+        Assert.Equal(DefinitionStatus.Retired, Assert.Single(old.Versions).Status);   // kept, no longer served
+        var container = await check.Definitions.Include(d => d.PublishedVersion).SingleAsync(d => d.Kind == "screen" && d.Key == "items.screen");
+        Assert.Contains("\"forms\"", container.PublishedVersion!.PayloadJson);
+
+        // the old key resolves from the container; the container is never served as itself
+        var (_, reader, _) = w.NewService();
+        Assert.Contains("Item held", (await reader.GetPublishedAsync("form", "items.new"))!.PayloadJson);
+        Assert.Contains(await reader.ListPublishedAsync("form"), d => d.Key == "items.new" && d.PayloadJson.Contains("Item held", StringComparison.Ordinal));
+        Assert.Null(await reader.GetPublishedAsync("screen", "items.screen"));
+    }
+
+    [Fact]
+    public async Task SCRUM_1315_an_edit_of_an_archived_old_key_opens_from_the_container_and_is_published_into_it()
+    {
+        var w = new DefinitionTestWorld();
+        var (s, _, _) = w.NewService();
+        Assert.True((await s.ShipAsync([new ShippedDefinition("form", "items.new", "core", """{"en":"Item form","fa":"فرم مورد"}""", null, DefinitionTestWorld.Form)], "system")).Ok);
+        Assert.True((await s.ShipAsync([new ShippedDefinition("screen", "items.screen", "core", ScreenTitle, null, ItemsScreen(HeldForm))], "system")).Ok);
+        await s.ArchiveHeldAsync("system");
+
+        var (editor, _, db) = w.NewService();
+        var id = (await db.Definitions.SingleAsync(d => d.Kind == "form" && d.Key == "items.new")).DefinitionId;
+        var detail = await editor.GetAsync(id);
+        var draft = await editor.CreateDraftAsync(id, null, detail.Value!.Summary.Revision, User);
+        Assert.True(draft.Success, draft.Code);
+        Assert.Contains("Item held", draft.Value!.PayloadJson);   // what the container holds now, not the archived version
+        var saved = await editor.SaveDraftAsync(id, draft.Value.PayloadJson.Replace("Item held", "Item edited", StringComparison.Ordinal), "edit", draft.Value.Info.Revision, User);
+        var published = await editor.PublishAsync(id, saved.Value!.Info.Revision, User);
+        Assert.True(published.Success, string.Join("; ", published.Errors?.Select(e => e.Pointer + " " + e.Message) ?? []));
+
+        var (_, reader, check) = w.NewService();
+        Assert.Contains("Item edited", (await reader.GetPublishedAsync("form", "items.new"))!.PayloadJson);
+        var container = await check.Definitions.Include(d => d.PublishedVersion).SingleAsync(d => d.Kind == "screen" && d.Key == "items.screen");
+        Assert.Contains("Item edited", container.PublishedVersion!.PayloadJson);
+        Assert.Equal(2, container.PublishedVersion.VersionNumber);
+    }
 }

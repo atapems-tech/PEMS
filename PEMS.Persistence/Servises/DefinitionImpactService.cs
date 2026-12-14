@@ -60,9 +60,14 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
         => await db.Definitions.AsNoTracking().Include(d => d.Versions).FirstOrDefaultAsync(d => d.DefinitionId == id, ct);
 
     /// <summary>A published definition of that kind and key (SCRUM-1241: or a details page its list page holds). SCRUM-1230: a reference-data list may also be an inner list of a published bundle (a record type's choice field names the list's own key).</summary>
+    private DefinitionSectionIndex? _sections;
+
     private async Task<bool> PublishedAsync(string kind, string key, CancellationToken ct)
     {
         if (await db.Definitions.AsNoTracking().AnyAsync(d => d.Kind == kind && d.Key == key && d.PublishedVersionId != null, ct)) return true;
+        // SCRUM-1315: an old key a stored container holds is published through its container (its own row is archived)
+        _sections ??= await DefinitionStore.BuildSectionsAsync(db, ct);
+        if (_sections.All.Any(h => h.Definition.Kind == kind && h.Definition.Key == key)) return true;
         if (RegisteredDefinitions.Has(kind, key)) return true;   // SCRUM-1245: a template or layout the product registers in code
         // SCRUM-1235: a {recordType}-options data source with no row is derived from the published record type
         if (DerivedDataSources.RecordTypeOf(kind, key) is { } recordType)

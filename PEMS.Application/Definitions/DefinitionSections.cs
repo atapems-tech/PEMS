@@ -212,6 +212,100 @@ public static class DefinitionSections
         return duplicates;
     }
 
+    /// <summary>
+    /// SCRUM-1315: what a stored row of <paramref name="kind"/> serves as itself. A row of an old kind, or a container of today's flat shape, is its own payload; a sectioned container is not served
+    /// as itself but by the definitions it gives, so it gives back its head when that head is the same kind and key (a model, a screen or a module kept under its old key), else null.
+    /// </summary>
+    public static string? FlatOf(string kind, string key, string payloadJson)
+    {
+        if (!IsContainerKind(kind)) return payloadJson;
+        JsonObject? payload;
+        try { payload = JsonNode.Parse(payloadJson) as JsonObject; }
+        catch (System.Text.Json.JsonException) { return payloadJson; }
+        if (payload is null || !IsSectioned(kind, payload)) return payloadJson;
+        return Head(kind, key, payload) is { } head && head.Kind == kind && head.Key == key ? head.PayloadJson : null;
+    }
+
+    /// <summary>SCRUM-1315: true when a stored row is a sectioned container (served only by the definitions it gives, never as itself).</summary>
+    public static bool IsStoredContainer(string kind, string payloadJson)
+    {
+        if (!IsContainerKind(kind)) return false;
+        try { return JsonNode.Parse(payloadJson) is JsonObject payload && IsSectioned(kind, payload); }
+        catch (System.Text.Json.JsonException) { return false; }
+    }
+
+    /// <summary>SCRUM-1315: the old definition (<paramref name="kind"/>, <paramref name="key"/>) the container holds (a member or its head), or null.</summary>
+    public static SectionedDefinition? Locate(string containerKind, string containerKey, JsonObject payload, string kind, string key)
+        => Expand(containerKind, containerKey, payload).Definitions.FirstOrDefault(d => d.Kind == kind && d.Key == key);
+
+    /// <summary>
+    /// SCRUM-1315: puts the old document <paramref name="flat"/> back where <paramref name="held"/> came from, the reverse of <see cref="Expand"/>: a member's payload in its section (its version,
+    /// title and description stay), or the head spread over the sections by the mapping table <see cref="Heads"/>, with <c>origin.props</c> following its property names. A property of the old
+    /// document that a place no longer has is removed from it; what the converter added (<c>module</c>, <c>slug</c>, <c>origin</c>, a record type's <c>model.legacy</c>, a record workflow's
+    /// <c>legacy</c>) stays. Answers the problem, or null. The old-key edit path uses it, so an edit of an old key lands in its container.
+    /// </summary>
+    public static string? Replace(string containerKind, JsonObject payload, SectionedDefinition held, JsonObject flat)
+    {
+        if (!held.Own)
+        {
+            var parts = held.Pointer.Split('/');   // "", section, old key, "payload"
+            if (parts.Length != 4 || payload[parts[1]] is not JsonObject entries || entries[Unescape(parts[2])] is not JsonObject entry)
+                return $"The {held.Kind} '{held.Key}' is not in the {containerKind} any more.";
+            entry["payload"] = flat.DeepClone();
+            return null;
+        }
+        if (!IsContainerKind(containerKind) || payload[containerKind] is not JsonObject head || !Heads.TryGetValue(held.Kind, out var rows))
+            return $"The {held.Kind} '{held.Key}' is not the head of this {containerKind}.";
+        var origin = head["origin"] as JsonObject;
+        if (rows is null)
+        {
+            foreach (var name in head.Select(p => p.Key).Where(n => !HeadOwn.Contains(n)).ToList()) head.Remove(name);
+            foreach (var (name, value) in flat)
+                if (!HeadOwn.Contains(name)) head[name] = value?.DeepClone();
+        }
+        else
+        {
+            if (flat.Select(p => p.Key).FirstOrDefault(n => !rows.ContainsKey(n)) is { } unknown)
+                return $"'{unknown}' has no section for a {held.Kind} (the mapping table of chapter 14).";
+            var named = (origin?["props"] as JsonArray)?.Select(Str).ToHashSet(StringComparer.Ordinal);
+            foreach (var place in rows.GroupBy(r => r.Value))
+            {
+                var (section, property) = place.Key;
+                var name = place.Select(r => r.Key).FirstOrDefault(flat.ContainsKey);
+                if (name is null)
+                {
+                    // a record workflow's legacy is the converter's stage map, not a property of the old document: it stays
+                    if (section == "legacy" && held.Kind == "workflow" && named is not null && !named.Contains("legacy")) continue;
+                    if (property is null) payload.Remove(section);
+                    else (payload[section] as JsonObject)?.Remove(property);
+                    continue;
+                }
+                var value = flat[name]?.DeepClone();
+                if (property is null) payload[section] = value;
+                else
+                {
+                    if (payload[section] is not JsonObject target) payload[section] = target = new JsonObject();
+                    target[property] = value;
+                }
+            }
+        }
+        if (origin is not null) origin["props"] = new JsonArray(flat.Select(p => (JsonNode?)JsonValue.Create(p.Key)).ToArray());
+        return null;
+    }
+
+    /// <summary>
+    /// SCRUM-1315: changes the old definition (<paramref name="kind"/>, <paramref name="key"/>) inside the container <paramref name="payload"/>: <paramref name="change"/> gets its old document
+    /// and answers a problem or null; the changed document is put back by <see cref="Replace"/>. The designers edit an old key held by a container through this.
+    /// </summary>
+    public static string? Edit(string containerKind, string containerKey, JsonObject payload, string kind, string key, Func<JsonObject, string?> change)
+    {
+        if (Locate(containerKind, containerKey, payload, kind, key) is not { } held) return $"The {kind} '{key}' is not in the {containerKind} '{containerKey}'.";
+        if (JsonNode.Parse(held.PayloadJson) is not JsonObject flat) return $"The {kind} '{key}' is not a JSON object.";
+        return change(flat) ?? Replace(containerKind, payload, held, flat);
+    }
+
+    private static string Unescape(string key) => key.Replace("~1", "/", StringComparison.Ordinal).Replace("~0", "~", StringComparison.Ordinal);
+
     private static string Escape(string key) => key.Replace("~", "~0", StringComparison.Ordinal).Replace("/", "~1", StringComparison.Ordinal);
 
     private static string? Str(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var s) && !string.IsNullOrWhiteSpace(s) ? s : null;
