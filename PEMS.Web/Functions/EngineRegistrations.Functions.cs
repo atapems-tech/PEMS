@@ -18,7 +18,47 @@ public static partial class EngineRegistrations
     {
         foreach (var type in ModuleFunctionTypes(typeof(EngineRegistrations).Assembly, FunctionNamespace))
             services.AddScoped(typeof(INamedFunction), type);
+        // SCRUM-1319 (G-NF): the other module code of the home, each class scoped as itself and as each contract of PEMS.Application it implements (one instance per scope)
+        foreach (var type in ModuleClassTypes(typeof(EngineRegistrations).Assembly, FunctionNamespace))
+        {
+            services.AddScoped(type);
+            foreach (var contract in ModuleContracts(type))
+                services.AddScoped(contract, sp => sp.GetRequiredService(type));
+        }
     }
+
+    /// <summary>
+    /// SCRUM-1319 (G-NF): the module classes of the home that are no named function: a class whose public methods carry <c>[PemsOperation]</c> (the operation engine runs them for
+    /// <c>operation.invoke</c>, <c>operation</c>, <c>operation-options</c> and <c>operation-file</c>, see <see cref="OperationCatalog.Scan"/>), or a module service that implements a
+    /// contract of <c>PEMS.Application</c>. Public, concrete, non-generic, top-level classes in <paramref name="ns"/> or below it, ordered by their full names; a record of rows (which
+    /// has neither) is not one.
+    /// </summary>
+    public static IReadOnlyList<Type> ModuleClassTypes(System.Reflection.Assembly assembly, string ns)
+    {
+        Type[] types;
+        try { types = assembly.GetTypes(); }
+        catch (System.Reflection.ReflectionTypeLoadException ex) { types = ex.Types.Where(t => t is not null).Select(t => t!).ToArray(); }
+        return types
+            .Where(t => IsModuleClass(t, ns) && !typeof(INamedFunction).IsAssignableFrom(t) && (HasOperations(t) || ModuleContracts(t).Count > 0))
+            .OrderBy(t => t.FullName, StringComparer.Ordinal)
+            .ToList();
+    }
+
+    /// <summary>SCRUM-1319: a public, concrete, non-generic, top-level class in the namespace <paramref name="ns"/> or below it.</summary>
+    public static bool IsModuleClass(Type t, string ns)
+        => t is { IsClass: true, IsAbstract: false, IsPublic: true, ContainsGenericParameters: false } && t.Namespace is { } n && (n == ns || n.StartsWith(ns + ".", StringComparison.Ordinal));
+
+    /// <summary>SCRUM-1319: whether a public instance method declared by <paramref name="t"/> carries <c>[PemsOperation]</c>.</summary>
+    public static bool HasOperations(Type t)
+        => t.GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly)
+            .Any(m => m.IsDefined(typeof(PEMS.Application.Common.PemsOperationAttribute), false));
+
+    /// <summary>
+    /// SCRUM-1319: the contracts a module class of the home is registered as: its interfaces of <c>PEMS.Application</c>, except the named function and the named query (they have
+    /// their own lists and lifetimes).
+    /// </summary>
+    public static IReadOnlyList<Type> ModuleContracts(Type t)
+        => t.GetInterfaces().Where(i => i.Namespace is { } n && n.StartsWith("PEMS.Application", StringComparison.Ordinal) && i != typeof(INamedFunction) && i != typeof(INamedQuery)).ToList();
 
     /// <summary>
     /// The concrete, non-generic classes of <paramref name="assembly"/> that implement <see cref="INamedFunction"/> in the namespace <paramref name="ns"/> or below it, ordered by

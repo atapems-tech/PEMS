@@ -32,12 +32,22 @@ public sealed class OperationCatalog
 {
     private readonly Dictionary<(string Model, string Action), OperationRegistration> _operations = new();
 
-    /// <summary>Scans the interfaces of the given assemblies for methods marked with <see cref="PemsOperationAttribute"/>.</summary>
+    /// <summary>
+    /// Scans the interfaces of the given assemblies for methods marked with <see cref="PemsOperationAttribute"/>. SCRUM-1319 (G-NF): a scan of the product (the assembly of the
+    /// attribute) also takes the operations of the named-function home, the public methods marked so of its module classes (<see cref="EngineRegistrations.ModuleClassTypes"/>);
+    /// each is run on the class itself, which the home registers.
+    /// </summary>
     public static OperationCatalog Scan(params Assembly[] assemblies)
     {
         var catalog = new OperationCatalog();
-        foreach (var type in assemblies.SelectMany(a => a.GetTypes()).Where(t => t.IsInterface))
-            foreach (var method in type.GetMethods())
+        var home = assemblies.Contains(typeof(PemsOperationAttribute).Assembly)
+            ? EngineRegistrations.ModuleClassTypes(typeof(OperationCatalog).Assembly, EngineRegistrations.FunctionNamespace).Where(EngineRegistrations.HasOperations)
+            : Enumerable.Empty<Type>();
+        var declaring = assemblies.SelectMany(a => a.GetTypes()).Where(t => t.IsInterface)
+            .Select(t => (Type: t, Methods: t.GetMethods()))
+            .Concat(home.Select(t => (Type: t, Methods: t.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))));
+        foreach (var (type, methods) in declaring)
+            foreach (var method in methods)
                 if (method.GetCustomAttribute<PemsOperationAttribute>() is { } attr)
                 {
                     if (catalog._operations.ContainsKey((attr.Model, attr.Action))) throw new InvalidOperationException($"The operation '{attr.Model}.{attr.Action}' is declared twice.");

@@ -6,6 +6,7 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
+using PEMS.Web.Functions.Organization;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Services;
 
@@ -76,14 +77,14 @@ public class TeamObjectScopeAuthorizationTests
         };
     }
 
-    private static (TeamOperations Controller, List<string> Roles, string UserName) CreateController(Fixture f, string role, int? employeeId, int nextUserId)
+    private static (TeamFunctions Controller, List<string> Roles, string UserName) CreateController(Fixture f, string role, int? employeeId, int nextUserId)
     {
         var appUser = new ApplicationUser { Id = nextUserId, UserName = $"user{nextUserId}", EmployeeId = employeeId };
         f.Ctx.Users.Add(appUser);
         f.Ctx.SaveChanges();
 
         var currentUser = new FakeCurrentUserService { UserId = appUser.Id, Roles = new List<string> { role } };
-        var controller = new TeamOperations(f.Ctx, new TeamService(f.Ctx), new OrganizationStructureService(f.Ctx));
+        var controller = new TeamFunctions(f.Ctx, new TeamService(f.Ctx), new OrganizationStructureService(f.Ctx));
         return (controller, new List<string> { role }, appUser.UserName!);
     }
 

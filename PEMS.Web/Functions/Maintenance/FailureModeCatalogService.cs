@@ -5,7 +5,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Maintenance;
 
 /// <summary>
 /// کاتالوگ کنترل‌شده‌ی حالت‌های خرابی ISO 14224 (حالت ← علل) به‌ازای کلاس تجهیز. منبع واحد برای

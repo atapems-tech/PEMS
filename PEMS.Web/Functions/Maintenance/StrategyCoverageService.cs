@@ -3,8 +3,9 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Common;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Maintenance;
 
 /// <summary>
 /// پوشش استراتژی بر اساس «تخصیص‌ها»: یک تجهیز زمانی «پوشش‌داده‌شده» است که حداقل یک تخصیص فعال به

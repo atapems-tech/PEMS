@@ -44,6 +44,61 @@ namespace PEMS.Tests.Definitions
             }
             Assert.Equal("PEMS.Web.Functions", EngineRegistrations.FunctionNamespace);
         }
+
+        [Theory]
+        [InlineData("FailureMode", "Create", "MaintenanceMasterData.Create")]
+        [InlineData("FailureModePage", "One", "MaintenanceMasterData.Edit")]
+        [InlineData("MaintenanceMasterData", "MoveGroup", "MaintenanceMasterData.Edit")]
+        [InlineData("MaintenanceStrategy", "Review", "MaintenanceStrategy.Approve")]
+        [InlineData("StrategyPage", "CoverageSummary", "MaintenanceStrategy.View")]
+        [InlineData("StrategyForm", "Candidates", "MaintenanceStrategy.Approve")]
+        [InlineData("StrategyImport", "ImportStrategies", "MaintenanceStrategy.Create")]
+        [InlineData("Team", "AddMember", "Team.Edit")]
+        [InlineData("Team", "List", "Team.View")]
+        public void SCRUM_1319_the_product_scan_runs_an_operation_of_the_home_on_its_class_with_the_permission_it_had(string model, string action, string permission)
+        {
+            var operation = OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly).Get(model, action);
+
+            Assert.NotNull(operation);
+            Assert.Equal(permission, operation!.Permission);
+            Assert.StartsWith(EngineRegistrations.FunctionNamespace + ".", operation.ServiceType.Namespace);
+            Assert.False(operation.ServiceType.IsInterface);
+        }
+
+        [Fact]
+        public void SCRUM_1319_the_moc_page_operations_keep_their_open_permission_and_the_moc_commands_stay_on_their_contract()
+        {
+            var catalog = OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly);
+
+            Assert.Null(catalog.Get("MocPage", "List")!.Permission);
+            Assert.True(catalog.Get("MOC", "Raise")!.ServiceType.IsInterface);
+        }
+
+        [Fact]
+        public void SCRUM_1319_a_scan_of_another_assembly_does_not_take_the_operations_of_the_home()
+        {
+            Assert.Null(OperationCatalog.Scan(typeof(NamedFunctionHomeTests).Assembly).Get("FailureMode", "Create"));
+        }
+
+        [Fact]
+        public void SCRUM_1319_the_engines_register_each_module_class_of_the_home_scoped_as_itself_and_as_its_contracts()
+        {
+            var services = new ServiceCollection();
+            EngineRegistrations.AddModelEngines(services);
+            var types = EngineRegistrations.ModuleClassTypes(typeof(EngineRegistrations).Assembly, EngineRegistrations.FunctionNamespace);
+
+            Assert.Contains(types, t => t.Name == "TeamFunctions");
+            Assert.Contains(types, t => t.Name == "MOCService");
+            Assert.DoesNotContain(types, t => t.Name == "TeamRow");          // a record of rows is no module class
+            foreach (var type in types)
+            {
+                Assert.Contains(services, d => d.ServiceType == type && d.ImplementationType == type && d.Lifetime == ServiceLifetime.Scoped);
+                foreach (var contract in EngineRegistrations.ModuleContracts(type))
+                    Assert.Contains(services, d => d.ServiceType == contract && d.ImplementationFactory is not null && d.Lifetime == ServiceLifetime.Scoped);
+            }
+            var kinds = services.Where(d => d.ServiceType == typeof(PEMS.Application.Imports.IImportPreviewKind)).ToList();
+            Assert.True(kinds.Count >= 2);                                    // the strategy and the assignment workbooks
+        }
     }
 }
 

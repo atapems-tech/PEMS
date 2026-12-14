@@ -5,11 +5,15 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Seed;
 using PEMS.WorkflowPlatform.Interfaces;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Moc;
 
 public class MOCService : IMOCService
 {
+    /// <summary>SCRUM-1319: a refusal in the language of the request (fa as before, en for an English user).</summary>
+    private static string Say(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
+
     private const string Module = MOCWorkflowSeeder.Module;
     private const string BusinessObjectType = "MOC";
     private const string Category = MOCWorkflowSeeder.Category;
@@ -33,11 +37,11 @@ public class MOCService : IMOCService
         int? raisedByEmployeeId, IReadOnlyList<string> actorRoles,
         string? ipAddress = null, string? userAgent = null)
     {
-        if (string.IsNullOrWhiteSpace(title)) throw new Exception("عنوان الزامی است.");
+        if (string.IsNullOrWhiteSpace(title)) throw new Exception(Say("عنوان الزامی است.", "Title is required."));
 
         var normalizedRisk = string.IsNullOrWhiteSpace(riskLevel) ? "Low" : riskLevel.Trim();
         if (!ValidRiskLevels.Contains(normalizedRisk))
-            throw new Exception($"سطح ریسک نامعتبر است: {riskLevel} (باید Low/Medium/High باشد)");
+            throw new Exception(Say($"سطح ریسک نامعتبر است: {riskLevel} (باید Low/Medium/High باشد)", $"The risk level is not valid: {riskLevel} (it must be Low, Medium or High)."));
 
         var mocNumber = await GenerateNumberAsync(projectId);
 
@@ -79,7 +83,7 @@ public class MOCService : IMOCService
         string? ipAddress = null, string? userAgent = null)
     {
         if (string.IsNullOrWhiteSpace(riskAssessmentText))
-            throw new Exception("متن ارزیابی ریسک نمی‌تواند خالی باشد.");
+            throw new Exception(Say("متن ارزیابی ریسک نمی‌تواند خالی باشد.", "The risk assessment text cannot be empty."));
 
         var moc = await GetOrThrowAsync(mocId);
         var instanceId = await GetActiveInstanceIdOrThrowAsync(mocId);
@@ -148,7 +152,7 @@ public class MOCService : IMOCService
         var moc = await GetOrThrowAsync(mocId);
 
         if (moc.Status != "Approved" && moc.Status != "Implementing")
-            throw new Exception("این MOC هنوز تایید نهایی نشده - ابتدا باید تایید بشه.");
+            throw new Exception(Say("این MOC هنوز تایید نهایی نشده - ابتدا باید تایید بشه.", "This MOC is not finally approved yet; it must be approved first."));
 
         moc.ImplementationPlan = implementationPlan;
         moc.ImplementedById = actorEmployeeId;
@@ -191,10 +195,10 @@ public class MOCService : IMOCService
         var moc = await GetOrThrowAsync(mocId);
 
         if (!moc.DocumentsUpdated)
-            throw new Exception("قبل از بستن MOC باید مدارک متاثر به‌روزرسانی و علامت‌گذاری بشن.");
+            throw new Exception(Say("قبل از بستن MOC باید مدارک متاثر به‌روزرسانی و علامت‌گذاری بشن.", "Before the MOC is closed, the affected documents must be updated and marked."));
 
         if (moc.TrainingRequired && !moc.TrainingCompleted)
-            throw new Exception("این MOC نیاز به آموزش دارد و هنوز تکمیل نشده - قبل از بستن باید آموزش انجام بشه.");
+            throw new Exception(Say("این MOC نیاز به آموزش دارد و هنوز تکمیل نشده - قبل از بستن باید آموزش انجام بشه.", "This MOC needs training that is not completed yet; the training must be done before it is closed."));
 
         var instanceId = await GetActiveInstanceIdOrThrowAsync(mocId);
 
@@ -221,7 +225,7 @@ public class MOCService : IMOCService
     private async Task<MOC> GetOrThrowAsync(int id)
     {
         var moc = await _context.MOCs.FirstOrDefaultAsync(x => x.MOCId == id);
-        if (moc == null) throw new Exception("MOC یافت نشد.");
+        if (moc == null) throw new Exception(Say("MOC یافت نشد.", "The MOC was not found."));
         return moc;
     }
 
@@ -230,7 +234,7 @@ public class MOCService : IMOCService
         var instance = await _runtime.GetInstanceAsync(BusinessObjectType, mocId);
 
         if (instance == null || instance.Status != "Running")
-            throw new Exception("این MOC Instance فعالی در گردش‌کار ندارد.");
+            throw new Exception(Say("این MOC Instance فعالی در گردش‌کار ندارد.", "This MOC has no active workflow instance."));
 
         return instance.WorkflowInstanceId;
     }
