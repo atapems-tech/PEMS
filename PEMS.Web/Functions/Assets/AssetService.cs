@@ -5,7 +5,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Assets;
 
 /// <summary>
 /// طبق PEMS_CMMS_ARCHITECTURE.md بخش ۴: چرخه‌عمر CMMS یک Equipment - نگهداری، بازرسی،

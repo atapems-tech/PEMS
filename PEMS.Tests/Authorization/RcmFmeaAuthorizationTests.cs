@@ -10,6 +10,7 @@ using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
 using PEMS.Web.Security;
+using PEMS.Web.Functions.Reliability;
 
 namespace PEMS.Tests.Authorization;
 
@@ -62,11 +63,11 @@ public class RcmFmeaAuthorizationTests
 
     private sealed class OpsHost(PEMSDbContext ctx, ICurrentUserService user, IPermissionService perms)
     {
-        private readonly PEMS.Web.Services.RcmFmeaOperations _ops = new(ctx, new FMEAService(ctx), new RCMService(ctx), new RcmOperationalBridgeService(ctx, new FakeNumberingService()), user);
+        private readonly PEMS.Web.Functions.Reliability.RcmFmeaFunctions _ops = new(ctx, new FMEAService(ctx), new RCMService(ctx), new RcmOperationalBridgeService(ctx, new FakeNumberingService()), user);
 
-        private async Task<Outcome> Run(string action, Func<PEMS.Web.Services.RcmFmeaOperations, Task<(bool Success, string? Error)>> call)
+        private async Task<Outcome> Run(string action, Func<PEMS.Web.Functions.Reliability.RcmFmeaFunctions, Task<(bool Success, string? Error)>> call)
         {
-            var permission = ((PEMS.Application.Common.PemsOperationAttribute)typeof(IRcmFmeaOperations).GetMethod(action + "Async")!
+            var permission = ((PEMS.Application.Common.PemsOperationAttribute)typeof(PEMS.Web.Functions.Reliability.RcmFmeaFunctions).GetMethod(action + "Async")!
                 .GetCustomAttributes(typeof(PEMS.Application.Common.PemsOperationAttribute), false)[0]).Permission!.Split('.');
             if (!await perms.HasPermissionAsync(user.Roles, permission[0], permission[1])) return new(false, false, null);
             var r = await call(_ops);
@@ -90,7 +91,7 @@ public class RcmFmeaAuthorizationTests
         Assert.False(await perms.HasPermissionAsync(none.Roles, "RCMFMEA", "View"));
         var (_, perms2, viewer) = await CreateInfra(nameof(Reads_NoPermission_AreRefused_ViewerCanView) + "V", role: SystemRoles.Viewer);
         Assert.True(await perms2.HasPermissionAsync(viewer.Roles, "RCMFMEA", "View"));
-        Assert.Equal("RCMFMEA.View", ((PEMS.Application.Common.PemsOperationAttribute)typeof(PEMS.Application.Interfaces.IRcmFmeaPagesOperations).GetMethod("CoverageAsync")!
+        Assert.Equal("RCMFMEA.View", ((PEMS.Application.Common.PemsOperationAttribute)typeof(PEMS.Web.Functions.Reliability.RcmFmeaPagesFunctions).GetMethod("CoverageAsync")!
             .GetCustomAttributes(typeof(PEMS.Application.Common.PemsOperationAttribute), false)[0]).Permission);
     }
 
@@ -346,7 +347,7 @@ public class RcmFmeaAuthorizationTests
     public void ApplyRcmDecision_Operation_NeedsTheApprovePermission()
     {
         // SCRUM-744: the antiforgery check is the action host's for every action definition; what stays here is the gate of the bridge.
-        var method = typeof(IRcmFmeaOperations).GetMethod(nameof(IRcmFmeaOperations.ApplyRcmDecisionAsync));
+        var method = typeof(PEMS.Web.Functions.Reliability.RcmFmeaFunctions).GetMethod(nameof(PEMS.Web.Functions.Reliability.RcmFmeaFunctions.ApplyRcmDecisionAsync));
         Assert.NotNull(method);
         var attribute = (PEMS.Application.Common.PemsOperationAttribute)method!.GetCustomAttributes(typeof(PEMS.Application.Common.PemsOperationAttribute), false)[0];
         Assert.Equal("RCMFMEA.Approve", attribute.Permission);

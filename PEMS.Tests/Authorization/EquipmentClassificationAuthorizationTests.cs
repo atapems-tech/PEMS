@@ -11,12 +11,12 @@ namespace PEMS.Tests.Authorization;
 /// <summary>
 /// طبق «PEMS Phase 3 — Equipment Classification Completion» بند ۲۸: هیچ ماژول مجوز جدیدی ساخته نشد - از همان "MaintenanceMasterData" موجود
 /// استفاده می‌شود (View برای Dashboard/Queue/Coverage، Edit برای Accept/Reject). SCRUM-691: کنترلر حذف شد؛ خواندن‌ها عملیات تعریف‌محور هستند
-/// (IRegisterPagesOperations) و گیت، مجوز عملیات است؛ action host پیش از صدا زدن عملیات آن را می‌سنجد.
+/// (PEMS.Web.Functions.Reliability.RegisterPagesFunctions) و گیت، مجوز عملیات است؛ action host پیش از صدا زدن عملیات آن را می‌سنجد.
 /// </summary>
 public class EquipmentClassificationAuthorizationTests
 {
     private static string PermissionOf(string method)
-        => ((PEMS.Application.Common.PemsOperationAttribute)typeof(IRegisterPagesOperations).GetMethod(method)!
+        => ((PEMS.Application.Common.PemsOperationAttribute)typeof(PEMS.Web.Functions.Reliability.RegisterPagesFunctions).GetMethod(method)!
             .GetCustomAttributes(typeof(PEMS.Application.Common.PemsOperationAttribute), false)[0]).Permission!;
 
     private static async Task<bool> MayAsync(string dbName, string? role, string method)
@@ -51,7 +51,7 @@ public class EquipmentClassificationAuthorizationTests
         public Task<MaintenanceIntelligenceCoverageSummaryDto> GetCoverageMatrixAsync() => Task.FromResult(new MaintenanceIntelligenceCoverageSummaryDto());
     }
 
-    private static PEMS.Web.Services.RegisterPagesOperations Ops(string dbName)
+    private static PEMS.Web.Functions.Reliability.RegisterPagesFunctions Ops(string dbName)
         => new(PemsDbContextFactory.CreateInMemory($"EquipClassOps_{dbName}"), new FakeClassificationService(), new FakeCoverageService());
 
     [Fact]

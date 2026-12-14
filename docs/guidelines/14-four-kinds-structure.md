@@ -127,6 +127,7 @@ the platform permission sets.
 | model | `titleField`, `legacy`, `workflow`, `system` | `model.<same>` |
 | model | `fields` | `fields` |
 | model | `indexes` | `storage.indexes` |
+| model | `adopt` | `storage.adopt` (SCRUM-1323: an adopted EF table, entity + column map; see section 11) |
 | model | `unique` | `rules.unique` |
 | model | `rules` | `rules.validation` |
 | model | `rowAccess`, `rights` | `access.<same>` |
@@ -273,3 +274,20 @@ Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file
   old key held by a container opens in the editor from its container (`DefinitionEditorPayload.LoadServedAsync`). A container's references
   are its members' (`DefinitionMembers.References`): the impact check names the member that uses a target, and compares a container draft
   with the published container member by member (`DefinitionMembers.Compatibility`), each finding at the member's place.
+
+## 11. Adopted tables and two lifecycles (SCRUM-1323, fast wave W2-M)
+
+- **`storage.adopt`** holds the old model property `adopt` (F1 of the fast waves: an EF table is adopted, never moved): `{ "entity", "columns", "system", "write" }`, the shape of
+  `ModelAdoption.cs`. The entity must be in the EntityCatalog; a writable adoption may not adopt an entity the catalog writes (one writer per table, F2).
+- **G-WA, a table without every system column.** A writable adoption names every system column, each mapped to a property or to `null` when the table has no such column:
+  `"system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }`. `is-active` and `created-at` are always
+  properties. A write stamps only the columns the table has (`ModelAdoptions.Stamp`, `HasSystem`); a name left out is still refused (the definition says what the table lacks).
+- **G-WA, the entity's own stored values.** A field (a status, a choice) may keep the values the entity's services and readers store, while the model, its flow and its screens see slugs:
+  `"columns": { "status": { "column": "Status", "values": { "under-review": "UnderReview", "approved": "Approved" } } }`. A read gives the slug of a listed stored value (an unlisted one as
+  stored); every write (record writes, a flow move, a skip, both cut-overs) stores the listed value of a slug (an unlisted one as given). So no reader of the old column changes, and the
+  flow's `legacy.values` of such a field is the identity map (`"approved": "approved"`).
+- **G-2LEG, one flow from two old lifecycles.** A transition may say `"lifecycle": "flow"` (only a record started in this flow: it has a start row, the start or a step marked `start`; a
+  governed record of the old platform gets its Start row from the cut-over) or `"lifecycle": "legacy"` (only a record carried over without one: the old service moved it without an
+  instance); no `lifecycle` is every record. A step of the other lifecycle is not offered (`ModelFlows.CheckAsync`, first check, as the old service refused it before any other). The
+  first step of the governed lifecycle (the old `Submit` that started the instance) is marked `"start": true`, so a record that takes it is of the `flow` lifecycle from then on. The inbox
+  and the board decide by rights and conditions only (they read no history per row), so they may list a record whose step is then refused by the move.

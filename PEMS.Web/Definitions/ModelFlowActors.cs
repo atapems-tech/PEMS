@@ -243,6 +243,37 @@ public static class ModelFlowActors
         catch (SqlException e) when (NotMadeYet(e.Number)) { return null; }
     }
 
+    /// <summary>SCRUM-1323 (G-2LEG): the lifecycles a transition may name: started in the flow, or carried over without a start.</summary>
+    public const string FlowLifecycle = "flow", LegacyLifecycle = "legacy";
+
+    /// <summary>SCRUM-1323 (G-2LEG): whether a record that <paramref name="started"/> (or not) is of the lifecycle <paramref name="lifecycle"/>; null is every record, an unknown name none.</summary>
+    public static bool OfLifecycle(string? lifecycle, bool started) => lifecycle switch
+    {
+        null => true,
+        FlowLifecycle => started,
+        LegacyLifecycle => !started,
+        _ => false,
+    };
+
+    /// <summary>
+    /// SCRUM-1323 (G-2LEG): whether the record has a start row in the flow's history (<see cref="IsStartRow"/>: the start, a step marked <c>start</c>, never a carried-over row). The history table
+    /// not made yet means nothing started (<see cref="NotMadeYet"/>); every other database error propagates, so the step fails closed.
+    /// </summary>
+    public static async Task<bool> StartedAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, CancellationToken ct)
+    {
+        RecordSql.IsModelKey(type.Key, out var module, out var model);
+        var starts = flow.Transitions.Where(t => t.Start).Select(t => t.Slug).ToList();
+        var parameters = new List<object?> { module, model, id };
+        var list = string.Concat(starts.Select((s, i) => { parameters.Add(s); return (i == 0 ? " OR [transition] IN (" : ", ") + "@p" + (i + 3).ToString(CultureInfo.InvariantCulture); }))
+            + (starts.Count > 0 ? ")" : "");
+        try
+        {
+            var rows = await RecordDb.RowsAsync(db, StartRowsSelect.Replace("{0}", list, StringComparison.Ordinal), parameters, ["transition", "employee", "legacy"], ct);
+            return rows.Any(r => IsStartRow(flow, r));
+        }
+        catch (SqlException e) when (NotMadeYet(e.Number)) { return false; }
+    }
+
     /// <summary>The parties of a step on record <paramref name="id"/> by <paramref name="userName"/>.</summary>
     /// <param name="withTask">SCRUM-1304: read the record's open task too (a step leaves a responsible status).</param>
     public static async Task<FlowParties> PartiesAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, string? userName, CancellationToken ct, bool withTask = false)

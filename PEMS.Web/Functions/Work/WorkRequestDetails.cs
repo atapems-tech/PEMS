@@ -4,11 +4,27 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.Web.Security;
+using PEMS.Web.Services;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Work;
 
-/// <summary>SCRUM-817: the reads of the work request details page (formerly WorkRequestController.Details). Names of stages and actions come from the workflow configuration, in the language of the user.</summary>
-public sealed class WorkRequestDetailsOperations(IWorkRequestService service, PEMSDbContext context, IPermissionService permissions, ICurrentUserService currentUser) : IWorkRequestDetailsOperations
+/// <summary>The one row of the work request page: the head, the workflow in one line and what the user can do next (the flags drive the row actions).</summary>
+public sealed record WorkRequestHeadRow(int Id, int WorkRequestId, string RequestNumber, string Title, string Status, string Priority, string RequestedBy, DateTime RequestedDate, string Equipment, string Asset, string Location,
+    string CriticalityClass, DateTime? ResponseDueDate, DateTime? ResolutionDueDate, string FailureMode, string FailureEffect, decimal? DowntimeHours, string ReportedCondition, string SuggestedDiscipline, string Description,
+    bool IsEmergency, bool IsHseRelated, string Risk, string PriorityRationale, string RejectionReason, string ConvertedTo, int? LinkedWorkOrderId, string Workflow, string WorkflowStatus,
+    bool CanSubmit, bool CanConvert, bool NeedsEquipment, bool IsLegacy, string NextStatus, bool CanReject);
+
+public sealed record WorkRequestStageRow(int Id, int Order, string Stage, string State, string Waiting);
+public sealed record WorkRequestWorkflowActionRow(string ActionType, int WorkRequestId, string Label, string ToStage, bool Allowed, string DeniedReason);
+public sealed record WorkRequestWorkflowHistoryRow(int Id, DateTime ActionDate, string Action, string FromStage, string ToStage, string By, string Reason);
+public sealed record WorkRequestStatusHistoryRow(int Id, string FromStatus, string ToStatus, string ChangedBy, DateTime ChangedDate, string Reason);
+
+/// <summary>
+/// SCRUM-1323 (W2-M): in the named-function home of the module work: the operations of the area WorkRequestDetails, moved without change (same model, action, permission, parameters and texts).
+/// Was: SCRUM-817: the reads of the work request details page (formerly WorkRequestController.Details). Names of stages and actions come from the workflow configuration, in the language of the user.
+/// Contract: SCRUM-817: the work request details page (the former WorkRequestController.Details) as read operations: the head with what the user may do next, the workflow stages, the workflow actions available to the user (the workflow decides, the command checks again), the workflow history and the business audit. The commands were already actions. The work request id is the parameter of every read.
+/// </summary>
+public sealed class WorkRequestDetailsFunctions(IWorkRequestService service, PEMSDbContext context, IPermissionService permissions, ICurrentUserService currentUser)
 {
     private static string Text(string? s) => s ?? string.Empty;
     private static bool Fa => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
@@ -32,6 +48,7 @@ public sealed class WorkRequestDetailsOperations(IWorkRequestService service, PE
 
     private static string StageName(PEMS.WorkflowPlatform.Interfaces.WorkflowStageView s) => Fa && !string.IsNullOrWhiteSpace(s.NameFa) ? s.NameFa! : s.Name;
 
+    [PEMS.Application.Common.PemsOperation("WorkRequestDetails", "Head", "WorkRequest.View")]
     public async Task<List<WorkRequestHeadRow>> HeadAsync(int id)
     {
         var wr = await DetailsAsync(id);
@@ -48,6 +65,7 @@ public sealed class WorkRequestDetailsOperations(IWorkRequestService service, PE
             wr.IsLegacyWithoutWorkflow && wr.Status is "UnderReview" or "Approved")];
     }
 
+    [PEMS.Application.Common.PemsOperation("WorkRequestDetails", "Stages", "WorkRequest.View")]
     public async Task<List<WorkRequestStageRow>> StagesAsync(int id)
     {
         var wf = (await DetailsAsync(id))?.Workflow;
@@ -56,6 +74,7 @@ public sealed class WorkRequestDetailsOperations(IWorkRequestService service, PE
             s.Status == "Current" ? string.Join(", ", s.Participants.Where(p => p.Status == "Pending").Select(p => Text(p.Role)).Distinct()) : "")).ToList();
     }
 
+    [PEMS.Application.Common.PemsOperation("WorkRequestDetails", "WorkflowActions", "WorkRequest.View")]
     public async Task<List<WorkRequestWorkflowActionRow>> WorkflowActionsAsync(int id)
     {
         var wf = (await DetailsAsync(id))?.Workflow;
@@ -64,6 +83,7 @@ public sealed class WorkRequestDetailsOperations(IWorkRequestService service, PE
             Fa && !string.IsNullOrWhiteSpace(a.LabelFa) ? a.LabelFa! : !string.IsNullOrWhiteSpace(a.Label) ? a.Label! : a.ActionType, Text(a.ToStageName), a.IsAllowed, Text(a.DeniedReason))).ToList();
     }
 
+    [PEMS.Application.Common.PemsOperation("WorkRequestDetails", "WorkflowHistory", "WorkRequest.View")]
     public async Task<List<WorkRequestWorkflowHistoryRow>> WorkflowHistoryAsync(int id)
     {
         var wf = (await DetailsAsync(id))?.Workflow;
@@ -75,6 +95,7 @@ public sealed class WorkRequestDetailsOperations(IWorkRequestService service, PE
         return wf.HistorySummary.OrderByDescending(h => h.ActionDate).Select(h => new WorkRequestWorkflowHistoryRow(++i, h.ActionDate, h.ActionType, Text(h.FromStageName), Text(h.ToStageName), Who(h.UserId), Text(h.Comment))).ToList();
     }
 
+    [PEMS.Application.Common.PemsOperation("WorkRequestDetails", "StatusHistory", "WorkRequest.View")]
     public async Task<List<WorkRequestStatusHistoryRow>> StatusHistoryAsync(int id)
     {
         var wr = await service.GetDetailsAsync(id);

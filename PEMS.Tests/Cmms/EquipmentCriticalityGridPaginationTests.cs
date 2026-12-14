@@ -18,7 +18,7 @@ namespace PEMS.Tests.Cmms;
 /// </summary>
 public class EquipmentCriticalityGridPaginationTests
 {
-    private static async Task<(PEMS.Web.Services.RegisterPagesOperations Controller, PEMS.Persistence.Context.PEMSDbContext Ctx)> CreateController(
+    private static async Task<(PEMS.Web.Functions.Reliability.RegisterPagesFunctions Controller, PEMS.Persistence.Context.PEMSDbContext Ctx)> CreateController(
         string dbName, string? role = SystemRoles.MaintenanceEngineer)
     {
         var ctx = PemsDbContextFactory.CreateInMemory($"EqCritGrid_{dbName}");
@@ -38,7 +38,7 @@ public class EquipmentCriticalityGridPaginationTests
 
         var currentUser = new FakeCurrentUserService { Roles = role != null ? new List<string> { role } : new List<string>() };
 
-        var controller = new PEMS.Web.Services.RegisterPagesOperations(ctx, null!, null!);
+        var controller = new PEMS.Web.Functions.Reliability.RegisterPagesFunctions(ctx, null!, null!);
         return (controller, ctx);
     }
 
@@ -60,7 +60,7 @@ public class EquipmentCriticalityGridPaginationTests
     };
 
     // SCRUM-693: the list is a read operation (the grid pages in the browser); the gate is the operation permission EquipmentCriticality.View
-    private static async Task<List<CriticalityRow>> RunIndex(PEMS.Web.Services.RegisterPagesOperations ops, string? criticalityClass = null) => await ops.CriticalityListAsync(criticalityClass);
+    private static async Task<List<PEMS.Web.Functions.Reliability.CriticalityRow>> RunIndex(PEMS.Web.Functions.Reliability.RegisterPagesFunctions ops, string? criticalityClass = null) => await ops.CriticalityListAsync(criticalityClass);
 
     [Fact]
     public async Task Index_ClassFilter_StillWorksAfterPageSizeChange()
@@ -137,7 +137,7 @@ public class EquipmentCriticalityGridPaginationTests
     {
         var (controller, ctx) = await CreateController(nameof(Assess_NonexistentEquipment_DoesNotCreateAssessment));
 
-        var result = await new PEMS.Web.Services.ReliabilityRegisterOperations(ctx, null!, null!, new FakeCurrentUserService()).AssessCriticalityAsync(999, "A", null, null, null, null, null);
+        var result = await new PEMS.Web.Functions.Reliability.ReliabilityRegisterFunctions(ctx, null!, null!, new FakeCurrentUserService()).AssessCriticalityAsync(999, "A", null, null, null, null, null);
 
         Assert.False(result.Success);
         Assert.Empty(ctx.EquipmentCriticalities);
@@ -151,7 +151,7 @@ public class EquipmentCriticalityGridPaginationTests
         ctx.Equipments.Add(eq);
         await ctx.SaveChangesAsync();
 
-        var result = await new PEMS.Web.Services.ReliabilityRegisterOperations(ctx, null!, null!, new FakeCurrentUserService()).AssessCriticalityAsync(eq.EquipmentId, "A", null, null, null, null, null);
+        var result = await new PEMS.Web.Functions.Reliability.ReliabilityRegisterFunctions(ctx, null!, null!, new FakeCurrentUserService()).AssessCriticalityAsync(eq.EquipmentId, "A", null, null, null, null, null);
 
         Assert.False(result.Success);
         Assert.Empty(ctx.EquipmentCriticalities);
@@ -165,7 +165,7 @@ public class EquipmentCriticalityGridPaginationTests
         ctx.Equipments.Add(eq);
         await ctx.SaveChangesAsync();
 
-        var result = await new PEMS.Web.Services.ReliabilityRegisterOperations(ctx, null!, null!, new FakeCurrentUserService()).AssessCriticalityAsync(eq.EquipmentId, "A", "High", null, null, null, null);
+        var result = await new PEMS.Web.Functions.Reliability.ReliabilityRegisterFunctions(ctx, null!, null!, new FakeCurrentUserService()).AssessCriticalityAsync(eq.EquipmentId, "A", "High", null, null, null, null);
 
         Assert.True(result.Success, result.Error);
         var created = Assert.Single(ctx.EquipmentCriticalities);
@@ -183,7 +183,7 @@ public class EquipmentCriticalityGridPaginationTests
         ctx.EquipmentCriticalities.Add(previous);
         await ctx.SaveChangesAsync();
 
-        await new PEMS.Web.Services.ReliabilityRegisterOperations(ctx, null!, null!, new FakeCurrentUserService()).AssessCriticalityAsync(eq.EquipmentId, "A", null, null, null, null, null);
+        await new PEMS.Web.Functions.Reliability.ReliabilityRegisterFunctions(ctx, null!, null!, new FakeCurrentUserService()).AssessCriticalityAsync(eq.EquipmentId, "A", null, null, null, null, null);
 
         var all = ctx.EquipmentCriticalities.ToList();
         Assert.Equal(2, all.Count);

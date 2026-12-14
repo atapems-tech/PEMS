@@ -4,7 +4,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Reliability;
 
 /// <summary>
 /// طبق «PEMS Phase 4» بند ۱۷-۲۰/۳۱: هر RCMDecision یک توصیه‌ی سطح کلاس است - هرگز مستقیم یک

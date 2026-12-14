@@ -410,7 +410,7 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
         if (EntityJson.Denied(p["deny"], Shown(current), invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
         if (p["deactivate"] is JsonValue dv && dv.TryGetValue<bool>(out var deactivate) && deactivate)
         {
-            await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {RecordSql.Sys(type, "isActive")} = 0, {RecordSql.Sys(type, "updatedAtUtc")} = SYSUTCDATETIME(), {RecordSql.Sys(type, "updatedBy")} = @p0 WHERE {RecordSql.Sys(type, "id")} = @p1;", [invocation.UserName, id], ct);
+            await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {RecordSql.Sys(type, "isActive")} = 0{ModelAdoptions.Stamp(type, "@p0")} WHERE {RecordSql.Sys(type, "id")} = @p1;", [invocation.UserName, id], ct);   // SCRUM-1323 (G-WA)
             await RecordRollups.RefreshAsync(services, db, type, [current], invocation.UserName, ct);   // SCRUM-35
             return ActionOutcome.Done();
         }
@@ -450,7 +450,7 @@ public sealed class RecordToggleAction(IServiceScopeFactory scopes) : RecordWrit
         if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return NotFound();   // SCRUM-1005
         if (EntityJson.Denied(p["deny"], Shown(current), invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
         var column = RecordSql.Column(type, name);
-        await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {column} = CASE WHEN {column} = 1 THEN 0 ELSE 1 END, {RecordSql.Sys(type, "updatedAtUtc")} = SYSUTCDATETIME(), {RecordSql.Sys(type, "updatedBy")} = @p0 WHERE {RecordSql.Sys(type, "id")} = @p1;", [invocation.UserName, id], ct);
+        await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {column} = CASE WHEN {column} = 1 THEN 0 ELSE 1 END{ModelAdoptions.Stamp(type, "@p0")} WHERE {RecordSql.Sys(type, "id")} = @p1;", [invocation.UserName, id], ct);   // SCRUM-1323 (G-WA)
         await RecordRollups.RefreshAsync(services, db, type, [current], invocation.UserName, ct);   // SCRUM-35: a where on the toggled field changes the total
         return ActionOutcome.Done();
     }

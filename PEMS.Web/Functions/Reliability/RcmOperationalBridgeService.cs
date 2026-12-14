@@ -6,7 +6,7 @@ using PEMS.Domain.Common;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Reliability;
 
 /// <summary>
 /// طبق «PEMS Phase 6» بند ۱۳/۵۳-۵۴: پیاده‌سازی پل RCM→عملیاتی.

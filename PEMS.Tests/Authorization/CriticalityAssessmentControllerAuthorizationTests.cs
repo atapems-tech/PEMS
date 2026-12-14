@@ -4,6 +4,7 @@ using PEMS.Persistence.Identity;
 using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.Reliability;
 
 namespace PEMS.Tests.Authorization;
 
@@ -37,12 +38,12 @@ public class CriticalityAssessmentControllerAuthorizationTests
 
     // SCRUM-701: the workflow commands are operations; the host refuses a caller without the operation permission, then calls the operation.
     private static async Task<(bool Allowed, (bool Success, string? Error) Outcome)> RunAsync(string dbName, string role, string permission,
-        Func<PEMS.Web.Services.CriticalityAssessmentOperations, Task<(bool Success, string? Error)>> call, PEMS.Persistence.Context.PEMSDbContext ctx)
+        Func<PEMS.Web.Functions.Reliability.CriticalityAssessmentFunctions, Task<(bool Success, string? Error)>> call, PEMS.Persistence.Context.PEMSDbContext ctx)
     {
         var permissionService = new PermissionService(ctx, new AccessControlService(ctx));
         var parts = permission.Split('.');
         if (!await permissionService.HasPermissionAsync(new List<string> { role }, parts[0], parts[1])) return (false, default);
-        var ops = new PEMS.Web.Services.CriticalityAssessmentOperations(new CriticalityAssessmentService(ctx), new FakeCurrentUserService { Roles = new List<string> { role }, UserName = "tester" });
+        var ops = new PEMS.Web.Functions.Reliability.CriticalityAssessmentFunctions(new CriticalityAssessmentService(ctx), new FakeCurrentUserService { Roles = new List<string> { role }, UserName = "tester" });
         return (true, await call(ops));
     }
 
@@ -58,7 +59,7 @@ public class CriticalityAssessmentControllerAuthorizationTests
     {
         var (ctx, perms) = await CreateInfra(nameof(Dashboard_ViewerRole_CanView_AndTheCountsAreReturned));
         Assert.True(await MayAsync(perms, SystemRoles.Viewer, "CriticalityAssessment.View"));
-        var ops = new PEMS.Web.Services.CriticalityAssessmentOperations(new CriticalityAssessmentService(ctx), new FakeCurrentUserService());
+        var ops = new PEMS.Web.Functions.Reliability.CriticalityAssessmentFunctions(new CriticalityAssessmentService(ctx), new FakeCurrentUserService());
         Assert.Single(await ops.DashboardAsync());
     }
 
@@ -67,7 +68,7 @@ public class CriticalityAssessmentControllerAuthorizationTests
     {
         var (ctx, perms) = await CreateInfra(nameof(Queue_NoPermission_IsNotAllowed_AndAnEmptyQueueIsEmpty));
         Assert.False(await MayAsync(perms, null, "CriticalityAssessment.View"));
-        var ops = new PEMS.Web.Services.CriticalityAssessmentOperations(new CriticalityAssessmentService(ctx), new FakeCurrentUserService());
+        var ops = new PEMS.Web.Functions.Reliability.CriticalityAssessmentFunctions(new CriticalityAssessmentService(ctx), new FakeCurrentUserService());
         Assert.Empty(await ops.QueueAsync());
     }
 
@@ -88,7 +89,7 @@ public class CriticalityAssessmentControllerAuthorizationTests
         await ctx.SaveChangesAsync();
 
         Assert.True(await MayAsync(perms, SystemRoles.MaintenanceEngineer, "CriticalityAssessment.Create"));
-        var ops = new PEMS.Web.Services.CriticalityAssessmentOperations(new CriticalityAssessmentService(ctx), new FakeCurrentUserService { UserName = "tester" });
+        var ops = new PEMS.Web.Functions.Reliability.CriticalityAssessmentFunctions(new CriticalityAssessmentService(ctx), new FakeCurrentUserService { UserName = "tester" });
         var id = await ops.CreateDraftAsync(equipment.EquipmentId, "rationale");
 
         Assert.True(id > 0);   // SCRUM-823: the id of the new draft goes to the redirect

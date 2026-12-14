@@ -98,7 +98,7 @@ public class EquipmentControllerAuthorizationTests
     public async Task AssignFoundationOperation_CallsTheService()
     {
         var spy = new SpyEquipmentService();
-        var ops = new PEMS.Web.Services.ReliabilityRegisterOperations(null!, spy, null!, new FakeCurrentUserService { UserName = "tester" });
+        var ops = new PEMS.Web.Functions.Reliability.ReliabilityRegisterFunctions(null!, spy, null!, new FakeCurrentUserService { UserName = "tester" });
 
         var result = await ops.AssignFoundationAsync(1);
 
