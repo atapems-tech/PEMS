@@ -20,11 +20,14 @@ public sealed class DisciplineDefinitionsTests
     private static JsonObject Shipped(string kind, string key)
         => (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Load(kind, key)!["payload"]!;
 
-    [Theory]
-    [InlineData("DisciplineWorkspace", "Workspaces", "DisciplineWorkspace.View")]
-    [InlineData("DisciplineWorkspace", "Summary", "DisciplineWorkspace.View")]
-    public void The_operations_keep_the_permission_the_controller_checked(string model, string action, string permission)
-        => Assert.Equal(permission, Operations.Get(model, action)?.Permission);
+    /// <summary>SCRUM-1320: the workspace reads moved to named queries of the module documents and keep the permission the controller checked.</summary>
+    [Fact]
+    public void The_named_queries_keep_the_permission_the_controller_checked()
+    {
+        Assert.Equal("DisciplineWorkspace.View", new PEMS.Web.Functions.Documents.DisciplineWorkspacesQuery().Permission);
+        Assert.Equal("DisciplineWorkspace.View", new PEMS.Web.Functions.Documents.DisciplineWorkspaceSummaryQuery().Permission);
+        Assert.Equal("DisciplineWorkspace.View", new PEMS.Web.Functions.Documents.DisciplineWorkspaceVdrItemsQuery().Permission);
+    }
 
     [Fact]
     public void The_catalog_loads_the_edit_form_with_the_same_master_data_permissions()
@@ -137,8 +140,8 @@ public sealed class DisciplineDefinitionsTests
     public void The_workspace_grid_reads_through_a_registered_operation()
     {
         var parameters = Shipped("data-source", "discipline-workspaces-grid")["parameters"]!.AsObject();
-        Assert.Equal(("DisciplineWorkspace", "Workspaces"), ((string?)parameters["model"], (string?)parameters["action"]));
-        Assert.NotNull(Operations.Get("DisciplineWorkspace", "Workspaces"));
+        Assert.Equal("documents.discipline-workspaces", (string?)parameters["query"]);   // SCRUM-1320: the named query of the module documents
+        Assert.Equal("computed", (string?)Shipped("data-source", "discipline-workspaces-grid")["provider"]);
     }
 
     private sealed class Only(string permission) : IDefinitionAccess

@@ -1798,8 +1798,9 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
         errors.AddRange(CheckWriteRules(parameters, entity, catalog));   // SCRUM-1155: exists, fallbacks, tree
         if (parameters["validate"] is { } validate)
         {
-            if (validate is not JsonObject v || string.IsNullOrWhiteSpace(EntityJson.Str(v["model"])) || string.IsNullOrWhiteSpace(EntityJson.Str(v["action"])))
-                errors.Add(new("/validate", "wrong-validate", "Def_Err_Type", "validate is an object { model, action, args }: a service operation that runs before the write."));
+            // SCRUM-1320: or { action, args } without a model: a named action of the function home (NamedActionHandler)
+            if (validate is not JsonObject v || string.IsNullOrWhiteSpace(EntityJson.Str(v["action"])) || v["model"] is not null && string.IsNullOrWhiteSpace(EntityJson.Str(v["model"])))
+                errors.Add(new("/validate", "wrong-validate", "Def_Err_Type", "validate is an object { model, action, args }: a service operation that runs before the write (or { action, args }: a named action)."));
         }
         return errors;
     }
@@ -1928,9 +1929,18 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
     {
         if (p["validate"] is not JsonObject validate) return null;
         using var scope = ActionScope.Open(scopes);
+        if (validate["model"] is null) return await ValidateWithNamedActionAsync(scope.ServiceProvider, validate, invocation, ct);   // SCRUM-1320
         var operations = scope.ServiceProvider.GetService<OperationCatalog>();
         if (operations is null || operations.Get(EntityJson.Str(validate["model"]), EntityJson.Str(validate["action"])) is null) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
         var outcome = await new OperationInvokeAction(scopes, operations).ExecuteAsync(invocation with { Parameters = validate }, ct);
+        return outcome.Ok ? null : outcome;
+    }
+
+    /// <summary>SCRUM-1320: the validate of a named action (<c>{ action, args }</c>), run by the named-action handler with its own permission; null = it passed.</summary>
+    private static async Task<ActionOutcome?> ValidateWithNamedActionAsync(IServiceProvider services, JsonObject validate, ActionInvocation invocation, CancellationToken ct)
+    {
+        if (services.GetServices<IActionHandler>().OfType<NamedActionHandler>().FirstOrDefault() is not { } named) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+        var outcome = await named.ExecuteAsync(invocation with { Parameters = validate }, ct);
         return outcome.Ok ? null : outcome;
     }
 

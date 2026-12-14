@@ -174,10 +174,10 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "TaskPage",
-            "action": "FollowUp"
+            "query": "tasks.follow-up",
+            "filterRows": true
           }
         }
       }

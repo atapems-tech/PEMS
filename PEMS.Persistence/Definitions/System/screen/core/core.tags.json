@@ -211,11 +211,10 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "Tag",
-            "action": "List",
-            "args": {}
+            "query": "correspondence.tags",
+            "filterRows": true
           }
         }
       }
@@ -233,10 +232,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "named-action",
           "parameters": {
-            "model": "Tag",
-            "action": "Create",
+            "action": "correspondence.create-tag",
             "args": {
               "name": "field:name",
               "color": "field:color"
@@ -261,10 +259,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "named-action",
           "parameters": {
-            "model": "Tag",
-            "action": "Delete",
+            "action": "correspondence.delete-tag",
             "args": {
               "tagId": "field:id"
             }

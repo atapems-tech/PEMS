@@ -186,13 +186,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "DocumentRevisionPage",
-            "action": "List",
+            "query": "documents.revisions",
             "args": {
               "documentId": "param:documentId"
-            }
+            },
+            "filterRows": true
           }
         }
       },
@@ -208,10 +208,10 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "DocumentRevisionPage",
-            "action": "DocumentChoices"
+            "query": "documents.revision-documents",
+            "filterRows": true
           }
         }
       }

@@ -72,30 +72,28 @@ public class LetterPhase3ViewTests
     {
         var t = new FakeTemplates();
         t.Items.Add(Tpl(9, "Outgoing", subject: "Re {{ParentSubject}} - {{Bogus}}", body: "<p>{{UserName}} / {{Counterparty}} / {{ParentNumber}}</p>"));
-        var ops = new PEMS.Web.Services.LetterTemplateOperations(t);
-
-        var row = Assert.Single(await ops.PreviewAsync(9));
+        // SCRUM-1320: the preview is the named query correspondence.template-preview (the same code)
+        var row = Assert.Single(await PEMS.Web.Functions.Correspondence.LetterTemplateReads.PreviewAsync(t, 9));
 
         Assert.Contains("Re Sample subject - {{Bogus}}", row.Subject);
         Assert.Contains("Sample User / Sample Company / LTR-0001", row.Body);
-        Assert.Empty(await ops.PreviewAsync(12345));
+        Assert.Empty(await PEMS.Web.Functions.Correspondence.LetterTemplateReads.PreviewAsync(t, 12345));
     }
 
     [Fact]
     public async Task TemplateTokenCheck_RefusesUnknownTokens_InTheLanguageOfTheUser()
     {
         // SCRUM-1068: the entity save runs this check as its validate; the message lists the unknown and the allowed tokens in fa and en
-        var ops = new PEMS.Web.Services.LetterTemplateOperations(new FakeTemplates());
-
-        Assert.True((await ops.CheckTokensAsync("Re {{ParentSubject}}", "<p>{{SenderName}} {{Date}}</p>", "en")).Success);
-        var en = await ops.CheckTokensAsync("Re {{Bogus}}", "<p>{{Other}}</p>", "en");
-        Assert.False(en.Success);
-        Assert.StartsWith("Unknown placeholder: {{Bogus}}, {{Other}}", en.Error);
-        Assert.Contains("{{SenderName}}", en.Error);
-        var fa = await ops.CheckTokensAsync("{{Bogus}}", null, "fa-IR");
-        Assert.False(fa.Success);
-        Assert.Contains("{{Bogus}}", fa.Error);
-        Assert.DoesNotContain("Unknown placeholder", fa.Error);
+        // SCRUM-1320: the check is the named action correspondence.check-template-tokens (the same code); its refusal carries both languages
+        Assert.True(PEMS.Web.Functions.Correspondence.LetterTemplateReads.CheckTokens("Re {{ParentSubject}}", "<p>{{SenderName}} {{Date}}</p>").Ok);
+        var en = PEMS.Web.Functions.Correspondence.LetterTemplateReads.CheckTokens("Re {{Bogus}}", "<p>{{Other}}</p>");
+        Assert.False(en.Ok);
+        Assert.StartsWith("Unknown placeholder: {{Bogus}}, {{Other}}", en.ReasonEn);
+        Assert.Contains("{{SenderName}}", en.ReasonEn);
+        var fa = PEMS.Web.Functions.Correspondence.LetterTemplateReads.CheckTokens("{{Bogus}}", null);
+        Assert.False(fa.Ok);
+        Assert.Contains("{{Bogus}}", fa.ReasonFa);
+        Assert.DoesNotContain("Unknown placeholder", fa.ReasonFa);
     }
 
 

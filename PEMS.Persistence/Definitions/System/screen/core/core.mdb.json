@@ -1039,10 +1039,9 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "computed-options",
           "parameters": {
-            "model": "MdbOptions",
-            "action": "PurchaseOrders",
+            "query": "documents.mdb-purchase-orders",
             "value": "value",
             "label": "label"
           }

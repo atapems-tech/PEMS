@@ -25,6 +25,14 @@ public static partial class EngineRegistrations
             foreach (var contract in ModuleContracts(type))
                 services.AddScoped(contract, sp => sp.GetRequiredService(type));
         }
+        // SCRUM-1320: the named queries and actions of the home, by the same scan (each reads and writes through its call's Services, so one instance serves every request);
+        // the choices of a query and the handler that runs an action are the two generic pieces they need
+        foreach (var type in ModuleTypes(typeof(EngineRegistrations).Assembly, FunctionNamespace, typeof(INamedQuery)))
+            services.AddSingleton(typeof(INamedQuery), type);
+        foreach (var type in ModuleTypes(typeof(EngineRegistrations).Assembly, FunctionNamespace, typeof(INamedAction)))
+            services.AddSingleton(typeof(INamedAction), type);
+        services.AddSingleton<IDataSourceProvider, ComputedOptionsProvider>();
+        services.AddSingleton<IActionHandler, NamedActionHandler>();
     }
 
     /// <summary>
@@ -64,13 +72,16 @@ public static partial class EngineRegistrations
     /// The concrete, non-generic classes of <paramref name="assembly"/> that implement <see cref="INamedFunction"/> in the namespace <paramref name="ns"/> or below it, ordered by
     /// their full names.
     /// </summary>
-    public static IReadOnlyList<Type> ModuleFunctionTypes(System.Reflection.Assembly assembly, string ns)
+    public static IReadOnlyList<Type> ModuleFunctionTypes(System.Reflection.Assembly assembly, string ns) => ModuleTypes(assembly, ns, typeof(INamedFunction));
+
+    /// <summary>SCRUM-1320: the concrete, non-generic classes of <paramref name="assembly"/> that implement <paramref name="contract"/> in the namespace <paramref name="ns"/> or below it, by full name.</summary>
+    public static IReadOnlyList<Type> ModuleTypes(System.Reflection.Assembly assembly, string ns, Type contract)
     {
         Type[] types;
         try { types = assembly.GetTypes(); }
         catch (System.Reflection.ReflectionTypeLoadException ex) { types = ex.Types.Where(t => t is not null).Select(t => t!).ToArray(); }
         return types
-            .Where(t => t is { IsClass: true, IsAbstract: false, ContainsGenericParameters: false } && typeof(INamedFunction).IsAssignableFrom(t)
+            .Where(t => t is { IsClass: true, IsAbstract: false, ContainsGenericParameters: false } && contract.IsAssignableFrom(t)
                         && t.Namespace is { } n && (n == ns || n.StartsWith(ns + ".", StringComparison.Ordinal)))
             .OrderBy(t => t.FullName, StringComparer.Ordinal)
             .ToList();

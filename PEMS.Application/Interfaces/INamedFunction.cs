@@ -35,6 +35,9 @@ public sealed record NamedFunctionResult(bool Ok, string? ReasonEn = null, strin
 {
     public static readonly NamedFunctionResult Done = new(true);
 
+    /// <summary>SCRUM-1320: values a named action produced (the id of a new row as <c>result</c>): the redirect of its action definition may use them as {name}.</summary>
+    public IReadOnlyDictionary<string, string?>? Returned { get; init; }
+
     public static NamedFunctionResult Refused(string en, string fa) => new(false, en, fa);
 
     /// <summary>

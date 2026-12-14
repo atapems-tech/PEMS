@@ -142,10 +142,10 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "DisciplineWorkspace",
-            "action": "Workspaces"
+            "query": "documents.discipline-workspaces",
+            "filterRows": true
           }
         }
       }

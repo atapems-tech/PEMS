@@ -529,10 +529,9 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "computed-options",
           "parameters": {
-            "model": "MdbOptions",
-            "action": "Equipment",
+            "query": "documents.mdb-equipment",
             "value": "value",
             "label": "label"
           }
@@ -550,10 +549,9 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "computed-options",
           "parameters": {
-            "model": "MdbOptions",
-            "action": "Vendors",
+            "query": "documents.mdb-vendors",
             "value": "value",
             "label": "label"
           }
@@ -672,10 +670,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "named-action",
           "parameters": {
-            "model": "OcrPage",
-            "action": "Retry",
+            "action": "documents.retry-ocr",
             "args": {
               "id": "field:id"
             }

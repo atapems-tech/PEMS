@@ -2093,8 +2093,7 @@
               }
             ],
             "validate": {
-              "model": "LetterTemplatePage",
-              "action": "CheckTokens",
+              "action": "correspondence.check-template-tokens",
               "args": {
                 "subject": "field:subject",
                 "body": "field:body",
@@ -2174,8 +2173,7 @@
               }
             ],
             "validate": {
-              "model": "LetterTemplatePage",
-              "action": "CheckTokens",
+              "action": "correspondence.check-template-tokens",
               "args": {
                 "subject": "field:subject",
                 "body": "field:body",

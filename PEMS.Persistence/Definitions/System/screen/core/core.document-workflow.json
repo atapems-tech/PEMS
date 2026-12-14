@@ -306,10 +306,10 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "DocumentWorkflowPage",
-            "action": "History"
+            "query": "documents.workflow-history",
+            "filterRows": true
           }
         }
       },
@@ -325,13 +325,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "DocumentWorkflowPage",
-            "action": "Pending",
+            "query": "documents.pending",
             "args": {
               "status": "param:status"
-            }
+            },
+            "filterRows": true
           }
         }
       }

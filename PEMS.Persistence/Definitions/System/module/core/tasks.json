@@ -597,10 +597,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "named-action",
           "parameters": {
-            "model": "TaskItem",
-            "action": "UpdateStatus",
+            "action": "tasks.update-task-status",
             "args": {
               "taskItemId": "field:taskItemId",
               "status": "field:status",
