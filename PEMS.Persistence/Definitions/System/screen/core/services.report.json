@@ -26,7 +26,7 @@
               "component": "page-filters",
               "inputs": {
                 "id": "services-report-period",
-                "resetUrl": "/p/services-report",
+                "resetUrl": "/services/report",
                 "fields": [
                   {
                     "name": "fromDate",
