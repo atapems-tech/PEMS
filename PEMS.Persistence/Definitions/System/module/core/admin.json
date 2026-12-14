@@ -12,7 +12,35 @@
     "en": "The system module that defines the system itself: modules, models, screens, workflows, versions, change sets and the schema ledger. Its tables are made in schema [admin]."
   },
   "payload": {
-    "enabled": true,
-    "order": 0
+    "module": {
+      "slug": "admin",
+      "enabled": true,
+      "order": 0,
+      "origin": {
+        "kind": "module",
+        "key": "admin",
+        "props": [
+          "enabled",
+          "order"
+        ]
+      }
+    },
+    "contents": {
+      "models": [
+        "admin.change-set",
+        "admin.definition-grant",
+        "admin.definition-reference",
+        "admin.definition-version",
+        "admin.model",
+        "admin.module",
+        "admin.schema-ledger",
+        "admin.screen",
+        "admin.workflow",
+        "admin.workflow-candidate",
+        "admin.workflow-history",
+        "admin.workflow-task",
+        "admin.workflow-vote"
+      ]
+    }
   }
 }

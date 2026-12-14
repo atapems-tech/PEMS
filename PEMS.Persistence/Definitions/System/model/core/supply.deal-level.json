@@ -1,0 +1,433 @@
+{
+  "kind": "model",
+  "key": "supply.deal-level",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "سطح معامله",
+    "en": "Deal level"
+  },
+  "payload": {
+    "model": {
+      "module": "supply",
+      "slug": "deal-level",
+      "titleField": "title",
+      "legacy": {
+        "recordType": "supply-deal-level"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "supply-deal-level",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "listPage"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 20,
+        "required": true,
+        "unique": true,
+        "searchable": true,
+        "sortable": "desc"
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 100,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان فارسی",
+          "en": "Persian title"
+        },
+        "maxLength": 100,
+        "searchable": true
+      },
+      {
+        "name": "upperLimit",
+        "type": "decimal",
+        "title": {
+          "fa": "سقف مبلغ (خالی = بدون سقف)",
+          "en": "Upper limit (empty = open)"
+        },
+        "precision": 18,
+        "scale": 2
+      },
+      {
+        "name": "minQuotations",
+        "type": "number",
+        "title": {
+          "fa": "حداقل تعداد استعلام",
+          "en": "Minimum quotations"
+        },
+        "min": 0
+      },
+      {
+        "name": "sealedOpening",
+        "type": "bool",
+        "title": {
+          "fa": "بازگشایی پاکات",
+          "en": "Sealed opening"
+        }
+      },
+      {
+        "name": "route",
+        "type": "text",
+        "title": {
+          "fa": "مسیر خرید",
+          "en": "Buying route"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "routeFa",
+        "type": "text",
+        "title": {
+          "fa": "مسیر خرید (فارسی)",
+          "en": "Buying route (fa)"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "leadTimeDays",
+        "type": "number",
+        "title": {
+          "fa": "زمان تدارک از درخواست تا سفارش (روز)",
+          "en": "Lead time, request to order (days)"
+        },
+        "min": 0
+      },
+      {
+        "name": "sortOrder",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        }
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "Supply.View",
+        "create": "Supply.Admin",
+        "edit": "Supply.Admin",
+        "delete": "Supply.Admin"
+      }
+    },
+    "list": {
+      "page": "/p/supply-deal-levels"
+    },
+    "pages": {
+      "supply-deal-levels": {
+        "version": 1,
+        "title": {
+          "fa": "سطوح معامله",
+          "en": "Deal levels"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "supply-deal-levels",
+          "permission": "Supply.View",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/supply-deal-level-grid",
+            "viewsKey": "supply-deal-levels",
+            "columns": [
+              {
+                "key": "code",
+                "width": 200
+              },
+              {
+                "key": "title",
+                "width": 200
+              },
+              {
+                "key": "titleFa",
+                "header": {
+                  "fa": "عنوان فارسی",
+                  "en": "Persian title"
+                },
+                "width": 200
+              },
+              {
+                "key": "upperLimit",
+                "header": {
+                  "fa": "سقف مبلغ (خالی = بدون سقف)",
+                  "en": "Upper limit (empty = open)"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "minQuotations",
+                "header": {
+                  "fa": "حداقل تعداد استعلام",
+                  "en": "Minimum quotations"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "sealedOpening",
+                "header": {
+                  "fa": "بازگشایی پاکات",
+                  "en": "Sealed opening"
+                },
+                "width": 160,
+                "type": "bool"
+              },
+              {
+                "key": "route",
+                "header": {
+                  "fa": "مسیر خرید",
+                  "en": "Buying route"
+                },
+                "width": 200
+              },
+              {
+                "key": "routeFa",
+                "header": {
+                  "fa": "مسیر خرید (فارسی)",
+                  "en": "Buying route (fa)"
+                },
+                "width": 200
+              },
+              {
+                "key": "leadTimeDays",
+                "header": {
+                  "fa": "زمان تدارک از درخواست تا سفارش (روز)",
+                  "en": "Lead time, request to order (days)"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "sortOrder",
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "isActive",
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 240,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/supply-deal-level/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/supply-deal-level-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/supply-deal-level",
+            "newLabel": {
+              "fa": "جدید",
+              "en": "New"
+            }
+          }
+        }
+      }
+    },
+    "forms": {
+      "supply-deal-level": {
+        "version": 1,
+        "title": {
+          "fa": "سطح معامله جدید",
+          "en": "New deal level"
+        },
+        "description": {
+          "en": "New deal level / Edit deal level (one form, create and edit modes)",
+          "fa": "سطح معامله جدید / ویرایش سطح معامله (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "supply-deal-level",
+          "openIn": "dialog",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "code",
+              "label": {
+                "fa": "کد",
+                "en": "Code"
+              },
+              "kind": "text",
+              "maxLength": 20,
+              "required": true
+            },
+            {
+              "name": "title",
+              "label": {
+                "fa": "عنوان",
+                "en": "Title"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "required": true
+            },
+            {
+              "name": "titleFa",
+              "label": {
+                "fa": "عنوان فارسی",
+                "en": "Persian title"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "upperLimit",
+              "label": {
+                "fa": "سقف مبلغ (خالی = بدون سقف)",
+                "en": "Upper limit (empty = open)"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "minQuotations",
+              "label": {
+                "fa": "حداقل تعداد استعلام",
+                "en": "Minimum quotations"
+              },
+              "kind": "number",
+              "min": 0
+            },
+            {
+              "name": "sealedOpening",
+              "label": {
+                "fa": "بازگشایی پاکات",
+                "en": "Sealed opening"
+              },
+              "kind": "checkbox"
+            },
+            {
+              "name": "route",
+              "label": {
+                "fa": "مسیر خرید",
+                "en": "Buying route"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "routeFa",
+              "label": {
+                "fa": "مسیر خرید (فارسی)",
+                "en": "Buying route (fa)"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "leadTimeDays",
+              "label": {
+                "fa": "زمان تدارک از درخواست تا سفارش (روز)",
+                "en": "Lead time, request to order (days)"
+              },
+              "kind": "number",
+              "min": 0
+            },
+            {
+              "name": "sortOrder",
+              "label": {
+                "fa": "ترتیب",
+                "en": "Order"
+              },
+              "kind": "number"
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "سطح معامله جدید",
+                "en": "New deal level"
+              },
+              "submitLabel": {
+                "fa": "ثبت",
+                "en": "Save"
+              },
+              "actionKey": "supply-deal-level-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش سطح معامله",
+                "en": "Edit deal level"
+              },
+              "actionKey": "supply-deal-level-edit",
+              "warnOnLeave": true
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "supply-deal-level-grid": {
+        "version": 1,
+        "title": {
+          "fa": "فهرست سطح معامله",
+          "en": "Deal level list"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "supply-deal-level",
+            "fields": [
+              "code",
+              "title",
+              "titleFa",
+              "upperLimit",
+              "minQuotations",
+              "sealedOpening",
+              "route",
+              "routeFa",
+              "leadTimeDays",
+              "sortOrder",
+              "isActive"
+            ],
+            "search": [
+              "code",
+              "title",
+              "titleFa"
+            ],
+            "sort": [
+              "-code"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

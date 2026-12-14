@@ -15,7 +15,7 @@ namespace PEMS.Tests.Definitions;
 public sealed class StagedImportReadGateTests
 {
     private static JsonObject Shipped(string kind, string key)
-        => JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "definitions-system", kind, "core", key + ".json")))!["payload"]!.AsObject();
+        => PEMS.Tests.TestSupport.ShippedDefinitions.Load(kind, key)!["payload"]!.AsObject();
 
     private static PublishedDefinition Published(string kind, string key, string payload) => new(kind, key, "core", 1, payload, "h-" + key);
 

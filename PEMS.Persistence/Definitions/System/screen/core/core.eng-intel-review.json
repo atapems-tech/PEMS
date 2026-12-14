@@ -1,0 +1,1290 @@
+{
+  "kind": "screen",
+  "key": "core.eng-intel-review",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Document intelligence review",
+    "fa": "بازبینی هوشمندسازی مدرک"
+  },
+  "description": {
+    "en": "Document intelligence review",
+    "fa": "بازبینی هوشمندسازی مدرک"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "eng-intel-review",
+      "origin": {
+        "kind": "page",
+        "key": "eng-intel-review"
+      }
+    },
+    "pages": {
+      "eng-intel-review": {
+        "version": 1,
+        "title": {
+          "en": "Document intelligence review",
+          "fa": "بازبینی هوشمندسازی مدرک"
+        },
+        "description": {
+          "en": "Document intelligence review",
+          "fa": "بازبینی هوشمندسازی مدرک"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "eng-intel-review",
+          "regions": {
+            "content": [
+              {
+                "id": "back",
+                "component": "button",
+                "settings": {
+                  "tone": "neutral"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Back to the queue",
+                    "fa": "بازگشت به صف"
+                  },
+                  "href": "/p/eng-intel"
+                }
+              },
+              {
+                "id": "head",
+                "component": "record-view",
+                "inputs": {
+                  "id": "eng-intel-review-head",
+                  "fields": [
+                    {
+                      "key": "documentNo",
+                      "label": {
+                        "en": "Document no.",
+                        "fa": "شماره مدرک"
+                      }
+                    },
+                    {
+                      "key": "title",
+                      "label": {
+                        "en": "Title",
+                        "fa": "عنوان"
+                      }
+                    },
+                    {
+                      "key": "stage",
+                      "label": {
+                        "en": "Stage",
+                        "fa": "مرحله"
+                      }
+                    },
+                    {
+                      "key": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      }
+                    },
+                    {
+                      "key": "aiStatus",
+                      "label": {
+                        "en": "AI",
+                        "fa": "هوش مصنوعی"
+                      }
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/eng-intel-review-head",
+                    "idField": "id",
+                    "id": "{{params.id}}"
+                  }
+                }
+              },
+              {
+                "id": "open",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "open",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/EngineeringDocuments/Details/{{params.id|url}}",
+                      "text": {
+                        "en": "Open the document",
+                        "fa": "باز کردن مدرک"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-stages",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-stages",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Workflow stage",
+                        "fa": "مرحله گردش"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "stages",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "stages",
+                  "url": "/d/eng-intel-review-stages?f.id={{params.id|url}}",
+                  "idField": "stage",
+                  "columns": [
+                    {
+                      "key": "stage",
+                      "width": 220,
+                      "header": {
+                        "en": "Stage",
+                        "fa": "مرحله"
+                      }
+                    },
+                    {
+                      "key": "current",
+                      "width": 100,
+                      "type": "bool",
+                      "header": {
+                        "en": "Current",
+                        "fa": "جاری"
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 200,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "set",
+                          "url": "/f/eng-intel-advance-stage?documentId={{params.id}}&newStage={id}",
+                          "method": "get",
+                          "showWhen": "row.current == false",
+                          "label": {
+                            "en": "Set",
+                            "fa": "تنظیم"
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "h-class",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-class",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "AI classification suggestions",
+                        "fa": "پیشنهادهای طبقه‌بندی هوشمند"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "classifications",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "classifications",
+                  "url": "/d/eng-intel-review-classifications?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "confidence",
+                      "width": 110,
+                      "header": {
+                        "en": "Confidence",
+                        "fa": "اطمینان"
+                      }
+                    },
+                    {
+                      "key": "status",
+                      "width": 110
+                    },
+                    {
+                      "key": "discipline",
+                      "width": 120
+                    },
+                    {
+                      "key": "vendor",
+                      "width": 160
+                    },
+                    {
+                      "key": "mr",
+                      "width": 120,
+                      "header": {
+                        "en": "Mr",
+                        "fa": "MR"
+                      }
+                    },
+                    {
+                      "key": "revision",
+                      "width": 90,
+                      "header": {
+                        "en": "Revision",
+                        "fa": "ویرایش"
+                      }
+                    },
+                    {
+                      "key": "purpose",
+                      "width": 120,
+                      "header": {
+                        "en": "Purpose",
+                        "fa": "هدف"
+                      }
+                    },
+                    {
+                      "key": "type",
+                      "width": 140
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 300,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "approve",
+                          "url": "/f/eng-intel-approve-classification?documentId={{params.id}}&classificationId={id}&applyDiscipline=true&applyVendor={raw.hasVendor}&applyMR={raw.hasMr}&applyRevision={raw.hasRevision}&applyIssuePurpose={raw.hasPurpose}",
+                          "method": "get",
+                          "showWhen": "row.canReview == true"
+                        },
+                        {
+                          "key": "reject",
+                          "url": "/f/eng-intel-reject-classification?documentId={{params.id}}&classificationId={id}",
+                          "method": "get",
+                          "showWhen": "row.canReview == true",
+                          "tone": "danger"
+                        }
+                      ]
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "h-tags",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-tags",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Related equipment tags",
+                        "fa": "تگ‌های مرتبط تجهیز"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "tags",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "tags",
+                  "url": "/d/eng-intel-review-tags?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "tag",
+                      "width": 160,
+                      "header": {
+                        "en": "Tag",
+                        "fa": "تگ"
+                      }
+                    },
+                    {
+                      "key": "source",
+                      "width": 120,
+                      "header": {
+                        "en": "Source",
+                        "fa": "منبع"
+                      }
+                    },
+                    {
+                      "key": "status",
+                      "width": 110
+                    },
+                    {
+                      "key": "confidence",
+                      "width": 100,
+                      "header": {
+                        "en": "Confidence",
+                        "fa": "اطمینان"
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 260,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "approve",
+                          "url": "/f/eng-intel-approve-tag-link?documentId={{params.id}}&tagLinkId={id}",
+                          "method": "get",
+                          "showWhen": "row.canReview == true"
+                        },
+                        {
+                          "key": "reject",
+                          "url": "/f/eng-intel-reject-tag-link?documentId={{params.id}}&tagLinkId={id}",
+                          "method": "get",
+                          "showWhen": "row.canReview == true",
+                          "tone": "danger"
+                        }
+                      ]
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "h-comments",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-comments",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Comment management",
+                        "fa": "مدیریت نظرات"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "comments",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "comments",
+                  "url": "/d/eng-intel-review-comments?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "comment",
+                      "width": 320,
+                      "header": {
+                        "en": "Comment",
+                        "fa": "نظر"
+                      }
+                    },
+                    {
+                      "key": "raisedBy",
+                      "width": 140,
+                      "header": {
+                        "en": "Raised By",
+                        "fa": "مطرح‌کننده"
+                      }
+                    },
+                    {
+                      "key": "raised",
+                      "width": 140,
+                      "type": "date",
+                      "header": {
+                        "en": "Raised",
+                        "fa": "مطرح‌شده"
+                      }
+                    },
+                    {
+                      "key": "status",
+                      "width": 140
+                    },
+                    {
+                      "key": "response",
+                      "width": 260,
+                      "header": {
+                        "en": "Response",
+                        "fa": "پاسخ"
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 300,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "status",
+                          "url": "/f/eng-intel-comment-action?documentId={{params.id}}&commentId={id}",
+                          "method": "get",
+                          "label": {
+                            "en": "Status",
+                            "fa": "وضعیت"
+                          }
+                        },
+                        {
+                          "key": "respond",
+                          "url": "/f/eng-intel-comment-response?documentId={{params.id}}&commentId={id}",
+                          "method": "get",
+                          "showWhen": "row.canRespond == true",
+                          "label": {
+                            "en": "Respond",
+                            "fa": "پاسخ"
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "density": "compact"
+                }
+              },
+              {
+                "id": "add",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "add",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/eng-intel-add-comment?documentId={{params.id|url}}",
+                      "text": {
+                        "en": "Add a comment",
+                        "fa": "افزودن نظر"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "EngineeringDocuments.View"
+        }
+      }
+    },
+    "forms": {
+      "eng-intel-add-comment": {
+        "version": 1,
+        "title": {
+          "en": "Add a comment",
+          "fa": "افزودن نظر"
+        },
+        "description": {
+          "en": "Add a comment",
+          "fa": "افزودن نظر"
+        },
+        "payload": {
+          "id": "eng-intel-add-comment",
+          "title": {
+            "en": "Add a comment",
+            "fa": "افزودن نظر"
+          },
+          "submitLabel": {
+            "en": "Add a comment",
+            "fa": "افزودن نظر"
+          },
+          "actionKey": "eng-intel-add-comment",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "documentId",
+              "label": {
+                "en": "Document",
+                "fa": "مدرک"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            },
+            {
+              "name": "commentText",
+              "label": {
+                "en": "New comment",
+                "fa": "نظر جدید"
+              },
+              "kind": "text",
+              "required": true
+            }
+          ]
+        }
+      },
+      "eng-intel-advance-stage": {
+        "version": 1,
+        "title": {
+          "en": "Move to this stage",
+          "fa": "انتقال به این مرحله"
+        },
+        "description": {
+          "en": "Move to this stage",
+          "fa": "انتقال به این مرحله"
+        },
+        "payload": {
+          "id": "eng-intel-advance-stage",
+          "title": {
+            "en": "Move to this stage",
+            "fa": "انتقال به این مرحله"
+          },
+          "submitLabel": {
+            "en": "Move to this stage",
+            "fa": "انتقال به این مرحله"
+          },
+          "actionKey": "eng-intel-advance-stage",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "documentId",
+              "label": {
+                "en": "Document",
+                "fa": "مدرک"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            },
+            {
+              "name": "newStage",
+              "label": {
+                "en": "Stage",
+                "fa": "مرحله"
+              },
+              "kind": "text",
+              "required": true,
+              "hidden": true
+            }
+          ]
+        }
+      },
+      "eng-intel-approve-classification": {
+        "version": 1,
+        "title": {
+          "en": "Approve and apply the classification",
+          "fa": "تأیید و اعمال طبقه‌بندی"
+        },
+        "description": {
+          "en": "Approve and apply the classification",
+          "fa": "تأیید و اعمال طبقه‌بندی"
+        },
+        "payload": {
+          "id": "eng-intel-approve-classification",
+          "title": {
+            "en": "Approve and apply the classification",
+            "fa": "تأیید و اعمال طبقه‌بندی"
+          },
+          "submitLabel": {
+            "en": "Approve and apply the classification",
+            "fa": "تأیید و اعمال طبقه‌بندی"
+          },
+          "actionKey": "eng-intel-approve-classification",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "documentId",
+              "label": {
+                "en": "Document",
+                "fa": "مدرک"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            },
+            {
+              "name": "classificationId",
+              "label": {
+                "en": "Classification",
+                "fa": "طبقه‌بندی"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            },
+            {
+              "name": "applyDiscipline",
+              "label": {
+                "en": "Apply the discipline",
+                "fa": "اعمال دیسیپلین"
+              },
+              "kind": "checkbox"
+            },
+            {
+              "name": "applyVendor",
+              "label": {
+                "en": "Apply the vendor",
+                "fa": "اعمال فروشنده"
+              },
+              "kind": "checkbox"
+            },
+            {
+              "name": "applyMR",
+              "label": {
+                "en": "Apply the related MR",
+                "fa": "اعمال MR مرتبط"
+              },
+              "kind": "checkbox"
+            },
+            {
+              "name": "applyRevision",
+              "label": {
+                "en": "Apply the revision",
+                "fa": "اعمال ویرایش"
+              },
+              "kind": "checkbox"
+            },
+            {
+              "name": "applyIssuePurpose",
+              "label": {
+                "en": "Apply the issue purpose",
+                "fa": "اعمال هدف صدور"
+              },
+              "kind": "checkbox"
+            }
+          ]
+        }
+      },
+      "eng-intel-approve-tag-link": {
+        "version": 1,
+        "title": {
+          "en": "Approve the tag link",
+          "fa": "تأیید پیوند تگ"
+        },
+        "description": {
+          "en": "Approve the tag link",
+          "fa": "تأیید پیوند تگ"
+        },
+        "payload": {
+          "id": "eng-intel-approve-tag-link",
+          "title": {
+            "en": "Approve the tag link",
+            "fa": "تأیید پیوند تگ"
+          },
+          "submitLabel": {
+            "en": "Approve the tag link",
+            "fa": "تأیید پیوند تگ"
+          },
+          "actionKey": "eng-intel-approve-tag-link",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "documentId",
+              "label": {
+                "en": "Document",
+                "fa": "مدرک"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            },
+            {
+              "name": "tagLinkId",
+              "label": {
+                "en": "Tag link",
+                "fa": "پیوند تگ"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            }
+          ]
+        }
+      },
+      "eng-intel-comment-action": {
+        "version": 1,
+        "title": {
+          "en": "Change the action status",
+          "fa": "تغییر وضعیت اقدام"
+        },
+        "description": {
+          "en": "Change the action status",
+          "fa": "تغییر وضعیت اقدام"
+        },
+        "payload": {
+          "id": "eng-intel-comment-action",
+          "title": {
+            "en": "Change the action status",
+            "fa": "تغییر وضعیت اقدام"
+          },
+          "submitLabel": {
+            "en": "Change the action status",
+            "fa": "تغییر وضعیت اقدام"
+          },
+          "actionKey": "eng-intel-comment-action",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "documentId",
+              "label": {
+                "en": "Document",
+                "fa": "مدرک"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            },
+            {
+              "name": "commentId",
+              "label": {
+                "en": "Comment",
+                "fa": "نظر"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            },
+            {
+              "name": "actionStatus",
+              "label": {
+                "en": "Action status",
+                "fa": "وضعیت اقدام"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "OpenComment",
+                  "label": {
+                    "en": "OpenComment",
+                    "fa": "OpenComment"
+                  }
+                },
+                {
+                  "value": "ResponsePending",
+                  "label": {
+                    "en": "ResponsePending",
+                    "fa": "ResponsePending"
+                  }
+                },
+                {
+                  "value": "Verified",
+                  "label": {
+                    "en": "Verified",
+                    "fa": "Verified"
+                  }
+                },
+                {
+                  "value": "Closed",
+                  "label": {
+                    "en": "Closed",
+                    "fa": "Closed"
+                  }
+                },
+                {
+                  "value": "NoActionRequired",
+                  "label": {
+                    "en": "NoActionRequired",
+                    "fa": "NoActionRequired"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "eng-intel-comment-response": {
+        "version": 1,
+        "title": {
+          "en": "Respond to the comment",
+          "fa": "پاسخ به نظر"
+        },
+        "description": {
+          "en": "Respond to the comment",
+          "fa": "پاسخ به نظر"
+        },
+        "payload": {
+          "id": "eng-intel-comment-response",
+          "title": {
+            "en": "Respond to the comment",
+            "fa": "پاسخ به نظر"
+          },
+          "submitLabel": {
+            "en": "Respond to the comment",
+            "fa": "پاسخ به نظر"
+          },
+          "actionKey": "eng-intel-comment-response",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "documentId",
+              "label": {
+                "en": "Document",
+                "fa": "مدرک"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            },
+            {
+              "name": "commentId",
+              "label": {
+                "en": "Comment",
+                "fa": "نظر"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            },
+            {
+              "name": "responseText",
+              "label": {
+                "en": "Response",
+                "fa": "پاسخ"
+              },
+              "kind": "text",
+              "required": true
+            }
+          ]
+        }
+      },
+      "eng-intel-reject-classification": {
+        "version": 1,
+        "title": {
+          "en": "Reject the classification",
+          "fa": "رد طبقه‌بندی"
+        },
+        "description": {
+          "en": "Reject the classification",
+          "fa": "رد طبقه‌بندی"
+        },
+        "payload": {
+          "id": "eng-intel-reject-classification",
+          "title": {
+            "en": "Reject the classification",
+            "fa": "رد طبقه‌بندی"
+          },
+          "submitLabel": {
+            "en": "Reject the classification",
+            "fa": "رد طبقه‌بندی"
+          },
+          "actionKey": "eng-intel-reject-classification",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "documentId",
+              "label": {
+                "en": "Document",
+                "fa": "مدرک"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            },
+            {
+              "name": "classificationId",
+              "label": {
+                "en": "Classification",
+                "fa": "طبقه‌بندی"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            }
+          ]
+        }
+      },
+      "eng-intel-reject-tag-link": {
+        "version": 1,
+        "title": {
+          "en": "Reject the tag link",
+          "fa": "رد پیوند تگ"
+        },
+        "description": {
+          "en": "Reject the tag link",
+          "fa": "رد پیوند تگ"
+        },
+        "payload": {
+          "id": "eng-intel-reject-tag-link",
+          "title": {
+            "en": "Reject the tag link",
+            "fa": "رد پیوند تگ"
+          },
+          "submitLabel": {
+            "en": "Reject the tag link",
+            "fa": "رد پیوند تگ"
+          },
+          "actionKey": "eng-intel-reject-tag-link",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "documentId",
+              "label": {
+                "en": "Document",
+                "fa": "مدرک"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            },
+            {
+              "name": "tagLinkId",
+              "label": {
+                "en": "Tag link",
+                "fa": "پیوند تگ"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "eng-intel-review-classifications": {
+        "version": 1,
+        "title": {
+          "en": "AI classification suggestions",
+          "fa": "پیشنهادهای طبقه‌بندی هوشمند"
+        },
+        "description": {
+          "en": "AI classification suggestions",
+          "fa": "پیشنهادهای طبقه‌بندی هوشمند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "DocumentPage",
+            "action": "ReviewClassifications",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "eng-intel-review-comments": {
+        "version": 1,
+        "title": {
+          "en": "Comments",
+          "fa": "نظرات"
+        },
+        "description": {
+          "en": "Comments",
+          "fa": "نظرات"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "DocumentPage",
+            "action": "ReviewComments",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "eng-intel-review-head": {
+        "version": 1,
+        "title": {
+          "en": "Document under review",
+          "fa": "مدرک در حال بازبینی"
+        },
+        "description": {
+          "en": "Document under review",
+          "fa": "مدرک در حال بازبینی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "DocumentPage",
+            "action": "ReviewHead",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "eng-intel-review-stages": {
+        "version": 1,
+        "title": {
+          "en": "Workflow stages",
+          "fa": "مراحل گردش"
+        },
+        "description": {
+          "en": "Workflow stages",
+          "fa": "مراحل گردش"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "DocumentPage",
+            "action": "ReviewStages",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "eng-intel-review-tags": {
+        "version": 1,
+        "title": {
+          "en": "Related equipment tags",
+          "fa": "تگ‌های مرتبط"
+        },
+        "description": {
+          "en": "Related equipment tags",
+          "fa": "تگ‌های مرتبط"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "DocumentPage",
+            "action": "ReviewTags",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "eng-intel-add-comment": {
+        "version": 1,
+        "title": {
+          "en": "Add a comment",
+          "fa": "افزودن نظر"
+        },
+        "description": {
+          "en": "Add a comment",
+          "fa": "افزودن نظر"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "EngineeringIntelligence",
+            "action": "AddComment",
+            "args": {
+              "documentId": "field:documentId",
+              "commentText": "field:commentText",
+              "raisedByName": "context:userName"
+            }
+          },
+          "success": {
+            "en": "Comment added.",
+            "fa": "نظر افزوده شد."
+          },
+          "redirect": "/p/eng-intel-review?id={documentId}"
+        }
+      },
+      "eng-intel-advance-stage": {
+        "version": 1,
+        "title": {
+          "en": "Move the document to the next stage",
+          "fa": "انتقال مدرک به مرحله‌ی بعد"
+        },
+        "description": {
+          "en": "Move the document to the next stage",
+          "fa": "انتقال مدرک به مرحله‌ی بعد"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "EngineeringIntelligence",
+            "action": "AdvanceStage",
+            "args": {
+              "documentId": "field:documentId",
+              "newStage": "field:newStage"
+            }
+          },
+          "success": {
+            "en": "The document stage was changed.",
+            "fa": "مرحله‌ی مدرک تغییر کرد."
+          },
+          "redirect": "/p/eng-intel-review?id={documentId}"
+        }
+      },
+      "eng-intel-approve-classification": {
+        "version": 1,
+        "title": {
+          "en": "Approve a classification suggestion",
+          "fa": "تأیید پیشنهاد طبقه‌بندی"
+        },
+        "description": {
+          "en": "Approve a classification suggestion",
+          "fa": "تأیید پیشنهاد طبقه‌بندی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "EngineeringIntelligence",
+            "action": "ApproveClassification",
+            "args": {
+              "classificationId": "field:classificationId",
+              "applyDiscipline": "field:applyDiscipline",
+              "applyVendor": "field:applyVendor",
+              "applyMR": "field:applyMR",
+              "applyRevision": "field:applyRevision",
+              "applyIssuePurpose": "field:applyIssuePurpose",
+              "reviewedById": "context:userId"
+            }
+          },
+          "success": {
+            "en": "Classification approved and applied to the document",
+            "fa": "طبقه‌بندی تأیید و روی مدرک اعمال شد."
+          },
+          "redirect": "/p/eng-intel-review?id={documentId}"
+        }
+      },
+      "eng-intel-approve-tag-link": {
+        "version": 1,
+        "title": {
+          "en": "Approve a tag link",
+          "fa": "تأیید پیوند تگ"
+        },
+        "description": {
+          "en": "Approve a tag link",
+          "fa": "تأیید پیوند تگ"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "EngineeringIntelligence",
+            "action": "ApproveTagLink",
+            "args": {
+              "tagLinkId": "field:tagLinkId",
+              "reviewedById": "context:userId"
+            }
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/p/eng-intel-review?id={documentId}"
+        }
+      },
+      "eng-intel-comment-action": {
+        "version": 1,
+        "title": {
+          "en": "Set the action status of a comment",
+          "fa": "وضعیت اقدام نظر"
+        },
+        "description": {
+          "en": "Set the action status of a comment",
+          "fa": "وضعیت اقدام نظر"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "EngineeringIntelligence",
+            "action": "SetCommentAction",
+            "args": {
+              "commentId": "field:commentId",
+              "actionStatus": "field:actionStatus"
+            }
+          },
+          "success": {
+            "en": "The comment was updated.",
+            "fa": "نظر به‌روز شد."
+          },
+          "redirect": "/p/eng-intel-review?id={documentId}"
+        }
+      },
+      "eng-intel-comment-response": {
+        "version": 1,
+        "title": {
+          "en": "Record the response to a comment",
+          "fa": "ثبت پاسخ به نظر"
+        },
+        "description": {
+          "en": "Record the response to a comment",
+          "fa": "ثبت پاسخ به نظر"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "EngineeringIntelligence",
+            "action": "RecordCommentResponse",
+            "args": {
+              "commentId": "field:commentId",
+              "responseText": "field:responseText"
+            }
+          },
+          "success": {
+            "en": "Response recorded.",
+            "fa": "پاسخ ثبت شد."
+          },
+          "redirect": "/p/eng-intel-review?id={documentId}"
+        }
+      },
+      "eng-intel-reject-classification": {
+        "version": 1,
+        "title": {
+          "en": "Reject a classification suggestion",
+          "fa": "رد پیشنهاد طبقه‌بندی"
+        },
+        "description": {
+          "en": "Reject a classification suggestion",
+          "fa": "رد پیشنهاد طبقه‌بندی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "EngineeringIntelligence",
+            "action": "RejectClassification",
+            "args": {
+              "classificationId": "field:classificationId",
+              "reviewedById": "context:userId"
+            }
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/p/eng-intel-review?id={documentId}"
+        }
+      },
+      "eng-intel-reject-tag-link": {
+        "version": 1,
+        "title": {
+          "en": "Reject a tag link",
+          "fa": "رد پیوند تگ"
+        },
+        "description": {
+          "en": "Reject a tag link",
+          "fa": "رد پیوند تگ"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "EngineeringIntelligence",
+            "action": "RejectTagLink",
+            "args": {
+              "tagLinkId": "field:tagLinkId",
+              "reviewedById": "context:userId"
+            }
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/p/eng-intel-review?id={documentId}"
+        }
+      }
+    }
+  }
+}

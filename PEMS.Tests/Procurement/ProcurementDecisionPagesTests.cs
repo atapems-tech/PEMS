@@ -23,13 +23,13 @@ public class ProcurementDecisionPagesTests
     public void SCRUM544_Vendor_details_posts_the_qualification_form_to_SetQualification_with_the_action_parameter_names()
     {
         // SCRUM-763: the vendor page is a definition; its qualification form carries the parameter names of the SetQualification operation
-        var form = System.Text.Json.Nodes.JsonNode.Parse(Read("PEMS.Persistence", "Definitions", "System", "form", "core", "vendor-qualification.json"))!;
+        var form = System.Text.Json.Nodes.JsonNode.Parse(PEMS.Tests.TestSupport.ShippedDefinitions.Text("form", "vendor-qualification"))!;
         var names = form["payload"]!["fields"]!.AsArray().Select(f => (string)f!["name"]!).ToList();
         foreach (var name in new[] { "newStatus", "category", "effectiveDate", "expiryDate", "evidenceReference", "reason" })
             Assert.Contains(name, names);
-        var action = System.Text.Json.Nodes.JsonNode.Parse(Read("PEMS.Persistence", "Definitions", "System", "action", "core", "vendor-qualification.json"))!;
+        var action = System.Text.Json.Nodes.JsonNode.Parse(PEMS.Tests.TestSupport.ShippedDefinitions.Text("action", "vendor-qualification"))!;
         Assert.Equal("SetQualification", (string)action["payload"]!["parameters"]!["action"]!);
-        Assert.Contains("vendor-qualification-history", Read("PEMS.Persistence", "Definitions", "System", "page", "core", "vendor-details.json"));   // history for every viewer
+        Assert.Contains("vendor-qualification-history", PEMS.Tests.TestSupport.ShippedDefinitions.Text("page", "vendor-details"));   // history for every viewer
     }
 
     [Fact]

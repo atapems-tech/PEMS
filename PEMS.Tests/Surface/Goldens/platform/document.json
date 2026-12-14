@@ -390,7 +390,6 @@
       "partOrder": [
         "nav",
         "document-register-filters",
-        "exports",
         "list",
         "list.grid"
       ],
@@ -443,12 +442,6 @@
           },
           "links": {
             "resetUrl": "/p/document-register"
-          }
-        },
-        "exports": {
-          "component": "content-blocks",
-          "links": {
-            "blocks[0].href": "/x/document-register-export?project={{params.project|url}}&disciplines={{params.disciplines|url}}&status={{params.status|url}}&q={{params.q|url}}"
           }
         },
         "list": {
@@ -706,6 +699,7 @@
           "component": "def:entity-list",
           "links": {
             "bulkActions[export-selected].formUrl": "/x/document-register-export-selected",
+            "exportUrl": "/x/document-register-export?project={{params.project|url}}&disciplines={{params.disciplines|url}}&status={{params.status|url}}&q={{params.q|url}}",
             "url": "/d/document-register-list?f.project={{params.project|url}}&f.disciplines={{params.disciplines|url}}&f.status={{params.status|url}}&f.q={{params.q|url}}"
           }
         },
@@ -964,16 +958,17 @@
           "component": "data-grid",
           "links": {
             "bulkActions[export-selected].formUrl": "/x/document-register-export-selected",
+            "exportUrl": "/x/document-register-export?project={{params.project|url}}&disciplines={{params.disciplines|url}}&status={{params.status|url}}&q={{params.q|url}}",
             "url": "/d/document-register-list?f.project={{params.project|url}}&f.disciplines={{params.disciplines|url}}&f.status={{params.status|url}}&f.q={{params.q|url}}"
           }
         },
         "nav": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/p/document-register",
-            "blocks[1].href": "/p/vdr",
-            "blocks[2].href": "/p/transmittals",
-            "blocks[3].href": "/p/eng-docs"
+            "blocks[0].href": "/p/eng-docs",
+            "blocks[1].href": "/p/document-register",
+            "blocks[2].href": "/p/vdr",
+            "blocks[3].href": "/p/transmittals"
           }
         }
       },
@@ -4866,7 +4861,6 @@
       "shows": {
         "/p/document-register": {
           "document-register-filters": true,
-          "exports": true,
           "list": {
             "open": true
           },

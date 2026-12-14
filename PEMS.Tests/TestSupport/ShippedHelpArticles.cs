@@ -14,15 +14,16 @@ public static class ShippedHelpArticles
 {
     public static async Task ApplyAsync(PEMSDbContext db, string? keyPrefix = "help-")
     {
-        var source = Path.Combine(AppContext.BaseDirectory, "definitions-system");
+        var source = ShippedDefinitions.Copy;
         var folder = Path.Combine(Path.GetTempPath(), "pems-help-articles-" + Guid.NewGuid().ToString("N"));
         var target = Path.Combine(folder, "help-article", "core");
         Directory.CreateDirectory(target);
         try
         {
-            foreach (var file in Directory.GetFiles(Path.Combine(source, "help-article", "core"), "*.json"))
-                if (keyPrefix is null || Path.GetFileName(file).StartsWith(keyPrefix, StringComparison.Ordinal))
-                    File.Copy(file, Path.Combine(target, Path.GetFileName(file)));
+            // SCRUM-1313: each help article as its own file, whether it ships as one or is held in a container
+            foreach (var article in ShippedDefinitions.All("help-article", source))
+                if (keyPrefix is null || article.Key.StartsWith(keyPrefix, StringComparison.Ordinal))
+                    File.WriteAllText(Path.Combine(target, article.Key + ".json"), ShippedDefinitionFiles.Text(article));
 
             IDefinitionKind[] kinds = [new HelpArticleKind()];
             using var store = new FileDefinitionStore(kinds, new DefinitionLimits(),

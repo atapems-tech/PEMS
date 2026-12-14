@@ -1,0 +1,250 @@
+{
+  "kind": "model",
+  "key": "supply.guarantee",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ضمانت‌نامه",
+    "en": "Guarantee"
+  },
+  "payload": {
+    "model": {
+      "module": "supply",
+      "slug": "guarantee",
+      "titleField": "code",
+      "legacy": {
+        "recordType": "supply-guarantee"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "supply-guarantee",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "listPage"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "شماره",
+          "en": "Number"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "GR-{jyyyy}-{seq:4}",
+        "searchable": true,
+        "sortable": "desc"
+      },
+      {
+        "name": "typeId",
+        "type": "lookup",
+        "title": {
+          "fa": "نوع ضمانت‌نامه",
+          "en": "Guarantee type"
+        },
+        "target": "supply-code",
+        "required": true
+      },
+      {
+        "name": "vendorId",
+        "type": "number",
+        "title": {
+          "fa": "تأمین‌کننده",
+          "en": "Supplier"
+        },
+        "required": true
+      },
+      {
+        "name": "purchaseOrderId",
+        "type": "number",
+        "title": {
+          "fa": "سفارش خرید",
+          "en": "Purchase order"
+        }
+      },
+      {
+        "name": "routeId",
+        "type": "lookup",
+        "title": {
+          "fa": "مسیر خرید",
+          "en": "Purchase route"
+        },
+        "target": "supply-purchase-route"
+      },
+      {
+        "name": "issuer",
+        "type": "text",
+        "title": {
+          "fa": "صادرکننده",
+          "en": "Issuer"
+        },
+        "maxLength": 150,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "guaranteeNumber",
+        "type": "text",
+        "title": {
+          "fa": "شماره‌ی ضمانت‌نامه",
+          "en": "Guarantee number"
+        },
+        "maxLength": 60,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "amount",
+        "type": "decimal",
+        "title": {
+          "fa": "مبلغ",
+          "en": "Amount"
+        },
+        "precision": 18,
+        "scale": 2,
+        "required": true,
+        "min": 0
+      },
+      {
+        "name": "issueDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ صدور",
+          "en": "Issue date"
+        }
+      },
+      {
+        "name": "expiryDate",
+        "type": "date",
+        "title": {
+          "fa": "تاریخ سررسید",
+          "en": "Expiry date"
+        },
+        "required": true
+      },
+      {
+        "name": "stateId",
+        "type": "lookup",
+        "title": {
+          "fa": "وضعیت ضمانت‌نامه",
+          "en": "State"
+        },
+        "target": "supply-code",
+        "required": true
+      },
+      {
+        "name": "document",
+        "type": "file",
+        "title": {
+          "fa": "تصویر ضمانت‌نامه",
+          "en": "Scanned copy"
+        }
+      },
+      {
+        "name": "note",
+        "type": "text",
+        "title": {
+          "fa": "یادداشت",
+          "en": "Note"
+        },
+        "multiline": true
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "Supply.View",
+        "create": "Supply.Guarantee",
+        "edit": "Supply.Guarantee",
+        "delete": "Supply.Guarantee"
+      }
+    },
+    "list": {
+      "page": "/p/supply-guarantees"
+    },
+    "sources": {
+      "supply-guarantee-grid": {
+        "version": 1,
+        "title": {
+          "fa": "فهرست ضمانت‌نامه",
+          "en": "Guarantee list"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "supply-guarantee",
+            "fields": [
+              "code",
+              "typeId",
+              "vendorId",
+              "purchaseOrderId",
+              "routeId",
+              "issuer",
+              "guaranteeNumber",
+              "amount",
+              "issueDate",
+              "expiryDate",
+              "stateId",
+              "isActive"
+            ],
+            "search": [
+              "code",
+              "issuer",
+              "guaranteeNumber"
+            ],
+            "sort": [
+              "-code"
+            ],
+            "lookups": [
+              {
+                "name": "typeIdName",
+                "field": "typeId",
+                "label": "title"
+              },
+              {
+                "name": "routeIdName",
+                "field": "routeId",
+                "label": "code"
+              },
+              {
+                "name": "stateIdName",
+                "field": "stateId",
+                "label": "title"
+              }
+            ]
+          }
+        }
+      },
+      "supply-stats-guarantees": {
+        "version": 1,
+        "title": {
+          "fa": "ضمانت‌نامه‌های موجود",
+          "en": "Guarantees held"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "supply-guarantee",
+            "measures": [
+              {
+                "name": "count",
+                "fn": "count"
+              },
+              {
+                "name": "amount",
+                "fn": "sum",
+                "field": "amount"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

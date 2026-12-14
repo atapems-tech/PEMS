@@ -12,7 +12,40 @@
     "fa": "پرسش‌های دوره. برگردانده از نوع رکورد survey-campaign-question (SCRUM-1270): جدول آن یک بار با همه‌ی ردیف‌ها به [survey].[campaign-question] می‌رود."
   },
   "payload": {
-    "titleField": "text",
+    "model": {
+      "module": "survey",
+      "slug": "campaign-question",
+      "titleField": "text",
+      "legacy": {
+        "recordType": "survey-campaign-question",
+        "columns": {
+          "campaignId": "campaign",
+          "questionnaireId": "questionnaire",
+          "itemOrder": "item-order",
+          "groupName": "group-name",
+          "groupNameFa": "group-name-fa",
+          "textFa": "text-fa",
+          "scaleMax": "scale-max"
+        },
+        "choices": [
+          {
+            "column": "kindId",
+            "field": "kind",
+            "recordType": "survey-question-kind",
+            "value": "code"
+          }
+        ]
+      },
+      "origin": {
+        "kind": "model",
+        "key": "survey.campaign-question",
+        "props": [
+          "titleField",
+          "fields",
+          "legacy"
+        ]
+      }
+    },
     "fields": [
       {
         "slug": "campaign",
@@ -126,26 +159,6 @@
         "default": 1,
         "min": 0
       }
-    ],
-    "legacy": {
-      "recordType": "survey-campaign-question",
-      "columns": {
-        "campaignId": "campaign",
-        "questionnaireId": "questionnaire",
-        "itemOrder": "item-order",
-        "groupName": "group-name",
-        "groupNameFa": "group-name-fa",
-        "textFa": "text-fa",
-        "scaleMax": "scale-max"
-      },
-      "choices": [
-        {
-          "column": "kindId",
-          "field": "kind",
-          "recordType": "survey-question-kind",
-          "value": "code"
-        }
-      ]
-    }
+    ]
   }
 }

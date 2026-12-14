@@ -1,0 +1,352 @@
+{
+  "kind": "model",
+  "key": "core.staged-import-batch",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دسته‌ی ایمپورت مرحله‌ای",
+    "en": "Staged import batch"
+  },
+  "description": {
+    "fa": "سابقه‌ی ماندگار و قابل ممیزی هر بارگذاری ایمپورت مرحله‌ای (فایل، هش SHA-256، نسخه‌ی نگاشت و شمارنده‌ها).",
+    "en": "Durable, auditable record of each staged import upload (file, SHA-256 checksum, mapping version and counts)."
+  },
+  "payload": {
+    "model": {
+      "module": "core",
+      "slug": "staged-import-batch",
+      "titleField": "fileName",
+      "legacy": {
+        "recordType": "staged-import-batch"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "staged-import-batch",
+        "props": [
+          "titleField",
+          "fields",
+          "rowAccess"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "profileKey",
+        "type": "text",
+        "title": {
+          "fa": "پروفایل",
+          "en": "Profile"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "targetRecordType",
+        "type": "text",
+        "title": {
+          "fa": "نوع رکورد هدف",
+          "en": "Target record type"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "name": "mappingVersion",
+        "type": "text",
+        "title": {
+          "fa": "نسخه‌ی نگاشت",
+          "en": "Mapping version"
+        },
+        "maxLength": 80,
+        "required": true
+      },
+      {
+        "name": "parentRecordId",
+        "type": "number",
+        "title": {
+          "fa": "شناسه رکورد والد",
+          "en": "Parent record ID"
+        }
+      },
+      {
+        "name": "fileName",
+        "type": "text",
+        "title": {
+          "fa": "نام فایل",
+          "en": "File name"
+        },
+        "maxLength": 260,
+        "required": true
+      },
+      {
+        "name": "fileKey",
+        "type": "file",
+        "title": {
+          "fa": "فایل منبع",
+          "en": "Source file"
+        }
+      },
+      {
+        "name": "fileSha256",
+        "type": "text",
+        "title": {
+          "fa": "هش SHA-256",
+          "en": "SHA-256 checksum"
+        },
+        "maxLength": 64
+      },
+      {
+        "name": "fileSizeBytes",
+        "type": "number",
+        "title": {
+          "fa": "حجم فایل (بایت)",
+          "en": "File size (bytes)"
+        }
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "maxLength": 30,
+        "required": true,
+        "default": "Staged"
+      },
+      {
+        "name": "totalRows",
+        "type": "number",
+        "title": {
+          "fa": "کل ردیف‌ها",
+          "en": "Total rows"
+        }
+      },
+      {
+        "name": "validRows",
+        "type": "number",
+        "title": {
+          "fa": "ردیف‌های معتبر",
+          "en": "Valid rows"
+        }
+      },
+      {
+        "name": "invalidRows",
+        "type": "number",
+        "title": {
+          "fa": "ردیف‌های نامعتبر",
+          "en": "Invalid rows"
+        }
+      },
+      {
+        "name": "duplicateRows",
+        "type": "number",
+        "title": {
+          "fa": "ردیف‌های تکراری",
+          "en": "Duplicate rows"
+        }
+      },
+      {
+        "name": "committedRows",
+        "type": "number",
+        "title": {
+          "fa": "ردیف‌های ثبت‌شده",
+          "en": "Committed rows"
+        }
+      },
+      {
+        "name": "createdRows",
+        "type": "number",
+        "title": {
+          "fa": "ردیف‌های ایجادشده",
+          "en": "Created rows"
+        }
+      },
+      {
+        "name": "updatedRows",
+        "type": "number",
+        "title": {
+          "fa": "ردیف‌های به‌روزشده",
+          "en": "Updated rows"
+        }
+      },
+      {
+        "name": "skippedRows",
+        "type": "number",
+        "title": {
+          "fa": "ردیف‌های ردشده",
+          "en": "Skipped rows"
+        }
+      },
+      {
+        "name": "conflictRows",
+        "type": "number",
+        "title": {
+          "fa": "ردیف‌های متعارض",
+          "en": "Conflict rows"
+        }
+      },
+      {
+        "name": "unresolvedRows",
+        "type": "number",
+        "title": {
+          "fa": "ردیف‌های تطبیق‌نیافته",
+          "en": "Unresolved rows"
+        }
+      },
+      {
+        "name": "committedBy",
+        "type": "user",
+        "title": {
+          "fa": "ثبت‌کننده‌ی نهایی",
+          "en": "Committed by"
+        }
+      },
+      {
+        "name": "committedAt",
+        "type": "datetime",
+        "title": {
+          "fa": "زمان ثبت نهایی",
+          "en": "Committed at"
+        }
+      },
+      {
+        "name": "notes",
+        "type": "text",
+        "title": {
+          "fa": "توضیحات",
+          "en": "Notes"
+        },
+        "multiline": true
+      },
+      {
+        "name": "sheetName",
+        "type": "text",
+        "title": {
+          "fa": "برگه‌ها",
+          "en": "Sheets"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "headerWarnings",
+        "type": "text",
+        "title": {
+          "fa": "ستون‌های ناشناخته",
+          "en": "Unrecognised columns"
+        },
+        "multiline": true
+      }
+    ],
+    "access": {
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          }
+        ],
+        "grant": {
+          "field": "profileKey",
+          "source": "staged-import.read"
+        }
+      }
+    },
+    "sources": {
+      "avl-import-batches-grid": {
+        "version": 1,
+        "title": {
+          "fa": "تاریخچه‌ی ایمپورت‌های AVL",
+          "en": "AVL staged import history"
+        },
+        "description": {
+          "fa": "فهرست دسته‌های بارگذاری‌شده برای AVL با نسخه‌ی نگاشت، هش SHA-256، تعداد ردیف‌های معتبر/نامعتبر/تکراری و وضعیت ثبت نهایی.",
+          "en": "Staged import batches for AVL with mapping version, SHA-256 checksum, row counts and commit status."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "staged-import-batch",
+            "fields": [
+              "mappingVersion",
+              "parentRecordId",
+              "fileName",
+              "fileSha256",
+              "status",
+              "totalRows",
+              "validRows",
+              "invalidRows",
+              "duplicateRows",
+              "committedRows",
+              "committedBy",
+              "committedAt",
+              "createdAtUtc"
+            ],
+            "search": [
+              "fileName",
+              "mappingVersion",
+              "fileSha256"
+            ],
+            "sort": [
+              "-createdAtUtc"
+            ],
+            "where": {
+              "targetRecordType": "avl-entry"
+            }
+          }
+        }
+      },
+      "staged-import-review-batch": {
+        "version": 1,
+        "title": {
+          "fa": "دسته‌ی ایمپورت مرحله‌ای",
+          "en": "Staged import batch"
+        },
+        "description": {
+          "fa": "یک دسته‌ی ایمپورت مرحله‌ای با شمارنده‌ها و وضعیت آن، برای صفحه‌ی بازبینی عمومی ایمپورت.",
+          "en": "A staged import batch with its counters and status, for the generic import review page."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "staged-import-batch",
+            "fields": [
+              "profileKey",
+              "targetRecordType",
+              "mappingVersion",
+              "fileName",
+              "sheetName",
+              "headerWarnings",
+              "status",
+              "totalRows",
+              "validRows",
+              "invalidRows",
+              "duplicateRows",
+              "conflictRows",
+              "unresolvedRows",
+              "createdRows",
+              "updatedRows",
+              "skippedRows",
+              "committedRows",
+              "committedBy",
+              "committedAt",
+              "createdAtUtc"
+            ],
+            "search": [
+              "fileName",
+              "profileKey",
+              "mappingVersion"
+            ],
+            "sort": [
+              "-createdAtUtc"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

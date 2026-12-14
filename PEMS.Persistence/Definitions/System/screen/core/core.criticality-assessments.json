@@ -1,0 +1,286 @@
+{
+  "kind": "screen",
+  "key": "core.criticality-assessments",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Criticality assessment queue",
+    "fa": "صف ارزیابی بحرانی‌بودن"
+  },
+  "description": {
+    "en": "Criticality assessment queue",
+    "fa": "صف ارزیابی بحرانی‌بودن"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "criticality-assessments",
+      "origin": {
+        "kind": "page",
+        "key": "criticality-assessments"
+      }
+    },
+    "pages": {
+      "criticality-assessments": {
+        "version": 1,
+        "title": {
+          "en": "Criticality assessment queue",
+          "fa": "صف ارزیابی بحرانی‌بودن"
+        },
+        "description": {
+          "en": "Criticality assessment queue",
+          "fa": "صف ارزیابی بحرانی‌بودن"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "criticality-assessments",
+          "regions": {
+            "content": [
+              {
+                "id": "filters",
+                "component": "page-filters",
+                "inputs": {
+                  "id": "criticality-assessment-filters",
+                  "resetUrl": "/p/criticality-assessments",
+                  "fields": [
+                    {
+                      "name": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      },
+                      "kind": "select",
+                      "value": "{{params.status}}",
+                      "options": [
+                        {
+                          "value": "DRAFT",
+                          "label": {
+                            "en": "Draft",
+                            "fa": "پیش‌نویس"
+                          }
+                        },
+                        {
+                          "value": "UNDER_REVIEW",
+                          "label": {
+                            "en": "Under review",
+                            "fa": "در حال بازبینی"
+                          }
+                        },
+                        {
+                          "value": "APPROVED",
+                          "label": {
+                            "en": "Approved",
+                            "fa": "تأییدشده"
+                          }
+                        },
+                        {
+                          "value": "SUPERSEDED",
+                          "label": {
+                            "en": "Superseded",
+                            "fa": "جایگزین‌شده"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "equipmentClass",
+                      "label": {
+                        "en": "Equipment class",
+                        "fa": "کلاس تجهیز"
+                      },
+                      "kind": "select",
+                      "value": "{{params.equipmentClass}}"
+                    }
+                  ]
+                },
+                "bindings": {
+                  "filterOptions": [
+                    {
+                      "field": "equipmentClass",
+                      "source": "/d/equipment-class-filter",
+                      "valueField": "label",
+                      "labelField": "label"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "links",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "links",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/criticality-assessment-create",
+                      "text": {
+                        "en": "New assessment",
+                        "fa": "ارزیابی جدید"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/criticality-assessment-dashboard",
+                      "text": {
+                        "en": "Dashboard",
+                        "fa": "داشبورد"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "queue",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 50,
+                  "height": 560
+                },
+                "inputs": {
+                  "id": "queue",
+                  "url": "/d/criticality-assessment-queue?f.status={{params.status|url}}&f.equipmentClass={{params.equipmentClass|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "equipmentTag",
+                      "header": {
+                        "en": "Equipment",
+                        "fa": "تجهیز"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "equipmentClass",
+                      "header": {
+                        "en": "Class",
+                        "fa": "کلاس"
+                      },
+                      "width": 180
+                    },
+                    {
+                      "key": "frameworkVersion",
+                      "header": {
+                        "en": "Framework",
+                        "fa": "چارچوب"
+                      },
+                      "width": 110
+                    },
+                    {
+                      "key": "status",
+                      "width": 130
+                    },
+                    {
+                      "key": "proposedClass",
+                      "header": {
+                        "en": "Proposed class",
+                        "fa": "کلاس پیشنهادی"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "preparedBy",
+                      "header": {
+                        "en": "Prepared by",
+                        "fa": "تهیه‌کننده"
+                      },
+                      "width": 150
+                    },
+                    {
+                      "key": "approvedBy",
+                      "header": {
+                        "en": "Approved by",
+                        "fa": "تأییدکننده"
+                      },
+                      "width": 150
+                    },
+                    {
+                      "key": "createdDate",
+                      "header": {
+                        "en": "Created",
+                        "fa": "ایجاد"
+                      },
+                      "width": 120,
+                      "type": "date"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 100,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/p/criticality-assessment-details?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "CriticalityAssessment.View"
+        }
+      }
+    },
+    "sources": {
+      "criticality-assessment-queue": {
+        "version": 1,
+        "title": {
+          "en": "Criticality assessment queue",
+          "fa": "ارزیابی بحرانی‌بودن Queue"
+        },
+        "description": {
+          "en": "Criticality assessment queue",
+          "fa": "ارزیابی بحرانی‌بودن Queue"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "CriticalityAssessment",
+            "action": "Queue",
+            "args": {
+              "status": "param:status"
+            }
+          }
+        }
+      },
+      "equipment-class-filter": {
+        "version": 1,
+        "title": {
+          "en": "Equipment classes (filter choices)",
+          "fa": "کلاس‌های تجهیز (گزینه‌های فیلتر)"
+        },
+        "description": {
+          "en": "Equipment classes (filter choices)",
+          "fa": "کلاس‌های تجهیز (گزینه‌های فیلتر)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "EquipmentClass",
+            "fields": [
+              "Name"
+            ],
+            "sort": [
+              "Name"
+            ],
+            "where": {
+              "IsActive": true
+            },
+            "labels": [
+              {
+                "name": "label",
+                "template": "{Name}"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

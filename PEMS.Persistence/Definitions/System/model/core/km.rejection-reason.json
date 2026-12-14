@@ -1,0 +1,260 @@
+{
+  "kind": "model",
+  "key": "km.rejection-reason",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دلایل رد پیشنهاد",
+    "en": "Suggestion rejection reasons"
+  },
+  "description": {
+    "fa": "فهرست مقادیر ماژول مدیریت دانش: دلایل رد پیشنهاد.",
+    "en": "Value list of the knowledge management module: suggestion rejection reasons."
+  },
+  "payload": {
+    "model": {
+      "module": "km",
+      "slug": "rejection-reason",
+      "titleField": "title",
+      "legacy": {
+        "recordType": "km-rejection-reason"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "km-rejection-reason",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "listPage",
+          "unique"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "required": true,
+        "unique": true,
+        "searchable": true,
+        "sortable": "desc"
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان",
+          "en": "Title"
+        },
+        "maxLength": 200,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 200,
+        "required": true
+      }
+    ],
+    "rules": {
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلاً ثبت شده است.",
+            "en": "This code already exists."
+          },
+          "ignoreEmpty": true
+        }
+      ]
+    },
+    "access": {
+      "permissions": {
+        "read": "Knowledge.SuggestionView",
+        "create": "Knowledge.Admin",
+        "edit": "Knowledge.Admin",
+        "delete": "Knowledge.Admin"
+      }
+    },
+    "list": {
+      "page": "/p/km-rejection-reason-list"
+    },
+    "pages": {
+      "km-rejection-reason-list": {
+        "version": 1,
+        "title": {
+          "fa": "دلایل رد پیشنهاد",
+          "en": "Suggestion rejection reasons"
+        },
+        "description": {
+          "fa": "دلایل رد پیشنهاد (مدیریت دانش).",
+          "en": "Suggestion rejection reasons (knowledge management)."
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "km-rejection-reason-list",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/km-rejection-reason-grid",
+            "viewsKey": "km-rejection-reason-list",
+            "columns": [
+              {
+                "key": "code",
+                "width": 150
+              },
+              {
+                "key": "title",
+                "width": 220
+              },
+              {
+                "key": "isActive",
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 260,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/km-rejection-reason/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/km-rejection-reason-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/km-rejection-reason",
+            "newLabel": {
+              "fa": "جدید",
+              "en": "New"
+            }
+          }
+        }
+      }
+    },
+    "forms": {
+      "km-rejection-reason": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت دلایل رد پیشنهاد",
+          "en": "New suggestion rejection reasons"
+        },
+        "description": {
+          "en": "New suggestion rejection reasons / Edit suggestion rejection reasons (one form, create and edit modes)",
+          "fa": "ثبت دلایل رد پیشنهاد / ویرایش دلایل رد پیشنهاد (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "km-rejection-reason",
+          "openIn": "dialog",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "code",
+              "label": {
+                "fa": "کد",
+                "en": "Code"
+              },
+              "kind": "text",
+              "maxLength": 30,
+              "required": true
+            },
+            {
+              "name": "title",
+              "label": {
+                "fa": "عنوان",
+                "en": "Title"
+              },
+              "kind": "text",
+              "maxLength": 200,
+              "required": true
+            },
+            {
+              "name": "titleFa",
+              "label": {
+                "fa": "عنوان (فارسی)",
+                "en": "Title (Persian)"
+              },
+              "kind": "text",
+              "maxLength": 200,
+              "required": true
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "ثبت دلایل رد پیشنهاد",
+                "en": "New suggestion rejection reasons"
+              },
+              "actionKey": "km-rejection-reason-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش دلایل رد پیشنهاد",
+                "en": "Edit suggestion rejection reasons"
+              },
+              "actionKey": "km-rejection-reason-edit"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "km-rejection-reason-grid": {
+        "version": 1,
+        "title": {
+          "fa": "ردیف‌های دلایل رد پیشنهاد",
+          "en": "Suggestion rejection reasons rows"
+        },
+        "description": {
+          "fa": "ردیف‌های جدول دلایل رد پیشنهاد.",
+          "en": "Grid rows of suggestion rejection reasons."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "km-rejection-reason",
+            "fields": [
+              "code",
+              "title",
+              "isActive"
+            ],
+            "search": [
+              "code",
+              "title"
+            ],
+            "sort": [
+              "-code"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,709 @@
+{
+  "kind": "model",
+  "key": "corp-strategy.action-step",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "گام اقدام",
+    "en": "Action step"
+  },
+  "description": {
+    "fa": "جدول گام اقدام",
+    "en": "Table of action step records"
+  },
+  "payload": {
+    "model": {
+      "module": "corp-strategy",
+      "slug": "action-step",
+      "titleField": "title",
+      "legacy": {
+        "recordType": "corp-strategy-action-step"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "corp-strategy-action-step",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "actionId",
+        "type": "lookup",
+        "title": {
+          "fa": "اقدام",
+          "en": "Action"
+        },
+        "target": "corp-strategy-action",
+        "required": true,
+        "sortable": "asc"
+      },
+      {
+        "name": "rowNo",
+        "type": "number",
+        "title": {
+          "fa": "ردیف",
+          "en": "Row"
+        },
+        "required": true
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "maxLength": 400,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 400,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "startDate",
+        "type": "date",
+        "title": {
+          "fa": "شروع",
+          "en": "Start"
+        }
+      },
+      {
+        "name": "endDate",
+        "type": "date",
+        "title": {
+          "fa": "پایان",
+          "en": "End"
+        }
+      },
+      {
+        "name": "weight",
+        "type": "number",
+        "title": {
+          "fa": "وزن",
+          "en": "Weight"
+        },
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "doer",
+        "type": "user",
+        "title": {
+          "fa": "مجری",
+          "en": "Doer"
+        }
+      },
+      {
+        "name": "reportTo",
+        "type": "user",
+        "title": {
+          "fa": "گزارش‌گیرنده",
+          "en": "Report to"
+        }
+      },
+      {
+        "name": "progress",
+        "type": "decimal",
+        "title": {
+          "fa": "پیشرفت (درصد)",
+          "en": "Progress (%)"
+        },
+        "precision": 5,
+        "scale": 2,
+        "min": 0,
+        "max": 100
+      },
+      {
+        "name": "weightedProgress",
+        "type": "decimal",
+        "title": {
+          "fa": "وزن × پیشرفت",
+          "en": "Weight × progress"
+        },
+        "precision": 18,
+        "scale": 4,
+        "compute": "coalesce(values.weight, 0) * coalesce(values.progress, 0)"
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "CorpStrategy.View",
+        "create": "CorpStrategy.UnitEdit",
+        "edit": "CorpStrategy.UnitEdit",
+        "delete": "CorpStrategy.Edit"
+      }
+    },
+    "pages": {
+      "corp-strategy-action-progress": {
+        "version": 1,
+        "title": {
+          "fa": "پیشرفت وزنی اقدامات",
+          "en": "Weighted progress of actions"
+        },
+        "description": {
+          "fa": "پیشرفت هر اقدام از پیشرفت وزنی گام‌هایش",
+          "en": "Each action's progress from the weighted progress of its steps"
+        },
+        "payload": {
+          "layout": "dashboard-page",
+          "route": "corp-strategy-action-progress",
+          "regions": {
+            "main": [
+              {
+                "id": "action-progress",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "corp-strategy-action-progress",
+                  "title": {
+                    "fa": "پیشرفت اقدامات",
+                    "en": "Action progress"
+                  },
+                  "url": "/d/corp-strategy-action-progress",
+                  "idField": "actionId",
+                  "columns": [
+                    {
+                      "key": "actionCode",
+                      "header": {
+                        "fa": "اقدام",
+                        "en": "Action"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "weight",
+                      "header": {
+                        "fa": "جمع وزن گام‌ها",
+                        "en": "Sum of step weights"
+                      },
+                      "width": 130,
+                      "type": "number"
+                    },
+                    {
+                      "key": "progress",
+                      "header": {
+                        "fa": "پیشرفت وزنی (درصد)",
+                        "en": "Weighted progress (%)"
+                      },
+                      "width": 130,
+                      "type": "number"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "corp-strategy-action-step": {
+        "version": 1,
+        "title": {
+          "fa": "گام اقدام",
+          "en": "Action step"
+        },
+        "description": {
+          "fa": "فهرست گام اقدام (تعریف صفحه)",
+          "en": "Action step list (page definition)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "corp-strategy-action-step",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/corp-strategy-action-step-grid",
+            "viewsKey": "corp-strategy-action-step",
+            "columns": [
+              {
+                "key": "actionName",
+                "header": {
+                  "fa": "اقدام",
+                  "en": "Action"
+                },
+                "width": 160
+              },
+              {
+                "key": "rowNo",
+                "header": {
+                  "fa": "ردیف",
+                  "en": "Row"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "title",
+                "header": {
+                  "fa": "عنوان (انگلیسی)",
+                  "en": "Title (English)"
+                },
+                "width": 160
+              },
+              {
+                "key": "titleFa",
+                "width": 160
+              },
+              {
+                "key": "startDate",
+                "header": {
+                  "fa": "شروع",
+                  "en": "Start"
+                },
+                "width": 160,
+                "type": "date"
+              },
+              {
+                "key": "endDate",
+                "header": {
+                  "fa": "پایان",
+                  "en": "End"
+                },
+                "width": 160,
+                "type": "date"
+              },
+              {
+                "key": "weight",
+                "header": {
+                  "fa": "وزن",
+                  "en": "Weight"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "isActive",
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 260,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "open",
+                    "url": "/p/corp-strategy-action-step-details?id={id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "edit",
+                    "url": "/f/corp-strategy-action-step/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/corp-strategy-action-step-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/corp-strategy-action-step",
+            "newLabel": {
+              "fa": "گام اقدام جدید",
+              "en": "New action step"
+            }
+          },
+          "details": {
+            "title": {
+              "fa": "جزئیات گام اقدام",
+              "en": "Action step: details"
+            },
+            "description": {
+              "fa": "رکورد با جدول‌های زیرمجموعه.",
+              "en": "Record with its child tables."
+            },
+            "payload": {
+              "layout": "detail-page",
+              "route": "corp-strategy-action-step-details",
+              "regions": {
+                "content": [
+                  {
+                    "id": "record",
+                    "component": "record-view",
+                    "inputs": {
+                      "id": "corp-strategy-action-step-record",
+                      "fields": [
+                        {
+                          "key": "actionName",
+                          "label": {
+                            "fa": "اقدام",
+                            "en": "Action"
+                          }
+                        },
+                        {
+                          "key": "rowNo",
+                          "label": {
+                            "fa": "ردیف",
+                            "en": "Row"
+                          },
+                          "type": "number"
+                        },
+                        {
+                          "key": "title",
+                          "label": {
+                            "fa": "عنوان (انگلیسی)",
+                            "en": "Title (English)"
+                          }
+                        },
+                        {
+                          "key": "titleFa",
+                          "label": {
+                            "fa": "عنوان (فارسی)",
+                            "en": "Title (Persian)"
+                          }
+                        },
+                        {
+                          "key": "startDate",
+                          "label": {
+                            "fa": "شروع",
+                            "en": "Start"
+                          },
+                          "type": "date"
+                        },
+                        {
+                          "key": "endDate",
+                          "label": {
+                            "fa": "پایان",
+                            "en": "End"
+                          },
+                          "type": "date"
+                        },
+                        {
+                          "key": "weight",
+                          "label": {
+                            "fa": "وزن",
+                            "en": "Weight"
+                          },
+                          "type": "number"
+                        },
+                        {
+                          "key": "doer",
+                          "label": {
+                            "fa": "مجری",
+                            "en": "Doer"
+                          }
+                        },
+                        {
+                          "key": "reportTo",
+                          "label": {
+                            "fa": "گزارش‌گیرنده",
+                            "en": "Report to"
+                          }
+                        },
+                        {
+                          "key": "progress",
+                          "label": {
+                            "fa": "پیشرفت (درصد)",
+                            "en": "Progress (%)"
+                          },
+                          "type": "number"
+                        },
+                        {
+                          "key": "weightedProgress",
+                          "label": {
+                            "fa": "وزن × پیشرفت",
+                            "en": "Weight × progress"
+                          },
+                          "type": "number"
+                        },
+                        {
+                          "key": "isActive",
+                          "label": {
+                            "fa": "فعال",
+                            "en": "Active"
+                          },
+                          "type": "bool"
+                        }
+                      ]
+                    },
+                    "bindings": {
+                      "record": {
+                        "source": "/d/corp-strategy-action-step-grid",
+                        "idField": "id",
+                        "id": "{{params.id}}"
+                      }
+                    }
+                  },
+                  {
+                    "id": "actions",
+                    "component": "content-blocks",
+                    "inputs": {
+                      "id": "actions",
+                      "blocks": [
+                        {
+                          "type": "link",
+                          "href": "/f/corp-strategy-action-step/{{params.id}}",
+                          "text": {
+                            "fa": "ویرایش",
+                            "en": "Edit"
+                          }
+                        },
+                        {
+                          "type": "link",
+                          "href": "/p/corp-strategy-action-step",
+                          "text": {
+                            "fa": "بازگشت به فهرست",
+                            "en": "Back to the list"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "forms": {
+      "corp-strategy-action-step": {
+        "version": 1,
+        "title": {
+          "fa": "گام اقدام جدید",
+          "en": "New action step"
+        },
+        "description": {
+          "en": "New action step / Edit: Action step (one form, create and edit modes)",
+          "fa": "گام اقدام جدید / ویرایش: گام اقدام (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "corp-strategy-action-step",
+          "openIn": "dialog",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "actionId",
+              "label": {
+                "fa": "اقدام",
+                "en": "Action"
+              },
+              "kind": "select",
+              "optionsFrom": "corp-strategy-action-options",
+              "required": true
+            },
+            {
+              "name": "rowNo",
+              "label": {
+                "fa": "ردیف",
+                "en": "Row"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "title",
+              "label": {
+                "fa": "عنوان (انگلیسی)",
+                "en": "Title (English)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 400
+            },
+            {
+              "name": "titleFa",
+              "label": {
+                "fa": "عنوان (فارسی)",
+                "en": "Title (Persian)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 400
+            },
+            {
+              "name": "startDate",
+              "label": {
+                "fa": "شروع",
+                "en": "Start"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "endDate",
+              "label": {
+                "fa": "پایان",
+                "en": "End"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "weight",
+              "label": {
+                "fa": "وزن",
+                "en": "Weight"
+              },
+              "kind": "number",
+              "min": 0,
+              "max": 100
+            },
+            {
+              "name": "doer",
+              "label": {
+                "fa": "مجری",
+                "en": "Doer"
+              },
+              "kind": "select",
+              "optionsFrom": "erm-user-options"
+            },
+            {
+              "name": "reportTo",
+              "label": {
+                "fa": "گزارش‌گیرنده",
+                "en": "Report to"
+              },
+              "kind": "select",
+              "optionsFrom": "erm-user-options"
+            },
+            {
+              "name": "progress",
+              "label": {
+                "fa": "پیشرفت (درصد)",
+                "en": "Progress (%)"
+              },
+              "kind": "number",
+              "min": 0,
+              "max": 100
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "گام اقدام جدید",
+                "en": "New action step"
+              },
+              "submitLabel": {
+                "fa": "ثبت",
+                "en": "Save"
+              },
+              "actionKey": "corp-strategy-action-step-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش: گام اقدام",
+                "en": "Edit: Action step"
+              },
+              "actionKey": "corp-strategy-action-step-update",
+              "warnOnLeave": true
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "corp-strategy-action-progress": {
+        "version": 1,
+        "title": {
+          "fa": "پیشرفت وزنی اقدامات",
+          "en": "Weighted progress of actions"
+        },
+        "description": {
+          "fa": "خواندن تجمیعی برای داشبورد پایش",
+          "en": "Aggregate read for the monitoring dashboard"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "corp-strategy-action-step",
+            "measures": [
+              {
+                "name": "weight",
+                "fn": "sum",
+                "field": "weight"
+              },
+              {
+                "name": "weighted",
+                "fn": "sum",
+                "field": "weightedProgress"
+              },
+              {
+                "name": "progress",
+                "fn": "ratio",
+                "of": "weighted",
+                "by": "weight"
+              }
+            ],
+            "where": {
+              "isActive": true
+            },
+            "groupBy": [
+              "actionId"
+            ],
+            "lookups": [
+              {
+                "name": "actionCode",
+                "field": "actionId",
+                "label": "code"
+              }
+            ]
+          }
+        }
+      },
+      "corp-strategy-action-step-grid": {
+        "version": 1,
+        "title": {
+          "fa": "ردیف‌های گام اقدام",
+          "en": "Action step rows"
+        },
+        "description": {
+          "fa": "خواندن جدول گام اقدام",
+          "en": "Reads the action step table"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "corp-strategy-action-step",
+            "fields": [
+              "actionId",
+              "rowNo",
+              "title",
+              "titleFa",
+              "startDate",
+              "endDate",
+              "weight",
+              "doer",
+              "reportTo",
+              "progress",
+              "weightedProgress",
+              "isActive"
+            ],
+            "search": [
+              "title",
+              "titleFa"
+            ],
+            "sort": [
+              "actionId"
+            ],
+            "lookups": [
+              {
+                "name": "actionName",
+                "field": "actionId",
+                "label": "title"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

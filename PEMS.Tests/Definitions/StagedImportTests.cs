@@ -69,7 +69,7 @@ public sealed class StagedImportTests
         var discard = new StagedImportDiscardAction(null!);
 
         JsonObject Params(string key) =>
-            JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "definitions-system", "action", "core", key + ".json")))!["payload"]!["parameters"]!.AsObject();
+            PEMS.Tests.TestSupport.ShippedDefinitions.Load("action", key)!["payload"]!["parameters"]!.AsObject();
 
         Assert.Empty(stage.ValidateParameters(Params("avl-import-stage")));
         Assert.Empty(commit.ValidateParameters(Params("avl-import-commit")));

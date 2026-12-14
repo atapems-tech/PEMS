@@ -29,14 +29,11 @@ public class DefinitionGuardTests
 
     private static List<(string Kind, string Key, string Text)> All()
     {
+        // SCRUM-1313: every shipped definition by kind and key, its own file or held in a container
         var list = new List<(string, string, string)>();
-        foreach (var kindDir in Directory.GetDirectories(Root()))
-        {
-            var core = Path.Combine(kindDir, "core");
-            if (!Directory.Exists(core)) continue;
-            foreach (var file in Directory.GetFiles(core, "*.json", SearchOption.TopDirectoryOnly))
-                list.Add((Path.GetFileName(kindDir), Path.GetFileNameWithoutExtension(file), File.ReadAllText(file)));
-        }
+        foreach (var kind in PEMS.Tests.TestSupport.ShippedDefinitions.Kinds(Root()))
+            foreach (var definition in PEMS.Tests.TestSupport.ShippedDefinitions.All(kind, Root()))
+                list.Add((kind, definition.Key, PEMS.Persistence.Definitions.ShippedDefinitionFiles.Text(definition)));
         return list;
     }
 

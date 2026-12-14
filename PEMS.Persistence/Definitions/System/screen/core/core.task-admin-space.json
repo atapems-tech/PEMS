@@ -1,0 +1,1431 @@
+{
+  "kind": "screen",
+  "key": "core.task-admin-space",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Space administration",
+    "fa": "مدیریت فضا"
+  },
+  "description": {
+    "en": "Space administration",
+    "fa": "مدیریت فضا"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "task-admin-space",
+      "origin": {
+        "kind": "page",
+        "key": "task-admin-space"
+      }
+    },
+    "pages": {
+      "task-admin-space": {
+        "version": 1,
+        "title": {
+          "en": "Space administration",
+          "fa": "مدیریت فضا"
+        },
+        "description": {
+          "en": "Space administration",
+          "fa": "مدیریت فضا"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "task-admin-space",
+          "permission": "Task.View",
+          "regions": {
+            "content": [
+              {
+                "id": "head",
+                "component": "record-view",
+                "inputs": {
+                  "id": "task-admin-space-head",
+                  "fields": [
+                    {
+                      "key": "key",
+                      "label": {
+                        "en": "Key",
+                        "fa": "کلید"
+                      }
+                    },
+                    {
+                      "key": "name",
+                      "label": {
+                        "en": "Name",
+                        "fa": "نام"
+                      }
+                    },
+                    {
+                      "key": "nameFa",
+                      "label": {
+                        "en": "Name (Persian)",
+                        "fa": "نام (فارسی)"
+                      }
+                    },
+                    {
+                      "key": "description",
+                      "label": {
+                        "en": "Description",
+                        "fa": "توضیحات"
+                      },
+                      "wide": true
+                    },
+                    {
+                      "key": "isActive",
+                      "label": {
+                        "en": "Active",
+                        "fa": "فعال"
+                      },
+                      "type": "bool"
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/task-admin-space-head",
+                    "idField": "id",
+                    "id": "{{params.id}}"
+                  }
+                }
+              },
+              {
+                "id": "tools",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 1,
+                  "height": 90
+                },
+                "inputs": {
+                  "id": "task-admin-tools",
+                  "url": "/d/task-admin-space-head?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "name",
+                      "width": 240,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 900,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "edit",
+                          "url": "/f/tm-update-space?id={id}",
+                          "method": "get"
+                        },
+                        {
+                          "key": "add-member",
+                          "url": "/f/tm-add-member?workSpaceId={id}",
+                          "method": "get",
+                          "label": {
+                            "en": "Add a member",
+                            "fa": "افزودن عضو"
+                          }
+                        },
+                        {
+                          "key": "add-type",
+                          "url": "/f/tm-add-type?workSpaceId={id}",
+                          "method": "get",
+                          "label": {
+                            "en": "Add a type",
+                            "fa": "افزودن نوع"
+                          }
+                        },
+                        {
+                          "key": "add-status",
+                          "url": "/f/tm-add-status?workSpaceId={id}",
+                          "method": "get",
+                          "label": {
+                            "en": "Add a status",
+                            "fa": "افزودن وضعیت"
+                          }
+                        },
+                        {
+                          "key": "list",
+                          "url": "/p/task-admin",
+                          "method": "get",
+                          "label": {
+                            "en": "List",
+                            "fa": "فهرست"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-members",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-members",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Members",
+                        "fa": "اعضا"
+                      }
+                    },
+                    {
+                      "type": "paragraph",
+                      "text": {
+                        "en": "Explicit members. Leads manage sprints, ranking, assignment and archiving in this space.",
+                        "fa": "اعضای صریح. سرپرست‌ها اسپرینت، رتبه‌بندی، ارجاع و بایگانی را در این فضا مدیریت می‌کنند."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "members",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "task-admin-members",
+                  "url": "/d/task-admin-members?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "name",
+                      "width": 240
+                    },
+                    {
+                      "key": "role",
+                      "width": 140,
+                      "header": {
+                        "en": "Role",
+                        "fa": "نقش"
+                      }
+                    },
+                    {
+                      "key": "active",
+                      "width": 90,
+                      "type": "bool",
+                      "header": {
+                        "en": "Active",
+                        "fa": "فعال"
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 160,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "change",
+                          "url": "/f/tm-set-member?workSpaceId={{params.id}}&memberId={id}&role={raw.roleCode}&isActive={raw.active}",
+                          "method": "get",
+                          "label": {
+                            "en": "Change",
+                            "fa": "تغییر"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-types",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-types",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Types",
+                        "fa": "انواع"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "types",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "task-admin-types",
+                  "url": "/d/task-admin-types?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "name",
+                      "width": 240
+                    },
+                    {
+                      "key": "icon",
+                      "width": 160,
+                      "header": {
+                        "en": "Icon",
+                        "fa": "نماد"
+                      }
+                    },
+                    {
+                      "key": "subtask",
+                      "width": 90,
+                      "type": "bool",
+                      "header": {
+                        "en": "Subtask",
+                        "fa": "زیروظیفه"
+                      }
+                    },
+                    {
+                      "key": "active",
+                      "width": 90,
+                      "type": "bool",
+                      "header": {
+                        "en": "Active",
+                        "fa": "فعال"
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 200,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "toggle",
+                          "url": "/f/tm-set-type-active?workSpaceId={{params.id}}&typeId={id}&isActive={raw.nextActive}",
+                          "method": "get",
+                          "label": {
+                            "en": "Toggle",
+                            "fa": "تغییر وضعیت"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-statuses",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-statuses",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Statuses",
+                        "fa": "وضعیت‌ها"
+                      }
+                    },
+                    {
+                      "type": "paragraph",
+                      "text": {
+                        "en": "Status category drives My Work counters and the Done state. A status in use cannot be deactivated or change category.",
+                        "fa": "دسته‌ی وضعیت شمارنده‌های کارهای من و حالت انجام‌شده را تعیین می‌کند. وضعیتی که در حال استفاده است غیرفعال نمی‌شود و دسته‌اش تغییر نمی‌کند."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "statuses",
+                "component": "def:related-table",
+                "inputs": {
+                  "id": "task-admin-statuses",
+                  "url": "/d/task-admin-statuses?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "name",
+                      "width": 200
+                    },
+                    {
+                      "key": "nameFa",
+                      "width": 200,
+                      "header": {
+                        "en": "Name Persian",
+                        "fa": "نام فارسی"
+                      }
+                    },
+                    {
+                      "key": "category",
+                      "width": 140,
+                      "header": {
+                        "en": "Category",
+                        "fa": "دسته"
+                      }
+                    },
+                    {
+                      "key": "sortOrder",
+                      "width": 90,
+                      "type": "number",
+                      "header": {
+                        "en": "Sort Order",
+                        "fa": "ترتیب نمایش"
+                      }
+                    },
+                    {
+                      "key": "active",
+                      "width": 90,
+                      "type": "bool",
+                      "header": {
+                        "en": "Active",
+                        "fa": "فعال"
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 160,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "edit",
+                          "url": "/f/tm-edit-status?workSpaceId={{params.id}}&statusId={id}&name={raw.name}&nameFa={raw.nameFa}&category={raw.categoryCode}&sortOrder={raw.sortOrder}&isActive={raw.active}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-transitions",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-transitions",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Transitions",
+                        "fa": "گذارها"
+                      }
+                    },
+                    {
+                      "type": "paragraph",
+                      "text": {
+                        "en": "Plain status changes only. Formal approvals use the workflow platform.",
+                        "fa": "فقط تغییر وضعیت عادی. تأیید رسمی از سکوی گردش‌کار انجام می‌شود."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "transitions",
+                "component": "matrix",
+                "settings": {
+                  "cellType": "select"
+                },
+                "inputs": {
+                  "id": "task-admin-transitions",
+                  "actionUrl": "/a/tm-matrix-transition",
+                  "choices": [
+                    {
+                      "value": "true",
+                      "label": {
+                        "en": "Allowed",
+                        "fa": "مجاز"
+                      }
+                    },
+                    {
+                      "value": "false",
+                      "label": {
+                        "en": "Not allowed",
+                        "fa": "غیرمجاز"
+                      }
+                    }
+                  ]
+                },
+                "bindings": {
+                  "matrix": {
+                    "source": "/d/task-admin-transitions?f.id={{params.id|url}}",
+                    "rowField": "from",
+                    "columnField": "to",
+                    "valueField": "allowed",
+                    "rowLabelField": "fromLabel",
+                    "columnLabelField": "toLabel",
+                    "idField": "id"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "tm-add-member": {
+        "version": 1,
+        "title": {
+          "en": "Add a member",
+          "fa": "افزودن عضو"
+        },
+        "description": {
+          "en": "Add a member",
+          "fa": "افزودن عضو"
+        },
+        "payload": {
+          "id": "tm-add-member",
+          "title": {
+            "en": "Add a member",
+            "fa": "افزودن عضو"
+          },
+          "submitLabel": {
+            "en": "Add a member",
+            "fa": "افزودن عضو"
+          },
+          "actionKey": "tm-add-member",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "workSpaceId",
+              "label": {
+                "en": "Space id",
+                "fa": "شناسه فضا"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "employeeId",
+              "label": {
+                "en": "Employee",
+                "fa": "کارمند"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "tm-new-member-options-opts",
+              "optionsArgs": {
+                "id": "workSpaceId"
+              }
+            },
+            {
+              "name": "role",
+              "label": {
+                "en": "Role",
+                "fa": "نقش"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Member",
+                  "label": {
+                    "en": "Member",
+                    "fa": "عضو"
+                  }
+                },
+                {
+                  "value": "Lead",
+                  "label": {
+                    "en": "Lead",
+                    "fa": "سرپرست"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "tm-add-status": {
+        "version": 1,
+        "title": {
+          "en": "Add a status",
+          "fa": "افزودن وضعیت"
+        },
+        "description": {
+          "en": "Add a status",
+          "fa": "افزودن وضعیت"
+        },
+        "payload": {
+          "id": "tm-add-status",
+          "title": {
+            "en": "Add a status",
+            "fa": "افزودن وضعیت"
+          },
+          "submitLabel": {
+            "en": "Add a status",
+            "fa": "افزودن وضعیت"
+          },
+          "actionKey": "tm-add-status",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "workSpaceId",
+              "label": {
+                "en": "Space id",
+                "fa": "شناسه فضا"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "nameFa",
+              "label": {
+                "en": "Name (Persian)",
+                "fa": "نام (فارسی)"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "category",
+              "label": {
+                "en": "Category",
+                "fa": "گروه"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "ToDo",
+                  "label": {
+                    "en": "To do",
+                    "fa": "برای انجام"
+                  }
+                },
+                {
+                  "value": "InProgress",
+                  "label": {
+                    "en": "In progress",
+                    "fa": "در حال انجام"
+                  }
+                },
+                {
+                  "value": "Done",
+                  "label": {
+                    "en": "Done",
+                    "fa": "انجام‌شده"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "tm-add-type": {
+        "version": 1,
+        "title": {
+          "en": "Add a type",
+          "fa": "افزودن نوع"
+        },
+        "description": {
+          "en": "Add a type",
+          "fa": "افزودن نوع"
+        },
+        "payload": {
+          "id": "tm-add-type",
+          "title": {
+            "en": "Add a type",
+            "fa": "افزودن نوع"
+          },
+          "submitLabel": {
+            "en": "Add a type",
+            "fa": "افزودن نوع"
+          },
+          "actionKey": "tm-add-type",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "workSpaceId",
+              "label": {
+                "en": "Space id",
+                "fa": "شناسه فضا"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "nameFa",
+              "label": {
+                "en": "Name (Persian)",
+                "fa": "نام (فارسی)"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "icon",
+              "label": {
+                "en": "Icon",
+                "fa": "آیکون"
+              },
+              "kind": "text",
+              "required": true,
+              "default": "bi-check2-square",
+              "pattern": "^bi-[a-z0-9-]+$"
+            },
+            {
+              "name": "isSubtask",
+              "label": {
+                "en": "Subtask",
+                "fa": "زیروظیفه"
+              },
+              "kind": "checkbox"
+            }
+          ]
+        }
+      },
+      "tm-edit-status": {
+        "version": 1,
+        "title": {
+          "en": "Edit the status",
+          "fa": "ویرایش وضعیت"
+        },
+        "description": {
+          "en": "Edit the status",
+          "fa": "ویرایش وضعیت"
+        },
+        "payload": {
+          "id": "tm-edit-status",
+          "title": {
+            "en": "Edit the status",
+            "fa": "ویرایش وضعیت"
+          },
+          "submitLabel": {
+            "en": "Edit the status",
+            "fa": "ویرایش وضعیت"
+          },
+          "actionKey": "tm-edit-status",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "workSpaceId",
+              "label": {
+                "en": "Space id",
+                "fa": "شناسه فضا"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "statusId",
+              "label": {
+                "en": "Status id",
+                "fa": "شناسه وضعیت"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "nameFa",
+              "label": {
+                "en": "Name (Persian)",
+                "fa": "نام (فارسی)"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "category",
+              "label": {
+                "en": "Category",
+                "fa": "گروه"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "ToDo",
+                  "label": {
+                    "en": "To do",
+                    "fa": "برای انجام"
+                  }
+                },
+                {
+                  "value": "InProgress",
+                  "label": {
+                    "en": "In progress",
+                    "fa": "در حال انجام"
+                  }
+                },
+                {
+                  "value": "Done",
+                  "label": {
+                    "en": "Done",
+                    "fa": "انجام‌شده"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "sortOrder",
+              "label": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "kind": "number",
+              "min": 0,
+              "max": 999
+            },
+            {
+              "name": "isActive",
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "kind": "checkbox"
+            }
+          ]
+        }
+      },
+      "tm-set-member": {
+        "version": 1,
+        "title": {
+          "en": "Change a member",
+          "fa": "تغییر عضو"
+        },
+        "description": {
+          "en": "Change a member",
+          "fa": "تغییر عضو"
+        },
+        "payload": {
+          "id": "tm-set-member",
+          "title": {
+            "en": "Change a member",
+            "fa": "تغییر عضو"
+          },
+          "submitLabel": {
+            "en": "Change a member",
+            "fa": "تغییر عضو"
+          },
+          "actionKey": "tm-set-member",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "workSpaceId",
+              "label": {
+                "en": "Space id",
+                "fa": "شناسه فضا"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "memberId",
+              "label": {
+                "en": "Member id",
+                "fa": "شناسه عضو"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "role",
+              "label": {
+                "en": "Role",
+                "fa": "نقش"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Member",
+                  "label": {
+                    "en": "Member",
+                    "fa": "عضو"
+                  }
+                },
+                {
+                  "value": "Lead",
+                  "label": {
+                    "en": "Lead",
+                    "fa": "سرپرست"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "isActive",
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "kind": "checkbox"
+            }
+          ]
+        }
+      },
+      "tm-set-type-active": {
+        "version": 1,
+        "title": {
+          "en": "Activate or deactivate the type",
+          "fa": "فعال یا غیرفعال کردن نوع"
+        },
+        "description": {
+          "en": "Activate or deactivate the type",
+          "fa": "فعال یا غیرفعال کردن نوع"
+        },
+        "payload": {
+          "id": "tm-set-type-active",
+          "title": {
+            "en": "Activate or deactivate the type",
+            "fa": "فعال یا غیرفعال کردن نوع"
+          },
+          "submitLabel": {
+            "en": "Activate or deactivate the type",
+            "fa": "فعال یا غیرفعال کردن نوع"
+          },
+          "actionKey": "tm-set-type-active",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "workSpaceId",
+              "label": {
+                "en": "Space id",
+                "fa": "شناسه فضا"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "typeId",
+              "label": {
+                "en": "Type id",
+                "fa": "شناسه نوع"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "isActive",
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "kind": "checkbox"
+            }
+          ]
+        }
+      },
+      "tm-update-space": {
+        "version": 1,
+        "title": {
+          "en": "Edit the space",
+          "fa": "ویرایش فضا"
+        },
+        "description": {
+          "en": "Edit the space",
+          "fa": "ویرایش فضا"
+        },
+        "payload": {
+          "id": "tm-update-space",
+          "title": {
+            "en": "Edit the space",
+            "fa": "ویرایش فضا"
+          },
+          "submitLabel": {
+            "en": "Edit the space",
+            "fa": "ویرایش فضا"
+          },
+          "actionKey": "tm-update-space",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Space id",
+                "fa": "شناسه فضا"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "key",
+              "label": {
+                "en": "Key",
+                "fa": "کلید"
+              },
+              "kind": "text",
+              "readOnly": true,
+              "helpText": {
+                "en": "The key is fixed because existing task keys depend on it.",
+                "fa": "کلید ثابت است چون کلید وظایف موجود به آن وابسته است."
+              }
+            },
+            {
+              "name": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 150
+            },
+            {
+              "name": "nameFa",
+              "label": {
+                "en": "Name (Persian)",
+                "fa": "نام (فارسی)"
+              },
+              "kind": "text",
+              "maxLength": 150
+            },
+            {
+              "name": "ownerDepartmentId",
+              "label": {
+                "en": "Owner department",
+                "fa": "دپارتمان مالک"
+              },
+              "kind": "select",
+              "optionsFrom": "tm-department-options-opts",
+              "optionsArgs": {},
+              "helpText": {
+                "en": "Active employees of this department become members automatically.",
+                "fa": "کارمندان فعال این واحد به‌صورت خودکار عضو می‌شوند."
+              }
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "text",
+              "maxLength": 1000,
+              "span": 2
+            },
+            {
+              "name": "isActive",
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "kind": "checkbox"
+            }
+          ],
+          "load": {
+            "model": "TaskManagerPage",
+            "action": "AdminSpaceHead",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "task-admin-members": {
+        "version": 1,
+        "title": {
+          "en": "Members of a space",
+          "fa": "اعضای فضا"
+        },
+        "description": {
+          "en": "Members of a space",
+          "fa": "اعضای فضا"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "TaskManagerPage",
+            "action": "AdminMembers",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "task-admin-space-head": {
+        "version": 1,
+        "title": {
+          "en": "Work space",
+          "fa": "فضای کاری"
+        },
+        "description": {
+          "en": "Work space",
+          "fa": "فضای کاری"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "TaskManagerPage",
+            "action": "AdminSpaceHead",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "task-admin-statuses": {
+        "version": 1,
+        "title": {
+          "en": "Statuses of a space",
+          "fa": "وضعیت‌های فضا"
+        },
+        "description": {
+          "en": "Statuses of a space",
+          "fa": "وضعیت‌های فضا"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "TaskManagerPage",
+            "action": "AdminStatuses",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "task-admin-transitions": {
+        "version": 1,
+        "title": {
+          "en": "Transitions of a space",
+          "fa": "گذارهای فضا"
+        },
+        "description": {
+          "en": "Transitions of a space",
+          "fa": "گذارهای فضا"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "TaskManagerPage",
+            "action": "AdminTransitions",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "task-admin-types": {
+        "version": 1,
+        "title": {
+          "en": "Types of a space",
+          "fa": "انواع فضا"
+        },
+        "description": {
+          "en": "Types of a space",
+          "fa": "انواع فضا"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "TaskManagerPage",
+            "action": "AdminTypes",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "tm-new-member-options-opts": {
+        "version": 1,
+        "title": {
+          "en": "Employees that are not members",
+          "fa": "کارمندان غیرعضو"
+        },
+        "description": {
+          "en": "Employees that are not members",
+          "fa": "کارمندان غیرعضو"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "TaskManagerPage",
+            "action": "NewMemberOptions",
+            "value": "value",
+            "label": "label",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "tm-add-member": {
+        "version": 1,
+        "title": {
+          "en": "Add a space member",
+          "fa": "افزودن عضو فضا"
+        },
+        "description": {
+          "en": "Add a space member",
+          "fa": "افزودن عضو فضا"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "AddMember",
+            "args": {
+              "workSpaceId": "field:workSpaceId",
+              "employeeId": "field:employeeId",
+              "role": "field:role"
+            }
+          },
+          "success": {
+            "en": "The change was saved.",
+            "fa": "تغییر ذخیره شد."
+          },
+          "redirect": "/TaskManager/AdminSpace/{workSpaceId}"
+        }
+      },
+      "tm-add-status": {
+        "version": 1,
+        "title": {
+          "en": "Add a status",
+          "fa": "افزودن وضعیت"
+        },
+        "description": {
+          "en": "Add a status",
+          "fa": "افزودن وضعیت"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "AddStatus",
+            "args": {
+              "workSpaceId": "field:workSpaceId",
+              "name": "field:name",
+              "nameFa": "field:nameFa",
+              "category": "field:category"
+            }
+          },
+          "success": {
+            "en": "The change was saved.",
+            "fa": "تغییر ذخیره شد."
+          },
+          "redirect": "/TaskManager/AdminSpace/{workSpaceId}"
+        }
+      },
+      "tm-add-type": {
+        "version": 1,
+        "title": {
+          "en": "Add a task type",
+          "fa": "افزودن نوع وظیفه"
+        },
+        "description": {
+          "en": "Add a task type",
+          "fa": "افزودن نوع وظیفه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "AddType",
+            "args": {
+              "workSpaceId": "field:workSpaceId",
+              "name": "field:name",
+              "nameFa": "field:nameFa",
+              "icon": "field:icon",
+              "isSubtask": "field:isSubtask"
+            }
+          },
+          "success": {
+            "en": "The change was saved.",
+            "fa": "تغییر ذخیره شد."
+          },
+          "redirect": "/TaskManager/AdminSpace/{workSpaceId}"
+        }
+      },
+      "tm-edit-status": {
+        "version": 1,
+        "title": {
+          "en": "Edit a status",
+          "fa": "ویرایش وضعیت"
+        },
+        "description": {
+          "en": "Edit a status",
+          "fa": "ویرایش وضعیت"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "EditStatus",
+            "args": {
+              "statusId": "field:statusId",
+              "name": "field:name",
+              "nameFa": "field:nameFa",
+              "category": "field:category",
+              "sortOrder": "field:sortOrder",
+              "isActive": "field:isActive"
+            }
+          },
+          "success": {
+            "en": "The change was saved.",
+            "fa": "تغییر ذخیره شد."
+          },
+          "redirect": "/TaskManager/AdminSpace/{workSpaceId}"
+        }
+      },
+      "tm-matrix-transition": {
+        "version": 1,
+        "title": {
+          "en": "The change was saved.",
+          "fa": "تغییر ذخیره شد."
+        },
+        "description": {
+          "en": "The change was saved.",
+          "fa": "تغییر ذخیره شد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "SetTransition",
+            "args": {
+              "workSpaceId": "field:id",
+              "fromStatusId": "field:row",
+              "toStatusId": "field:column",
+              "allowed": "field:value"
+            }
+          },
+          "success": {
+            "en": "The change was saved.",
+            "fa": "تغییر ذخیره شد."
+          },
+          "redirect": "/p/task-admin-space?id={id}"
+        }
+      },
+      "tm-set-member": {
+        "version": 1,
+        "title": {
+          "en": "Change a space member",
+          "fa": "تغییر عضو فضا"
+        },
+        "description": {
+          "en": "Change a space member",
+          "fa": "تغییر عضو فضا"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "SetMember",
+            "args": {
+              "memberId": "field:memberId",
+              "role": "field:role",
+              "isActive": "field:isActive"
+            }
+          },
+          "success": {
+            "en": "The change was saved.",
+            "fa": "تغییر ذخیره شد."
+          },
+          "redirect": "/TaskManager/AdminSpace/{workSpaceId}"
+        }
+      },
+      "tm-set-type-active": {
+        "version": 1,
+        "title": {
+          "en": "Enable or disable a task type",
+          "fa": "فعال یا غیرفعال‌کردن نوع وظیفه"
+        },
+        "description": {
+          "en": "Enable or disable a task type",
+          "fa": "فعال یا غیرفعال‌کردن نوع وظیفه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "SetTypeActive",
+            "args": {
+              "typeId": "field:typeId",
+              "isActive": "field:isActive"
+            }
+          },
+          "success": {
+            "en": "The change was saved.",
+            "fa": "تغییر ذخیره شد."
+          },
+          "redirect": "/TaskManager/AdminSpace/{workSpaceId}"
+        }
+      },
+      "tm-update-space": {
+        "version": 1,
+        "title": {
+          "en": "The change was saved.",
+          "fa": "تغییر ذخیره شد."
+        },
+        "description": {
+          "en": "The change was saved.",
+          "fa": "تغییر ذخیره شد."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "TaskManager",
+            "action": "SaveSpace",
+            "args": {
+              "key": "field:key",
+              "name": "field:name",
+              "nameFa": "field:nameFa",
+              "description": "field:description",
+              "ownerDepartmentId": "field:ownerDepartmentId",
+              "isActive": "field:isActive",
+              "id": "field:id"
+            }
+          },
+          "success": {
+            "en": "The change was saved.",
+            "fa": "تغییر ذخیره شد."
+          },
+          "redirect": "/p/task-admin-space?id={id}"
+        }
+      }
+    }
+  }
+}

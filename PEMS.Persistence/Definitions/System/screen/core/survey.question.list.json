@@ -12,12 +12,25 @@
     "en": "Questions"
   },
   "payload": {
-    "purpose": "list",
-    "buttons": [
-      "new",
-      "edit",
-      "delete"
-    ],
-    "sort": "item-order"
+    "screen": {
+      "module": "survey",
+      "slug": "question.list",
+      "purpose": "list",
+      "buttons": [
+        "new",
+        "edit",
+        "delete"
+      ],
+      "sort": "item-order",
+      "origin": {
+        "kind": "screen",
+        "key": "survey.question.list",
+        "props": [
+          "purpose",
+          "buttons",
+          "sort"
+        ]
+      }
+    }
   }
 }

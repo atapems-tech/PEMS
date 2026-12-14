@@ -1,0 +1,708 @@
+{
+  "kind": "screen",
+  "key": "core.navigation-menu",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Menu",
+    "fa": "منو"
+  },
+  "description": {
+    "en": "The menu tree and its editor (page definition)",
+    "fa": "درخت منو و ویرایشگر آن (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "navigation-menu",
+      "origin": {
+        "kind": "page",
+        "key": "navigation-menu"
+      }
+    },
+    "pages": {
+      "navigation-menu": {
+        "version": 1,
+        "title": {
+          "en": "Menu",
+          "fa": "منو"
+        },
+        "description": {
+          "en": "The menu tree and its editor (page definition)",
+          "fa": "درخت منو و ویرایشگر آن (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "navigation-menu",
+          "regions": {
+            "content": [
+              {
+                "id": "rule-note",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "nav-rule-note",
+                  "blocks": [
+                    {
+                      "type": "alert",
+                      "tone": "info",
+                      "text": {
+                        "en": "The visibility rule of built-in items comes from the code and matches the permission the target page enforces. Hiding an item does not remove access to the page.",
+                        "fa": "قاعده‌ی نمایش آیتم‌های سیستمی از کد می‌آید و همان مجوزی است که صفحه‌ی مقصد اعمال می‌کند. پنهان کردن یک آیتم، دسترسی به صفحه را حذف نمی‌کند."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "list",
+                "component": "def:entity-list",
+                "inputs": {
+                  "id": "navigation-menu",
+                  "url": "/d/navigation-menu-rows",
+                  "idField": "key",
+                  "columns": [
+                    {
+                      "key": "title",
+                      "width": 320,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "kind",
+                      "header": {
+                        "en": "Kind",
+                        "fa": "نوع"
+                      },
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "route",
+                      "header": {
+                        "en": "Route",
+                        "fa": "مسیر"
+                      },
+                      "width": 260,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "visibilityRule",
+                      "header": {
+                        "en": "Visibility rule",
+                        "fa": "قاعده‌ی نمایش"
+                      },
+                      "width": 220,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "badge",
+                      "header": {
+                        "en": "Badge",
+                        "fa": "شمارنده"
+                      },
+                      "width": 160,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "isActive",
+                      "width": 90,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "isSystem",
+                      "header": {
+                        "en": "System",
+                        "fa": "سیستمی"
+                      },
+                      "width": 90,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "noPermissionSignal",
+                      "header": {
+                        "en": "No permission",
+                        "fa": "بدون مجوز"
+                      },
+                      "width": 130,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 420,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "edit",
+                          "url": "/f/navigation-menu-edit/{id}",
+                          "method": "get"
+                        },
+                        {
+                          "key": "up",
+                          "url": "/a/navigation-menu-up",
+                          "method": "post",
+                          "showWhen": "row.isFirst == false"
+                        },
+                        {
+                          "key": "down",
+                          "url": "/a/navigation-menu-down",
+                          "method": "post",
+                          "showWhen": "row.isLast == false"
+                        },
+                        {
+                          "key": "child",
+                          "label": {
+                            "en": "Add a link here",
+                            "fa": "افزودن پیوند در اینجا"
+                          },
+                          "url": "/f/navigation-menu-create?parentKey={id}",
+                          "method": "get",
+                          "showWhen": "row.kind != 'Link'"
+                        },
+                        {
+                          "key": "delete",
+                          "url": "/a/navigation-menu-delete",
+                          "method": "post",
+                          "tone": "danger",
+                          "confirm": {
+                            "en": "Delete this link?",
+                            "fa": "این پیوند حذف شود؟"
+                          },
+                          "showWhen": "row.isSystem == false"
+                        }
+                      ]
+                    }
+                  ],
+                  "newUrl": "/f/navigation-menu-create",
+                  "newLabel": {
+                    "en": "Add a custom link",
+                    "fa": "افزودن پیوند سفارشی"
+                  }
+                },
+                "tab": {
+                  "key": "items",
+                  "label": {
+                    "en": "Items",
+                    "fa": "آیتم‌ها"
+                  },
+                  "icon": "bi-list-ul"
+                }
+              },
+              {
+                "id": "tree",
+                "component": "data-view",
+                "settings": {
+                  "view": "tree",
+                  "pageSize": 500,
+                  "height": 560
+                },
+                "inputs": {
+                  "id": "navigation-menu-tree",
+                  "url": "/d/navigation-menu-rows",
+                  "itemUrl": "/f/navigation-menu-edit/{id}",
+                  "fields": {
+                    "id": "key",
+                    "parent": "parentKey",
+                    "title": "title",
+                    "subtitle": "route",
+                    "badge": "kind"
+                  },
+                  "texts": {
+                    "loading": {
+                      "en": "Loading the menu...",
+                      "fa": "در حال بارگذاری منو..."
+                    },
+                    "empty": {
+                      "en": "No menu items.",
+                      "fa": "آیتمی در منو نیست."
+                    },
+                    "error": {
+                      "en": "Could not load the menu.",
+                      "fa": "بارگذاری منو با خطا مواجه شد."
+                    },
+                    "more": {
+                      "en": "Load more",
+                      "fa": "بارگذاری بیشتر"
+                    },
+                    "today": {
+                      "en": "Today",
+                      "fa": "امروز"
+                    },
+                    "previous": {
+                      "en": "Previous",
+                      "fa": "قبلی"
+                    },
+                    "next": {
+                      "en": "Next",
+                      "fa": "بعدی"
+                    },
+                    "jalali": {
+                      "en": "Jalali",
+                      "fa": "شمسی"
+                    },
+                    "gregorian": {
+                      "en": "Gregorian",
+                      "fa": "میلادی"
+                    },
+                    "uncategorized": {
+                      "en": "Uncategorized",
+                      "fa": "دسته‌بندی نشده"
+                    },
+                    "moreItems": {
+                      "en": "and {0} more",
+                      "fa": "و {0} مورد دیگر"
+                    },
+                    "collapse": {
+                      "en": "Collapse",
+                      "fa": "بستن"
+                    },
+                    "expand": {
+                      "en": "Expand",
+                      "fa": "باز کردن"
+                    }
+                  }
+                },
+                "tab": {
+                  "key": "tree",
+                  "label": {
+                    "en": "Tree",
+                    "fa": "درخت"
+                  },
+                  "icon": "bi-diagram-3"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "navigation-menu-create": {
+        "version": 1,
+        "title": {
+          "en": "Add a custom link",
+          "fa": "افزودن پیوند سفارشی"
+        },
+        "description": {
+          "en": "Add a link to an existing internal page",
+          "fa": "افزودن پیوند به یک صفحه‌ی داخلی موجود"
+        },
+        "payload": {
+          "id": "navigation-menu-create",
+          "title": {
+            "en": "Add a custom link",
+            "fa": "افزودن پیوند سفارشی"
+          },
+          "submitLabel": {
+            "en": "Add",
+            "fa": "افزودن"
+          },
+          "actionKey": "navigation-menu-create",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "parentKey",
+              "label": {
+                "en": "Parent",
+                "fa": "والد"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "navigation-menu-parents"
+            },
+            {
+              "name": "titleEn",
+              "label": {
+                "en": "Title (English)",
+                "fa": "عنوان (انگلیسی)"
+              },
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "titleFa",
+              "label": {
+                "en": "Title (Persian)",
+                "fa": "عنوان (فارسی)"
+              },
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "icon",
+              "label": {
+                "en": "Icon",
+                "fa": "نماد"
+              },
+              "maxLength": 100
+            },
+            {
+              "name": "area",
+              "label": {
+                "en": "Area (blank = none)",
+                "fa": "ناحیه (خالی = ندارد)"
+              },
+              "maxLength": 100
+            },
+            {
+              "name": "controller",
+              "label": {
+                "en": "Controller",
+                "fa": "کنترلر"
+              },
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "action",
+              "label": {
+                "en": "Action",
+                "fa": "کنش"
+              },
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "requiredPermission",
+              "label": {
+                "en": "Required permission (blank = none)",
+                "fa": "مجوز لازم (خالی = بدون شرط)"
+              },
+              "kind": "select",
+              "optionsFrom": "navigation-menu-permissions"
+            }
+          ]
+        }
+      },
+      "navigation-menu-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit a menu item",
+          "fa": "ویرایش آیتم منو"
+        },
+        "description": {
+          "en": "Edit the admin-owned fields of a menu item",
+          "fa": "ویرایش فیلدهای قابل ویرایش یک آیتم منو"
+        },
+        "payload": {
+          "id": "navigation-menu-edit",
+          "title": {
+            "en": "Edit a menu item",
+            "fa": "ویرایش آیتم منو"
+          },
+          "actionKey": "navigation-menu-edit",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "titleEn",
+              "label": {
+                "en": "Title (English)",
+                "fa": "عنوان (انگلیسی)"
+              },
+              "maxLength": 200
+            },
+            {
+              "name": "titleFa",
+              "label": {
+                "en": "Title (Persian)",
+                "fa": "عنوان (فارسی)"
+              },
+              "maxLength": 200
+            },
+            {
+              "name": "parentKey",
+              "label": {
+                "en": "Parent",
+                "fa": "والد"
+              },
+              "kind": "select",
+              "optionsFrom": "navigation-menu-parents"
+            },
+            {
+              "name": "icon",
+              "label": {
+                "en": "Icon",
+                "fa": "نماد"
+              },
+              "maxLength": 100
+            },
+            {
+              "name": "badgeKey",
+              "label": {
+                "en": "Counter badge",
+                "fa": "شمارنده"
+              },
+              "kind": "select",
+              "optionsFrom": "navigation-menu-badges"
+            },
+            {
+              "name": "isActive",
+              "label": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "kind": "switch"
+            },
+            {
+              "name": "rowVersion",
+              "label": {
+                "en": "Version (read only)",
+                "fa": "نسخه (فقط خواندنی)"
+              },
+              "readOnly": true
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "navigation-menu-badges": {
+        "version": 1,
+        "title": {
+          "en": "Menu badges",
+          "fa": "Menu badges"
+        },
+        "description": {
+          "en": "Menu badges",
+          "fa": "Menu badges"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "NavigationMenu",
+            "action": "BadgeOptions",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "navigation-menu-parents": {
+        "version": 1,
+        "title": {
+          "en": "Menu parents",
+          "fa": "Menu parents"
+        },
+        "description": {
+          "en": "Menu parents",
+          "fa": "Menu parents"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "NavigationMenu",
+            "action": "ParentOptions",
+            "value": "value",
+            "label": "label",
+            "args": {
+              "culture": "context:culture"
+            }
+          }
+        }
+      },
+      "navigation-menu-permissions": {
+        "version": 1,
+        "title": {
+          "en": "Menu permissions",
+          "fa": "Menu permissions"
+        },
+        "description": {
+          "en": "Menu permissions",
+          "fa": "Menu permissions"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "NavigationMenu",
+            "action": "PermissionOptions",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "navigation-menu-rows": {
+        "version": 1,
+        "title": {
+          "en": "Menu items",
+          "fa": "آیتم‌های منو"
+        },
+        "description": {
+          "en": "The menu tree",
+          "fa": "درخت منو"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "NavigationMenu",
+            "action": "Rows",
+            "args": {
+              "culture": "context:culture"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "navigation-menu-create": {
+        "version": 1,
+        "title": {
+          "en": "Add a custom link",
+          "fa": "افزودن پیوند سفارشی"
+        },
+        "description": {
+          "en": "Add a custom link",
+          "fa": "افزودن پیوند سفارشی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "NavigationMenu",
+            "action": "AddLink",
+            "args": {
+              "input": {
+                "ParentKey": "field:parentKey",
+                "TitleEn": "field:titleEn",
+                "TitleFa": "field:titleFa",
+                "Icon": "field:icon",
+                "Area": "field:area",
+                "Controller": "field:controller",
+                "Action": "field:action",
+                "RequiredPermission": "field:requiredPermission"
+              }
+            }
+          },
+          "redirect": "/p/navigation-menu"
+        }
+      },
+      "navigation-menu-delete": {
+        "version": 1,
+        "title": {
+          "en": "Delete a custom link",
+          "fa": "حذف پیوند سفارشی"
+        },
+        "description": {
+          "en": "Delete a custom link",
+          "fa": "حذف پیوند سفارشی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "NavigationMenu",
+            "action": "Delete",
+            "args": {
+              "key": "field:id"
+            }
+          },
+          "redirect": "/p/navigation-menu"
+        }
+      },
+      "navigation-menu-down": {
+        "version": 1,
+        "title": {
+          "en": "Move down",
+          "fa": "پایین"
+        },
+        "description": {
+          "en": "Move down",
+          "fa": "پایین"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "NavigationMenu",
+            "action": "Move",
+            "args": {
+              "key": "field:id",
+              "up": "literal:false"
+            }
+          },
+          "redirect": "/p/navigation-menu"
+        }
+      },
+      "navigation-menu-edit": {
+        "version": 1,
+        "title": {
+          "en": "Save a menu item",
+          "fa": "ذخیره‌ی آیتم منو"
+        },
+        "description": {
+          "en": "Save a menu item",
+          "fa": "ذخیره‌ی آیتم منو"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "NavigationMenu",
+            "action": "Save",
+            "args": {
+              "input": {
+                "Key": "field:id",
+                "ParentKey": "field:parentKey",
+                "TitleEn": "field:titleEn",
+                "TitleFa": "field:titleFa",
+                "Icon": "field:icon",
+                "BadgeKey": "field:badgeKey",
+                "IsActive": "field:isActive",
+                "RowVersion": "field:rowVersion"
+              }
+            },
+            "load": {
+              "operation": {
+                "model": "NavigationMenu",
+                "action": "ItemOf",
+                "args": {
+                  "key": "param:id"
+                }
+              }
+            }
+          },
+          "redirect": "/p/navigation-menu"
+        }
+      },
+      "navigation-menu-up": {
+        "version": 1,
+        "title": {
+          "en": "Move up",
+          "fa": "بالا"
+        },
+        "description": {
+          "en": "Move up",
+          "fa": "بالا"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "NavigationMenu",
+            "action": "Move",
+            "args": {
+              "key": "field:id",
+              "up": "literal:true"
+            }
+          },
+          "redirect": "/p/navigation-menu"
+        }
+      }
+    }
+  }
+}

@@ -12,7 +12,30 @@
     "en": "One row per module with its published definition; the module's SQL schema is named by its slug."
   },
   "payload": {
-    "titleField": "slug",
+    "model": {
+      "module": "admin",
+      "slug": "module",
+      "titleField": "slug",
+      "origin": {
+        "kind": "model",
+        "key": "admin.module",
+        "props": [
+          "titleField",
+          "fields",
+          "indexes"
+        ]
+      }
+    },
+    "storage": {
+      "indexes": [
+        {
+          "fields": [
+            "slug"
+          ],
+          "unique": true
+        }
+      ]
+    },
     "fields": [
       {
         "slug": "slug",
@@ -120,14 +143,6 @@
           "en": "Licence key"
         },
         "maxLength": 100
-      }
-    ],
-    "indexes": [
-      {
-        "fields": [
-          "slug"
-        ],
-        "unique": true
       }
     ]
   }

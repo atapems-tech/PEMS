@@ -1,0 +1,387 @@
+{
+  "kind": "screen",
+  "key": "core.license",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Licence",
+    "fa": "مجوز"
+  },
+  "description": {
+    "en": "Licence status, request file and licence upload (page definition)",
+    "fa": "وضعیت مجوز، فایل درخواست و بارگذاری مجوز (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "license",
+      "origin": {
+        "kind": "page",
+        "key": "license"
+      }
+    },
+    "pages": {
+      "license": {
+        "version": 1,
+        "title": {
+          "en": "Licence",
+          "fa": "مجوز"
+        },
+        "description": {
+          "en": "Licence status, request file and licence upload (page definition)",
+          "fa": "وضعیت مجوز، فایل درخواست و بارگذاری مجوز (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "license",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/license-status",
+            "columns": [
+              {
+                "key": "state",
+                "header": {
+                  "en": "State",
+                  "fa": "وضعیت"
+                },
+                "width": 160,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "reasons",
+                "header": {
+                  "en": "Reasons",
+                  "fa": "دلایل"
+                },
+                "width": 260,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "licenceType",
+                "header": {
+                  "en": "Type",
+                  "fa": "نوع"
+                },
+                "width": 120,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "edition",
+                "header": {
+                  "en": "Edition",
+                  "fa": "نسخه"
+                },
+                "width": 120,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "expiresUtc",
+                "header": {
+                  "en": "Expires (UTC)",
+                  "fa": "انقضا (UTC)"
+                },
+                "width": 160,
+                "sortable": false,
+                "filterable": false,
+                "type": "datetime"
+              },
+              {
+                "key": "daysLeft",
+                "header": {
+                  "en": "Days left",
+                  "fa": "روز باقی‌مانده"
+                },
+                "width": 110,
+                "sortable": false,
+                "filterable": false,
+                "type": "number"
+              },
+              {
+                "key": "updatesUntil",
+                "header": {
+                  "en": "Updates until (UTC)",
+                  "fa": "به‌روزرسانی تا (UTC)"
+                },
+                "width": 170,
+                "sortable": false,
+                "filterable": false,
+                "type": "datetime"
+              },
+              {
+                "key": "installId",
+                "header": {
+                  "en": "Install id",
+                  "fa": "شناسه‌ی نصب"
+                },
+                "width": 260,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "fingerprintShort",
+                "header": {
+                  "en": "Fingerprint",
+                  "fa": "اثر انگشت"
+                },
+                "width": 140,
+                "sortable": false,
+                "filterable": false
+              },
+              {
+                "key": "enforce",
+                "header": {
+                  "en": "Enforced",
+                  "fa": "اعمال‌شده"
+                },
+                "width": 110,
+                "sortable": false,
+                "filterable": false,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 320,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "request",
+                    "label": {
+                      "en": "Download a request file",
+                      "fa": "دریافت فایل درخواست"
+                    },
+                    "url": "/f/license-request",
+                    "method": "get"
+                  },
+                  {
+                    "key": "upload",
+                    "label": {
+                      "en": "Upload a licence",
+                      "fa": "بارگذاری مجوز"
+                    },
+                    "url": "/f/license-upload",
+                    "method": "get"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "license-request": {
+        "version": 1,
+        "title": {
+          "en": "Licence request",
+          "fa": "درخواست مجوز"
+        },
+        "description": {
+          "en": "Download a signed licence request file",
+          "fa": "دریافت فایل امضاشده‌ی درخواست مجوز"
+        },
+        "payload": {
+          "id": "license-request",
+          "title": {
+            "en": "Licence request file",
+            "fa": "فایل درخواست مجوز"
+          },
+          "submitLabel": {
+            "en": "Download the request",
+            "fa": "دریافت درخواست"
+          },
+          "actionKey": "license-request",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "requestType",
+              "label": {
+                "en": "Request type",
+                "fa": "نوع درخواست"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "activation",
+                  "label": {
+                    "en": "activation",
+                    "fa": "activation"
+                  }
+                },
+                {
+                  "value": "renewal",
+                  "label": {
+                    "en": "renewal",
+                    "fa": "renewal"
+                  }
+                },
+                {
+                  "value": "refresh",
+                  "label": {
+                    "en": "refresh",
+                    "fa": "refresh"
+                  }
+                },
+                {
+                  "value": "transfer",
+                  "label": {
+                    "en": "transfer",
+                    "fa": "transfer"
+                  }
+                },
+                {
+                  "value": "restore",
+                  "label": {
+                    "en": "restore",
+                    "fa": "restore"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "customerRef",
+              "label": {
+                "en": "Customer reference",
+                "fa": "مرجع مشتری"
+              },
+              "required": true,
+              "maxLength": 64
+            },
+            {
+              "name": "orderRef",
+              "label": {
+                "en": "Order reference",
+                "fa": "مرجع سفارش"
+              },
+              "maxLength": 64
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "maxLength": 500
+            }
+          ]
+        }
+      },
+      "license-upload": {
+        "version": 1,
+        "title": {
+          "en": "Licence upload",
+          "fa": "بارگذاری مجوز"
+        },
+        "description": {
+          "en": "Upload a licence file",
+          "fa": "بارگذاری فایل مجوز"
+        },
+        "payload": {
+          "id": "license-upload",
+          "title": {
+            "en": "Upload a licence (.pemslic or .zip)",
+            "fa": "بارگذاری مجوز (‎.pemslic یا ‎.zip)"
+          },
+          "submitLabel": {
+            "en": "Upload",
+            "fa": "بارگذاری"
+          },
+          "actionKey": "license-upload",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "file",
+              "label": {
+                "en": "Licence file",
+                "fa": "فایل مجوز"
+              },
+              "kind": "file",
+              "required": true
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "license-status": {
+        "version": 1,
+        "title": {
+          "en": "Licence status",
+          "fa": "وضعیت مجوز"
+        },
+        "description": {
+          "en": "The licence state of this installation",
+          "fa": "وضعیت مجوز این نصب"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Licence",
+            "action": "Status"
+          }
+        }
+      }
+    },
+    "actions": {
+      "license-request": {
+        "version": 1,
+        "title": {
+          "en": "Create the licence request file",
+          "fa": "ایجاد فایل درخواست مجوز"
+        },
+        "description": {
+          "en": "Downloads the signed request file",
+          "fa": "فایل امضاشده‌ی درخواست را دریافت می‌کند"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Licence",
+            "action": "CreateRequest",
+            "args": {
+              "requestType": "field:requestType",
+              "customerRef": "field:customerRef",
+              "orderRef": "field:orderRef",
+              "reason": "field:reason"
+            }
+          }
+        }
+      },
+      "license-upload": {
+        "version": 1,
+        "title": {
+          "en": "Apply a licence file",
+          "fa": "اعمال فایل مجوز"
+        },
+        "description": {
+          "en": "Verifies and activates the uploaded licence",
+          "fa": "مجوز بارگذاری‌شده را تأیید و فعال می‌کند"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Licence",
+            "action": "Apply",
+            "args": {
+              "file": "file:file"
+            },
+            "upload": {
+              "profile": "licenceFile",
+              "maxFileMb": 1
+            }
+          },
+          "redirect": "/p/license"
+        }
+      }
+    }
+  }
+}

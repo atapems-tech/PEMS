@@ -1,0 +1,777 @@
+{
+  "kind": "model",
+  "key": "km.critical-item",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "دانش حیاتی",
+    "en": "Critical knowledge item"
+  },
+  "description": {
+    "fa": "دانش حیاتی (مدیریت دانش، SCRUM-958).",
+    "en": "Critical knowledge item (knowledge management, SCRUM-958)."
+  },
+  "payload": {
+    "model": {
+      "module": "km",
+      "slug": "critical-item",
+      "titleField": "title",
+      "legacy": {
+        "recordType": "km-critical-item"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "km-critical-item",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "listPage",
+          "unique"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "KN-{seq:4}",
+        "searchable": true,
+        "sortable": "desc"
+      },
+      {
+        "name": "unit",
+        "type": "text",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "maxLength": 120,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "unitFa",
+        "type": "text",
+        "title": {
+          "fa": "واحد (فارسی)",
+          "en": "Unit (Persian)"
+        },
+        "maxLength": 120,
+        "required": true
+      },
+      {
+        "name": "categoryId",
+        "type": "lookup",
+        "title": {
+          "fa": "دسته‌ی دانش",
+          "en": "Knowledge category"
+        },
+        "required": true,
+        "target": "km-category"
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان دانش",
+          "en": "Knowledge title"
+        },
+        "maxLength": 200,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان دانش (فارسی)",
+          "en": "Knowledge title (Persian)"
+        },
+        "maxLength": 200,
+        "required": true
+      },
+      {
+        "name": "description",
+        "type": "text",
+        "title": {
+          "fa": "شرح",
+          "en": "Description"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "descriptionFa",
+        "type": "text",
+        "title": {
+          "fa": "شرح (فارسی)",
+          "en": "Description (Persian)"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "knowledgeType",
+        "type": "text",
+        "title": {
+          "fa": "نوع دانش",
+          "en": "Knowledge type"
+        },
+        "required": true,
+        "maxLength": 40
+      },
+      {
+        "name": "knowledgeTypeFa",
+        "type": "text",
+        "maxLength": 60,
+        "title": {
+          "fa": "نوع دانش (فارسی)",
+          "en": "Knowledge type (Persian)"
+        },
+        "compute": "values.knowledgeType == 'Tacit' ? 'ضمنی' : (values.knowledgeType == 'Explicit' ? 'صریح' : (''))"
+      },
+      {
+        "name": "importance",
+        "type": "number",
+        "title": {
+          "fa": "اهمیت (۱ تا ۵)",
+          "en": "Importance (1-5)"
+        },
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "lossProbability",
+        "type": "number",
+        "title": {
+          "fa": "احتمال خروج (۱ تا ۵)",
+          "en": "Loss probability (1-5)"
+        },
+        "required": true,
+        "min": 1,
+        "max": 5
+      },
+      {
+        "name": "lossRisk",
+        "type": "number",
+        "title": {
+          "fa": "ریسک خروج",
+          "en": "Loss risk"
+        },
+        "compute": "coalesce(values.importance, 0) * coalesce(values.lossProbability, 0)"
+      },
+      {
+        "name": "priority",
+        "type": "number",
+        "title": {
+          "fa": "اولویت (۱ بالاترین)",
+          "en": "Priority (1 highest)"
+        },
+        "compute": "values.lossRisk >= 15 ? 1 : (values.lossRisk >= 8 ? 2 : 3)"
+      },
+      {
+        "name": "mapStatus",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت در نقشه",
+          "en": "Map status"
+        },
+        "required": true,
+        "maxLength": 40
+      },
+      {
+        "name": "mapStatusFa",
+        "type": "text",
+        "maxLength": 60,
+        "title": {
+          "fa": "وضعیت در نقشه (فارسی)",
+          "en": "Map status (Persian)"
+        },
+        "compute": "values.mapStatus == 'Identified' ? 'شناسایی‌شده' : (values.mapStatus == 'Documented' ? 'مستندشده' : (values.mapStatus == 'Transferred' ? 'منتقل‌شده' : (values.mapStatus == 'Retired' ? 'بازنشسته' : (''))))"
+      }
+    ],
+    "rules": {
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلاً ثبت شده است.",
+            "en": "This code already exists."
+          },
+          "ignoreEmpty": true
+        }
+      ]
+    },
+    "access": {
+      "permissions": {
+        "read": "Knowledge.View",
+        "create": "Knowledge.Create",
+        "edit": "Knowledge.Edit",
+        "delete": "Knowledge.Admin"
+      }
+    },
+    "list": {
+      "page": "/p/km-critical-map"
+    },
+    "pages": {
+      "km-critical-map": {
+        "version": 1,
+        "title": {
+          "fa": "نقشه‌ی دانش حیاتی",
+          "en": "Critical knowledge map"
+        },
+        "description": {
+          "fa": "نقشه‌ی دانش حیاتی (مدیریت دانش).",
+          "en": "Critical knowledge map (knowledge management)."
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "km-critical-map",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/km-critical-item-grid",
+            "viewsKey": "km-critical-map",
+            "columns": [
+              {
+                "key": "code",
+                "width": 150
+              },
+              {
+                "key": "unit",
+                "width": 150
+              },
+              {
+                "key": "categoryLabel",
+                "header": {
+                  "fa": "دسته‌ی دانش",
+                  "en": "Knowledge category"
+                },
+                "width": 200
+              },
+              {
+                "key": "title",
+                "header": {
+                  "fa": "عنوان دانش",
+                  "en": "Knowledge title"
+                },
+                "width": 220
+              },
+              {
+                "key": "knowledgeType",
+                "header": {
+                  "fa": "نوع دانش",
+                  "en": "Knowledge type"
+                },
+                "width": 150
+              },
+              {
+                "key": "importance",
+                "header": {
+                  "fa": "اهمیت (۱ تا ۵)",
+                  "en": "Importance (1-5)"
+                },
+                "width": 120,
+                "type": "number"
+              },
+              {
+                "key": "lossProbability",
+                "header": {
+                  "fa": "احتمال خروج (۱ تا ۵)",
+                  "en": "Loss probability (1-5)"
+                },
+                "width": 120,
+                "type": "number"
+              },
+              {
+                "key": "lossRisk",
+                "header": {
+                  "fa": "ریسک خروج",
+                  "en": "Loss risk"
+                },
+                "width": 120,
+                "type": "number"
+              },
+              {
+                "key": "priority",
+                "header": {
+                  "fa": "اولویت (۱ بالاترین)",
+                  "en": "Priority (1 highest)"
+                },
+                "width": 120,
+                "type": "number"
+              },
+              {
+                "key": "mapStatus",
+                "header": {
+                  "fa": "وضعیت در نقشه",
+                  "en": "Map status"
+                },
+                "width": 150
+              },
+              {
+                "key": "isActive",
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 260,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/km-critical-item/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/km-critical-item-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/km-critical-item",
+            "newLabel": {
+              "fa": "جدید",
+              "en": "New"
+            }
+          }
+        }
+      }
+    },
+    "forms": {
+      "km-critical-item": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت دانش حیاتی",
+          "en": "New critical knowledge item"
+        },
+        "description": {
+          "en": "New critical knowledge item / Edit critical knowledge item (one form, create and edit modes)",
+          "fa": "ثبت دانش حیاتی / ویرایش دانش حیاتی (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "km-critical-item",
+          "openIn": "dialog",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "code",
+              "label": {
+                "fa": "کد",
+                "en": "Code"
+              },
+              "kind": "text",
+              "maxLength": 30
+            },
+            {
+              "name": "unit",
+              "label": {
+                "fa": "واحد",
+                "en": "Unit"
+              },
+              "kind": "text",
+              "maxLength": 120,
+              "required": true
+            },
+            {
+              "name": "unitFa",
+              "label": {
+                "fa": "واحد (فارسی)",
+                "en": "Unit (Persian)"
+              },
+              "kind": "text",
+              "maxLength": 120,
+              "required": true
+            },
+            {
+              "name": "categoryId",
+              "label": {
+                "fa": "دسته‌ی دانش",
+                "en": "Knowledge category"
+              },
+              "kind": "select",
+              "optionsFrom": "km-category-options",
+              "required": true
+            },
+            {
+              "name": "title",
+              "label": {
+                "fa": "عنوان دانش",
+                "en": "Knowledge title"
+              },
+              "kind": "text",
+              "maxLength": 200,
+              "required": true
+            },
+            {
+              "name": "titleFa",
+              "label": {
+                "fa": "عنوان دانش (فارسی)",
+                "en": "Knowledge title (Persian)"
+              },
+              "kind": "text",
+              "maxLength": 200,
+              "required": true
+            },
+            {
+              "name": "description",
+              "label": {
+                "fa": "شرح",
+                "en": "Description"
+              },
+              "kind": "textArea",
+              "span": 2,
+              "required": true
+            },
+            {
+              "name": "descriptionFa",
+              "label": {
+                "fa": "شرح (فارسی)",
+                "en": "Description (Persian)"
+              },
+              "kind": "textArea",
+              "span": 2,
+              "required": true
+            },
+            {
+              "name": "knowledgeType",
+              "label": {
+                "fa": "نوع دانش",
+                "en": "Knowledge type"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Tacit",
+                  "label": {
+                    "fa": "ضمنی",
+                    "en": "Tacit"
+                  }
+                },
+                {
+                  "value": "Explicit",
+                  "label": {
+                    "fa": "صریح",
+                    "en": "Explicit"
+                  }
+                }
+              ],
+              "required": true
+            },
+            {
+              "name": "importance",
+              "label": {
+                "fa": "اهمیت (۱ تا ۵)",
+                "en": "Importance (1-5)"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "1",
+                  "label": {
+                    "fa": "۱",
+                    "en": "1"
+                  }
+                },
+                {
+                  "value": "2",
+                  "label": {
+                    "fa": "۲",
+                    "en": "2"
+                  }
+                },
+                {
+                  "value": "3",
+                  "label": {
+                    "fa": "۳",
+                    "en": "3"
+                  }
+                },
+                {
+                  "value": "4",
+                  "label": {
+                    "fa": "۴",
+                    "en": "4"
+                  }
+                },
+                {
+                  "value": "5",
+                  "label": {
+                    "fa": "۵",
+                    "en": "5"
+                  }
+                }
+              ],
+              "required": true
+            },
+            {
+              "name": "lossProbability",
+              "label": {
+                "fa": "احتمال خروج (۱ تا ۵)",
+                "en": "Loss probability (1-5)"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "1",
+                  "label": {
+                    "fa": "۱",
+                    "en": "1"
+                  }
+                },
+                {
+                  "value": "2",
+                  "label": {
+                    "fa": "۲",
+                    "en": "2"
+                  }
+                },
+                {
+                  "value": "3",
+                  "label": {
+                    "fa": "۳",
+                    "en": "3"
+                  }
+                },
+                {
+                  "value": "4",
+                  "label": {
+                    "fa": "۴",
+                    "en": "4"
+                  }
+                },
+                {
+                  "value": "5",
+                  "label": {
+                    "fa": "۵",
+                    "en": "5"
+                  }
+                }
+              ],
+              "required": true
+            },
+            {
+              "name": "mapStatus",
+              "label": {
+                "fa": "وضعیت در نقشه",
+                "en": "Map status"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Identified",
+                  "label": {
+                    "fa": "شناسایی‌شده",
+                    "en": "Identified"
+                  }
+                },
+                {
+                  "value": "Documented",
+                  "label": {
+                    "fa": "مستندشده",
+                    "en": "Documented"
+                  }
+                },
+                {
+                  "value": "Transferred",
+                  "label": {
+                    "fa": "منتقل‌شده",
+                    "en": "Transferred"
+                  }
+                },
+                {
+                  "value": "Retired",
+                  "label": {
+                    "fa": "بازنشسته",
+                    "en": "Retired"
+                  }
+                }
+              ],
+              "required": true
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "ثبت دانش حیاتی",
+                "en": "New critical knowledge item"
+              },
+              "actionKey": "km-critical-item-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش دانش حیاتی",
+                "en": "Edit critical knowledge item"
+              },
+              "actionKey": "km-critical-item-edit",
+              "fields": {
+                "code": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "km-critical-by-priority": {
+        "version": 1,
+        "title": {
+          "fa": "دانش حیاتی به تفکیک اولویت",
+          "en": "Critical knowledge by priority"
+        },
+        "description": {
+          "fa": "دانش حیاتی به تفکیک اولویت (داشبورد).",
+          "en": "Critical knowledge by priority (dashboard)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "km-critical-item",
+            "groupBy": "priority",
+            "measures": [
+              {
+                "name": "items",
+                "fn": "count"
+              }
+            ],
+            "where": {
+              "isActive": true
+            }
+          }
+        }
+      },
+      "km-critical-by-unit": {
+        "version": 1,
+        "title": {
+          "fa": "دانش حیاتی به تفکیک واحد",
+          "en": "Critical knowledge by unit"
+        },
+        "description": {
+          "fa": "دانش حیاتی به تفکیک واحد (داشبورد).",
+          "en": "Critical knowledge by unit (dashboard)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "km-critical-item",
+            "groupBy": "unit",
+            "measures": [
+              {
+                "name": "items",
+                "fn": "count"
+              },
+              {
+                "name": "averageRisk",
+                "fn": "avg",
+                "field": "lossRisk"
+              },
+              {
+                "name": "maxRisk",
+                "fn": "max",
+                "field": "lossRisk"
+              }
+            ],
+            "where": {
+              "isActive": true
+            }
+          }
+        }
+      },
+      "km-critical-item-grid": {
+        "version": 1,
+        "title": {
+          "fa": "ردیف‌های دانش حیاتی",
+          "en": "Critical knowledge item rows"
+        },
+        "description": {
+          "fa": "ردیف‌های جدول دانش حیاتی.",
+          "en": "Grid rows of critical knowledge item."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "km-critical-item",
+            "fields": [
+              "code",
+              "unit",
+              "categoryId",
+              "title",
+              "knowledgeType",
+              "importance",
+              "lossProbability",
+              "lossRisk",
+              "priority",
+              "mapStatus",
+              "isActive"
+            ],
+            "search": [
+              "code",
+              "unit",
+              "title"
+            ],
+            "sort": [
+              "-code"
+            ],
+            "lookups": [
+              {
+                "name": "categoryLabel",
+                "field": "categoryId",
+                "label": "title"
+              }
+            ]
+          }
+        }
+      },
+      "km-total-critical": {
+        "version": 1,
+        "title": {
+          "fa": "اقلام دانش حیاتی",
+          "en": "Critical knowledge items"
+        },
+        "description": {
+          "fa": "اقلام دانش حیاتی (داشبورد).",
+          "en": "Critical knowledge items (dashboard)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "km-critical-item",
+            "groupBy": "isActive",
+            "measures": [
+              {
+                "name": "value",
+                "fn": "count"
+              }
+            ],
+            "where": {
+              "isActive": true
+            }
+          }
+        }
+      }
+    }
+  }
+}

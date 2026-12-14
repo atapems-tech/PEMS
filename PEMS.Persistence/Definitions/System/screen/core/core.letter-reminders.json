@@ -1,0 +1,324 @@
+{
+  "kind": "screen",
+  "key": "core.letter-reminders",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Reminders",
+    "fa": "یادآورها"
+  },
+  "description": {
+    "en": "My personal letter reminders (SCRUM-845)",
+    "fa": "یادآورهای شخصی نامه‌ها"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "letter-reminders",
+      "origin": {
+        "kind": "page",
+        "key": "letter-reminders"
+      }
+    },
+    "pages": {
+      "letter-reminders": {
+        "version": 1,
+        "title": {
+          "en": "Reminders",
+          "fa": "یادآورها"
+        },
+        "description": {
+          "en": "My personal letter reminders (SCRUM-845)",
+          "fa": "یادآورهای شخصی نامه‌ها"
+        },
+        "payload": {
+          "layout": "mailbox-page",
+          "route": "letter-reminders",
+          "regions": {
+            "side": [
+              {
+                "id": "back",
+                "component": "button",
+                "settings": {
+                  "tone": "neutral",
+                  "css": "w-100"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Back to correspondence",
+                    "fa": "بازگشت به مکاتبات"
+                  },
+                  "href": "/p/letters"
+                }
+              },
+              {
+                "id": "settings",
+                "component": "side-panel-nav",
+                "settings": {
+                  "variant": "rail"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Cartable settings",
+                    "fa": "تنظیمات کارتابل"
+                  },
+                  "showHeading": true,
+                  "current": "reminders",
+                  "items": [
+                    {
+                      "label": {
+                        "en": "Display & preferences",
+                        "fa": "نمایش و ترجیحات"
+                      },
+                      "href": "/p/letter-settings",
+                      "key": "display",
+                      "icon": "bi-sliders"
+                    },
+                    {
+                      "label": {
+                        "en": "Tags",
+                        "fa": "برچسب‌ها"
+                      },
+                      "href": "/p/letter-tags",
+                      "key": "tags",
+                      "icon": "bi-tags"
+                    },
+                    {
+                      "label": {
+                        "en": "Delegation",
+                        "fa": "تفویض"
+                      },
+                      "href": "/p/letter-delegations",
+                      "key": "delegation",
+                      "icon": "bi-person-badge"
+                    },
+                    {
+                      "label": {
+                        "en": "Routing rules",
+                        "fa": "قوانین مسیریابی"
+                      },
+                      "href": "/p/letter-rules",
+                      "key": "rules",
+                      "icon": "bi-signpost-split"
+                    },
+                    {
+                      "label": {
+                        "en": "Contact groups",
+                        "fa": "گروه‌های مخاطبین"
+                      },
+                      "href": "/p/letter-contact-groups",
+                      "key": "contacts",
+                      "icon": "bi-people"
+                    },
+                    {
+                      "label": {
+                        "en": "Reminders",
+                        "fa": "یادآورها"
+                      },
+                      "href": "/p/letter-reminders",
+                      "key": "reminders",
+                      "icon": "bi-bell"
+                    }
+                  ]
+                }
+              }
+            ],
+            "content": [
+              {
+                "id": "reminders",
+                "component": "data-grid",
+                "settings": {
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "pageSize": 100,
+                  "height": 520
+                },
+                "inputs": {
+                  "id": "reminders",
+                  "url": "/d/cartable-reminder-list",
+                  "idField": "letterReminderId",
+                  "columns": [
+                    {
+                      "key": "letterNumber",
+                      "width": 150,
+                      "header": {
+                        "en": "Letter",
+                        "fa": "نامه"
+                      }
+                    },
+                    {
+                      "key": "subject",
+                      "width": 260,
+                      "header": {
+                        "en": "Subject",
+                        "fa": "موضوع"
+                      }
+                    },
+                    {
+                      "key": "remindAt",
+                      "width": 150,
+                      "header": {
+                        "en": "Remind at",
+                        "fa": "زمان یادآوری"
+                      },
+                      "type": "datetime"
+                    },
+                    {
+                      "key": "note",
+                      "width": 200,
+                      "header": {
+                        "en": "Note",
+                        "fa": "یادداشت"
+                      }
+                    },
+                    {
+                      "key": "isDue",
+                      "width": 100,
+                      "header": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      },
+                      "type": "badge",
+                      "tones": {
+                        "true": "danger",
+                        "false": "neutral"
+                      },
+                      "labels": {
+                        "true": {
+                          "en": "Due",
+                          "fa": "سررسیده"
+                        },
+                        "false": {
+                          "en": "Upcoming",
+                          "fa": "آینده"
+                        }
+                      }
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 200,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/p/letter-details?id={raw.letterId}",
+                          "method": "get",
+                          "icon": "bi-envelope-open",
+                          "label": {
+                            "en": "Open the letter",
+                            "fa": "باز کردن نامه"
+                          }
+                        },
+                        {
+                          "key": "done",
+                          "url": "/a/cartable-reminder-complete",
+                          "method": "post",
+                          "icon": "bi-check2",
+                          "label": {
+                            "en": "Done",
+                            "fa": "انجام شد"
+                          }
+                        },
+                        {
+                          "key": "delete",
+                          "url": "/a/cartable-reminder-delete",
+                          "method": "post",
+                          "icon": "bi-trash",
+                          "tone": "danger",
+                          "confirm": {
+                            "en": "Delete this reminder?",
+                            "fa": "این یادآور حذف شود؟"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "Correspondence.View"
+        }
+      }
+    },
+    "sources": {
+      "cartable-reminder-list": {
+        "version": 1,
+        "title": {
+          "en": "Reminders",
+          "fa": "یادآورها"
+        },
+        "description": {
+          "en": "Reminders (SCRUM-845)",
+          "fa": "یادآورها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Cartable",
+            "action": "Reminders"
+          }
+        }
+      }
+    },
+    "actions": {
+      "cartable-reminder-complete": {
+        "version": 1,
+        "title": {
+          "en": "Complete a reminder",
+          "fa": "تکمیل یادآور"
+        },
+        "description": {
+          "en": "Complete a reminder",
+          "fa": "تکمیل یادآور"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.toggle",
+          "parameters": {
+            "entity": "LetterReminder",
+            "property": "IsDone",
+            "deny": [
+              {
+                "when": "row.IsDone == true",
+                "message": {
+                  "en": "The reminder is already done.",
+                  "fa": "یادآور از قبل انجام شده است."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          }
+        }
+      },
+      "cartable-reminder-delete": {
+        "version": 1,
+        "title": {
+          "en": "Delete a reminder",
+          "fa": "حذف یادآور"
+        },
+        "description": {
+          "en": "Delete a reminder",
+          "fa": "حذف یادآور"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.delete",
+          "parameters": {
+            "entity": "LetterReminder"
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          }
+        }
+      }
+    }
+  }
+}

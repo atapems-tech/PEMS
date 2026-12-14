@@ -195,10 +195,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
             Ctx.Users.Add(new ApplicationUser { UserName = userName, NormalizedUserName = userName.ToUpperInvariant(), EmployeeId = who.EmployeeId });
             await Ctx.SaveChangesAsync();
         }
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "PEMS.Persistence", "Definitions", "System", "action", "core", key + ".json"))) dir = dir.Parent;
-        var file = Path.Combine(dir!.FullName, "PEMS.Persistence", "Definitions", "System", "action", "core", key + ".json");
-        var parameters = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(file))!["payload"]!["parameters"]!.AsObject();
+        var parameters = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("action", key)["parameters"]!.AsObject();   // SCRUM-1313: its own file or its container
 
         var services = new ServiceCollection()
             .AddSingleton(Ctx)

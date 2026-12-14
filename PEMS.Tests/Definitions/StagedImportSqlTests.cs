@@ -308,7 +308,7 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
         var h = new StagedImportSqlHarness(steps);
         foreach (var shipped in new[] { StagedImportStageAction.BatchRecordType, StagedImportStageAction.RowRecordType })
         {
-            var payload = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "definitions-system", "record-type", "core", shipped + ".json")))!["payload"]!.ToJsonString();
+            var payload = PEMS.Tests.TestSupport.ShippedDefinitions.Load("record-type", shipped)!["payload"]!.ToJsonString();
             h._definitions.Add(new PublishedDefinition("record-type", shipped, "core", 1, payload, "h-" + shipped));
         }
         h._definitions.Add(new PublishedDefinition("record-type", h.Target, "core", 1, targetPayload, "h-target"));

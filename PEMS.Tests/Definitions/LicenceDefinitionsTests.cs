@@ -45,7 +45,7 @@ public sealed class LicenceDefinitionsTests
         return (sp.GetRequiredService<IServiceScopeFactory>(), licences, guard);
     }
 
-    private static JsonObject Params(string action) => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, "action", "core", action + ".json")))!["payload"]!["parameters"]!.AsObject();
+    private static JsonObject Params(string action) => (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Load("action", action)!["payload"]!["parameters"]!.AsObject();
 
     private static ActionInvocation Run(string action, IReadOnlyList<UploadedFile>? files, params (string, string?)[] values)
         => new(values.ToDictionary(v => v.Item1, v => v.Item2), "en", Admin, "hamid", Params(action), Files: files);

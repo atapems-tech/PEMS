@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
+using PEMS.Persistence.Definitions;
 using PEMS.Persistence.Seed;
 
 namespace PEMS.Web.Definitions;
@@ -17,16 +18,15 @@ public static class AdminModule
     /// <summary>The admin module's own models from the shipped package (<c>definitions-system</c> next to the application); a file the model kind refuses is left out (the seeder reports it).</summary>
     public static IReadOnlyList<PublishedDefinition> ShippedModels(string? folder = null)
     {
-        var dir = Path.Combine(folder ?? Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName), SlugKinds.Model, "core");
-        if (!Directory.Exists(dir)) return [];
+        var package = folder ?? Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName);
+        if (!Directory.Exists(package)) return [];
         var kind = new ModelDefinitionKind();
         var found = new List<PublishedDefinition>();
-        foreach (var file in Directory.EnumerateFiles(dir, Slug.AdminModule + ".*.json").OrderBy(f => f, StringComparer.Ordinal))
+        // SCRUM-1313: a model file of today's flat shape, or a sectioned model container flattened by the same reader as the loader's
+        foreach (var shipped in ShippedDefinitionFiles.OfKind(package, SlugKinds.Model).OrderBy(d => d.Key, StringComparer.Ordinal))
         {
-            JsonObject? root;
-            try { root = JsonNode.Parse(File.ReadAllText(file, Encoding.UTF8)) as JsonObject; }
-            catch (Exception ex) when (ex is JsonException or IOException) { continue; }
-            if (root?["payload"] is not JsonObject payload || KindChecks.Str(root["key"]) is not { } key || KindChecks.Str(root["kind"]) != SlugKinds.Model) continue;
+            var root = shipped.Envelope;
+            if (root["payload"] is not JsonObject payload || shipped.Key is not { } key) continue;
             if (!Slug.TryParseKey(SlugKinds.Model, key, out var module, out _, out _) || module != Slug.AdminModule) continue;
             var payloadJson = payload.ToJsonString();
             if (kind.Validate(payloadJson, new DefinitionLimits()).Count > 0) continue;

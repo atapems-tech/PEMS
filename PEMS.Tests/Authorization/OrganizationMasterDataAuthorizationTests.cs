@@ -99,7 +99,7 @@ public class OrganizationMasterDataAuthorizationTests
         ctx.Disciplines.Add(discipline);
         await ctx.SaveChangesAsync();
         var scopes = new ServiceCollection().AddScoped(_ => PemsDbContextFactory.CreateInMemory($"OrgMasterDataAuth_{nameof(MaintenanceMasterData_CreateGroup_WithPermission_Creates)}")).AddSingleton<PEMS.Application.Definitions.IDefinitionAccess>(new AllowAll()).BuildServiceProvider().GetRequiredService<IServiceScopeFactory>();
-        var parameters = (System.Text.Json.Nodes.JsonObject)System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, "action", "core", "mmd-create-group.json")))!["payload"]!["parameters"]!.AsObject();
+        var parameters = (System.Text.Json.Nodes.JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Load("action", "mmd-create-group")!["payload"]!["parameters"]!.AsObject();
         var values = new Dictionary<string, string?> { ["code"] = "G1", ["name"] = "Group 1", ["disciplineId"] = discipline.DisciplineId.ToString(System.Globalization.CultureInfo.InvariantCulture) };
 
         var result = await new PEMS.Web.Definitions.EntityCreateAction(scopes, PEMS.Web.Definitions.EntityCatalog.Default()).ExecuteAsync(new PEMS.Web.Definitions.ActionInvocation(values, "en", [SystemRoles.EngineeringSupervisor], "x", parameters), CancellationToken.None);

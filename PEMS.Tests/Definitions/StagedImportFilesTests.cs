@@ -47,7 +47,7 @@ public sealed partial class StagedImportFilesTests
     [Fact]
     public void The_avl_profile_template_has_its_source_headers_in_order()
     {
-        var p = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "definitions-system", "action", "core", "avl-import-stage.json")))!["payload"]!["parameters"]!.AsObject();
+        var p = PEMS.Tests.TestSupport.ShippedDefinitions.Load("action", "avl-import-stage")!["payload"]!["parameters"]!.AsObject();
 
         var headers = StagedImportFiles.Columns(p).Select(c => c.Header).ToList();
         Assert.Equal(new[] { "Discipline", "EquipmentGroupCode", "EquipmentGroupName", "CompanyName", "Origin", "BrandModel", "ApprovalStatus", "ExpiryDate", "SourcePage", "SourceRow", "Notes" }, headers);
@@ -141,7 +141,7 @@ public sealed partial class StagedImportFilesTests
     [Fact]
     public void The_error_report_reads_only_fields_the_staged_import_row_has_today()
     {
-        var json = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "definitions-system", "record-type", "core", "staged-import-row.json")))!;
+        var json = PEMS.Tests.TestSupport.ShippedDefinitions.Load("record-type", "staged-import-row")!;
         var names = json.AsObject().DescendantsNamed("name").ToHashSet(StringComparer.Ordinal);
         Assert.All(StagedImportFiles.ReportRow.StagedFields, f => Assert.Contains(f, names));
     }

@@ -12,7 +12,31 @@
     "en": "Each entry of a model record into a workflow status: model, record, status, when it entered, the state and details of the owner's resolution, and when it closed on leaving the status."
   },
   "payload": {
-    "system": true,
+    "model": {
+      "module": "admin",
+      "slug": "workflow-task",
+      "system": true,
+      "origin": {
+        "kind": "model",
+        "key": "admin.workflow-task",
+        "props": [
+          "system",
+          "fields",
+          "indexes"
+        ]
+      }
+    },
+    "storage": {
+      "indexes": [
+        {
+          "fields": [
+            "module",
+            "model",
+            "record"
+          ]
+        }
+      ]
+    },
     "fields": [
       {
         "slug": "module",
@@ -87,15 +111,6 @@
           "fa": "زمان بسته شدن",
           "en": "Closed at"
         }
-      }
-    ],
-    "indexes": [
-      {
-        "fields": [
-          "module",
-          "model",
-          "record"
-        ]
       }
     ]
   }

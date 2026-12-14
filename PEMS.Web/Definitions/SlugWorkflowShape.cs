@@ -564,6 +564,7 @@ public sealed class ModelFlowKeyedCheck(PEMSDbContext db, IServiceProvider servi
                 Published = d.PublishedVersion != null ? d.PublishedVersion.PayloadJson : null,
             })
             .FirstOrDefaultAsync(ct);
-        return (found?.Draft ?? found?.Published) is { } payload ? ModelRecords.Parse(module, model, payload) : null;
+        // SCRUM-1315: a stored model container gives its model
+        return (found?.Draft ?? found?.Published) is { } stored && DefinitionSections.FlatOf(SlugKinds.Model, key, stored) is { } payload ? ModelRecords.Parse(module, model, payload) : null;
     }
 }

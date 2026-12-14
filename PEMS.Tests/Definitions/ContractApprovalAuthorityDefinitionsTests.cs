@@ -35,7 +35,7 @@ public sealed class ContractApprovalAuthorityDefinitionsTests
     }
 
     private static JsonObject Shipped(string kind, string key)
-        => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, kind, "core", key + ".json")))!["payload"]!;
+        => (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Load(kind, key)!["payload"]!;
 
     private static ActionInvocation Invoke(string action, string[] roles, params (string, string?)[] values)
         => new(values.ToDictionary(v => v.Item1, v => v.Item2), "en", roles, "hamid", Shipped("action", action)["parameters"]!.AsObject());

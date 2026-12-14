@@ -12,7 +12,39 @@
     "fa": "پرسش‌ها. برگردانده از نوع رکورد survey-question (SCRUM-1270): جدول آن یک بار با همه‌ی ردیف‌ها به [survey].[question] می‌رود."
   },
   "payload": {
-    "titleField": "text",
+    "model": {
+      "module": "survey",
+      "slug": "question",
+      "titleField": "text",
+      "legacy": {
+        "recordType": "survey-question",
+        "columns": {
+          "questionnaireId": "questionnaire",
+          "itemOrder": "item-order",
+          "groupName": "group-name",
+          "groupNameFa": "group-name-fa",
+          "textFa": "text-fa",
+          "scaleMax": "scale-max"
+        },
+        "choices": [
+          {
+            "column": "kindId",
+            "field": "kind",
+            "recordType": "survey-question-kind",
+            "value": "code"
+          }
+        ]
+      },
+      "origin": {
+        "kind": "model",
+        "key": "survey.question",
+        "props": [
+          "titleField",
+          "fields",
+          "legacy"
+        ]
+      }
+    },
     "fields": [
       {
         "slug": "questionnaire",
@@ -118,24 +150,43 @@
         "min": 0
       }
     ],
-    "legacy": {
-      "recordType": "survey-question",
-      "columns": {
-        "questionnaireId": "questionnaire",
-        "itemOrder": "item-order",
-        "groupName": "group-name",
-        "groupNameFa": "group-name-fa",
-        "textFa": "text-fa",
-        "scaleMax": "scale-max"
-      },
-      "choices": [
-        {
-          "column": "kindId",
-          "field": "kind",
-          "recordType": "survey-question-kind",
-          "value": "code"
+    "actions": {
+      "survey.question.save-back": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت پرسش",
+          "en": "Save a question"
+        },
+        "description": {
+          "fa": "ثبت پرسش",
+          "en": "Save a question"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.save",
+          "permission": "survey.question.write",
+          "parameters": {
+            "recordType": "survey.question",
+            "map": {
+              "questionnaire": "questionnaire",
+              "item-order": "item-order",
+              "kind": "kind",
+              "text": "text",
+              "text-fa": "text-fa",
+              "group-name": "group-name",
+              "group-name-fa": "group-name-fa",
+              "scale-max": "scale-max",
+              "weight": "weight"
+            }
+          },
+          "success": {
+            "fa": "پرسش ثبت شد.",
+            "en": "Question saved."
+          },
+          "redirect": "/survey/question",
+          "redirectBack": true
         }
-      ]
+      }
     }
   }
 }

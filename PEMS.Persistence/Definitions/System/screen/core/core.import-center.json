@@ -1,0 +1,155 @@
+{
+  "kind": "screen",
+  "key": "core.import-center",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Import Center",
+    "fa": "مرکز ایمپورت"
+  },
+  "description": {
+    "en": "All data-import operations in one place (page definition)",
+    "fa": "همه عملیات ایمپورت داده در یک‌جا (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "import-center",
+      "origin": {
+        "kind": "page",
+        "key": "import-center"
+      }
+    },
+    "pages": {
+      "import-center": {
+        "version": 1,
+        "title": {
+          "en": "Import Center",
+          "fa": "مرکز ایمپورت"
+        },
+        "description": {
+          "en": "All data-import operations in one place (page definition)",
+          "fa": "همه عملیات ایمپورت داده در یک‌جا (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "import-center",
+          "regions": {
+            "content": [
+              {
+                "id": "intro",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "intro",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "css": "text-muted small",
+                      "text": {
+                        "en": "All data-import operations in one place. Each import keeps its own module, file format, validation and review workflow - this page only takes you to it.",
+                        "fa": "همه عملیات ایمپورت داده در یک‌جا. هر ایمپورت ماژول، قالب فایل، اعتبارسنجی و گردش بازبینی خود را حفظ می‌کند؛ این صفحه فقط شما را به آن می‌برد."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "entries",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 25,
+                  "height": 560
+                },
+                "inputs": {
+                  "id": "import-center",
+                  "url": "/d/import-center-grid",
+                  "idField": "key",
+                  "columns": [
+                    {
+                      "key": "category",
+                      "header": {
+                        "en": "Category",
+                        "fa": "دسته"
+                      },
+                      "width": 180
+                    },
+                    {
+                      "key": "title",
+                      "header": {
+                        "en": "Import",
+                        "fa": "ایمپورت"
+                      },
+                      "width": 260
+                    },
+                    {
+                      "key": "description",
+                      "header": {
+                        "en": "What it does",
+                        "fa": "توضیح"
+                      },
+                      "width": 420
+                    },
+                    {
+                      "key": "fileTypes",
+                      "header": {
+                        "en": "File types",
+                        "fa": "نوع فایل"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "flow",
+                      "header": {
+                        "en": "Workflow",
+                        "fa": "گردش کار"
+                      },
+                      "width": 360
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 110,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "{raw.url}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "sources": {
+      "import-center-grid": {
+        "version": 1,
+        "title": {
+          "en": "Import center cards",
+          "fa": "کارت‌های مرکز ایمپورت"
+        },
+        "description": {
+          "en": "Import center cards",
+          "fa": "کارت‌های مرکز ایمپورت"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ImportCenter",
+            "action": "Entries",
+            "args": {
+              "userRoles": "context:roles"
+            }
+          }
+        }
+      }
+    }
+  }
+}

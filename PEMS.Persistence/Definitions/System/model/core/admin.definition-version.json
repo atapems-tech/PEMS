@@ -12,6 +12,37 @@
     "en": "Every draft and published version of the definitions with its content, hash, status and change set: the history and the undo."
   },
   "payload": {
+    "model": {
+      "module": "admin",
+      "slug": "definition-version",
+      "origin": {
+        "kind": "model",
+        "key": "admin.definition-version",
+        "props": [
+          "fields",
+          "indexes"
+        ]
+      }
+    },
+    "storage": {
+      "indexes": [
+        {
+          "fields": [
+            "kind",
+            "module",
+            "model",
+            "slug",
+            "version"
+          ],
+          "unique": true
+        },
+        {
+          "fields": [
+            "change-set"
+          ]
+        }
+      ]
+    },
     "fields": [
       {
         "slug": "kind",
@@ -174,23 +205,6 @@
           "fa": "منتشرکننده",
           "en": "Published by"
         }
-      }
-    ],
-    "indexes": [
-      {
-        "fields": [
-          "kind",
-          "module",
-          "model",
-          "slug",
-          "version"
-        ],
-        "unique": true
-      },
-      {
-        "fields": [
-          "change-set"
-        ]
       }
     ]
   }

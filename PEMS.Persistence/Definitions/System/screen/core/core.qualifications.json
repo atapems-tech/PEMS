@@ -1,0 +1,386 @@
+{
+  "kind": "screen",
+  "key": "core.qualifications",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Qualifications",
+    "fa": "صلاحیت‌ها"
+  },
+  "description": {
+    "en": "Qualifications list (page definition)",
+    "fa": "فهرست صلاحیت‌ها (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "qualifications",
+      "origin": {
+        "kind": "page",
+        "key": "qualifications"
+      }
+    },
+    "pages": {
+      "qualifications": {
+        "version": 1,
+        "title": {
+          "en": "Qualifications",
+          "fa": "صلاحیت‌ها"
+        },
+        "description": {
+          "en": "Qualifications list (page definition)",
+          "fa": "فهرست صلاحیت‌ها (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "qualifications",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/qualifications-grid",
+            "idField": "qualificationId",
+            "viewsKey": "qualifications",
+            "columns": [
+              {
+                "key": "name",
+                "width": 260
+              },
+              {
+                "key": "discipline",
+                "width": 180
+              },
+              {
+                "key": "description",
+                "width": 320
+              },
+              {
+                "key": "isActive",
+                "width": 100,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 280,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/qualifications/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/qualifications-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "en": "Change the status?",
+                      "fa": "وضعیت تغییر کند؟"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/qualifications",
+            "newLabel": {
+              "en": "New qualification",
+              "fa": "صلاحیت جدید"
+            }
+          },
+          "details": {
+            "title": {
+              "en": "Qualifications details",
+              "fa": "جزئیات صلاحیت‌ها"
+            },
+            "description": {
+              "en": "Details of one record (page definition)",
+              "fa": "جزئیات یک رکورد (تعریف صفحه)"
+            },
+            "payload": {
+              "layout": "detail-page",
+              "template": "entity-details",
+              "args": {
+                "id": "qualifications-record",
+                "url": "/d/qualifications-grid",
+                "idField": "qualificationId",
+                "fields": [
+                  {
+                    "key": "name",
+                    "label": {
+                      "en": "Name",
+                      "fa": "نام"
+                    }
+                  },
+                  {
+                    "key": "discipline",
+                    "label": {
+                      "en": "Discipline",
+                      "fa": "دیسیپلین"
+                    }
+                  },
+                  {
+                    "key": "description",
+                    "label": {
+                      "en": "Description",
+                      "fa": "توضیحات"
+                    },
+                    "wide": true
+                  },
+                  {
+                    "key": "isActive",
+                    "label": {
+                      "en": "Active",
+                      "fa": "فعال"
+                    },
+                    "type": "bool"
+                  }
+                ],
+                "backUrl": "/p/qualifications",
+                "backLabel": {
+                  "en": "Back to the list",
+                  "fa": "بازگشت به فهرست"
+                },
+                "editUrl": "/f/qualifications",
+                "editLabel": {
+                  "en": "Edit",
+                  "fa": "ویرایش"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "forms": {
+      "qualifications": {
+        "version": 1,
+        "title": {
+          "en": "Create qualification",
+          "fa": "ایجاد صلاحیت"
+        },
+        "description": {
+          "en": "Create qualification / Edit qualification (one form, create and edit modes)",
+          "fa": "ایجاد صلاحیت / ویرایش صلاحیت (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "qualifications",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Name is required.",
+                  "fa": "نام الزامی است."
+                }
+              }
+            },
+            {
+              "name": "disciplineId",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "kind": "select",
+              "optionsFrom": "skills-discipline-id-options"
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 500,
+              "span": 2
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "en": "New qualification",
+                "fa": "صلاحیت جدید"
+              },
+              "submitLabel": {
+                "en": "Create",
+                "fa": "ایجاد"
+              },
+              "actionKey": "qualifications-create",
+              "pageTitle": {
+                "en": "Create qualification",
+                "fa": "ایجاد صلاحیت"
+              }
+            },
+            "edit": {
+              "title": {
+                "en": "Edit qualification",
+                "fa": "ویرایش صلاحیت"
+              },
+              "actionKey": "qualifications-edit"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "qualifications-grid": {
+        "version": 1,
+        "title": {
+          "en": "Qualifications rows",
+          "fa": "ردیف‌های صلاحیت‌ها"
+        },
+        "description": {
+          "en": "The rows of the qualifications grid",
+          "fa": "ردیف‌های جدول صلاحیت‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "Qualification",
+            "fields": [
+              "Name",
+              "Description",
+              "IsActive",
+              "DisciplineId"
+            ],
+            "search": [
+              "Name",
+              "Description"
+            ],
+            "lookups": [
+              {
+                "name": "discipline",
+                "entity": "Discipline",
+                "foreignKey": "DisciplineId",
+                "label": "Name"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "qualifications-create": {
+        "version": 1,
+        "title": {
+          "en": "Create qualification",
+          "fa": "ایجاد صلاحیت"
+        },
+        "description": {
+          "en": "Create qualification",
+          "fa": "ایجاد صلاحیت"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "Qualification",
+            "map": {
+              "name": "Name",
+              "disciplineId": "DisciplineId",
+              "description": "Description"
+            },
+            "required": [
+              "Name"
+            ],
+            "defaults": {
+              "IsActive": true,
+              "CreatedDate": "$now"
+            },
+            "unique": [
+              {
+                "fields": [
+                  "Name"
+                ],
+                "message": {
+                  "en": "A qualification with this name already exists.",
+                  "fa": "صلاحیتی با همین نام از قبل وجود دارد."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Qualification created.",
+            "fa": "صلاحیت ایجاد شد."
+          },
+          "redirect": "/p/qualifications"
+        }
+      },
+      "qualifications-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit qualification",
+          "fa": "ویرایش صلاحیت"
+        },
+        "description": {
+          "en": "Edit qualification",
+          "fa": "ویرایش صلاحیت"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "Qualification",
+            "map": {
+              "name": "Name",
+              "disciplineId": "DisciplineId",
+              "description": "Description"
+            },
+            "required": [
+              "Name"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "Name"
+                ],
+                "message": {
+                  "en": "A qualification with this name already exists.",
+                  "fa": "صلاحیتی با همین نام از قبل وجود دارد."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Qualification saved.",
+            "fa": "صلاحیت ذخیره شد."
+          },
+          "redirect": "/p/qualifications"
+        }
+      },
+      "qualifications-toggle": {
+        "version": 1,
+        "title": {
+          "en": "Activate or deactivate",
+          "fa": "فعال یا غیرفعال کردن"
+        },
+        "description": {
+          "en": "Activate or deactivate",
+          "fa": "فعال یا غیرفعال کردن"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.toggle",
+          "parameters": {
+            "entity": "Qualification",
+            "property": "IsActive"
+          },
+          "success": {
+            "en": "Status updated.",
+            "fa": "وضعیت به‌روز شد."
+          },
+          "redirect": "/p/qualifications"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,370 @@
+{
+  "kind": "model",
+  "key": "erm.unit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "واحدهای ثبت‌کننده",
+    "en": "Registering units"
+  },
+  "description": {
+    "fa": "واحدهایی که ریسک را ثبت و مالکیت می‌کنند، با دسته‌ی تخصصی.",
+    "en": "Units that own and register risks, with their specialist category."
+  },
+  "payload": {
+    "model": {
+      "module": "erm",
+      "slug": "unit",
+      "titleField": "title",
+      "legacy": {
+        "recordType": "erm-unit"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "erm-unit",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "unique"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "maxLength": 20,
+        "unique": true,
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "required": true,
+        "searchable": true,
+        "sortable": "asc"
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        },
+        "maxLength": 200,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        },
+        "maxLength": 200,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "category",
+        "type": "text",
+        "title": {
+          "fa": "دسته‌ی تخصصی (انگلیسی)",
+          "en": "Specialist category (English)"
+        },
+        "maxLength": 200,
+        "searchable": true
+      },
+      {
+        "name": "categoryFa",
+        "type": "text",
+        "title": {
+          "fa": "دسته‌ی تخصصی (فارسی)",
+          "en": "Specialist category (Persian)"
+        },
+        "maxLength": 200
+      },
+      {
+        "name": "specialistOwner",
+        "type": "user",
+        "title": {
+          "fa": "مالک تخصصی",
+          "en": "Specialist owner"
+        }
+      },
+      {
+        "name": "departmentId",
+        "type": "lookup",
+        "target": "entity:Department",
+        "title": {
+          "fa": "واحد سازمانی",
+          "en": "Organization department"
+        }
+      }
+    ],
+    "rules": {
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلا ثبت شده است.",
+            "en": "This code already exists."
+          }
+        }
+      ]
+    },
+    "access": {
+      "permissions": {
+        "read": "Erm.View",
+        "create": "Erm.Configure",
+        "edit": "Erm.Configure",
+        "delete": "Erm.Configure"
+      }
+    },
+    "pages": {
+      "erm-unit": {
+        "version": 1,
+        "title": {
+          "fa": "واحدهای ثبت‌کننده",
+          "en": "Registering units"
+        },
+        "description": {
+          "fa": "واحدهایی که ریسک را ثبت و مالکیت می‌کنند، با دسته‌ی تخصصی.",
+          "en": "Units that own and register risks, with their specialist category."
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "erm-unit",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/erm-unit-grid",
+            "viewsKey": "erm-unit",
+            "columns": [
+              {
+                "key": "code",
+                "width": 140
+              },
+              {
+                "key": "title",
+                "header": {
+                  "fa": "عنوان (انگلیسی)",
+                  "en": "Title (English)"
+                },
+                "width": 280
+              },
+              {
+                "key": "category",
+                "header": {
+                  "fa": "دسته‌ی تخصصی (انگلیسی)",
+                  "en": "Specialist category (English)"
+                },
+                "width": 140
+              },
+              {
+                "key": "departmentName",
+                "header": {
+                  "fa": "واحد سازمانی",
+                  "en": "Organization department"
+                },
+                "width": 140
+              },
+              {
+                "key": "specialistOwner",
+                "header": {
+                  "fa": "مالک تخصصی",
+                  "en": "Specialist owner"
+                },
+                "width": 140
+              },
+              {
+                "key": "isActive",
+                "width": 140,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 260,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/erm-unit/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/erm-unit-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/erm-unit",
+            "newLabel": {
+              "fa": "جدید: واحدهای ثبت‌کننده",
+              "en": "New: Registering units"
+            }
+          }
+        }
+      }
+    },
+    "forms": {
+      "erm-unit": {
+        "version": 1,
+        "title": {
+          "fa": "جدید: واحدهای ثبت‌کننده",
+          "en": "New: Registering units"
+        },
+        "description": {
+          "en": "New: Registering units / Edit: Registering units (one form, create and edit modes)",
+          "fa": "جدید: واحدهای ثبت‌کننده / ویرایش: واحدهای ثبت‌کننده (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "erm-unit",
+          "openIn": "dialog",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "code",
+              "label": {
+                "fa": "کد",
+                "en": "Code"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 20
+            },
+            {
+              "name": "title",
+              "label": {
+                "fa": "عنوان (انگلیسی)",
+                "en": "Title (English)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "titleFa",
+              "label": {
+                "fa": "عنوان (فارسی)",
+                "en": "Title (Persian)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "category",
+              "label": {
+                "fa": "دسته‌ی تخصصی (انگلیسی)",
+                "en": "Specialist category (English)"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "categoryFa",
+              "label": {
+                "fa": "دسته‌ی تخصصی (فارسی)",
+                "en": "Specialist category (Persian)"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "specialistOwner",
+              "label": {
+                "fa": "مالک تخصصی",
+                "en": "Specialist owner"
+              },
+              "kind": "select",
+              "optionsFrom": "erm-user-options"
+            },
+            {
+              "name": "departmentId",
+              "label": {
+                "fa": "واحد سازمانی",
+                "en": "Organization department"
+              },
+              "kind": "select",
+              "optionsFrom": "corp-strategy-department-options"
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "جدید: واحدهای ثبت‌کننده",
+                "en": "New: Registering units"
+              },
+              "actionKey": "erm-unit-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش: واحدهای ثبت‌کننده",
+                "en": "Edit: Registering units"
+              },
+              "actionKey": "erm-unit-update"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "erm-unit-grid": {
+        "version": 1,
+        "title": {
+          "fa": "فهرست واحدهای ثبت‌کننده",
+          "en": "Registering units list"
+        },
+        "description": {
+          "fa": "خواندن فهرست برای صفحه.",
+          "en": "List read for the page."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "erm-unit",
+            "fields": [
+              "code",
+              "title",
+              "titleFa",
+              "category",
+              "categoryFa",
+              "specialistOwner",
+              "departmentId",
+              "isActive"
+            ],
+            "search": [
+              "code",
+              "title",
+              "category",
+              "titleFa"
+            ],
+            "sort": [
+              "code"
+            ],
+            "lookups": [
+              {
+                "name": "departmentName",
+                "field": "departmentId",
+                "label": "Name"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

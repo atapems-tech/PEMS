@@ -1,0 +1,585 @@
+{
+  "kind": "model",
+  "key": "corp-strategy.statement",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ارکان جهت‌ساز",
+    "en": "Direction statement"
+  },
+  "description": {
+    "fa": "جدول ارکان جهت‌ساز",
+    "en": "Table of direction statement records"
+  },
+  "payload": {
+    "model": {
+      "module": "corp-strategy",
+      "slug": "statement",
+      "titleField": "unitCode",
+      "legacy": {
+        "recordType": "corp-strategy-statement"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "corp-strategy-statement",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "unitCode",
+        "type": "text",
+        "title": {
+          "fa": "کد واحد",
+          "en": "Unit code"
+        },
+        "maxLength": 30,
+        "searchable": true,
+        "sortable": "asc"
+      },
+      {
+        "name": "unitId",
+        "type": "lookup",
+        "title": {
+          "fa": "واحد سازمانی",
+          "en": "Organisation unit"
+        },
+        "target": "entity:Department"
+      },
+      {
+        "name": "kpiPrefix",
+        "type": "text",
+        "title": {
+          "fa": "پیشوند بانک شاخص واحد",
+          "en": "Indicator bank prefix of the unit"
+        },
+        "maxLength": 20
+      },
+      {
+        "name": "vision",
+        "type": "text",
+        "title": {
+          "fa": "چشم‌انداز (انگلیسی)",
+          "en": "Vision (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "visionFa",
+        "type": "text",
+        "title": {
+          "fa": "چشم‌انداز (فارسی)",
+          "en": "Vision (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "mission",
+        "type": "text",
+        "title": {
+          "fa": "مأموریت (انگلیسی)",
+          "en": "Mission (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "missionFa",
+        "type": "text",
+        "title": {
+          "fa": "مأموریت (فارسی)",
+          "en": "Mission (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "values",
+        "type": "text",
+        "title": {
+          "fa": "ارزش‌ها (انگلیسی)",
+          "en": "Values (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "valuesFa",
+        "type": "text",
+        "title": {
+          "fa": "ارزش‌ها (فارسی)",
+          "en": "Values (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "policy",
+        "type": "text",
+        "title": {
+          "fa": "خط‌مشی (انگلیسی)",
+          "en": "Policy (English)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      },
+      {
+        "name": "policyFa",
+        "type": "text",
+        "title": {
+          "fa": "خط‌مشی (فارسی)",
+          "en": "Policy (Persian)"
+        },
+        "multiline": true,
+        "maxLength": 2000
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "CorpStrategy.View",
+        "create": "CorpStrategy.Edit",
+        "edit": "CorpStrategy.Edit",
+        "delete": "CorpStrategy.Edit"
+      }
+    },
+    "pages": {
+      "corp-strategy-statement": {
+        "version": 1,
+        "title": {
+          "fa": "ارکان جهت‌ساز",
+          "en": "Direction statement"
+        },
+        "description": {
+          "fa": "فهرست ارکان جهت‌ساز (تعریف صفحه)",
+          "en": "Direction statement list (page definition)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "corp-strategy-statement",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/corp-strategy-statement-grid",
+            "viewsKey": "corp-strategy-statement",
+            "columns": [
+              {
+                "key": "unitCode",
+                "header": {
+                  "fa": "کد واحد",
+                  "en": "Unit code"
+                },
+                "width": 160
+              },
+              {
+                "key": "unitName",
+                "header": {
+                  "fa": "واحد سازمانی",
+                  "en": "Organisation unit"
+                },
+                "width": 160
+              },
+              {
+                "key": "kpiPrefix",
+                "header": {
+                  "fa": "پیشوند بانک شاخص واحد",
+                  "en": "Indicator bank prefix of the unit"
+                },
+                "width": 160
+              },
+              {
+                "key": "isActive",
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 260,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "open",
+                    "url": "/p/corp-strategy-statement-details?id={id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "edit",
+                    "url": "/f/corp-strategy-statement/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/corp-strategy-statement-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/corp-strategy-statement",
+            "newLabel": {
+              "fa": "ارکان جهت‌ساز جدید",
+              "en": "New direction statement"
+            }
+          },
+          "details": {
+            "title": {
+              "fa": "جزئیات ارکان جهت‌ساز",
+              "en": "Direction statement: details"
+            },
+            "description": {
+              "fa": "رکورد با جدول‌های زیرمجموعه.",
+              "en": "Record with its child tables."
+            },
+            "payload": {
+              "layout": "detail-page",
+              "route": "corp-strategy-statement-details",
+              "regions": {
+                "content": [
+                  {
+                    "id": "record",
+                    "component": "record-view",
+                    "inputs": {
+                      "id": "corp-strategy-statement-record",
+                      "fields": [
+                        {
+                          "key": "unitCode",
+                          "label": {
+                            "fa": "کد واحد",
+                            "en": "Unit code"
+                          }
+                        },
+                        {
+                          "key": "unitName",
+                          "label": {
+                            "fa": "واحد سازمانی",
+                            "en": "Organisation unit"
+                          }
+                        },
+                        {
+                          "key": "kpiPrefix",
+                          "label": {
+                            "fa": "پیشوند بانک شاخص واحد",
+                            "en": "Indicator bank prefix of the unit"
+                          }
+                        },
+                        {
+                          "key": "vision",
+                          "label": {
+                            "fa": "چشم‌انداز (انگلیسی)",
+                            "en": "Vision (English)"
+                          },
+                          "wide": true
+                        },
+                        {
+                          "key": "visionFa",
+                          "label": {
+                            "fa": "چشم‌انداز (فارسی)",
+                            "en": "Vision (Persian)"
+                          },
+                          "wide": true
+                        },
+                        {
+                          "key": "mission",
+                          "label": {
+                            "fa": "مأموریت (انگلیسی)",
+                            "en": "Mission (English)"
+                          },
+                          "wide": true
+                        },
+                        {
+                          "key": "missionFa",
+                          "label": {
+                            "fa": "مأموریت (فارسی)",
+                            "en": "Mission (Persian)"
+                          },
+                          "wide": true
+                        },
+                        {
+                          "key": "values",
+                          "label": {
+                            "fa": "ارزش‌ها (انگلیسی)",
+                            "en": "Values (English)"
+                          },
+                          "wide": true
+                        },
+                        {
+                          "key": "valuesFa",
+                          "label": {
+                            "fa": "ارزش‌ها (فارسی)",
+                            "en": "Values (Persian)"
+                          },
+                          "wide": true
+                        },
+                        {
+                          "key": "policy",
+                          "label": {
+                            "fa": "خط‌مشی (انگلیسی)",
+                            "en": "Policy (English)"
+                          },
+                          "wide": true
+                        },
+                        {
+                          "key": "policyFa",
+                          "label": {
+                            "fa": "خط‌مشی (فارسی)",
+                            "en": "Policy (Persian)"
+                          },
+                          "wide": true
+                        },
+                        {
+                          "key": "isActive",
+                          "label": {
+                            "fa": "فعال",
+                            "en": "Active"
+                          },
+                          "type": "bool"
+                        }
+                      ]
+                    },
+                    "bindings": {
+                      "record": {
+                        "source": "/d/corp-strategy-statement-grid",
+                        "idField": "id",
+                        "id": "{{params.id}}"
+                      }
+                    }
+                  },
+                  {
+                    "id": "actions",
+                    "component": "content-blocks",
+                    "inputs": {
+                      "id": "actions",
+                      "blocks": [
+                        {
+                          "type": "link",
+                          "href": "/f/corp-strategy-statement/{{params.id}}",
+                          "text": {
+                            "fa": "ویرایش",
+                            "en": "Edit"
+                          }
+                        },
+                        {
+                          "type": "link",
+                          "href": "/p/corp-strategy-statement",
+                          "text": {
+                            "fa": "بازگشت به فهرست",
+                            "en": "Back to the list"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "forms": {
+      "corp-strategy-statement": {
+        "version": 1,
+        "title": {
+          "fa": "ارکان جهت‌ساز جدید",
+          "en": "New direction statement"
+        },
+        "description": {
+          "en": "New direction statement / Edit: Direction statement (one form, create and edit modes)",
+          "fa": "ارکان جهت‌ساز جدید / ویرایش: ارکان جهت‌ساز (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "corp-strategy-statement",
+          "openIn": "dialog",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "unitCode",
+              "label": {
+                "fa": "کد واحد",
+                "en": "Unit code"
+              },
+              "kind": "text",
+              "maxLength": 30
+            },
+            {
+              "name": "unitId",
+              "label": {
+                "fa": "واحد سازمانی",
+                "en": "Organisation unit"
+              },
+              "kind": "select",
+              "optionsFrom": "corp-strategy-department-options"
+            },
+            {
+              "name": "kpiPrefix",
+              "label": {
+                "fa": "پیشوند بانک شاخص واحد",
+                "en": "Indicator bank prefix of the unit"
+              },
+              "kind": "text",
+              "maxLength": 20
+            },
+            {
+              "name": "vision",
+              "label": {
+                "fa": "چشم‌انداز (انگلیسی)",
+                "en": "Vision (English)"
+              },
+              "kind": "textarea",
+              "span": 2,
+              "maxLength": 2000
+            },
+            {
+              "name": "visionFa",
+              "label": {
+                "fa": "چشم‌انداز (فارسی)",
+                "en": "Vision (Persian)"
+              },
+              "kind": "textarea",
+              "span": 2,
+              "maxLength": 2000
+            },
+            {
+              "name": "mission",
+              "label": {
+                "fa": "مأموریت (انگلیسی)",
+                "en": "Mission (English)"
+              },
+              "kind": "textarea",
+              "span": 2,
+              "maxLength": 2000
+            },
+            {
+              "name": "missionFa",
+              "label": {
+                "fa": "مأموریت (فارسی)",
+                "en": "Mission (Persian)"
+              },
+              "kind": "textarea",
+              "span": 2,
+              "maxLength": 2000
+            },
+            {
+              "name": "values",
+              "label": {
+                "fa": "ارزش‌ها (انگلیسی)",
+                "en": "Values (English)"
+              },
+              "kind": "textarea",
+              "span": 2,
+              "maxLength": 2000
+            },
+            {
+              "name": "valuesFa",
+              "label": {
+                "fa": "ارزش‌ها (فارسی)",
+                "en": "Values (Persian)"
+              },
+              "kind": "textarea",
+              "span": 2,
+              "maxLength": 2000
+            },
+            {
+              "name": "policy",
+              "label": {
+                "fa": "خط‌مشی (انگلیسی)",
+                "en": "Policy (English)"
+              },
+              "kind": "textarea",
+              "span": 2,
+              "maxLength": 2000
+            },
+            {
+              "name": "policyFa",
+              "label": {
+                "fa": "خط‌مشی (فارسی)",
+                "en": "Policy (Persian)"
+              },
+              "kind": "textarea",
+              "span": 2,
+              "maxLength": 2000
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "ارکان جهت‌ساز جدید",
+                "en": "New direction statement"
+              },
+              "submitLabel": {
+                "fa": "ثبت",
+                "en": "Save"
+              },
+              "actionKey": "corp-strategy-statement-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش: ارکان جهت‌ساز",
+                "en": "Edit: Direction statement"
+              },
+              "actionKey": "corp-strategy-statement-update",
+              "warnOnLeave": true
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "corp-strategy-statement-grid": {
+        "version": 1,
+        "title": {
+          "fa": "ردیف‌های ارکان جهت‌ساز",
+          "en": "Direction statement rows"
+        },
+        "description": {
+          "fa": "خواندن جدول ارکان جهت‌ساز",
+          "en": "Reads the direction statement table"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "corp-strategy-statement",
+            "fields": [
+              "unitCode",
+              "unitId",
+              "kpiPrefix",
+              "vision",
+              "visionFa",
+              "mission",
+              "missionFa",
+              "values",
+              "valuesFa",
+              "policy",
+              "policyFa",
+              "isActive"
+            ],
+            "search": [
+              "unitCode"
+            ],
+            "sort": [
+              "unitCode"
+            ],
+            "lookups": [
+              {
+                "name": "unitName",
+                "field": "unitId",
+                "label": "Name"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

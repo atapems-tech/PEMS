@@ -1,0 +1,487 @@
+{
+  "kind": "model",
+  "key": "km.lesson",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درس‌آموخته",
+    "en": "Lesson learned"
+  },
+  "description": {
+    "fa": "درس‌آموخته (مدیریت دانش، SCRUM-961).",
+    "en": "Lesson learned (knowledge management, SCRUM-961)."
+  },
+  "payload": {
+    "model": {
+      "module": "km",
+      "slug": "lesson",
+      "titleField": "subject",
+      "legacy": {
+        "recordType": "km-lesson"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "km-lesson",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "listPage",
+          "unique"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "LL-{seq:4}",
+        "searchable": true,
+        "sortable": "desc"
+      },
+      {
+        "name": "subject",
+        "type": "text",
+        "title": {
+          "fa": "موضوع (۵ تا ۷ کلمه)",
+          "en": "Subject (5 to 7 words)"
+        },
+        "maxLength": 120,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "subjectFa",
+        "type": "text",
+        "title": {
+          "fa": "موضوع (۵ تا ۷ کلمه) (فارسی)",
+          "en": "Subject (5 to 7 words) (Persian)"
+        },
+        "maxLength": 120,
+        "required": true
+      },
+      {
+        "name": "experience",
+        "type": "text",
+        "title": {
+          "fa": "تجربه",
+          "en": "Experience"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "experienceFa",
+        "type": "text",
+        "title": {
+          "fa": "تجربه (فارسی)",
+          "en": "Experience (Persian)"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "lesson",
+        "type": "text",
+        "title": {
+          "fa": "درس‌آموخته (کجا کاربرد دارد و چگونه به کار رود)",
+          "en": "Lesson (when it applies, how to apply it)"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "lessonFa",
+        "type": "text",
+        "title": {
+          "fa": "درس‌آموخته (کجا کاربرد دارد و چگونه به کار رود) (فارسی)",
+          "en": "Lesson (when it applies, how to apply it) (Persian)"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "kind",
+        "type": "text",
+        "title": {
+          "fa": "نوع",
+          "en": "Kind"
+        },
+        "required": true,
+        "maxLength": 40
+      },
+      {
+        "name": "kindFa",
+        "type": "text",
+        "maxLength": 60,
+        "title": {
+          "fa": "نوع (فارسی)",
+          "en": "Kind (Persian)"
+        },
+        "compute": "values.kind == 'BestPractice' ? 'بهترین روش' : (values.kind == 'Problem' ? 'مسئله' : (''))"
+      },
+      {
+        "name": "sourceKind",
+        "type": "text",
+        "title": {
+          "fa": "منبع",
+          "en": "Source"
+        },
+        "required": true,
+        "maxLength": 40
+      },
+      {
+        "name": "sourceKindFa",
+        "type": "text",
+        "maxLength": 60,
+        "title": {
+          "fa": "منبع (فارسی)",
+          "en": "Source (Persian)"
+        },
+        "compute": "values.sourceKind == 'Project' ? 'پروژه' : (values.sourceKind == 'Shutdown' ? 'توقف برنامه‌ریزی‌شده' : (values.sourceKind == 'StartUp' ? 'راه‌اندازی' : (values.sourceKind == 'Overhaul' ? 'تعمیرات اساسی' : (values.sourceKind == 'Incident' ? 'رویداد' : (values.sourceKind == 'Audit' ? 'ممیزی' : (values.sourceKind == 'Visit' ? 'بازدید' : (values.sourceKind == 'ProblemSolving' ? 'حل مسئله' : (values.sourceKind == 'Interview' ? 'مصاحبه' : (values.sourceKind == 'Session' ? 'جلسه‌ی اشتراک' : (''))))))))))"
+      },
+      {
+        "name": "isGroup",
+        "type": "bool",
+        "title": {
+          "fa": "ثبت گروهی",
+          "en": "Group record"
+        }
+      },
+      {
+        "name": "impact",
+        "type": "number",
+        "title": {
+          "fa": "تأثیر",
+          "en": "Impact"
+        },
+        "required": true,
+        "min": 0,
+        "max": 3
+      },
+      {
+        "name": "repeatability",
+        "type": "number",
+        "title": {
+          "fa": "تکرارپذیری",
+          "en": "Repeatability"
+        },
+        "required": true,
+        "min": 1,
+        "max": 3
+      },
+      {
+        "name": "rank",
+        "type": "number",
+        "title": {
+          "fa": "رتبه (۰ تا ۹)",
+          "en": "Rank (0-9)"
+        },
+        "compute": "coalesce(values.impact, 0) * coalesce(values.repeatability, 0)"
+      },
+      {
+        "name": "speed",
+        "type": "text",
+        "title": {
+          "fa": "سرعت پیاده‌سازی",
+          "en": "Implementation speed"
+        },
+        "maxLength": 40
+      },
+      {
+        "name": "speedFa",
+        "type": "text",
+        "maxLength": 60,
+        "title": {
+          "fa": "سرعت پیاده‌سازی (فارسی)",
+          "en": "Implementation speed (Persian)"
+        },
+        "compute": "values.speed == 'Quick' ? 'سریع' : (values.speed == 'Medium' ? 'متوسط' : (values.speed == 'Long' ? 'بلندمدت' : ('')))"
+      },
+      {
+        "name": "categoryId",
+        "type": "lookup",
+        "title": {
+          "fa": "دسته‌ی دانش",
+          "en": "Knowledge category"
+        },
+        "required": true,
+        "target": "km-category"
+      },
+      {
+        "name": "unit",
+        "type": "text",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "maxLength": 120,
+        "required": true,
+        "searchable": true
+      },
+      {
+        "name": "unitFa",
+        "type": "text",
+        "title": {
+          "fa": "واحد (فارسی)",
+          "en": "Unit (Persian)"
+        },
+        "maxLength": 120,
+        "required": true
+      },
+      {
+        "name": "followUpOwner",
+        "type": "user",
+        "title": {
+          "fa": "مسئول پیگیری (نام کاربری)",
+          "en": "Follow-up owner (user name)"
+        }
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "workflow": "km-lesson-review"
+      }
+    ],
+    "rules": {
+      "unique": [
+        {
+          "fields": [
+            "code"
+          ],
+          "message": {
+            "fa": "این کد قبلاً ثبت شده است.",
+            "en": "This code already exists."
+          },
+          "ignoreEmpty": true
+        }
+      ]
+    },
+    "access": {
+      "permissions": {
+        "read": "Knowledge.View",
+        "create": "Knowledge.Create",
+        "edit": "Knowledge.Edit",
+        "delete": "Knowledge.Admin"
+      }
+    },
+    "list": {
+      "page": "/p/km-lessons"
+    },
+    "sources": {
+      "km-lesson-grid": {
+        "version": 1,
+        "title": {
+          "fa": "ردیف‌های درس‌آموخته",
+          "en": "Lesson learned rows"
+        },
+        "description": {
+          "fa": "ردیف‌های جدول درس‌آموخته.",
+          "en": "Grid rows of lesson learned."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "km-lesson",
+            "fields": [
+              "code",
+              "subject",
+              "kind",
+              "sourceKind",
+              "isGroup",
+              "impact",
+              "repeatability",
+              "rank",
+              "speed",
+              "categoryId",
+              "unit",
+              "followUpOwner",
+              "status",
+              "isActive"
+            ],
+            "search": [
+              "code",
+              "subject",
+              "unit"
+            ],
+            "sort": [
+              "-code"
+            ],
+            "lookups": [
+              {
+                "name": "categoryLabel",
+                "field": "categoryId",
+                "label": "title"
+              }
+            ]
+          }
+        }
+      },
+      "km-lesson-review-grid": {
+        "version": 1,
+        "title": {
+          "fa": "درس‌آموخته‌های منتظر ارزیابی خبرگان",
+          "en": "Lessons waiting for expert review"
+        },
+        "description": {
+          "fa": "درس‌آموخته‌های مرحله‌ی ارزیابی خبرگان، بدون نام ثبت‌کننده (ارزیابی بی‌نام).",
+          "en": "Lessons at the expert review stage, without the author (anonymous review)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "km-lesson",
+            "fields": [
+              "code",
+              "subject",
+              "subjectFa",
+              "kind",
+              "kindFa",
+              "sourceKind",
+              "sourceKindFa",
+              "rank",
+              "categoryId",
+              "status"
+            ],
+            "search": [
+              "code",
+              "subject"
+            ],
+            "sort": [
+              "code"
+            ],
+            "where": {
+              "status": "expert-review"
+            },
+            "lookups": [
+              {
+                "name": "categoryLabel",
+                "field": "categoryId",
+                "label": "title"
+              }
+            ]
+          }
+        }
+      },
+      "km-lesson-workflow": {
+        "version": 1,
+        "title": {
+          "fa": "گردش‌کار درس‌آموخته",
+          "en": "Workflow of the lesson learned"
+        },
+        "description": {
+          "fa": "مراحل، اقدام‌های در انتظار و تاریخچه‌ی گردش‌کار یک درس‌آموخته.",
+          "en": "Stages, waiting actions and history of the workflow of one lesson learned."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-workflow",
+          "parameters": {
+            "recordType": "km-lesson",
+            "workflow": "km-lesson-review"
+          }
+        }
+      },
+      "km-lessons-by-status": {
+        "version": 1,
+        "title": {
+          "fa": "درس‌آموخته‌ها به تفکیک وضعیت",
+          "en": "Lessons by status"
+        },
+        "description": {
+          "fa": "درس‌آموخته‌ها به تفکیک وضعیت (داشبورد).",
+          "en": "Lessons by status (dashboard)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "km-lesson",
+            "groupBy": "status",
+            "measures": [
+              {
+                "name": "lessons",
+                "fn": "count"
+              },
+              {
+                "name": "averageRank",
+                "fn": "avg",
+                "field": "rank"
+              }
+            ],
+            "where": {
+              "isActive": true
+            }
+          }
+        }
+      },
+      "km-total-lessons": {
+        "version": 1,
+        "title": {
+          "fa": "درس‌آموخته‌ها",
+          "en": "Lessons learned"
+        },
+        "description": {
+          "fa": "درس‌آموخته‌ها (داشبورد).",
+          "en": "Lessons learned (dashboard)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "km-lesson",
+            "groupBy": "isActive",
+            "measures": [
+              {
+                "name": "value",
+                "fn": "count"
+              }
+            ],
+            "where": {
+              "isActive": true
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "km-lesson-edit": {
+        "version": 1,
+        "title": {
+          "fa": "ویرایش درس‌آموخته",
+          "en": "Edit lesson learned"
+        },
+        "description": {
+          "fa": "درس‌آموخته را ذخیره می‌کند.",
+          "en": "Saves a lesson learned."
+        },
+        "payload": {
+          "kind": "convention",
+          "parameters": {
+            "deny": [
+              {
+                "when": "(row.status == 'completed' or row.status == 'rejected') and not ('SystemAdmin' in user.roles) and not ('Knowledge.ProcessOwner' in user.roles)",
+                "message": {
+                  "fa": "رکورد پایان‌یافته را فقط متولی فرآیند می‌تواند تغییر دهد.",
+                  "en": "A finished record can be changed only by the process owner."
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,228 @@
+# 14. Four kinds, sectioned (module, model, flow, screen)
+
+Owner decision 2026-12-14 (SCRUM-1313). Every definition is one of four kinds: **module**, **model**, **flow**, **screen**. The step that made
+them was a mechanical move only: no payload, address, permission name or text changed. The converter is `tools/unify/convert.py`; this
+chapter is its spec, and every later agent reads and writes definitions by it.
+
+## 1. Rules
+
+- **Envelope:** each file keeps the envelope `kind`, `key`, `appKey`, `version`, `title`, `description`, `payload`, at
+  `PEMS.Persistence/Definitions/System/{kind}/{appKey}/{key}.json` (the module guard's path rule). The key of a model, flow or screen is
+  `<module>.<slug>`; the key of a module is its slug.
+- **Sections:** `payload` is a set of named sections, each of ONE object type. Never merge different types into one section.
+- **Optional:** every section is optional. A missing section means the default, or off. Engines skip it and never fail on it.
+- **References:** sections refer to each other by slug or key and never copy each other.
+- **Texts:** texts are `{ "en", "fa" }`.
+- **Extensible:** a new section or property may be added when a later step needs it. Add it to this chapter (and to the spec brief) in the
+  same commit; the converter refuses a payload property it has no row for (`HEAD_MAP`), so a new one is added there too.
+- **Old payloads move unchanged** into their section, keyed by their old key. Every old address keeps working: `/p/{key}`, `/f/{key}`,
+  `/d/{key}` and `/a/{key}` resolve to the section that now holds that key (the section loader of SCRUM-1313 indexes the sections).
+- **One container per old file.** Every old file lands in exactly one container. `python tools/unify/convert.py --check` proves it.
+- **Size:** a container is at most 1 MiB (`DefinitionLimits.MaxPayloadBytes`, the module guard). The converter reports a larger one as an
+  exception, and an agent moves members out by hand (section 6).
+
+## 2. Model, `model/<appKey>/<module>.<slug>.json` (old record-type and model)
+
+| Section | Contains |
+|---|---|
+| `model` | `module`, `slug`, `titleField`, `icon`, flags (`singleton`, `system`), `workflow` (the slug of its flow), `legacy` (old `recordType` or entity key; a converted model's table move), `origin` |
+| `storage` | own table, or `adopt` (entity + column map); `indexes`; `system` columns |
+| `fields` | list: slug, title, type, component, required, unique, default, choices, lookup, formula, rollup, file profile, view/edit (roles + statuses), help |
+| `rules` | `validation` (old `rules`), `unique` combinations, deny, compute |
+| `numbering` | pattern and tokens |
+| `access` | `rights`, `permissions` (old record-type `permissions`), `rowAccess` |
+| `list` | columns, sort, filters, search, buttons, page size; `page` (old `listPage`) |
+| `form` | the derived form: steps or sections, each listing field slugs |
+| `detail` | the derived detail: sections and tabs |
+| `views` | calendar, board, timeline, tree |
+| `pdf` | template, paper, header/footer, sections of field slugs |
+| `reminders` | old `reminders` |
+| `search` | old `search` |
+| `defaults` | old record-type `defaults` |
+| `seed` | shipped rows (old reference-data whose target is this model or record type), by old key |
+| `pages` | old page payloads owned by this model, by old key |
+| `forms` | old form payloads owned by this model, by old key |
+| `sources` | old data-source payloads owned by this model, by old key |
+| `actions` | old action payloads owned by this model, by old key |
+
+## 3. Flow, `flow/<appKey>/<module>.<slug>.json` (old workflow)
+
+| Section | Contains |
+|---|---|
+| `flow` | `module`, `model` or `context`, `name`, `slug`, `description`, initial status, `origin` |
+| `statuses` | old `stages` (a record workflow: each stage unchanged, its `key` is the status slug), or the model flow's `statuses` |
+| `transitions` | old `transitions`, unchanged |
+| `actors` | responsible, chains, votes |
+| `timers` | timers |
+| `effects` | effects |
+| `legacy` | old workflow key and stage map: `{ "workflow", "recordType", "stages": { "<stage key>": "<status slug>" } }`; a model flow cut over by C2 also has `completed`, `rejected`, `returned`, `cancelled` (`CutoverLegacy`, `ModelFlowCutover`) |
+
+A record workflow keeps its old shape inside the sections (stages with `key`, `name`, `nameFa`, `stageType`; transitions with `from`, `to`,
+`action`), so the record workflow engine reads it as before; its `legacy` block maps each stage key to the same slug. A model flow keeps
+R1's slug shape (`SlugWorkflowShape`). An old workflow that a model flow replaced (R1 kept it for the C2 cut-over until R17) has its own
+container; its default key is taken by the model flow, so its key is `<module>.<old key>` (listed in `tools/unify/exceptions.md`).
+
+## 4. Screen, `screen/<appKey>/<module>.<slug>.json` (old screen, and custom pages owned by no model)
+
+| Section | Contains |
+|---|---|
+| `screen` | `module`, `slug`, purpose, route, permission, openIn (old screen header and properties, unchanged), `origin` |
+| `pages` | old page payloads, by old key (layout, regions, parts unchanged) |
+| `forms` | old form payloads, by old key |
+| `sources` | old data-source payloads, by old key |
+| `actions` | old action payloads, by old key |
+| `help` | old help-article payloads read on this screen, by old key (added 2026-12-14: the platform help articles, see section 6) |
+
+A page owned by no model heads its own screen: `screen.origin` is `{ "kind": "page", "key": "<page key>" }` and the page itself is in
+`pages`, with its route and permission unchanged.
+
+## 5. Module, `module/<appKey>/<slug>.json`
+
+| Section | Contains |
+|---|---|
+| `module` | `slug`, `enabled`, `order`, icon, licence, `origin` |
+| `contents` | lists of its `models`, `flows` and `screens` (container keys) |
+| `menu` | the menu tree: the module's sidebar section as `ModuleMenus.Data.cs` writes it (`rule`, `order`, `title`, `icon`, `menuTitle`, `hidden`, `linkSuffix`, `items`: `order`, `kind`, `page`, `key`, `parent`, `icon`, `rule`, `url`, `form`, `title`, `hidden`). The C# file stays the runtime source until the section loader reads this section; `--check` fails when the two differ |
+| `permissions` | old permission-set payloads, by old key (permissions, roles, grants, separationOfDuties, replaces) |
+| `help` | old help-article payloads, by old key |
+| `settings` | module settings |
+| `routes` | old route payloads, by old key, plus legacy redirects |
+| `seed` | old reference-data whose targets are not one model, by old key |
+| `pages`, `forms`, `sources`, `actions` | old payloads shared across models of the module, by old key |
+
+The module `core` (the appKey) holds what belongs to no module of its own: the shared definitions of the platform, the legacy redirects,
+the platform permission sets.
+
+## 6. Members, heads and `origin`
+
+- **Members.** A member section (`pages`, `forms`, `sources`, `actions`, `permissions`, `help`, `routes`, `seed`) is an object keyed by the
+  old key. Each entry is the old document without `kind` and `key` (and without `appKey` when it equals the container's):
+  `{ "version", "title", "description", "payload" }`. The old kind of a member is its section: pages page, forms form, sources data-source,
+  actions action, permissions permission-set, help help-article, routes route, seed reference-data.
+- **Heads.** The old file a container was made from (record type, model, workflow, screen, module) is spread over the sections by the
+  mapping table below; the container's envelope (`appKey`, `version`, `title`, `description`) is the head's.
+- **`origin`** (in the head section `model`, `flow`, `screen` or `module`): `{ "kind": "<old kind>", "key": "<old key>", "props": [...] }`,
+  `props` being the old payload's property names in their order. It is how the old document is given back: for each name in `props`, take
+  the value from its section by the table. What the converter added and `props` does not name (`module`, `slug`, a record type's
+  `model.legacy`, a record workflow's `legacy`) is not part of the old document.
+
+### Mapping table (old payload property -> section)
+
+| Old kind | Property | Section (`.property`) |
+|---|---|---|
+| record-type | `titleField` | `model.titleField` |
+| record-type | `fields` | `fields` |
+| record-type | `permissions` | `access.permissions` |
+| record-type | `listPage` | `list.page` |
+| record-type | `unique` | `rules.unique` |
+| record-type | `rules` | `rules.validation` |
+| record-type | `rowAccess` | `access.rowAccess` |
+| record-type | `defaults` | `defaults` |
+| record-type | `reminders` | `reminders` |
+| record-type | `search` | `search` |
+| record-type | (added) | `model.legacy` = `{ "recordType": "<old key>" }` |
+| model | `titleField`, `legacy`, `workflow`, `system` | `model.<same>` |
+| model | `fields` | `fields` |
+| model | `indexes` | `storage.indexes` |
+| model | `unique` | `rules.unique` |
+| model | `rules` | `rules.validation` |
+| model | `rowAccess`, `rights` | `access.<same>` |
+| workflow | `module`, `context`, `name`, `description`, `slug`, `model` | `flow.<same>` |
+| workflow | `stages` | `statuses` |
+| workflow | `statuses` | `statuses` |
+| workflow | `transitions` | `transitions` |
+| workflow | `legacy` | `legacy` |
+| workflow | (added, record workflows) | `legacy` = `{ "workflow", "recordType" (when one record type names it), "stages": { key: key } }` |
+| screen | every property | `screen.<same>` |
+| module | `enabled`, `order` | `module.<same>` |
+| page | the whole page | `pages.<old key>` of its model or of its own screen |
+| form, data-source, action | the whole document | `forms` / `sources` / `actions` `.<old key>` of its owner |
+| permission-set | the whole document | `permissions.<old key>` of its module |
+| help-article | the whole document | `help.<old key>` of its module (or screen, by hand) |
+| route | the whole document | `routes.<old key>` of the module `core` |
+| reference-data | the whole document | `seed.<old key>` of its one target model, else of its module |
+
+## 7. Ownership (the converter decides, in this order)
+
+1. A form, data-source or action whose parameters name a record type (`recordType`, or via `actionKey` to such an action) belongs to that
+   record type's model. A `recordType` may name a model key. An action key with no file that has the convention shape `{recordType}-{verb}`
+   or `{module}.{model}.{verb}` (`ActionConventions.TryParse`) is that record type's derived action; a stored action of kind `convention`
+   names its record type by its key.
+2. A page whose sources or forms (by `/d/` and `/f/` addresses) all belong to one model belongs to that model. Every other page heads its
+   own screen.
+3. Otherwise a form, data source or action belongs to the one container whose documents reference it (by address `/f/ /d/ /a/`, or by
+   `actionKey`, `optionsFrom`, `dependsSource`, `dataSource`, a page part's `action`), repeated until nothing changes; in a cycle (a form
+   posts to an action that redirects back to the form) the referrers already placed decide.
+4. Otherwise it belongs to the module that its key prefix, permission names (a permission set: its `module`) or `appKey` (`core`) name, in
+   the module's shared sections. Reference data goes to the seed of its one target model, else of that module.
+5. Otherwise it goes on the exceptions list (`tools/unify/exceptions.md`), and an agent places it by hand in `tools/unify/placements.json`
+   (`"<old kind>/<old key>": { "container": "<kind>/<key>", "reason": "..." }`); the next run honours it.
+
+Placed by hand on 2026-12-14: the ten platform help articles (`help-*`, `procurement-help`) went to the screen `core.help` (the help
+centre, `/p/help`), because the module `core` would have been over the 1 MiB store limit.
+
+## 8. The converter
+
+```
+python tools/unify/convert.py                 # convert the old kind folders of the working tree, write the containers
+python tools/unify/convert.py --check         # regenerate from tools/unify/source-ref.txt, compare with the files, self-check
+python tools/unify/test_convert.py            # the self-test
+```
+
+The self-check unpacks every container (`convert.unpack`) and proves that each old file comes back exactly once, identical to the old
+document (envelope and payload) after JSON normalisation. The module guard uses the same `unpack` to keep the bilingual rules of the old
+kinds (record-type twins, workflow stage names, help texts, reference rows) on the payloads inside the containers.
+
+## 9. Counts of the conversion (2026-12-14, source `a340c6c4`)
+
+| Old kind | Files in |
+|---|---|
+| action | 921 |
+| data-source | 1267 |
+| form | 697 |
+| help-article | 16 |
+| model | 85 |
+| module | 11 |
+| page | 421 |
+| permission-set | 21 |
+| record-type | 127 |
+| reference-data | 10 |
+| route | 1 |
+| screen | 157 |
+| workflow | 46 |
+| **total** | **3780** |
+
+| New kind | Containers out |
+|---|---|
+| model | 212 (85 models, 127 record types) |
+| flow | 46 |
+| screen | 521 (157 screens, 364 pages owned by no model) |
+| module | 12 (11 modules and `core`) |
+| **total** | **791** |
+
+Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file unplaced.
+
+## 10. Storage (SCRUM-1315)
+
+- **One store, four kinds.** The definition tables (`Definitions`, `DefinitionVersions`, `DefinitionReferences`) keep their shape. The
+  seeder stores every file as it is: one row per container, of kind `model`, `flow`, `screen` or `module`, with its sections as the
+  payload (`SystemDefinitionSeeder.LoadContainers`). A container is checked as its file is: its sections, then each definition it gives
+  by its old kind (`DefinitionService.CheckContainer`); its references are those of the definitions it gives.
+- **Old keys answer from the containers.** `DefinitionSectionIndex` is built from the published container rows by the section loader
+  (`DefinitionSections.Expand`). The database store answers every old (kind, key) from it first (`DefinitionStore.SectionsAsync`), then
+  the `[admin]` tables, then a row of its own; a container is never served as itself. The index is rebuilt when a container kind's
+  stamp moves (a publish), and a cached entry of any kind is checked against its own stamp plus the four container kinds' stamps.
+- **Old rows are archived, never deleted.** At start, after the containers shipped, every published old row that a stored container
+  holds (record-type, workflow, page, form, data-source, action, permission-set, help-article, route, reference-data, and model, screen
+  and module rows of the old shape under a key another container gives) gets its published version `Retired` and no published version
+  (`DefinitionService.ArchiveHeldAsync`). `Retired` already means "kept, not served". The rows, their history and their grants stay.
+  A second run finds nothing. A customized or customer row archived this way is logged by name; its version stays in the history.
+  Deleting them is SCRUM-1314, only on the owner's go.
+- **Same-key rows.** A model, screen or module whose head kept its old key is the same row as its container: the shipped container is a
+  new version of it, and the old flat version stays in its history. A customized one keeps its flat version published (the shipped
+  container waits beside it as a retired version) until it is reset to the shipped version.
+- **The old-key edit path.** A publish or rollback of an old row a container holds is put back into the container
+  (`DefinitionSections.Replace`) and the container gets a new published version in the same save. A draft of an archived old row opens
+  from what the container holds now. The designers (`KindDesigner`, `DefinitionDesigner`) edit an old key inside its container
+  (`DefinitionSections.Edit`), and read it as its old document.
+- **The `[admin]` tables** list what the store serves under the old kind and key: the container's head (flat), else the row itself.

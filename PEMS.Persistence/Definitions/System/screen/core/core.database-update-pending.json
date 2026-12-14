@@ -1,0 +1,78 @@
+{
+  "kind": "screen",
+  "key": "core.database-update-pending",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Pending migrations",
+    "fa": "مهاجرت‌های در انتظار"
+  },
+  "description": {
+    "en": "Pending migrations (page definition)",
+    "fa": "مهاجرت‌های در انتظار (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "database-update-pending",
+      "origin": {
+        "kind": "page",
+        "key": "database-update-pending"
+      }
+    },
+    "pages": {
+      "database-update-pending": {
+        "version": 1,
+        "title": {
+          "en": "Pending migrations",
+          "fa": "مهاجرت‌های در انتظار"
+        },
+        "description": {
+          "en": "Pending migrations (page definition)",
+          "fa": "مهاجرت‌های در انتظار (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "database-update-pending",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/database-update-pending",
+            "idField": "value",
+            "columns": [
+              {
+                "key": "value",
+                "header": {
+                  "en": "Migration",
+                  "fa": "مهاجرت"
+                },
+                "width": 600
+              }
+            ]
+          }
+        }
+      }
+    },
+    "sources": {
+      "database-update-pending": {
+        "version": 1,
+        "title": {
+          "en": "Pending migrations",
+          "fa": "مهاجرت‌های در انتظار"
+        },
+        "description": {
+          "en": "Migrations not applied yet",
+          "fa": "مهاجرت‌هایی که هنوز اعمال نشده‌اند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "DatabaseUpdate",
+            "action": "Status",
+            "path": "PendingMigrations"
+          }
+        }
+      }
+    }
+  }
+}

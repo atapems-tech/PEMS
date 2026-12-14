@@ -7,7 +7,7 @@ namespace PEMS.Tests.Definitions;
 /// <summary>SCRUM-1252 (design §3.4c): the admin module is shipped as definitions and its tables [admin].[...] come from the same schema applier as every module.</summary>
 public sealed class AdminModuleTests
 {
-    private static readonly string[] Expected = ["change-set", "definition-grant", "definition-reference", "definition-version", "model", "module", "schema-ledger", "screen", "workflow-candidate", "workflow-history", "workflow-task", "workflow-vote", "workflow"];   // SCRUM-1264: the workflow history (ordinal file order: "-" before "."); SCRUM-1304: the tasks and their candidates; B11: the votes
+    private static readonly string[] Expected = ["change-set", "definition-grant", "definition-reference", "definition-version", "model", "module", "schema-ledger", "screen", "workflow", "workflow-candidate", "workflow-history", "workflow-task", "workflow-vote"];   // SCRUM-1264: the workflow history (SCRUM-1313: ordinal key order, the models come from their containers); SCRUM-1304: the tasks and their candidates; B11: the votes
 
     private static Dictionary<string, ModelTable> Tables() => AdminModule.ShippedModels().Select(ModelTable.From).OfType<ModelTable>().ToDictionary(t => t.Slug, StringComparer.Ordinal);
 

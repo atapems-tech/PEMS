@@ -33,7 +33,7 @@ public sealed class AdminAuditDefinitionsTests
     }
 
     private static JsonObject Shipped(string kind, string key)
-        => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, kind, "core", key + ".json")))!["payload"]!;
+        => (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Load(kind, key)!["payload"]!;
 
     private static GridDataRequest Grid(string dataSource, params (string, string)[] query)
     {
@@ -166,6 +166,6 @@ public sealed class AdminAuditDefinitionsTests
     {
         // SCRUM-1231: a row of the route list or the naming rule serves the old address
         Assert.Equal("/p/" + page, ShippedRouteTable.Resolve(oldAddress));
-        Assert.True(File.Exists(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, "page", "core", page + ".json")));     // the page the old address leads to ships
+        Assert.True(PEMS.Tests.TestSupport.ShippedDefinitions.Exists("page", page));     // the page the old address leads to ships
     }
 }

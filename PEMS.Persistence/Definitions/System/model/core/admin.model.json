@@ -12,7 +12,31 @@
     "en": "One row per model; its table is always [module].[model]."
   },
   "payload": {
-    "titleField": "slug",
+    "model": {
+      "module": "admin",
+      "slug": "model",
+      "titleField": "slug",
+      "origin": {
+        "kind": "model",
+        "key": "admin.model",
+        "props": [
+          "titleField",
+          "fields",
+          "indexes"
+        ]
+      }
+    },
+    "storage": {
+      "indexes": [
+        {
+          "fields": [
+            "module",
+            "slug"
+          ],
+          "unique": true
+        }
+      ]
+    },
     "fields": [
       {
         "slug": "slug",
@@ -104,15 +128,6 @@
           "en": "Workflow"
         },
         "maxLength": 60
-      }
-    ],
-    "indexes": [
-      {
-        "fields": [
-          "module",
-          "slug"
-        ],
-        "unique": true
       }
     ]
   }

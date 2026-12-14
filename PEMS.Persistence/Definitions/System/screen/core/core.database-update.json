@@ -1,0 +1,430 @@
+{
+  "kind": "screen",
+  "key": "core.database-update",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Database update",
+    "fa": "به‌روزرسانی پایگاه داده"
+  },
+  "description": {
+    "en": "Database update runs (page definition)",
+    "fa": "اجراهای به‌روزرسانی پایگاه داده (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "database-update",
+      "origin": {
+        "kind": "page",
+        "key": "database-update"
+      }
+    },
+    "pages": {
+      "database-update": {
+        "version": 1,
+        "title": {
+          "en": "Database update",
+          "fa": "به‌روزرسانی پایگاه داده"
+        },
+        "description": {
+          "en": "Database update runs (page definition)",
+          "fa": "اجراهای به‌روزرسانی پایگاه داده (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "database-update",
+          "regions": {
+            "content": [
+              {
+                "id": "intro",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "database-update-intro",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "Database install and update: the schema is built and upgraded from code (migrations). Check the state, then apply.",
+                        "fa": "نصب و به‌روزرسانی پایگاه داده: ساختار پایگاه داده از روی کد (Migration ها) ساخته و ارتقا داده می‌شود. وضعیت را بررسی و سپس اعمال کنید."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "status",
+                "component": "record-view",
+                "card": {
+                  "title": {
+                    "en": "State",
+                    "fa": "وضعیت"
+                  }
+                },
+                "settings": {
+                  "variant": "minimal"
+                },
+                "inputs": {
+                  "id": "database-update-status",
+                  "fields": [
+                    {
+                      "key": "state",
+                      "label": {
+                        "en": "State",
+                        "fa": "وضعیت"
+                      }
+                    },
+                    {
+                      "key": "summary",
+                      "label": {
+                        "en": "Summary",
+                        "fa": "خلاصه"
+                      }
+                    },
+                    {
+                      "key": "appliedMigrationCount",
+                      "label": {
+                        "en": "Migrations applied",
+                        "fa": "Migration های اعمال‌شده"
+                      }
+                    },
+                    {
+                      "key": "knownMigrationCount",
+                      "label": {
+                        "en": "Migrations in this application",
+                        "fa": "Migration های این نسخه"
+                      }
+                    },
+                    {
+                      "key": "lastAppliedMigration",
+                      "label": {
+                        "en": "Last applied",
+                        "fa": "آخرین مورد اعمال‌شده"
+                      }
+                    },
+                    {
+                      "key": "latestKnownMigration",
+                      "label": {
+                        "en": "Latest in this application",
+                        "fa": "آخرین مورد در این نسخه از برنامه"
+                      }
+                    }
+                  ]
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/database-update-status",
+                    "first": true
+                  }
+                }
+              },
+              {
+                "id": "pending-link",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "database-update-pending-link",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/p/database-update-pending",
+                      "text": {
+                        "en": "Pending migrations",
+                        "fa": "Migration های در انتظار"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "list",
+                "component": "def:entity-list",
+                "inputs": {
+                  "id": "database-update",
+                  "url": "/d/database-update-runs",
+                  "idField": "startedAtUtc",
+                  "columns": [
+                    {
+                      "key": "startedAtUtc",
+                      "header": {
+                        "en": "Started (UTC)",
+                        "fa": "شروع (UTC)"
+                      },
+                      "width": 170,
+                      "type": "datetime"
+                    },
+                    {
+                      "key": "trigger",
+                      "header": {
+                        "en": "Trigger",
+                        "fa": "آغازگر"
+                      },
+                      "width": 100
+                    },
+                    {
+                      "key": "mode",
+                      "header": {
+                        "en": "Mode",
+                        "fa": "حالت"
+                      },
+                      "width": 100
+                    },
+                    {
+                      "key": "fromMigration",
+                      "header": {
+                        "en": "From",
+                        "fa": "از"
+                      },
+                      "width": 260
+                    },
+                    {
+                      "key": "toMigration",
+                      "header": {
+                        "en": "To",
+                        "fa": "تا"
+                      },
+                      "width": 260
+                    },
+                    {
+                      "key": "migrationsApplied",
+                      "header": {
+                        "en": "Applied",
+                        "fa": "اعمال‌شده"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "succeeded",
+                      "header": {
+                        "en": "Succeeded",
+                        "fa": "موفق"
+                      },
+                      "width": 100,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "performedBy",
+                      "header": {
+                        "en": "By",
+                        "fa": "توسط"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "error",
+                      "header": {
+                        "en": "Error",
+                        "fa": "خطا"
+                      },
+                      "width": 300
+                    }
+                  ],
+                  "newUrl": "/f/database-update-apply",
+                  "newLabel": {
+                    "en": "Apply pending updates",
+                    "fa": "اعمال به‌روزرسانی‌های در انتظار"
+                  }
+                }
+              },
+              {
+                "id": "preflight-title",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "preflight-title",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Preflight: forms an update would collide with",
+                        "fa": "پیش‌بررسی: فرم‌هایی که به‌روزرسانی با آنها تعارض دارد"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "css": "text-muted small",
+                      "text": {
+                        "en": "An update that would break a field of the customer stops before it changes anything and lists the form, field and reason here and on /health/database. No rows: the update can be applied.",
+                        "fa": "به‌روزرسانی‌ای که فیلد مشتری را خراب کند پیش از هر تغییر متوقف می‌شود و فرم، فیلد و دلیل را اینجا و در /health/database نشان می‌دهد. بدون ردیف: قابل اعمال است."
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "preflight",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 20,
+                  "height": 240
+                },
+                "inputs": {
+                  "id": "database-update-preflight",
+                  "url": "/d/database-update-ownership-grid",
+                  "idField": "form",
+                  "columns": [
+                    {
+                      "key": "form",
+                      "header": {
+                        "en": "Form",
+                        "fa": "فرم"
+                      },
+                      "width": 240
+                    },
+                    {
+                      "key": "field",
+                      "header": {
+                        "en": "Field",
+                        "fa": "فیلد"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "code",
+                      "width": 120
+                    },
+                    {
+                      "key": "reason",
+                      "width": 480
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "database-update-apply": {
+        "version": 1,
+        "title": {
+          "en": "Apply database update",
+          "fa": "اعمال به‌روزرسانی پایگاه داده"
+        },
+        "description": {
+          "en": "Apply the pending database updates",
+          "fa": "اعمال به‌روزرسانی‌های در انتظار پایگاه داده"
+        },
+        "payload": {
+          "id": "database-update-apply",
+          "title": {
+            "en": "Apply database update",
+            "fa": "اعمال به‌روزرسانی پایگاه داده"
+          },
+          "submitLabel": {
+            "en": "Apply",
+            "fa": "اعمال"
+          },
+          "actionKey": "database-update-apply",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "backupConfirmed",
+              "label": {
+                "en": "I confirm that a database backup has been taken",
+                "fa": "تأیید می‌کنم که از پایگاه داده نسخه‌ی پشتیبان گرفته شده است"
+              },
+              "kind": "switch"
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "database-update-ownership-grid": {
+        "version": 1,
+        "title": {
+          "en": "Update preflight: form ownership conflicts",
+          "fa": "پیش‌بررسی به‌روزرسانی: تعارض مالکیت فیلدهای فرم"
+        },
+        "description": {
+          "en": "The forms and fields the next product update would collide with (empty: it can be applied)",
+          "fa": "فرم‌ها و فیلدهایی که به‌روزرسانی بعدی با آنها تعارض دارد (خالی: قابل اعمال است)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "ownership-preflight",
+          "permission": "Definitions.View",
+          "parameters": {}
+        }
+      },
+      "database-update-runs": {
+        "version": 1,
+        "title": {
+          "en": "Database update runs",
+          "fa": "اجراهای به‌روزرسانی پایگاه داده"
+        },
+        "description": {
+          "en": "Recent database update runs",
+          "fa": "اجراهای اخیر به‌روزرسانی پایگاه داده"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "DatabaseUpdate",
+            "action": "Status",
+            "path": "RecentRuns"
+          }
+        }
+      },
+      "database-update-status": {
+        "version": 1,
+        "title": {
+          "en": "Database update status",
+          "fa": "وضعیت به‌روزرسانی پایگاه داده"
+        },
+        "description": {
+          "en": "Database update status",
+          "fa": "وضعیت به‌روزرسانی پایگاه داده"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "DatabaseUpdate",
+            "action": "Status"
+          }
+        }
+      }
+    },
+    "actions": {
+      "database-update-apply": {
+        "version": 1,
+        "title": {
+          "en": "Apply database update",
+          "fa": "اعمال به‌روزرسانی پایگاه داده"
+        },
+        "description": {
+          "en": "Apply the pending database updates",
+          "fa": "اعمال به‌روزرسانی‌های در انتظار پایگاه داده"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "DatabaseUpdate",
+            "action": "Apply",
+            "args": {
+              "trigger": "literal:Admin",
+              "performedBy": "context:userName"
+            },
+            "require": {
+              "backupConfirmed": {
+                "en": "Confirm that a database backup has been taken before applying.",
+                "fa": "پیش از اعمال، تأیید کنید که از پایگاه داده نسخه‌ی پشتیبان گرفته شده است."
+              }
+            },
+            "precondition": {
+              "model": "Licence",
+              "action": "BuildEntitled"
+            }
+          },
+          "redirect": "/p/database-update"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "kind": "screen",
+  "key": "core.team-org-chart",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Maintenance organization chart",
+    "fa": "نمودار سازمانی تعمیرونگهداری"
+  },
+  "description": {
+    "en": "Maintenance organization chart",
+    "fa": "نمودار سازمانی تعمیرونگهداری"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "team-org-chart",
+      "origin": {
+        "kind": "page",
+        "key": "team-org-chart"
+      }
+    },
+    "pages": {
+      "team-org-chart": {
+        "version": 1,
+        "title": {
+          "en": "Maintenance organization chart",
+          "fa": "نمودار سازمانی تعمیرونگهداری"
+        },
+        "description": {
+          "en": "Maintenance organization chart",
+          "fa": "نمودار سازمانی تعمیرونگهداری"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "team-org-chart",
+          "regions": {
+            "content": [
+              {
+                "id": "chart",
+                "component": "pems-org-chart",
+                "inputs": {
+                  "treeUrl": "/x/team-organization-tree",
+                  "disciplinesUrl": "/x/team-chart-disciplines",
+                  "detailsUrl": "/p/team-details",
+                  "backUrl": "/p/teams"
+                }
+              }
+            ]
+          },
+          "permission": "Team.View"
+        }
+      }
+    }
+  }
+}

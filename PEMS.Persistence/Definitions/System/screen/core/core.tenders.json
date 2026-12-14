@@ -1,0 +1,190 @@
+{
+  "kind": "screen",
+  "key": "core.tenders",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Tenders",
+    "fa": "مناقصه‌ها"
+  },
+  "description": {
+    "en": "Tenders, all or of one package (page definition)",
+    "fa": "مناقصه‌ها، همه یا یک پکیج (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "tenders",
+      "origin": {
+        "kind": "page",
+        "key": "tenders"
+      }
+    },
+    "pages": {
+      "tenders": {
+        "version": 1,
+        "title": {
+          "en": "Tenders",
+          "fa": "مناقصه‌ها"
+        },
+        "description": {
+          "en": "Tenders, all or of one package (page definition)",
+          "fa": "مناقصه‌ها، همه یا یک پکیج (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "tenders",
+          "regions": {
+            "content": [
+              {
+                "id": "filters",
+                "component": "page-filters",
+                "inputs": {
+                  "id": "tender-filters",
+                  "resetUrl": "/p/tenders",
+                  "fields": [
+                    {
+                      "name": "procurementPackageId",
+                      "label": {
+                        "en": "Package id",
+                        "fa": "شناسه‌ی پکیج"
+                      },
+                      "kind": "text",
+                      "value": "{{params.procurementPackageId}}"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "tenders",
+                "component": "def:entity-list",
+                "inputs": {
+                  "id": "tenders",
+                  "url": "/d/tender-list?f.procurementPackageId={{params.procurementPackageId|url}}",
+                  "idField": "tenderId",
+                  "columns": [
+                    {
+                      "key": "tenderNumber",
+                      "header": {
+                        "en": "Tender no",
+                        "fa": "شماره مناقصه"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "title",
+                      "width": 300
+                    },
+                    {
+                      "key": "package",
+                      "header": {
+                        "en": "Package",
+                        "fa": "پکیج"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "status",
+                      "width": 110,
+                      "type": "badge",
+                      "tones": {
+                        "Awarded": "success",
+                        "Open": "info",
+                        "Closed": "warning",
+                        "Cancelled": "danger",
+                        "Draft": "neutral"
+                      }
+                    },
+                    {
+                      "key": "issueDate",
+                      "header": {
+                        "en": "Issued",
+                        "fa": "انتشار"
+                      },
+                      "width": 120,
+                      "type": "date"
+                    },
+                    {
+                      "key": "responseDeadline",
+                      "header": {
+                        "en": "Deadline",
+                        "fa": "مهلت"
+                      },
+                      "width": 120,
+                      "type": "date"
+                    },
+                    {
+                      "key": "bidCount",
+                      "header": {
+                        "en": "Bids",
+                        "fa": "پیشنهادها"
+                      },
+                      "width": 80,
+                      "type": "number"
+                    },
+                    {
+                      "key": "contractId",
+                      "header": {
+                        "en": "Contract",
+                        "fa": "قرارداد"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/p/tender-details?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "pageSize": 25,
+                  "height": 520,
+                  "viewsKey": "tenders",
+                  "newUrl": "/f/tender-create?procurementPackageId={{params.procurementPackageId}}",
+                  "newLabel": {
+                    "en": "New tender",
+                    "fa": "مناقصه جدید"
+                  }
+                }
+              }
+            ]
+          },
+          "permission": "Tender.View"
+        }
+      }
+    },
+    "sources": {
+      "tender-list": {
+        "version": 1,
+        "title": {
+          "en": "Tenders",
+          "fa": "مناقصه‌ها"
+        },
+        "description": {
+          "en": "Tenders",
+          "fa": "مناقصه‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "TenderPage",
+            "action": "List",
+            "args": {
+              "procurementPackageId": "param:procurementPackageId"
+            }
+          }
+        }
+      }
+    }
+  }
+}

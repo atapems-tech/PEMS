@@ -12,7 +12,29 @@
     "en": "The candidates of a task of a responsible status, written once on entry and never changed: task, employee, selected and reason. Only a selected candidate acts."
   },
   "payload": {
-    "system": true,
+    "model": {
+      "module": "admin",
+      "slug": "workflow-candidate",
+      "system": true,
+      "origin": {
+        "kind": "model",
+        "key": "admin.workflow-candidate",
+        "props": [
+          "system",
+          "fields",
+          "indexes"
+        ]
+      }
+    },
+    "storage": {
+      "indexes": [
+        {
+          "fields": [
+            "task"
+          ]
+        }
+      ]
+    },
     "fields": [
       {
         "slug": "task",
@@ -48,13 +70,6 @@
           "en": "Reason"
         },
         "maxLength": 400
-      }
-    ],
-    "indexes": [
-      {
-        "fields": [
-          "task"
-        ]
       }
     ]
   }

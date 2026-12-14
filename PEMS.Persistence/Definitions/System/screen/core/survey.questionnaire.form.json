@@ -12,18 +12,32 @@
     "en": "New questionnaire / Edit: questionnaire (one form, create and edit modes, in a dialog)"
   },
   "payload": {
-    "purpose": "form",
-    "afterSave": "list",
-    "titles": {
-      "create": {
-        "fa": "پرسشنامه‌ی جدید",
-        "en": "New questionnaire"
+    "screen": {
+      "module": "survey",
+      "slug": "questionnaire.form",
+      "purpose": "form",
+      "afterSave": "list",
+      "titles": {
+        "create": {
+          "fa": "پرسشنامه‌ی جدید",
+          "en": "New questionnaire"
+        },
+        "edit": {
+          "fa": "ویرایش: پرسشنامه",
+          "en": "Edit: questionnaire"
+        }
       },
-      "edit": {
-        "fa": "ویرایش: پرسشنامه",
-        "en": "Edit: questionnaire"
+      "openIn": "dialog",
+      "origin": {
+        "kind": "screen",
+        "key": "survey.questionnaire.form",
+        "props": [
+          "purpose",
+          "afterSave",
+          "titles",
+          "openIn"
+        ]
       }
-    },
-    "openIn": "dialog"
+    }
   }
 }

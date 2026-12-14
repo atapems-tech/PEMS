@@ -42,9 +42,8 @@ public sealed class ChangeManifestCoverageTests
     [Fact]
     public void Every_shipped_definition_kind_is_named_in_the_change_manifest()
     {
-        var package = Path.Combine(Root(), "PEMS.Persistence", "Definitions", "System");
-        var kinds = Directory.GetDirectories(package).Select(Path.GetFileName).OfType<string>()
-            .Where(k => Directory.EnumerateFiles(Path.Combine(package, k), "*.json", SearchOption.AllDirectories).Any()).ToList();
+        // SCRUM-1313: the kinds the package ships, as their own files or held in the sectioned containers
+        var kinds = PEMS.Tests.TestSupport.ShippedDefinitions.Kinds(Path.Combine(Root(), "PEMS.Persistence", "Definitions", "System")).ToList();
         Assert.NotEmpty(kinds);
         var uncovered = UncoveredKinds(kinds, Manifest());
         Assert.True(uncovered.Count == 0, "plan/sheets/change-manifest-audit.md does not name the definition kind(s): " + string.Join(", ", uncovered));

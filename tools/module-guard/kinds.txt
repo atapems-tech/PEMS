@@ -17,3 +17,4 @@ help-article
 module
 model
 screen
+flow   # SCRUM-1313: the sectioned workflow (four kinds)

@@ -1,0 +1,104 @@
+{
+  "kind": "model",
+  "key": "erm.strategy",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "راهبرد تیمار",
+    "en": "Treatment strategies"
+  },
+  "description": {
+    "fa": "فهرست مقادیر: راهبرد تیمار.",
+    "en": "Value list: Treatment strategies."
+  },
+  "payload": {
+    "model": {
+      "module": "erm",
+      "slug": "strategy",
+      "titleField": "title",
+      "legacy": {
+        "recordType": "erm-strategy"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "erm-strategy",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "maxLength": 40,
+        "required": true,
+        "unique": true,
+        "title": {
+          "fa": "کد",
+          "en": "Code"
+        }
+      },
+      {
+        "name": "title",
+        "type": "text",
+        "maxLength": 200,
+        "required": true,
+        "title": {
+          "fa": "عنوان (انگلیسی)",
+          "en": "Title (English)"
+        }
+      },
+      {
+        "name": "titleFa",
+        "type": "text",
+        "maxLength": 200,
+        "required": true,
+        "title": {
+          "fa": "عنوان (فارسی)",
+          "en": "Title (Persian)"
+        }
+      },
+      {
+        "name": "displayOrder",
+        "type": "number",
+        "title": {
+          "fa": "ترتیب",
+          "en": "Order"
+        }
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "Erm.View",
+        "create": "Erm.Configure",
+        "edit": "Erm.Configure",
+        "delete": "Erm.Configure"
+      }
+    },
+    "sources": {
+      "erm-strategy-options": {
+        "version": 1,
+        "title": {
+          "fa": "گزینه‌های راهبرد تیمار",
+          "en": "Treatment strategies options"
+        },
+        "description": {
+          "fa": "گزینه‌ها برای فیلدهای انتخابی.",
+          "en": "Options for choice fields."
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "record-options",
+          "parameters": {
+            "recordType": "erm-strategy",
+            "value": "code",
+            "label": "title"
+          }
+        }
+      }
+    }
+  }
+}

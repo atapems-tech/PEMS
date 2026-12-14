@@ -27,10 +27,10 @@ public class HomeAttentionLinksTests
         var urls = AttentionUrl.Matches(source).Select(m => m.Groups["url"].Value).ToList();
         Assert.True(urls.Count >= 6, "expected the six attention rows, found " + urls.Count);
 
-        var pageDir = Path.Combine(root, "PEMS.Persistence", "Definitions", "System", "page");
-        var pageKeys = Directory.EnumerateFiles(pageDir, "*.json", SearchOption.AllDirectories)
-            .SelectMany(f => System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(f))?["payload"]?["details"] is System.Text.Json.Nodes.JsonObject   // SCRUM-1241: a list page may hold its details page
-                ? new[] { Path.GetFileNameWithoutExtension(f), Path.GetFileNameWithoutExtension(f) + "-details" } : new[] { Path.GetFileNameWithoutExtension(f) })
+        // SCRUM-1313: every shipped page, its own file or held in a container
+        var pageKeys = PEMS.Tests.TestSupport.ShippedDefinitions.All("page", Path.Combine(root, "PEMS.Persistence", "Definitions", "System"))
+            .SelectMany(f => f.Envelope["payload"]?["details"] is System.Text.Json.Nodes.JsonObject   // SCRUM-1241: a list page may hold its details page
+                ? new[] { f.Key, f.Key + "-details" } : new[] { f.Key })
             .ToHashSet(StringComparer.Ordinal);
 
         foreach (var url in urls)

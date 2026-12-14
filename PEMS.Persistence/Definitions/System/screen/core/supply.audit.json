@@ -1,0 +1,195 @@
+{
+  "kind": "screen",
+  "key": "supply.audit",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ممیزی تأمین‌کننده",
+    "en": "Supplier audit"
+  },
+  "payload": {
+    "screen": {
+      "module": "supply",
+      "slug": "audit",
+      "origin": {
+        "kind": "page",
+        "key": "supply-audit"
+      }
+    },
+    "pages": {
+      "supply-audit": {
+        "version": 1,
+        "title": {
+          "fa": "ممیزی تأمین‌کننده",
+          "en": "Supplier audit"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "supply-audit",
+          "permission": "Supply.View",
+          "regions": {
+            "content": [
+              {
+                "id": "code",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "شماره",
+                    "en": "Number"
+                  },
+                  "icon": "bi-hash"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/supply-supplier-audit-grid?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "code"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "date",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "تاریخ ممیزی",
+                    "en": "Audit date"
+                  },
+                  "icon": "bi-calendar"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/supply-supplier-audit-grid?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "auditDate"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "score",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "fa": "امتیاز نتیجه",
+                    "en": "Result score"
+                  },
+                  "icon": "bi-speedometer2"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/supply-supplier-audit-grid?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "resultScore"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "h-findings",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-findings",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "fa": "یافته‌ها",
+                        "en": "Findings"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "new-finding",
+                "component": "button",
+                "settings": {
+                  "tone": "primary"
+                },
+                "inputs": {
+                  "label": {
+                    "fa": "یافته‌ی جدید",
+                    "en": "New finding"
+                  },
+                  "href": "/f/supply-audit-finding"
+                }
+              },
+              {
+                "id": "findings",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 25,
+                  "height": 360
+                },
+                "inputs": {
+                  "id": "supply-findings",
+                  "url": "/d/supply-audit-finding-grid?f.auditId={{params.id|url}}",
+                  "idField": "id",
+                  "columns": [
+                    {
+                      "key": "severityIdName",
+                      "header": {
+                        "fa": "شدت",
+                        "en": "Severity"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "actionOwner",
+                      "header": {
+                        "fa": "مسئول اقدام",
+                        "en": "Action owner"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "dueDate",
+                      "header": {
+                        "fa": "مهلت",
+                        "en": "Due date"
+                      },
+                      "width": 160,
+                      "type": "date"
+                    },
+                    {
+                      "key": "closed",
+                      "header": {
+                        "fa": "بسته‌شده",
+                        "en": "Closed"
+                      },
+                      "width": 160,
+                      "type": "bool"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "back",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "back",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/p/supply-audits",
+                      "text": {
+                        "fa": "بازگشت به فهرست",
+                        "en": "Back to the list"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

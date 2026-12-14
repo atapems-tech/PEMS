@@ -181,12 +181,7 @@ public sealed class ProductionCreateDefinitionsTests
 
     private static JsonObject Payload(string kind, string key)
     {
-        for (var parent = new DirectoryInfo(AppContext.BaseDirectory); parent is not null; parent = parent.Parent)
-        {
-            var path = Path.Combine(parent.FullName, "PEMS.Persistence", "Definitions", "System", kind, "core", key + ".json");
-            if (File.Exists(path)) return JsonNode.Parse(File.ReadAllText(path))!["payload"]!.AsObject();
-        }
-        throw new FileNotFoundException(key);
+        return PEMS.Tests.TestSupport.ShippedDefinitions.Payload(kind, key);   // SCRUM-1313: its own file or its container
     }
 
     private static string Id(int id) => id.ToString(CultureInfo.InvariantCulture);

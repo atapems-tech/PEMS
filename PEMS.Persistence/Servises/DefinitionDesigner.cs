@@ -426,8 +426,11 @@ public sealed class DefinitionDesigner(IDefinitionService definitions, IDefiniti
     {
         var parts = (reference ?? "").Split(':', 3);
         if (parts.Length != 3) return (false, "The reference is appKey:kind:key.");
-        var page = await definitions.ListAsync(new DefinitionListQuery(parts[1], parts[0], parts[2], null, [], 1, 20));
-        var id = page.Items.FirstOrDefault(d => d.Kind == parts[1] && d.Key == parts[2] && d.AppKey == parts[0])?.Id;
+        // SCRUM-1315: an old key held by a stored container (model, flow, screen, module) is edited in its container, at its place there
+        var held = await definitions.HolderAsync(parts[0], parts[1], parts[2]);
+        var (rowAppKey, rowKind, rowKey) = held is null ? (parts[0], parts[1], parts[2]) : (held.ContainerAppKey, held.ContainerKind, held.ContainerKey);
+        var page = await definitions.ListAsync(new DefinitionListQuery(rowKind, rowAppKey, rowKey, null, [], 1, 20));
+        var id = page.Items.FirstOrDefault(d => d.Kind == rowKind && d.Key == rowKey && d.AppKey == rowAppKey)?.Id;
         if (id is null) return (false, $"The definition {parts[1]}/{parts[2]} does not exist.");
 
         var draft = await definitions.GetDraftAsync(id.Value);
@@ -444,7 +447,9 @@ public sealed class DefinitionDesigner(IDefinitionService definitions, IDefiniti
         try { root = JsonNode.Parse(draft.Value!.PayloadJson); }
         catch (JsonException) { return (false, "The draft is not valid JSON."); }
         if (root is null) return (false, "The draft is empty.");
-        var problem = change(root);
+        var problem = held is not null && root is JsonObject container && DefinitionSections.IsSectioned(rowKind, container)
+            ? DefinitionSections.Edit(rowKind, rowKey, container, parts[1], parts[2], flat => change(flat))
+            : change(root);
         if (problem != null) return (false, problem);
         return Answer(await definitions.SaveDraftAsync(id.Value, root.ToJsonString(), summary, draft.Value.Info.Revision, actor));
     }

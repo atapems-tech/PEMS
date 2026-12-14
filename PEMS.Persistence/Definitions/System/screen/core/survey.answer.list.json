@@ -12,10 +12,23 @@
     "en": "Survey answers"
   },
   "payload": {
-    "purpose": "list",
-    "buttons": [
-      "edit"
-    ],
-    "sort": "item-order"
+    "screen": {
+      "module": "survey",
+      "slug": "answer.list",
+      "purpose": "list",
+      "buttons": [
+        "edit"
+      ],
+      "sort": "item-order",
+      "origin": {
+        "kind": "screen",
+        "key": "survey.answer.list",
+        "props": [
+          "purpose",
+          "buttons",
+          "sort"
+        ]
+      }
+    }
   }
 }

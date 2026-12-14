@@ -431,9 +431,10 @@
         "nav": {
           "component": "content-blocks",
           "links": {
-            "blocks[0].href": "/p/document-register",
-            "blocks[1].href": "/p/vdr",
-            "blocks[2].href": "/p/eng-docs"
+            "blocks[0].href": "/p/eng-docs",
+            "blocks[1].href": "/p/document-register",
+            "blocks[2].href": "/p/vdr",
+            "blocks[3].href": "/p/transmittals"
           }
         }
       },

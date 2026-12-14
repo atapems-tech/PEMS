@@ -1,0 +1,156 @@
+{
+  "kind": "flow",
+  "key": "services.vehicle-request-approval",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأیید درخواست خودرو",
+    "en": "Vehicle request approval"
+  },
+  "description": {
+    "fa": "تأیید درخواست خودرو",
+    "en": "Vehicle request approval"
+  },
+  "payload": {
+    "flow": {
+      "module": "Services",
+      "context": "VehicleRequest",
+      "name": "Vehicle request approval",
+      "origin": {
+        "kind": "workflow",
+        "key": "services-vehicle-request-approval",
+        "props": [
+          "module",
+          "context",
+          "name",
+          "stages",
+          "transitions"
+        ]
+      }
+    },
+    "statuses": [
+      {
+        "key": "manager-approval",
+        "name": "Direct manager approval",
+        "nameFa": "تأیید مدیر مستقیم",
+        "order": 1,
+        "stageType": "Sequential",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true,
+        "businessStatus": "manager-approval",
+        "responsible": {
+          "kind": "requester-manager",
+          "level": 1
+        }
+      },
+      {
+        "key": "head-approval",
+        "name": "Services head approval",
+        "nameFa": "تأیید رئیس خدمات",
+        "order": 2,
+        "stageType": "Sequential",
+        "responsibleRole": "Services.Manager",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true,
+        "businessStatus": "head-approval"
+      },
+      {
+        "key": "allocation",
+        "name": "Vehicle allocation",
+        "nameFa": "تخصیص خودرو",
+        "order": 3,
+        "stageType": "Sequential",
+        "responsibleRole": "Services.VehicleOfficer",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true,
+        "businessStatus": "allocation"
+      },
+      {
+        "key": "in-use",
+        "name": "In use",
+        "nameFa": "در اختیار",
+        "order": 4,
+        "stageType": "Sequential",
+        "responsibleRole": "Services.VehicleOfficer",
+        "approvalStrategy": "AnyApproval",
+        "isMandatory": true,
+        "businessStatus": "in-use"
+      }
+    ],
+    "transitions": [
+      {
+        "from": null,
+        "to": "manager-approval",
+        "action": "Start",
+        "priority": 0,
+        "label": "Submit",
+        "labelFa": "ارسال"
+      },
+      {
+        "from": "manager-approval",
+        "to": "head-approval",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Approve",
+        "labelFa": "تأیید"
+      },
+      {
+        "from": "manager-approval",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Reject",
+        "labelFa": "رد"
+      },
+      {
+        "from": "head-approval",
+        "to": "allocation",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Approve",
+        "labelFa": "تأیید"
+      },
+      {
+        "from": "head-approval",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Reject",
+        "labelFa": "رد"
+      },
+      {
+        "from": "allocation",
+        "to": "in-use",
+        "action": "Approve",
+        "priority": 0,
+        "label": "Allocated",
+        "labelFa": "تخصیص داده شد"
+      },
+      {
+        "from": "allocation",
+        "to": null,
+        "action": "Reject",
+        "priority": 0,
+        "label": "Not feasible",
+        "labelFa": "امکان‌پذیر نیست"
+      },
+      {
+        "from": "in-use",
+        "to": null,
+        "action": "Approve",
+        "priority": 0,
+        "label": "Returned",
+        "labelFa": "عودت شد"
+      }
+    ],
+    "legacy": {
+      "workflow": "services-vehicle-request-approval",
+      "stages": {
+        "manager-approval": "manager-approval",
+        "head-approval": "head-approval",
+        "allocation": "allocation",
+        "in-use": "in-use"
+      }
+    }
+  }
+}

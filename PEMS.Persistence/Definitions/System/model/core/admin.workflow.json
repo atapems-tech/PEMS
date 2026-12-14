@@ -12,7 +12,31 @@
     "en": "One row per model's workflow; a model has one workflow at most."
   },
   "payload": {
-    "titleField": "slug",
+    "model": {
+      "module": "admin",
+      "slug": "workflow",
+      "titleField": "slug",
+      "origin": {
+        "kind": "model",
+        "key": "admin.workflow",
+        "props": [
+          "titleField",
+          "fields",
+          "indexes"
+        ]
+      }
+    },
+    "storage": {
+      "indexes": [
+        {
+          "fields": [
+            "module",
+            "model"
+          ],
+          "unique": true
+        }
+      ]
+    },
     "fields": [
       {
         "slug": "slug",
@@ -105,15 +129,6 @@
         },
         "maxLength": 60,
         "required": true
-      }
-    ],
-    "indexes": [
-      {
-        "fields": [
-          "module",
-          "model"
-        ],
-        "unique": true
       }
     ]
   }

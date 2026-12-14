@@ -1,0 +1,195 @@
+{
+  "kind": "screen",
+  "key": "services.taxi-request.form",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "درخواست آژانس جدید",
+    "en": "New taxi request"
+  },
+  "description": {
+    "en": "New taxi request / Edit: Taxi request (one form, create and edit modes)",
+    "fa": "درخواست آژانس جدید / ویرایش: درخواست آژانس (یک فرم، حالت ایجاد و ویرایش)"
+  },
+  "payload": {
+    "screen": {
+      "module": "services",
+      "slug": "taxi-request.form",
+      "purpose": "form",
+      "form": {
+        "openIn": "dialog",
+        "columns": 2,
+        "warnOnLeave": true,
+        "fields": [
+          {
+            "name": "for-person",
+            "label": {
+              "fa": "برای شخص",
+              "en": "For person"
+            },
+            "kind": "text",
+            "maxLength": 100,
+            "required": true
+          },
+          {
+            "name": "unit",
+            "label": {
+              "fa": "واحد",
+              "en": "Unit"
+            },
+            "kind": "text",
+            "maxLength": 100,
+            "required": true
+          },
+          {
+            "name": "out-origin",
+            "label": {
+              "fa": "مبدأ رفت",
+              "en": "Outbound origin"
+            },
+            "kind": "text",
+            "maxLength": 200,
+            "required": true
+          },
+          {
+            "name": "out-destination",
+            "label": {
+              "fa": "مقصد رفت",
+              "en": "Outbound destination"
+            },
+            "kind": "text",
+            "maxLength": 200,
+            "required": true
+          },
+          {
+            "name": "out-at",
+            "label": {
+              "fa": "زمان رفت",
+              "en": "Outbound time"
+            },
+            "kind": "datetime",
+            "required": true
+          },
+          {
+            "name": "return-origin",
+            "label": {
+              "fa": "مبدأ برگشت",
+              "en": "Return origin"
+            },
+            "kind": "text",
+            "maxLength": 200
+          },
+          {
+            "name": "return-destination",
+            "label": {
+              "fa": "مقصد برگشت",
+              "en": "Return destination"
+            },
+            "kind": "text",
+            "maxLength": 200
+          },
+          {
+            "name": "return-at",
+            "label": {
+              "fa": "زمان برگشت",
+              "en": "Return time"
+            },
+            "kind": "datetime"
+          },
+          {
+            "name": "notes",
+            "label": {
+              "fa": "توضیحات",
+              "en": "Notes"
+            },
+            "kind": "textarea",
+            "span": 2
+          }
+        ],
+        "modes": {
+          "create": {
+            "title": {
+              "fa": "درخواست آژانس جدید",
+              "en": "New taxi request"
+            },
+            "submitLabel": {
+              "fa": "ثبت",
+              "en": "Submit"
+            },
+            "actionKey": "services.taxi-request.create"
+          },
+          "edit": {
+            "title": {
+              "fa": "ویرایش: درخواست آژانس",
+              "en": "Edit: Taxi request"
+            },
+            "actionKey": "services.taxi-request.edit"
+          }
+        }
+      },
+      "origin": {
+        "kind": "screen",
+        "key": "services.taxi-request.form",
+        "props": [
+          "purpose",
+          "form"
+        ]
+      }
+    },
+    "actions": {
+      "services.taxi-request.create": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت: درخواست آژانس",
+          "en": "Create: Taxi request"
+        },
+        "description": {
+          "fa": "ثبت: درخواست آژانس",
+          "en": "Create: Taxi request"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "handler": "record.create",
+                "as": "row",
+                "parameters": {
+                  "recordType": "services.taxi-request",
+                  "map": {
+                    "for-person": "for-person",
+                    "unit": "unit",
+                    "out-origin": "out-origin",
+                    "out-destination": "out-destination",
+                    "out-at": "out-at",
+                    "return-origin": "return-origin",
+                    "return-destination": "return-destination",
+                    "return-at": "return-at",
+                    "notes": "notes"
+                  },
+                  "required": [
+                    "for-person",
+                    "unit",
+                    "out-origin",
+                    "out-destination",
+                    "out-at"
+                  ],
+                  "defaults": {
+                    "request-date": "$now",
+                    "requester": "$user"
+                  }
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "ثبت شد.",
+            "en": "Saved."
+          },
+          "redirect": "/services/taxi-request"
+        }
+      }
+    }
+  }
+}

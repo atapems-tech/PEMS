@@ -8,10 +8,296 @@
     "en": "Process maturity"
   },
   "description": {
-    "fa": "روشن یا خاموش بودن ماژول بلوغ فرآیند در این نصب. با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «maturity-» شروع می‌شود پنهان می‌شوند و چیزی حذف نمی‌شود.",
-    "en": "Whether the Process maturity module is switched on in this installation. With enabled false every definition whose key starts with \"maturity-\" is hidden; nothing is deleted."
+    "fa": "روشن یا خاموش بودن ماژول بلوغ فرآیند در این نصب. با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «maturity-» یا «maturity.» شروع می‌شود پنهان می‌شوند و چیزی حذف نمی‌شود. داده‌های آن در مدل‌های maturity.criterion، maturity.assessment و maturity.row است (شِمای [maturity]) و گردش‌کار maturity.assessment ارزیابی‌ها را می‌گرداند.",
+    "en": "Whether the Process maturity module is switched on in this installation. With enabled false every definition whose key starts with \"maturity-\" or \"maturity.\" is hidden; nothing is deleted. Its data lives in the models maturity.criterion, maturity.assessment and maturity.row (schema [maturity]), and the flow maturity.assessment runs the assessments."
   },
   "payload": {
-    "enabled": true
+    "module": {
+      "slug": "maturity",
+      "enabled": true,
+      "origin": {
+        "kind": "module",
+        "key": "maturity",
+        "props": [
+          "enabled"
+        ]
+      }
+    },
+    "contents": {
+      "models": [
+        "maturity.assessment",
+        "maturity.criterion",
+        "maturity.row"
+      ],
+      "flows": [
+        "maturity.assessment",
+        "maturity.maturity-assessment"
+      ],
+      "screens": [
+        "maturity.assessment.detail",
+        "maturity.assessment.form",
+        "maturity.assessment.list",
+        "maturity.criterion.form",
+        "maturity.criterion.list",
+        "maturity.row.form",
+        "maturity.row.list"
+      ]
+    },
+    "menu": {
+      "rule": "Perm:maturity.assessment.read",
+      "order": 650,
+      "title": {
+        "en": "Process maturity",
+        "fa": "بلوغ فرآیند"
+      },
+      "icon": "bi-bar-chart-steps",
+      "menuTitle": {
+        "en": "Process maturity: menu",
+        "fa": "بلوغ فرآیند: منو"
+      },
+      "hidden": true,
+      "linkSuffix": "",
+      "items": [
+        {
+          "order": 1,
+          "key": "maturity-assessments",
+          "url": "/maturity/assessment",
+          "rule": "Perm:maturity.assessment.read",
+          "title": {
+            "en": "Maturity assessments",
+            "fa": "ارزیابی‌های بلوغ"
+          }
+        },
+        {
+          "order": 2,
+          "key": "maturity-criteria",
+          "url": "/maturity/criterion",
+          "rule": "Perm:maturity.criterion.read",
+          "title": {
+            "en": "Maturity criteria",
+            "fa": "معیارهای بلوغ"
+          }
+        }
+      ]
+    },
+    "permissions": {
+      "maturity-access": {
+        "version": 1,
+        "title": {
+          "en": "Process maturity: access",
+          "fa": "بلوغ فرآیند: دسترسی"
+        },
+        "description": {
+          "en": "Process maturity: the roles and what each may do, through the permissions the maturity models and their flow derive (maturity.x.read, write, delete; maturity.assessment.approve). Grants of the old Maturity.View, Maturity.Edit and Maturity.Approve, to any role, are carried to them.",
+          "fa": "بلوغ فرآیند: نقش‌ها و آنچه هر کدام می‌تواند، با مجوزهایی که مدل‌های بلوغ و گردش‌کار آن می‌سازند (maturity.x.read، write، delete و maturity.assessment.approve). دسترسی‌هایی که پیش‌تر با Maturity.View، Maturity.Edit و Maturity.Approve داده شده بود، به هر نقشی، به این مجوزها منتقل می‌شود."
+        },
+        "payload": {
+          "module": "Maturity",
+          "roles": [
+            {
+              "name": "Maturity.Assessor",
+              "title": {
+                "en": "Maturity assessor",
+                "fa": "ارزیاب بلوغ"
+              }
+            },
+            {
+              "name": "Maturity.ProcessOwner",
+              "title": {
+                "en": "Process owner",
+                "fa": "متولی فرآیند"
+              }
+            }
+          ],
+          "grants": [
+            {
+              "permission": "maturity.assessment.read",
+              "roles": [
+                "Maturity.Assessor",
+                "Maturity.ProcessOwner",
+                "SystemAdmin"
+              ]
+            },
+            {
+              "permission": "maturity.criterion.read",
+              "roles": [
+                "Maturity.Assessor",
+                "Maturity.ProcessOwner",
+                "SystemAdmin"
+              ]
+            },
+            {
+              "permission": "maturity.row.read",
+              "roles": [
+                "Maturity.Assessor",
+                "Maturity.ProcessOwner",
+                "SystemAdmin"
+              ]
+            },
+            {
+              "permission": "maturity.assessment.write",
+              "roles": [
+                "Maturity.Assessor",
+                "SystemAdmin"
+              ]
+            },
+            {
+              "permission": "maturity.criterion.write",
+              "roles": [
+                "Maturity.Assessor",
+                "SystemAdmin"
+              ]
+            },
+            {
+              "permission": "maturity.row.write",
+              "roles": [
+                "Maturity.Assessor",
+                "SystemAdmin"
+              ]
+            },
+            {
+              "permission": "maturity.assessment.delete",
+              "roles": [
+                "Maturity.ProcessOwner",
+                "SystemAdmin"
+              ]
+            },
+            {
+              "permission": "maturity.criterion.delete",
+              "roles": [
+                "Maturity.ProcessOwner",
+                "SystemAdmin"
+              ]
+            },
+            {
+              "permission": "maturity.row.delete",
+              "roles": [
+                "Maturity.ProcessOwner",
+                "SystemAdmin"
+              ]
+            },
+            {
+              "permission": "maturity.assessment.approve",
+              "roles": [
+                "Maturity.ProcessOwner",
+                "SystemAdmin"
+              ]
+            }
+          ],
+          "replaces": [
+            {
+              "permission": "Maturity.View",
+              "by": [
+                "maturity.assessment.read",
+                "maturity.criterion.read",
+                "maturity.row.read"
+              ]
+            },
+            {
+              "permission": "Maturity.Edit",
+              "by": [
+                "maturity.assessment.write",
+                "maturity.criterion.write",
+                "maturity.row.write"
+              ]
+            },
+            {
+              "permission": "Maturity.Approve",
+              "by": [
+                "maturity.assessment.delete",
+                "maturity.criterion.delete",
+                "maturity.row.delete",
+                "maturity.assessment.approve"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "seed": {
+      "maturity-reference-data": {
+        "version": 1,
+        "title": {
+          "fa": "داده‌های مرجع بلوغ",
+          "en": "Maturity reference data"
+        },
+        "description": {
+          "fa": "فهرست‌های مقادیر و ردیف‌های نمونه این ماژول؛ هر فهرست کلید خود را نگه می‌دارد",
+          "en": "The value lists and sample rows of this module; each list keeps its own key"
+        },
+        "payload": {
+          "lists": [
+            {
+              "key": "maturity-sample-a-assessments",
+              "list": "maturity-sample-a-assessments",
+              "recordType": "maturity.assessment",
+              "keyField": "record-key",
+              "owner": "application",
+              "sample": true,
+              "rows": [
+                {
+                  "key": "DEMO-MA-1",
+                  "values": {
+                    "code": "DEMO-MA-01",
+                    "process": "Productivity and transformation",
+                    "period": "2030",
+                    "assess-date": "2030-12-10",
+                    "assessor": "demo.assessor6",
+                    "approver": "demo.manager2",
+                    "status": "completed"
+                  }
+                }
+              ]
+            },
+            {
+              "key": "maturity-sample-b-rows",
+              "list": "maturity-sample-b-rows",
+              "recordType": "maturity.row",
+              "keyField": "record-key",
+              "owner": "application",
+              "sample": true,
+              "rows": [
+                {
+                  "key": "DEMO-MA-1-R1",
+                  "values": {
+                    "assessment": "DEMO-MA-1",
+                    "sub-process": "Self-assessment and benchmarking",
+                    "current-level": 2,
+                    "target-level": 3
+                  }
+                },
+                {
+                  "key": "DEMO-MA-1-R2",
+                  "values": {
+                    "assessment": "DEMO-MA-1",
+                    "sub-process": "Continuous improvement",
+                    "current-level": 2,
+                    "target-level": 3
+                  }
+                },
+                {
+                  "key": "DEMO-MA-1-R3",
+                  "values": {
+                    "assessment": "DEMO-MA-1",
+                    "sub-process": "Transformation",
+                    "current-level": 1,
+                    "target-level": 2
+                  }
+                },
+                {
+                  "key": "DEMO-MA-1-R4",
+                  "values": {
+                    "assessment": "DEMO-MA-1",
+                    "sub-process": "Maturity and review",
+                    "current-level": 2,
+                    "target-level": 3
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
   }
 }

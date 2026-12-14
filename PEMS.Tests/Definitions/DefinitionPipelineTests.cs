@@ -32,9 +32,7 @@ public sealed class DefinitionPipelineTests
     public void Every_kind_of_the_shipped_package_is_served_by_the_database()
     {
         // SCRUM-1029: a kind the system seeder ships must have an owner, or the runtime store answers nothing for it
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "PEMS.Persistence", "Definitions", "System"))) dir = dir.Parent;
-        var kinds = Directory.GetDirectories(Path.Combine(dir!.FullName, "PEMS.Persistence", "Definitions", "System")).Select(Path.GetFileName).ToList();
+        var kinds = PEMS.Tests.TestSupport.ShippedDefinitions.Kinds().ToList();   // SCRUM-1313: the kinds shipped as their own files or held in containers
         Assert.Contains("record-type", kinds);
         var o = new DefinitionOwnership();
         Assert.All(kinds, k => Assert.Equal(DefinitionOwner.Database, o.OwnerOf(k!)));

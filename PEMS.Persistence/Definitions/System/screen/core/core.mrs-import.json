@@ -1,0 +1,268 @@
+{
+  "kind": "screen",
+  "key": "core.mrs-import",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "MRS Import",
+    "fa": "ورود MRS"
+  },
+  "description": {
+    "en": "Upload an Excel MRS, review the staged rows, then commit or reject them (page definition)",
+    "fa": "بارگذاری فایل Excel برای MRS، بررسی ردیف‌ها و سپس تأیید یا رد (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "mrs-import",
+      "origin": {
+        "kind": "page",
+        "key": "mrs-import"
+      }
+    },
+    "pages": {
+      "mrs-import": {
+        "version": 1,
+        "title": {
+          "en": "MRS Import",
+          "fa": "ورود MRS"
+        },
+        "description": {
+          "en": "Upload an Excel MRS, review the staged rows, then commit or reject them (page definition)",
+          "fa": "بارگذاری فایل Excel برای MRS، بررسی ردیف‌ها و سپس تأیید یا رد (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "mrs-import",
+          "regions": {
+            "content": [
+              {
+                "id": "go",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "go",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/mrs-import-upload",
+                      "text": {
+                        "en": "Upload an MRS file (.xlsx)",
+                        "fa": "بارگذاری فایل MRS (.xlsx)"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/import-center",
+                      "text": {
+                        "en": "Import center",
+                        "fa": "مرکز ورود داده"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "batches",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 25,
+                  "height": 520
+                },
+                "inputs": {
+                  "id": "batches",
+                  "url": "/d/mrs-import-batch",
+                  "idField": "mrsImportBatchId",
+                  "columns": [
+                    {
+                      "key": "sourceFileName",
+                      "header": {
+                        "en": "File",
+                        "fa": "فایل"
+                      },
+                      "width": 240
+                    },
+                    {
+                      "key": "sourceSheet",
+                      "header": {
+                        "en": "Sheet",
+                        "fa": "شیت"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "status",
+                      "width": 120
+                    },
+                    {
+                      "key": "totalRows",
+                      "header": {
+                        "en": "Rows",
+                        "fa": "ردیف‌ها"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "newCount",
+                      "header": {
+                        "en": "New",
+                        "fa": "جدید"
+                      },
+                      "width": 80,
+                      "type": "number"
+                    },
+                    {
+                      "key": "matchedCount",
+                      "header": {
+                        "en": "Matched",
+                        "fa": "منطبق"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "duplicateCount",
+                      "header": {
+                        "en": "Duplicate",
+                        "fa": "تکراری"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "invalidCount",
+                      "header": {
+                        "en": "Invalid",
+                        "fa": "نامعتبر"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "approvedCount",
+                      "header": {
+                        "en": "Approved",
+                        "fa": "تأییدشده"
+                      },
+                      "width": 100,
+                      "type": "number"
+                    },
+                    {
+                      "key": "importDate",
+                      "header": {
+                        "en": "Imported",
+                        "fa": "تاریخ"
+                      },
+                      "width": 140,
+                      "type": "date"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "review",
+                          "label": {
+                            "en": "Review",
+                            "fa": "بررسی"
+                          },
+                          "url": "/p/mrs-import-review?batchId={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "MrsImport.View"
+        }
+      }
+    },
+    "forms": {
+      "mrs-import-upload": {
+        "version": 1,
+        "title": {
+          "en": "Upload an MRS file",
+          "fa": "بارگذاری فایل MRS"
+        },
+        "description": {
+          "en": "Upload an MRS file",
+          "fa": "بارگذاری فایل MRS"
+        },
+        "payload": {
+          "id": "mrs-import-upload",
+          "title": {
+            "en": "Upload an MRS file",
+            "fa": "بارگذاری فایل MRS"
+          },
+          "submitLabel": {
+            "en": "Upload and stage",
+            "fa": "بارگذاری و مرحله‌بندی"
+          },
+          "actionKey": "mrs-import-upload",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "file",
+              "label": {
+                "en": "Excel file (.xlsx, .xlsm)",
+                "fa": "فایل Excel (.xlsx, .xlsm)"
+              },
+              "kind": "file",
+              "required": true
+            },
+            {
+              "name": "sheetName",
+              "label": {
+                "en": "Sheet name (optional)",
+                "fa": "نام شیت (اختیاری)"
+              },
+              "kind": "text",
+              "maxLength": 100
+            }
+          ]
+        }
+      }
+    },
+    "actions": {
+      "mrs-import-upload": {
+        "version": 1,
+        "title": {
+          "en": "Upload an MRS file",
+          "fa": "بارگذاری فایل MRS"
+        },
+        "description": {
+          "en": "Upload an MRS file",
+          "fa": "بارگذاری فایل MRS"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MrsImport",
+            "action": "Upload",
+            "args": {
+              "file": "file:file",
+              "sheetName": "field:sheetName",
+              "employeeId": "context:employeeId"
+            },
+            "upload": {
+              "profile": "spreadsheet",
+              "maxFileMb": 20
+            }
+          },
+          "success": {
+            "en": "The file was staged; open the new batch to review it.",
+            "fa": "فایل مرحله‌بندی شد؛ دسته‌ی جدید را برای بررسی باز کنید."
+          },
+          "redirect": "/p/mrs-import"
+        }
+      }
+    }
+  }
+}

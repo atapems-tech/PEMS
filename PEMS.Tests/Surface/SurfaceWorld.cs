@@ -184,15 +184,14 @@ internal sealed class SurfaceWorld : IDisposable
 
     /// <summary>The module keys shipped (the definitions of kind module), sorted.</summary>
     public static IReadOnlyList<string> ShippedModules()
-        => Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, PEMS.Persistence.Seed.SystemDefinitionSeeder.FolderName, ModuleSwitch.Kind, AppKey), "*.json")
-            .Select(Path.GetFileNameWithoutExtension).OfType<string>().Order(StringComparer.Ordinal).ToList();
+        => PEMS.Tests.TestSupport.ShippedDefinitions.All(ModuleSwitch.Kind, PEMS.Tests.TestSupport.ShippedDefinitions.Copy).Select(d => d.Key).Order(StringComparer.Ordinal).ToList();   // SCRUM-1313: its own file or its container
 
     private static readonly Lazy<IReadOnlyList<(string Kind, string Key)>> Shipped = new(() =>
     {
-        var root = Path.Combine(AppContext.BaseDirectory, PEMS.Persistence.Seed.SystemDefinitionSeeder.FolderName);
-        return Directory.GetDirectories(root).Select(Path.GetFileName).OfType<string>().Where(kind => Directory.Exists(Path.Combine(root, kind, AppKey)))
-            .SelectMany(kind => Directory.GetFiles(Path.Combine(root, kind, AppKey), "*.json").Select(f => (kind, Path.GetFileNameWithoutExtension(f))))
-            .OrderBy(d => d.kind, StringComparer.Ordinal).ThenBy(d => d.Item2, StringComparer.Ordinal).ToList();
+        // SCRUM-1313: every definition by its served kind and key, its own file or held in a container
+        var root = PEMS.Tests.TestSupport.ShippedDefinitions.Copy;
+        return PEMS.Tests.TestSupport.ShippedDefinitions.Kinds(root).SelectMany(kind => PEMS.Tests.TestSupport.ShippedDefinitions.All(kind, root).Select(d => (kind, d.Key)))
+            .OrderBy(d => d.kind, StringComparer.Ordinal).ThenBy(d => d.Key, StringComparer.Ordinal).ToList();
     });
 
     /// <summary>Every definition the package ships (its kind and key, from the files), sorted: the list every golden together must cover once.</summary>

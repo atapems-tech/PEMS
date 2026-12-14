@@ -293,8 +293,7 @@ public sealed class StepActionsTests
 
     private static JsonObject ShippedWarehouseAction()
     {
-        var file = Path.Combine(PEMS.Tests.TestSupport.SupportedReleases.RepoRoot(), "PEMS.Persistence", "Definitions", "System", "action", "core", "warehouses-create-with-location.json");
-        return (JsonObject)((JsonObject)JsonNode.Parse(File.ReadAllText(file))!)["payload"]!["parameters"]!.DeepClone();
+        return (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Payload("action", "warehouses-create-with-location")["parameters"]!.DeepClone();   // SCRUM-1313: its own file or its container
     }
 
     [Fact]

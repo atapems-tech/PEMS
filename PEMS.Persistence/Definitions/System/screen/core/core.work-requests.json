@@ -1,0 +1,234 @@
+{
+  "kind": "screen",
+  "key": "core.work-requests",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Work Requests",
+    "fa": "درخواست‌های کار"
+  },
+  "description": {
+    "en": "Work requests with a status filter (page definition)",
+    "fa": "درخواست‌های کار با فیلتر وضعیت (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "work-requests",
+      "origin": {
+        "kind": "page",
+        "key": "work-requests"
+      }
+    },
+    "pages": {
+      "work-requests": {
+        "version": 1,
+        "title": {
+          "en": "Work Requests",
+          "fa": "درخواست‌های کار"
+        },
+        "description": {
+          "en": "Work requests with a status filter (page definition)",
+          "fa": "درخواست‌های کار با فیلتر وضعیت (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "work-requests",
+          "regions": {
+            "content": [
+              {
+                "id": "filters",
+                "component": "page-filters",
+                "inputs": {
+                  "id": "work-request-filters",
+                  "resetUrl": "/p/work-requests",
+                  "fields": [
+                    {
+                      "name": "status",
+                      "label": {
+                        "en": "Status",
+                        "fa": "وضعیت"
+                      },
+                      "kind": "select",
+                      "value": "{{params.status}}",
+                      "options": [
+                        {
+                          "value": "Draft",
+                          "label": {
+                            "en": "Draft",
+                            "fa": "پیش‌نویس"
+                          }
+                        },
+                        {
+                          "value": "Submitted",
+                          "label": {
+                            "en": "Submitted",
+                            "fa": "ارسال‌شده"
+                          }
+                        },
+                        {
+                          "value": "UnderReview",
+                          "label": {
+                            "en": "UnderReview",
+                            "fa": "در بررسی"
+                          }
+                        },
+                        {
+                          "value": "Approved",
+                          "label": {
+                            "en": "Approved",
+                            "fa": "تأییدشده"
+                          }
+                        },
+                        {
+                          "value": "Planned",
+                          "label": {
+                            "en": "Planned",
+                            "fa": "برنامه‌ریزی‌شده"
+                          }
+                        },
+                        {
+                          "value": "Converted",
+                          "label": {
+                            "en": "Converted",
+                            "fa": "تبدیل‌شده"
+                          }
+                        },
+                        {
+                          "value": "Rejected",
+                          "label": {
+                            "en": "Rejected",
+                            "fa": "ردشده"
+                          }
+                        },
+                        {
+                          "value": "Cancelled",
+                          "label": {
+                            "en": "Cancelled",
+                            "fa": "لغوشده"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "new",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "new",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/work-request-create",
+                      "text": {
+                        "en": "New work request",
+                        "fa": "درخواست کار جدید"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "requests",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 25,
+                  "height": 520
+                },
+                "inputs": {
+                  "id": "requests",
+                  "url": "/d/work-request-list?f.status={{params.status|url}}",
+                  "idField": "workRequestId",
+                  "columns": [
+                    {
+                      "key": "requestNumber",
+                      "header": {
+                        "en": "Request",
+                        "fa": "درخواست"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "title",
+                      "width": 320
+                    },
+                    {
+                      "key": "status",
+                      "width": 120
+                    },
+                    {
+                      "key": "priority",
+                      "width": 100
+                    },
+                    {
+                      "key": "requestedBy",
+                      "header": {
+                        "en": "Requested by",
+                        "fa": "درخواست‌دهنده"
+                      },
+                      "width": 180
+                    },
+                    {
+                      "key": "requestedDate",
+                      "header": {
+                        "en": "Date",
+                        "fa": "تاریخ"
+                      },
+                      "width": 120,
+                      "type": "date"
+                    },
+                    {
+                      "key": "equipment",
+                      "width": 130
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "open",
+                          "url": "/p/work-request-details?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "WorkRequest.View"
+        }
+      }
+    },
+    "sources": {
+      "work-request-list": {
+        "version": 1,
+        "title": {
+          "en": "Work requests",
+          "fa": "درخواست‌های کار"
+        },
+        "description": {
+          "en": "Work requests",
+          "fa": "درخواست‌های کار"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "WorkRequestPage",
+            "action": "List",
+            "args": {
+              "status": "param:status"
+            }
+          }
+        }
+      }
+    }
+  }
+}

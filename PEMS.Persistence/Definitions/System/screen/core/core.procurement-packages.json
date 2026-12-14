@@ -1,0 +1,357 @@
+{
+  "kind": "screen",
+  "key": "core.procurement-packages",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Procurement packages",
+    "fa": "بسته‌های خرید"
+  },
+  "description": {
+    "en": "MR, MRQ, vendor inquiries, clarifications and approvals in one package (page definition)",
+    "fa": "MR، MRQ، استعلام فروشنده، شفاف‌سازی و تأییدها در یک بسته (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "procurement-packages",
+      "origin": {
+        "kind": "page",
+        "key": "procurement-packages"
+      }
+    },
+    "pages": {
+      "procurement-packages": {
+        "version": 1,
+        "title": {
+          "en": "Procurement packages",
+          "fa": "بسته‌های خرید"
+        },
+        "description": {
+          "en": "MR, MRQ, vendor inquiries, clarifications and approvals in one package (page definition)",
+          "fa": "MR، MRQ، استعلام فروشنده، شفاف‌سازی و تأییدها در یک بسته (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "procurement-packages",
+          "regions": {
+            "content": [
+              {
+                "id": "go",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "go",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/p/material-requisitions",
+                      "text": {
+                        "en": "All MRs",
+                        "fa": "همه‌ی MRها"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/mr-quotations",
+                      "text": {
+                        "en": "All MRQs",
+                        "fa": "همه‌ی MRQها"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "packages",
+                "component": "def:entity-list",
+                "inputs": {
+                  "id": "packages",
+                  "url": "/d/procurement-packages-grid",
+                  "idField": "procurementPackageId",
+                  "columns": [
+                    {
+                      "key": "packageNumber",
+                      "header": {
+                        "en": "Package",
+                        "fa": "بسته"
+                      },
+                      "width": 150
+                    },
+                    {
+                      "key": "project",
+                      "width": 180
+                    },
+                    {
+                      "key": "discipline",
+                      "width": 140
+                    },
+                    {
+                      "key": "title",
+                      "width": 280
+                    },
+                    {
+                      "key": "stage",
+                      "header": {
+                        "en": "Stage",
+                        "fa": "مرحله"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "status",
+                      "width": 110,
+                      "type": "badge",
+                      "tones": {
+                        "Closed": "success",
+                        "Open": "neutral",
+                        "InProgress": "warning",
+                        "Answered": "warning"
+                      }
+                    },
+                    {
+                      "key": "mrs",
+                      "header": {
+                        "en": "MRs",
+                        "fa": "MR"
+                      },
+                      "width": 80,
+                      "type": "number"
+                    },
+                    {
+                      "key": "mrqs",
+                      "header": {
+                        "en": "MRQs",
+                        "fa": "MRQ"
+                      },
+                      "width": 80,
+                      "type": "number"
+                    },
+                    {
+                      "key": "openCommunications",
+                      "header": {
+                        "en": "Open communications",
+                        "fa": "مکاتبات باز"
+                      },
+                      "width": 140,
+                      "type": "number"
+                    },
+                    {
+                      "key": "createdDate",
+                      "header": {
+                        "en": "Created",
+                        "fa": "ایجاد"
+                      },
+                      "width": 130,
+                      "type": "date"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "details",
+                          "url": "/p/procurement-package-details?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ],
+                  "pageSize": 25,
+                  "height": 560,
+                  "viewsKey": "procurement-packages",
+                  "newUrl": "/f/procurement-package-create",
+                  "newLabel": {
+                    "en": "New procurement package",
+                    "fa": "بسته‌ی تدارکات جدید"
+                  }
+                }
+              }
+            ]
+          },
+          "permission": "ProcurementPackage.View"
+        }
+      }
+    },
+    "forms": {
+      "procurement-package-create": {
+        "version": 1,
+        "title": {
+          "en": "New procurement package",
+          "fa": "بسته‌ی تدارکات جدید"
+        },
+        "description": {
+          "en": "New procurement package",
+          "fa": "بسته‌ی تدارکات جدید"
+        },
+        "payload": {
+          "openIn": "dialog",
+          "id": "procurement-package-create",
+          "title": {
+            "en": "New procurement package",
+            "fa": "بسته‌ی تدارکات جدید"
+          },
+          "submitLabel": {
+            "en": "Create",
+            "fa": "ایجاد"
+          },
+          "actionKey": "procurement-package-create",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "packageNumber",
+              "label": {
+                "en": "Package number",
+                "fa": "شماره بسته"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 50
+            },
+            {
+              "name": "projectId",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "procurement-package-projects"
+            },
+            {
+              "name": "disciplineId",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "kind": "select",
+              "optionsFrom": "procurement-package-disciplines"
+            },
+            {
+              "name": "title",
+              "label": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 300
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "kind": "textArea",
+              "maxLength": 1000,
+              "span": 2
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "procurement-package-disciplines": {
+        "version": 1,
+        "title": {
+          "en": "Disciplines",
+          "fa": "دیسیپلین‌ها"
+        },
+        "description": {
+          "en": "Disciplines",
+          "fa": "دیسیپلین‌ها"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Discipline",
+            "value": "DisciplineId",
+            "label": "Name",
+            "active": "IsActive"
+          },
+          "permission": "ProcurementPackage.Create"
+        }
+      },
+      "procurement-package-projects": {
+        "version": 1,
+        "title": {
+          "en": "Projects",
+          "fa": "پروژه‌ها"
+        },
+        "description": {
+          "en": "Projects",
+          "fa": "پروژه‌ها"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Project",
+            "value": "ProjectId",
+            "label": "ProjectName",
+            "active": "IsActive"
+          },
+          "permission": "ProcurementPackage.Create"
+        }
+      },
+      "procurement-packages-grid": {
+        "version": 1,
+        "title": {
+          "en": "Procurement packages",
+          "fa": "بسته‌های تدارکات"
+        },
+        "description": {
+          "en": "Procurement packages",
+          "fa": "بسته‌های تدارکات"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ProcurementPackage",
+            "action": "List"
+          }
+        }
+      }
+    },
+    "actions": {
+      "procurement-package-create": {
+        "version": 1,
+        "title": {
+          "en": "New procurement package",
+          "fa": "بسته‌ی تدارکات جدید"
+        },
+        "description": {
+          "en": "New procurement package",
+          "fa": "بسته‌ی تدارکات جدید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "ProcurementPackage",
+            "action": "Create",
+            "args": {
+              "packageNumber": "field:packageNumber",
+              "projectId": "field:projectId",
+              "disciplineId": "field:disciplineId",
+              "title": "field:title",
+              "description": "field:description",
+              "userId": "context:userId",
+              "ip": "context:ip"
+            }
+          },
+          "success": {
+            "en": "The package was created.",
+            "fa": "بسته ساخته شد."
+          },
+          "redirect": "/p/procurement-packages"
+        }
+      }
+    }
+  }
+}

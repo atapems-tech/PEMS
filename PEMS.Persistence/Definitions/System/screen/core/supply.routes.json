@@ -1,0 +1,316 @@
+{
+  "kind": "screen",
+  "key": "supply.routes",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "مسیرهای خرید",
+    "en": "Purchase routes"
+  },
+  "payload": {
+    "screen": {
+      "module": "supply",
+      "slug": "routes",
+      "origin": {
+        "kind": "page",
+        "key": "supply-routes"
+      }
+    },
+    "pages": {
+      "supply-routes": {
+        "version": 1,
+        "title": {
+          "fa": "مسیرهای خرید",
+          "en": "Purchase routes"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "supply-routes",
+          "permission": "Supply.View",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/supply-purchase-route-grid",
+            "viewsKey": "supply-routes",
+            "columns": [
+              {
+                "key": "code",
+                "header": {
+                  "fa": "شماره",
+                  "en": "Number"
+                },
+                "width": 200
+              },
+              {
+                "key": "requestReference",
+                "header": {
+                  "fa": "شماره‌ی درخواست",
+                  "en": "Request number"
+                },
+                "width": 200
+              },
+              {
+                "key": "subject",
+                "header": {
+                  "fa": "موضوع",
+                  "en": "Subject"
+                },
+                "width": 200
+              },
+              {
+                "key": "purchaseModelIdName",
+                "header": {
+                  "fa": "مدل خرید",
+                  "en": "Purchase model"
+                },
+                "width": 200
+              },
+              {
+                "key": "estimatedValue",
+                "header": {
+                  "fa": "مبلغ برآوردی",
+                  "en": "Estimated value"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "dealLevel",
+                "header": {
+                  "fa": "سطح معامله",
+                  "en": "Deal level"
+                },
+                "width": 200
+              },
+              {
+                "key": "sealedOpening",
+                "header": {
+                  "fa": "نیاز به بازگشایی پاکات",
+                  "en": "Sealed opening needed"
+                },
+                "width": 160,
+                "type": "bool"
+              },
+              {
+                "key": "splitSuspected",
+                "header": {
+                  "fa": "احتمال خرد کردن معامله",
+                  "en": "Possible split purchase"
+                },
+                "width": 160,
+                "type": "bool"
+              },
+              {
+                "key": "buyer",
+                "header": {
+                  "fa": "کارشناس خرید",
+                  "en": "Buyer"
+                },
+                "width": 200
+              },
+              {
+                "key": "status",
+                "width": 200
+              },
+              {
+                "key": "isActive",
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 240,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/supply-purchase-route/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/supply-purchase-route-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/supply-purchase-route",
+            "newLabel": {
+              "fa": "جدید",
+              "en": "New"
+            }
+          }
+        }
+      }
+    },
+    "forms": {
+      "supply-purchase-route": {
+        "version": 1,
+        "title": {
+          "fa": "مسیر خرید جدید",
+          "en": "New purchase route"
+        },
+        "description": {
+          "en": "New purchase route / Edit purchase route (one form, create and edit modes)",
+          "fa": "مسیر خرید جدید / ویرایش مسیر خرید (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "supply-purchase-route",
+          "openIn": "dialog",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "requestReference",
+              "label": {
+                "fa": "شماره‌ی درخواست",
+                "en": "Request number"
+              },
+              "kind": "text",
+              "maxLength": 60,
+              "required": true
+            },
+            {
+              "name": "subject",
+              "label": {
+                "fa": "موضوع",
+                "en": "Subject"
+              },
+              "kind": "text",
+              "maxLength": 200,
+              "required": true
+            },
+            {
+              "name": "purchaseModelId",
+              "label": {
+                "fa": "مدل خرید",
+                "en": "Purchase model"
+              },
+              "kind": "select",
+              "optionsFrom": "supply-purchase-model-options",
+              "required": true
+            },
+            {
+              "name": "estimatedValue",
+              "label": {
+                "fa": "مبلغ برآوردی",
+                "en": "Estimated value"
+              },
+              "kind": "number",
+              "min": 0,
+              "required": true
+            },
+            {
+              "name": "splitSuspected",
+              "label": {
+                "fa": "احتمال خرد کردن معامله",
+                "en": "Possible split purchase"
+              },
+              "kind": "checkbox"
+            },
+            {
+              "name": "splitNote",
+              "label": {
+                "fa": "توضیح بررسی خرد کردن",
+                "en": "Split check note"
+              },
+              "kind": "textArea",
+              "span": 2
+            },
+            {
+              "name": "buyer",
+              "label": {
+                "fa": "کارشناس خرید",
+                "en": "Buyer"
+              },
+              "kind": "text"
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "مسیر خرید جدید",
+                "en": "New purchase route"
+              },
+              "submitLabel": {
+                "fa": "ثبت",
+                "en": "Save"
+              },
+              "actionKey": "supply-purchase-route-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش مسیر خرید",
+                "en": "Edit purchase route"
+              },
+              "actionKey": "supply-purchase-route-edit",
+              "warnOnLeave": true
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "supply-purchase-route-create": {
+        "version": 1,
+        "title": {
+          "fa": "مسیر خرید جدید",
+          "en": "New purchase route"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "action.steps",
+          "parameters": {
+            "steps": [
+              {
+                "handler": "record.create",
+                "as": "rec",
+                "parameters": {
+                  "recordType": "supply-purchase-route",
+                  "map": {
+                    "requestReference": "requestReference",
+                    "subject": "subject",
+                    "purchaseModelId": "purchaseModelId",
+                    "estimatedValue": "estimatedValue",
+                    "splitSuspected": "splitSuspected",
+                    "splitNote": "splitNote",
+                    "buyer": "buyer"
+                  },
+                  "required": [
+                    "requestReference",
+                    "subject",
+                    "purchaseModelId",
+                    "estimatedValue"
+                  ],
+                  "defaults": {
+                    "buyer": "$user"
+                  }
+                }
+              },
+              {
+                "handler": "workflow.start",
+                "values": {
+                  "recordId": "step:rec.id"
+                },
+                "parameters": {
+                  "workflow": "supply-route-approval",
+                  "recordType": "supply-purchase-route"
+                }
+              }
+            ]
+          },
+          "success": {
+            "fa": "مسیر خرید ثبت شد.",
+            "en": "Purchase route saved."
+          },
+          "redirect": "/p/supply-routes"
+        }
+      }
+    }
+  }
+}

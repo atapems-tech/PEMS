@@ -1,0 +1,361 @@
+{
+  "kind": "model",
+  "key": "corp-strategy.objective-target",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "هدف سالانه",
+    "en": "Yearly target"
+  },
+  "description": {
+    "fa": "جدول هدف سالانه",
+    "en": "Table of yearly target records"
+  },
+  "payload": {
+    "model": {
+      "module": "corp-strategy",
+      "slug": "objective-target",
+      "titleField": "objectiveId",
+      "legacy": {
+        "recordType": "corp-strategy-objective-target"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "corp-strategy-objective-target",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "objectiveId",
+        "type": "lookup",
+        "title": {
+          "fa": "هدف راهبردی",
+          "en": "Strategic objective"
+        },
+        "target": "corp-strategy-objective",
+        "required": true,
+        "searchable": true,
+        "sortable": "asc"
+      },
+      {
+        "name": "planYear",
+        "type": "number",
+        "title": {
+          "fa": "سال برنامه",
+          "en": "Plan year"
+        },
+        "required": true
+      },
+      {
+        "name": "target",
+        "type": "decimal",
+        "title": {
+          "fa": "مقدار هدف",
+          "en": "Target"
+        },
+        "precision": 18,
+        "scale": 4,
+        "required": true
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "CorpStrategy.View",
+        "create": "CorpStrategy.Edit",
+        "edit": "CorpStrategy.Edit",
+        "delete": "CorpStrategy.Edit"
+      }
+    },
+    "pages": {
+      "corp-strategy-objective-target": {
+        "version": 1,
+        "title": {
+          "fa": "هدف سالانه",
+          "en": "Yearly target"
+        },
+        "description": {
+          "fa": "فهرست هدف سالانه (تعریف صفحه)",
+          "en": "Yearly target list (page definition)"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "corp-strategy-objective-target",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/corp-strategy-objective-target-grid",
+            "viewsKey": "corp-strategy-objective-target",
+            "columns": [
+              {
+                "key": "objectiveName",
+                "header": {
+                  "fa": "هدف راهبردی",
+                  "en": "Strategic objective"
+                },
+                "width": 160
+              },
+              {
+                "key": "planYear",
+                "header": {
+                  "fa": "سال برنامه",
+                  "en": "Plan year"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "target",
+                "header": {
+                  "fa": "مقدار هدف",
+                  "en": "Target"
+                },
+                "width": 160,
+                "type": "number"
+              },
+              {
+                "key": "isActive",
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 260,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "open",
+                    "url": "/p/corp-strategy-objective-target-details?id={id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "edit",
+                    "url": "/f/corp-strategy-objective-target/{id}",
+                    "method": "get"
+                  },
+                  {
+                    "key": "toggle",
+                    "url": "/a/corp-strategy-objective-target-toggle",
+                    "method": "post",
+                    "confirm": {
+                      "fa": "وضعیت تغییر کند؟",
+                      "en": "Change the status?"
+                    }
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/corp-strategy-objective-target",
+            "newLabel": {
+              "fa": "هدف سالانه جدید",
+              "en": "New yearly target"
+            }
+          },
+          "details": {
+            "title": {
+              "fa": "جزئیات هدف سالانه",
+              "en": "Yearly target: details"
+            },
+            "description": {
+              "fa": "رکورد با جدول‌های زیرمجموعه.",
+              "en": "Record with its child tables."
+            },
+            "payload": {
+              "layout": "detail-page",
+              "route": "corp-strategy-objective-target-details",
+              "regions": {
+                "content": [
+                  {
+                    "id": "record",
+                    "component": "record-view",
+                    "inputs": {
+                      "id": "corp-strategy-objective-target-record",
+                      "fields": [
+                        {
+                          "key": "objectiveName",
+                          "label": {
+                            "fa": "هدف راهبردی",
+                            "en": "Strategic objective"
+                          }
+                        },
+                        {
+                          "key": "planYear",
+                          "label": {
+                            "fa": "سال برنامه",
+                            "en": "Plan year"
+                          },
+                          "type": "number"
+                        },
+                        {
+                          "key": "target",
+                          "label": {
+                            "fa": "مقدار هدف",
+                            "en": "Target"
+                          },
+                          "type": "number"
+                        },
+                        {
+                          "key": "isActive",
+                          "label": {
+                            "fa": "فعال",
+                            "en": "Active"
+                          },
+                          "type": "bool"
+                        }
+                      ]
+                    },
+                    "bindings": {
+                      "record": {
+                        "source": "/d/corp-strategy-objective-target-grid",
+                        "idField": "id",
+                        "id": "{{params.id}}"
+                      }
+                    }
+                  },
+                  {
+                    "id": "actions",
+                    "component": "content-blocks",
+                    "inputs": {
+                      "id": "actions",
+                      "blocks": [
+                        {
+                          "type": "link",
+                          "href": "/f/corp-strategy-objective-target/{{params.id}}",
+                          "text": {
+                            "fa": "ویرایش",
+                            "en": "Edit"
+                          }
+                        },
+                        {
+                          "type": "link",
+                          "href": "/p/corp-strategy-objective-target",
+                          "text": {
+                            "fa": "بازگشت به فهرست",
+                            "en": "Back to the list"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "forms": {
+      "corp-strategy-objective-target": {
+        "version": 1,
+        "title": {
+          "fa": "هدف سالانه جدید",
+          "en": "New yearly target"
+        },
+        "description": {
+          "en": "New yearly target / Edit: Yearly target (one form, create and edit modes)",
+          "fa": "هدف سالانه جدید / ویرایش: هدف سالانه (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "corp-strategy-objective-target",
+          "openIn": "dialog",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "objectiveId",
+              "label": {
+                "fa": "هدف راهبردی",
+                "en": "Strategic objective"
+              },
+              "kind": "select",
+              "optionsFrom": "corp-strategy-objective-options",
+              "required": true
+            },
+            {
+              "name": "planYear",
+              "label": {
+                "fa": "سال برنامه",
+                "en": "Plan year"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "target",
+              "label": {
+                "fa": "مقدار هدف",
+                "en": "Target"
+              },
+              "kind": "number",
+              "required": true
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "fa": "هدف سالانه جدید",
+                "en": "New yearly target"
+              },
+              "submitLabel": {
+                "fa": "ثبت",
+                "en": "Save"
+              },
+              "actionKey": "corp-strategy-objective-target-create"
+            },
+            "edit": {
+              "title": {
+                "fa": "ویرایش: هدف سالانه",
+                "en": "Edit: Yearly target"
+              },
+              "actionKey": "corp-strategy-objective-target-update",
+              "warnOnLeave": true
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "corp-strategy-objective-target-grid": {
+        "version": 1,
+        "title": {
+          "fa": "ردیف‌های هدف سالانه",
+          "en": "Yearly target rows"
+        },
+        "description": {
+          "fa": "خواندن جدول هدف سالانه",
+          "en": "Reads the yearly target table"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "corp-strategy-objective-target",
+            "fields": [
+              "objectiveId",
+              "planYear",
+              "target",
+              "isActive"
+            ],
+            "search": [
+              "objectiveId"
+            ],
+            "sort": [
+              "objectiveId"
+            ],
+            "lookups": [
+              {
+                "name": "objectiveName",
+                "field": "objectiveId",
+                "label": "title"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

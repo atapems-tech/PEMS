@@ -10,8 +10,9 @@ public sealed class ChangeSetPagesTests
 {
     private static string Here([CallerFilePath] string p = "") => p;
     private static string Shipped() => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Here())!, "..", "..", "PEMS.Persistence", "Definitions", "System"));
-    private static JsonObject Load(string kind, string key) => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(Shipped(), kind, "core", key + ".json")))!;
-    private static IEnumerable<string> Files(string kind) => Directory.GetFiles(Path.Combine(Shipped(), kind, "core"), "change-set*.json").Select(Path.GetFileNameWithoutExtension).OfType<string>();
+    // SCRUM-1313: by kind and key, its own file or its container
+    private static JsonObject Load(string kind, string key) => PEMS.Tests.TestSupport.ShippedDefinitions.Load(kind, key, Shipped());
+    private static IEnumerable<string> Files(string kind) => PEMS.Tests.TestSupport.ShippedDefinitions.All(kind, Shipped()).Select(d => d.Key).Where(k => k.StartsWith("change-set", StringComparison.Ordinal));
 
     [Theory]
     [InlineData("change-set-ready", ChangeSetAction.Ready, "Definitions.Edit")]
@@ -36,10 +37,10 @@ public sealed class ChangeSetPagesTests
             foreach (Match m in Regex.Matches(text, @"/(a|d|p|f)/([a-z0-9-]+)"))
             {
                 var kind = m.Groups[1].Value switch { "a" => "action", "d" => "data-source", "p" => "page", _ => "form" };
-                Assert.True(File.Exists(Path.Combine(Shipped(), kind, "core", m.Groups[2].Value + ".json")), $"{page}: {m.Value} is not shipped.");
+                Assert.True(PEMS.Tests.TestSupport.ShippedDefinitions.Exists(kind, m.Groups[2].Value, Shipped()), $"{page}: {m.Value} is not shipped.");
             }
             foreach (Match m in Regex.Matches(text, "\"action\":\"([a-z0-9-]+)\""))
-                Assert.True(File.Exists(Path.Combine(Shipped(), "action", "core", m.Groups[1].Value + ".json")), $"{page}: action {m.Groups[1].Value} is not shipped.");
+                Assert.True(PEMS.Tests.TestSupport.ShippedDefinitions.Exists("action", m.Groups[1].Value, Shipped()), $"{page}: action {m.Groups[1].Value} is not shipped.");
         }
     }
 

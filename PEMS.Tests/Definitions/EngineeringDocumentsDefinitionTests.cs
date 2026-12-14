@@ -7,8 +7,7 @@ public sealed class EngineeringDocumentsDefinitionTests
     [Fact]
     public void Engineering_documents_page_has_a_real_grid_contract()
     {
-        var path = FindRepoFile(Path.Combine("PEMS.Persistence", "Definitions", "System", "page", "core", "eng-docs.json"));
-        var root = JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        var root = PEMS.Tests.TestSupport.ShippedDefinitions.Load("page", "eng-docs");   // SCRUM-1313: its own file or its container
         var content = root["payload"]!["regions"]!["content"]!.AsArray();
         var list = content.First(x => (string?)x!["id"] == "list")!.AsObject();
         var options = list.Opts().AsObject();

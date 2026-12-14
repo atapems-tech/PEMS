@@ -97,7 +97,7 @@ public class EngineeringDocumentOperationsTests
     [Fact]
     public void TheApproveActionKeepsTheSeparationOfDutiesGuard()
     {
-        var shipped = (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, "action", "core", "eng-doc-approve.json")))!["payload"]!;
+        var shipped = (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Load("action", "eng-doc-approve")!["payload"]!;
         var guard = (JsonObject)shipped["parameters"]!["guard"]!;
 
         Assert.Equal("EngineeringDocuments", (string?)guard["resource"]);

@@ -1,0 +1,364 @@
+{
+  "kind": "screen",
+  "key": "core.functional-locations",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Functional locations",
+    "fa": "محل‌های عملکردی"
+  },
+  "description": {
+    "en": "Functional locations",
+    "fa": "محل‌های عملکردی"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "functional-locations",
+      "origin": {
+        "kind": "page",
+        "key": "functional-locations"
+      }
+    },
+    "pages": {
+      "functional-locations": {
+        "version": 1,
+        "title": {
+          "en": "Functional locations",
+          "fa": "محل‌های عملکردی"
+        },
+        "description": {
+          "en": "Functional locations",
+          "fa": "محل‌های عملکردی"
+        },
+        "payload": {
+          "layout": "list-page",
+          "route": "functional-locations",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/functional-location-grid",
+            "viewsKey": "functional-locations",
+            "columns": [
+              {
+                "key": "code",
+                "width": 150
+              },
+              {
+                "key": "name",
+                "width": 220
+              },
+              {
+                "key": "plant",
+                "header": {
+                  "en": "Plant",
+                  "fa": "واحد"
+                },
+                "width": 110
+              },
+              {
+                "key": "area",
+                "header": {
+                  "en": "Area",
+                  "fa": "ناحیه"
+                },
+                "width": 110
+              },
+              {
+                "key": "unit",
+                "header": {
+                  "en": "Unit",
+                  "fa": "یونیت"
+                },
+                "width": 110
+              },
+              {
+                "key": "parent",
+                "header": {
+                  "en": "Parent",
+                  "fa": "والد"
+                },
+                "width": 130
+              },
+              {
+                "key": "path",
+                "header": {
+                  "en": "Path",
+                  "fa": "مسیر"
+                },
+                "width": 320
+              },
+              {
+                "key": "equipmentCount",
+                "header": {
+                  "en": "Equipment",
+                  "fa": "تجهیز"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "assetCount",
+                "header": {
+                  "en": "Assets",
+                  "fa": "دارایی"
+                },
+                "width": 90,
+                "type": "number"
+              },
+              {
+                "key": "isActive",
+                "width": 90,
+                "type": "bool"
+              },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 120,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  {
+                    "key": "edit",
+                    "url": "/f/functional-location/{id}",
+                    "method": "get"
+                  }
+                ]
+              }
+            ],
+            "newUrl": "/f/functional-location",
+            "newLabel": {
+              "en": "New functional location",
+              "fa": "محل عملکردی جدید"
+            }
+          },
+          "permission": "FunctionalLocation.View"
+        }
+      }
+    },
+    "forms": {
+      "functional-location": {
+        "version": 1,
+        "title": {
+          "en": "New functional location",
+          "fa": "محل عملکردی جدید"
+        },
+        "description": {
+          "en": "New functional location / Edit functional location (one form, create and edit modes)",
+          "fa": "محل عملکردی جدید / ویرایش محل عملکردی (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "functional-location",
+          "openIn": "dialog",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "code",
+              "label": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "parentId",
+              "label": {
+                "en": "Parent",
+                "fa": "والد"
+              },
+              "kind": "select",
+              "optionsFrom": "asset-location-options"
+            },
+            {
+              "name": "plant",
+              "label": {
+                "en": "Plant",
+                "fa": "واحد"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "area",
+              "label": {
+                "en": "Area",
+                "fa": "ناحیه"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "unit",
+              "label": {
+                "en": "Unit",
+                "fa": "یونیت"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 2000
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "en": "New functional location",
+                "fa": "محل عملکردی جدید"
+              },
+              "submitLabel": {
+                "en": "Create",
+                "fa": "ایجاد"
+              },
+              "actionKey": "functional-location-create"
+            },
+            "edit": {
+              "title": {
+                "en": "Edit functional location",
+                "fa": "ویرایش محل عملکردی"
+              },
+              "actionKey": "functional-location-edit"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "functional-location-grid": {
+        "version": 1,
+        "title": {
+          "en": "functional location grid",
+          "fa": "functional location grid"
+        },
+        "description": {
+          "en": "functional location grid",
+          "fa": "functional location grid"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "FunctionalLocation",
+            "action": "List"
+          }
+        }
+      }
+    },
+    "actions": {
+      "functional-location-create": {
+        "version": 1,
+        "title": {
+          "en": "Create functional location",
+          "fa": "ایجاد محل عملکردی"
+        },
+        "description": {
+          "en": "Create functional location",
+          "fa": "ایجاد محل عملکردی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "FunctionalLocation",
+            "map": {
+              "code": "Code",
+              "name": "Name",
+              "parentId": "ParentId",
+              "plant": "Plant",
+              "area": "Area",
+              "unit": "Unit",
+              "description": "Description"
+            },
+            "required": [
+              "Code",
+              "Name"
+            ],
+            "defaults": {
+              "IsActive": true,
+              "CreatedDate": "$now"
+            },
+            "unique": [],
+            "validate": {
+              "model": "FunctionalLocation",
+              "action": "Validate",
+              "args": {
+                "id": "field:id",
+                "code": "field:code",
+                "parentId": "field:parentId"
+              }
+            }
+          },
+          "success": {
+            "en": "Functional location created.",
+            "fa": "محل عملکردی ایجاد شد."
+          },
+          "redirect": "/p/functional-locations"
+        }
+      },
+      "functional-location-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit functional location",
+          "fa": "ویرایش محل عملکردی"
+        },
+        "description": {
+          "en": "Edit functional location",
+          "fa": "ویرایش محل عملکردی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "FunctionalLocation",
+            "map": {
+              "code": "Code",
+              "name": "Name",
+              "parentId": "ParentId",
+              "plant": "Plant",
+              "area": "Area",
+              "unit": "Unit",
+              "description": "Description"
+            },
+            "required": [
+              "Code",
+              "Name"
+            ],
+            "unique": [],
+            "validate": {
+              "model": "FunctionalLocation",
+              "action": "Validate",
+              "args": {
+                "id": "field:id",
+                "code": "field:code",
+                "parentId": "field:parentId"
+              }
+            }
+          },
+          "success": {
+            "en": "Functional location updated.",
+            "fa": "محل عملکردی به‌روز شد."
+          },
+          "redirect": "/p/functional-locations"
+        }
+      }
+    }
+  }
+}

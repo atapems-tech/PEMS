@@ -12,7 +12,37 @@
     "fa": "پاسخ‌های نظرسنجی. برگردانده از نوع رکورد survey-response (SCRUM-1270): جدول آن یک بار با همه‌ی ردیف‌ها به [survey].[response] می‌رود."
   },
   "payload": {
-    "titleField": "respondent",
+    "model": {
+      "module": "survey",
+      "slug": "response",
+      "titleField": "respondent",
+      "legacy": {
+        "recordType": "survey-response",
+        "columns": {
+          "campaignId": "campaign",
+          "responseDate": "response-date"
+        },
+        "views": [
+          {
+            "key": "survey-response",
+            "columns": {
+              "campaignName": "campaign"
+            }
+          }
+        ]
+      },
+      "origin": {
+        "kind": "model",
+        "key": "survey.response",
+        "props": [
+          "titleField",
+          "fields",
+          "rules",
+          "rowAccess",
+          "legacy"
+        ]
+      }
+    },
     "fields": [
       {
         "slug": "campaign",
@@ -53,68 +83,92 @@
         "multiline": true
       }
     ],
-    "rules": [
-      {
-        "when": "diffDays(today(), lookups.campaign['open-date']) < 0 || diffDays(lookups.campaign['close-date'], today()) < 0",
-        "field": "campaign",
-        "lookups": {
-          "campaign": "campaign"
-        },
-        "message": {
-          "fa": "دوره‌ی نظرسنجی امروز باز نیست.",
-          "en": "The campaign is not open today."
-        }
-      },
-      {
-        "when": "counts.mine >= 1",
-        "field": "campaign",
-        "counts": {
-          "mine": {
-            "recordType": "survey.response",
-            "match": {
-              "campaign": "campaign",
-              "respondent": "respondent"
-            }
+    "rules": {
+      "validation": [
+        {
+          "when": "diffDays(today(), lookups.campaign['open-date']) < 0 || diffDays(lookups.campaign['close-date'], today()) < 0",
+          "field": "campaign",
+          "lookups": {
+            "campaign": "campaign"
+          },
+          "message": {
+            "fa": "دوره‌ی نظرسنجی امروز باز نیست.",
+            "en": "The campaign is not open today."
           }
         },
-        "message": {
-          "fa": "به این دوره پاسخ داده‌اید؛ پاسخ خود را از فهرست باز کنید.",
-          "en": "You have already answered this campaign; open your response from the list."
-        }
-      }
-    ],
-    "rowAccess": [
-      {
-        "roles": [
-          "SystemAdmin",
-          "Admin",
-          "Survey.Manager",
-          "Survey.Analyst"
-        ]
-      },
-      {
-        "roles": [
-          "Survey.Respondent"
-        ],
-        "where": {
-          "respondent": "$user"
-        }
-      }
-    ],
-    "legacy": {
-      "recordType": "survey-response",
-      "columns": {
-        "campaignId": "campaign",
-        "responseDate": "response-date"
-      },
-      "views": [
         {
-          "key": "survey-response",
-          "columns": {
-            "campaignName": "campaign"
+          "when": "counts.mine >= 1",
+          "field": "campaign",
+          "counts": {
+            "mine": {
+              "recordType": "survey.response",
+              "match": {
+                "campaign": "campaign",
+                "respondent": "respondent"
+              }
+            }
+          },
+          "message": {
+            "fa": "به این دوره پاسخ داده‌اید؛ پاسخ خود را از فهرست باز کنید.",
+            "en": "You have already answered this campaign; open your response from the list."
           }
         }
       ]
+    },
+    "access": {
+      "rowAccess": [
+        {
+          "roles": [
+            "SystemAdmin",
+            "Admin",
+            "Survey.Manager",
+            "Survey.Analyst"
+          ]
+        },
+        {
+          "roles": [
+            "Survey.Respondent"
+          ],
+          "where": {
+            "respondent": "$user"
+          }
+        }
+      ]
+    },
+    "sources": {
+      "survey.response.by-campaign": {
+        "version": 1,
+        "title": {
+          "fa": "پاسخ‌های نظرسنجی به تفکیک دوره",
+          "en": "Survey responses by campaign"
+        },
+        "description": {
+          "fa": "پاسخ‌های نظرسنجی به تفکیک دوره",
+          "en": "Survey responses by campaign"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "permission": "survey.response.read",
+          "parameters": {
+            "recordType": "survey.response",
+            "groupBy": "campaign",
+            "measures": [
+              {
+                "name": "responses",
+                "fn": "count"
+              }
+            ],
+            "lookups": [
+              {
+                "name": "campaignName",
+                "field": "campaign",
+                "label": "title"
+              }
+            ]
+          }
+        }
+      }
     }
   }
 }

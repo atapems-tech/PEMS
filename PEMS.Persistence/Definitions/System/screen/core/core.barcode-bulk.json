@@ -1,0 +1,346 @@
+{
+  "kind": "screen",
+  "key": "core.barcode-bulk",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Bulk generate equipment barcodes",
+    "fa": "ساخت گروهی بارکد تجهیزات"
+  },
+  "description": {
+    "en": "Filter the equipment (a filter is needed), then generate and download the label sheet (page definition)",
+    "fa": "تجهیزات را فیلتر کنید (فیلتر لازم است)، سپس بسازید و برگه‌ی برچسب را بگیرید (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "barcode-bulk",
+      "origin": {
+        "kind": "page",
+        "key": "barcode-bulk"
+      }
+    },
+    "pages": {
+      "barcode-bulk": {
+        "version": 1,
+        "title": {
+          "en": "Bulk generate equipment barcodes",
+          "fa": "ساخت گروهی بارکد تجهیزات"
+        },
+        "description": {
+          "en": "Filter the equipment (a filter is needed), then generate and download the label sheet (page definition)",
+          "fa": "تجهیزات را فیلتر کنید (فیلتر لازم است)، سپس بسازید و برگه‌ی برچسب را بگیرید (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "barcode-bulk",
+          "regions": {
+            "content": [
+              {
+                "id": "filters",
+                "component": "page-filters",
+                "inputs": {
+                  "id": "bulk-filters",
+                  "resetUrl": "/p/barcode-bulk",
+                  "fields": [
+                    {
+                      "name": "disciplineId",
+                      "label": {
+                        "en": "Discipline",
+                        "fa": "دیسیپلین"
+                      },
+                      "kind": "select",
+                      "value": "{{params.disciplineId}}",
+                      "options": []
+                    },
+                    {
+                      "name": "equipmentType",
+                      "label": {
+                        "en": "Equipment type",
+                        "fa": "نوع تجهیز"
+                      },
+                      "kind": "select",
+                      "value": "{{params.equipmentType}}",
+                      "options": []
+                    },
+                    {
+                      "name": "tagSearch",
+                      "label": {
+                        "en": "Tag contains",
+                        "fa": "تگ شامل"
+                      },
+                      "kind": "text",
+                      "value": "{{params.tagSearch}}"
+                    }
+                  ]
+                },
+                "bindings": {
+                  "filterOptions": [
+                    {
+                      "field": "disciplineId",
+                      "source": "/d/barcode-disciplines-filter",
+                      "valueField": "value",
+                      "labelField": "label"
+                    },
+                    {
+                      "field": "equipmentType",
+                      "source": "/d/barcode-equipment-types-filter",
+                      "valueField": "value",
+                      "labelField": "label"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "go",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "go",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/barcode-bulk-generate",
+                      "text": {
+                        "en": "Generate barcodes for chosen equipment ids",
+                        "fa": "ساخت بارکد برای شناسه‌های تجهیز انتخابی"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/barcodes",
+                      "text": {
+                        "en": "Back",
+                        "fa": "بازگشت"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "candidates",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 50,
+                  "height": 480,
+                  "selectable": true
+                },
+                "inputs": {
+                  "id": "candidates",
+                  "url": "/d/barcode-candidates?f.disciplineId={{params.disciplineId|url}}&f.equipmentType={{params.equipmentType|url}}&f.tagSearch={{params.tagSearch|url}}",
+                  "idField": "equipmentId",
+                  "columns": [
+                    {
+                      "key": "equipmentId",
+                      "header": {
+                        "en": "Id",
+                        "fa": "شناسه"
+                      },
+                      "width": 80,
+                      "type": "number"
+                    },
+                    {
+                      "key": "tagNumber",
+                      "width": 160
+                    },
+                    {
+                      "key": "name",
+                      "width": 240
+                    },
+                    {
+                      "key": "equipmentType",
+                      "header": {
+                        "en": "Type",
+                        "fa": "نوع"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "alreadyBarcoded",
+                      "header": {
+                        "en": "Has a barcode",
+                        "fa": "بارکد دارد"
+                      },
+                      "width": 120,
+                      "type": "bool"
+                    }
+                  ],
+                  "bulkActions": [
+                    {
+                      "key": "generate",
+                      "label": {
+                        "en": "Generate barcodes for the selected",
+                        "fa": "ساخت بارکد برای انتخاب‌شده‌ها"
+                      },
+                      "formUrl": "/f/barcode-bulk-generate"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "Barcode.Approve"
+        }
+      }
+    },
+    "forms": {
+      "barcode-bulk-generate": {
+        "version": 1,
+        "title": {
+          "en": "Generate barcodes in bulk",
+          "fa": "ساخت گروهی بارکد"
+        },
+        "description": {
+          "en": "Generate barcodes in bulk",
+          "fa": "ساخت گروهی بارکد"
+        },
+        "payload": {
+          "id": "barcode-bulk-generate",
+          "title": {
+            "en": "Generate barcodes in bulk",
+            "fa": "ساخت گروهی بارکد"
+          },
+          "submitLabel": {
+            "en": "Generate and download",
+            "fa": "ساخت و دریافت"
+          },
+          "actionKey": "barcode-bulk-generate",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "ids",
+              "label": {
+                "en": "Equipment ids, separated by commas",
+                "fa": "شناسه‌ی تجهیزات، با ویرگول"
+              },
+              "kind": "text",
+              "required": true,
+              "helpText": {
+                "en": "Comma separated equipment ids; ticked rows of the bulk page fill it.",
+                "fa": "شناسه‌های تجهیز با ویرگول؛ ردیف‌های انتخاب‌شده‌ی صفحه‌ی گروهی آن را پر می‌کنند."
+              }
+            },
+            {
+              "name": "symbology",
+              "label": {
+                "en": "Symbology",
+                "fa": "نوع بارکد"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Code128",
+                  "label": {
+                    "en": "Code 128",
+                    "fa": "Code 128"
+                  }
+                },
+                {
+                  "value": "QR",
+                  "label": {
+                    "en": "QR",
+                    "fa": "QR"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "barcode-candidates": {
+        "version": 1,
+        "title": {
+          "en": "Equipment for bulk barcodes",
+          "fa": "تجهیزات برای بارکد گروهی"
+        },
+        "description": {
+          "en": "Equipment for bulk barcodes",
+          "fa": "تجهیزات برای بارکد گروهی"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Barcode",
+            "action": "Candidates",
+            "args": {
+              "disciplineId": "param:disciplineId",
+              "equipmentType": "param:equipmentType",
+              "tagSearch": "param:tagSearch"
+            }
+          }
+        }
+      },
+      "barcode-disciplines-filter": {
+        "version": 1,
+        "title": {
+          "en": "Disciplines",
+          "fa": "دیسیپلین‌ها"
+        },
+        "description": {
+          "en": "Disciplines",
+          "fa": "دیسیپلین‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Barcode",
+            "action": "Disciplines"
+          }
+        }
+      },
+      "barcode-equipment-types-filter": {
+        "version": 1,
+        "title": {
+          "en": "Equipment types",
+          "fa": "انواع تجهیز"
+        },
+        "description": {
+          "en": "Equipment types",
+          "fa": "انواع تجهیز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Barcode",
+            "action": "EquipmentTypes"
+          }
+        }
+      }
+    },
+    "actions": {
+      "barcode-bulk-generate": {
+        "version": 1,
+        "title": {
+          "en": "Generate barcodes in bulk",
+          "fa": "ساخت گروهی بارکد"
+        },
+        "description": {
+          "en": "Generate barcodes in bulk",
+          "fa": "ساخت گروهی بارکد"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Barcode",
+            "action": "BulkGenerate",
+            "args": {
+              "equipmentIds": "field:ids",
+              "symbology": "field:symbology",
+              "employeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The barcodes were generated.",
+            "fa": "بارکدها ساخته شدند."
+          },
+          "redirect": "/x/barcode-label-sheet?targetType=Equipment&ids={result}"
+        }
+      }
+    }
+  }
+}

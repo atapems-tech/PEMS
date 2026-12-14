@@ -329,7 +329,7 @@ public sealed class StagedImportReaderTests
     [Fact]
     public void The_avl_profile_reads_exactly_as_before()
     {
-        var parameters = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "definitions-system", "action", "core", "avl-import-stage.json")))!["payload"]!["parameters"]!.AsObject();
+        var parameters = PEMS.Tests.TestSupport.ShippedDefinitions.Load("action", "avl-import-stage")!["payload"]!["parameters"]!.AsObject();
         var columns = parameters["columns"]!.AsObject().Select(c => (Source: c.Key, Field: c.Value!.GetValue<string>())).ToList();
         var options = StagedImportReader.Options.From(parameters);
 

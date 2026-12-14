@@ -176,13 +176,6 @@ public sealed class LetterDefinitionsTests
 
     private static JsonObject ReadDefinition(string kind, string key)
     {
-        var relative = Path.Combine("PEMS.Persistence", "Definitions", "System", kind, "core", key + ".json");
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
-        {
-            var candidate = Path.Combine(directory.FullName, relative);
-            if (File.Exists(candidate)) return JsonNode.Parse(File.ReadAllText(candidate))!.AsObject();
-        }
-
-        throw new FileNotFoundException(relative);
+        return PEMS.Tests.TestSupport.ShippedDefinitions.Load(kind, key);   // SCRUM-1313: its own file or its container
     }
 }

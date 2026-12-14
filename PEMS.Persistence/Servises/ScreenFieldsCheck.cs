@@ -68,6 +68,7 @@ public sealed class ScreenFieldsCheck(PEMSDbContext db) : IDefinitionKeyedCheck
             })
             .FirstOrDefaultAsync(ct);
         var payload = found?.Draft ?? found?.Published;
+        if (payload is not null) payload = DefinitionSections.FlatOf(SlugKinds.Model, key, payload);   // SCRUM-1315: a stored model container gives its model
         if (payload is null) return null;
         try { return JsonNode.Parse(payload) as JsonObject; } catch (JsonException) { return null; }
     }

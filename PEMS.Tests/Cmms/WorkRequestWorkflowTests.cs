@@ -457,15 +457,7 @@ public class WorkRequestWorkflowTests : IDisposable
     [Fact]
     public void Details_view_contains_no_hard_coded_workflow_stage_names()
     {
-        var dir = AppContext.BaseDirectory;
-        string? path = null;
-        for (var d = new DirectoryInfo(dir); d != null; d = d.Parent)
-        {
-            var candidate = Path.Combine(d.FullName, "PEMS.Persistence", "Definitions", "System", "page", "core", "work-request-details.json");
-            if (File.Exists(candidate)) { path = candidate; break; }
-        }
-        Assert.NotNull(path);
-        var html = File.ReadAllText(path!);
+        var html = PEMS.Tests.TestSupport.ShippedDefinitions.Text("page", "work-request-details");   // SCRUM-1313: its own file or its container
         foreach (var stageName in new[] { "Reliability Review", "Technical Review", "Under Review", "Supervisor Approval", "Reliability" })
             Assert.DoesNotContain(stageName, html);
         // the list is a page definition now (SCRUM-765); the work request list view no longer exists

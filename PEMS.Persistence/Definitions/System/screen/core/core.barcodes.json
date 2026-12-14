@@ -1,0 +1,193 @@
+{
+  "kind": "screen",
+  "key": "core.barcodes",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Barcode",
+    "fa": "بارکد"
+  },
+  "description": {
+    "en": "Recent barcodes, scan and verify, bulk generation (page definition)",
+    "fa": "بارکدهای اخیر، اسکن و تطبیق، ساخت گروهی (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "barcodes",
+      "origin": {
+        "kind": "page",
+        "key": "barcodes"
+      }
+    },
+    "pages": {
+      "barcodes": {
+        "version": 1,
+        "title": {
+          "en": "Barcode",
+          "fa": "بارکد"
+        },
+        "description": {
+          "en": "Recent barcodes, scan and verify, bulk generation (page definition)",
+          "fa": "بارکدهای اخیر، اسکن و تطبیق، ساخت گروهی (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "barcodes",
+          "regions": {
+            "content": [
+              {
+                "id": "go",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "go",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/p/barcode-scan",
+                      "text": {
+                        "en": "Scan or resolve a code",
+                        "fa": "اسکن یا شناسایی یک کد"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/barcode-verify",
+                      "text": {
+                        "en": "Verify a code against an expected record",
+                        "fa": "تطبیق کد با رکورد مورد انتظار"
+                      }
+                    },
+                    {
+                      "type": "link",
+                      "href": "/p/barcode-bulk",
+                      "text": {
+                        "en": "Generate equipment barcodes in bulk",
+                        "fa": "ساخت گروهی بارکد تجهیزات"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "recent",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 25,
+                  "height": 520
+                },
+                "inputs": {
+                  "id": "recent",
+                  "url": "/d/barcode-recent",
+                  "idField": "barcodeIdentityId",
+                  "columns": [
+                    {
+                      "key": "code",
+                      "width": 200
+                    },
+                    {
+                      "key": "symbology",
+                      "header": {
+                        "en": "Symbology",
+                        "fa": "نوع"
+                      },
+                      "width": 110
+                    },
+                    {
+                      "key": "targetType",
+                      "header": {
+                        "en": "Target",
+                        "fa": "هدف"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "targetId",
+                      "header": {
+                        "en": "Target id",
+                        "fa": "شناسه"
+                      },
+                      "width": 90,
+                      "type": "number"
+                    },
+                    {
+                      "key": "status",
+                      "width": 110
+                    },
+                    {
+                      "key": "createdDate",
+                      "header": {
+                        "en": "Created",
+                        "fa": "ایجاد"
+                      },
+                      "width": 140,
+                      "type": "date"
+                    },
+                    {
+                      "key": "printCount",
+                      "header": {
+                        "en": "Prints",
+                        "fa": "چاپ"
+                      },
+                      "width": 80,
+                      "type": "number"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 220,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "label",
+                          "label": {
+                            "en": "Label (PDF)",
+                            "fa": "برچسب (PDF)"
+                          },
+                          "url": "/x/barcode-label-pdf?id={id}",
+                          "method": "get"
+                        },
+                        {
+                          "key": "print",
+                          "label": {
+                            "en": "Print and record",
+                            "fa": "چاپ و ثبت"
+                          },
+                          "url": "/f/barcode-print?id={id}",
+                          "method": "get"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "permission": "Barcode.View"
+        }
+      }
+    },
+    "sources": {
+      "barcode-recent": {
+        "version": 1,
+        "title": {
+          "en": "Recent barcodes",
+          "fa": "بارکدهای اخیر"
+        },
+        "description": {
+          "en": "Recent barcodes",
+          "fa": "بارکدهای اخیر"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Barcode",
+            "action": "Recent"
+          }
+        }
+      }
+    }
+  }
+}

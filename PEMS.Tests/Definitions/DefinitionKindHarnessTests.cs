@@ -60,10 +60,10 @@ public sealed class DefinitionKindHarnessTests
     [Fact]
     public void Every_registered_kind_has_a_sample_a_shipped_definition_or_a_named_test()
     {
-        var package = Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName);
+        var package = PEMS.Tests.TestSupport.ShippedDefinitions.Kinds();   // SCRUM-1313: the kinds shipped as their own files or held in containers
         foreach (var key in RegisteredKinds())
         {
-            var shipped = Directory.Exists(Path.Combine(package, key)) && Directory.EnumerateFiles(Path.Combine(package, key), "*.json", SearchOption.AllDirectories).Any()
+            var shipped = package.Contains(key)
                 // SCRUM-1245: the layouts and component templates ship in code (RegisteredDefinitions), each validated by its kind in FileDefinitionStoreTests
                 || PEMS.Application.Definitions.RegisteredDefinitions.All.Any(e => e.Kind == key);
             Assert.True(shipped || KindsWithTestSamples.ContainsKey(key) || key == "reference-data", $"The kind '{key}' has no sample: ship one definition of it or add a test sample.");

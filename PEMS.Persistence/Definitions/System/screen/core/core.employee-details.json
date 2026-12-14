@@ -1,0 +1,1895 @@
+{
+  "kind": "screen",
+  "key": "core.employee-details",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Employee details",
+    "fa": "جزئیات کارمند"
+  },
+  "description": {
+    "en": "One employee: profile, account, skills, qualifications, certifications, labor rates and team history (page definition)",
+    "fa": "یک کارمند: پروفایل، حساب، مهارت‌ها، صلاحیت‌ها، گواهینامه‌ها، نرخ دستمزد و تاریخچه تیم (تعریف صفحه)"
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "employee-details",
+      "origin": {
+        "kind": "page",
+        "key": "employee-details"
+      }
+    },
+    "pages": {
+      "employee-details": {
+        "version": 1,
+        "title": {
+          "en": "Employee details",
+          "fa": "جزئیات کارمند"
+        },
+        "description": {
+          "en": "One employee: profile, account, skills, qualifications, certifications, labor rates and team history (page definition)",
+          "fa": "یک کارمند: پروفایل، حساب، مهارت‌ها، صلاحیت‌ها، گواهینامه‌ها، نرخ دستمزد و تاریخچه تیم (تعریف صفحه)"
+        },
+        "payload": {
+          "layout": "detail-page",
+          "route": "employee-details",
+          "regions": {
+            "content": [
+              {
+                "id": "t-name",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "Employee",
+                    "fa": "کارمند"
+                  },
+                  "icon": "bi-person"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/employee-profile?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "fullName"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-status",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "Status",
+                    "fa": "وضعیت"
+                  },
+                  "icon": "bi-circle-fill"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/employee-profile?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "status"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-code",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "Personnel code",
+                    "fa": "کد پرسنلی"
+                  },
+                  "icon": "bi-hash"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/employee-profile?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "personnelCode"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-position",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "Title on file",
+                    "fa": "عنوان ثبت‌شده"
+                  },
+                  "icon": "bi-briefcase"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/employee-profile?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "position"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-org-position",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "Organizational position",
+                    "fa": "سمت سازمانی"
+                  },
+                  "icon": "bi-diagram-3"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/employee-profile?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "organizationalPosition"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-department",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "Department",
+                    "fa": "دپارتمان"
+                  },
+                  "icon": "bi-building"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/employee-profile?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "department"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-discipline",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "Discipline",
+                    "fa": "دیسیپلین"
+                  },
+                  "icon": "bi-gear"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/employee-profile?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "discipline"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-supervisor",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "Team supervisor",
+                    "fa": "سرپرست تیم"
+                  },
+                  "icon": "bi-people"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/employee-profile?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "teamSupervisor"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-manager",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "Direct manager",
+                    "fa": "مدیر مستقیم"
+                  },
+                  "icon": "bi-person-badge"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/employee-profile?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "directManager"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-hire",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "Hire date",
+                    "fa": "تاریخ استخدام"
+                  },
+                  "icon": "bi-calendar"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/employee-profile?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "hireDate"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-type",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "Personnel type",
+                    "fa": "نوع پرسنل"
+                  },
+                  "icon": "bi-person-vcard"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/employee-profile?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "personnelType"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-location",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "Location",
+                    "fa": "مکان"
+                  },
+                  "icon": "bi-geo-alt"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/employee-profile?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "location"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-shift",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "Shift",
+                    "fa": "شیفت"
+                  },
+                  "icon": "bi-clock"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/employee-profile?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "shift"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-email",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "Email",
+                    "fa": "ایمیل"
+                  },
+                  "icon": "bi-envelope"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/employee-profile?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "email"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-phone",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "Phone",
+                    "fa": "تلفن"
+                  },
+                  "icon": "bi-phone"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/employee-profile?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "phone"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-address",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "Home address",
+                    "fa": "نشانی منزل"
+                  },
+                  "icon": "bi-house"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/employee-profile?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "homeAddress"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-team",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "Current team",
+                    "fa": "تیم فعلی"
+                  },
+                  "icon": "bi-people"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/employee-profile?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "currentTeam"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-team-role",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "Role in team",
+                    "fa": "نقش در تیم"
+                  },
+                  "icon": "bi-person-gear"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/employee-profile?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "teamRole"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-since",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "Member since",
+                    "fa": "عضو از"
+                  },
+                  "icon": "bi-calendar-check"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/employee-profile?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "memberSince"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-account",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "System account",
+                    "fa": "حساب کاربری"
+                  },
+                  "icon": "bi-shield-lock"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/employee-profile?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "accountUser"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-account-status",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "Account status",
+                    "fa": "وضعیت حساب"
+                  },
+                  "icon": "bi-toggle-on"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/employee-profile?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "accountStatus"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-account-roles",
+                "component": "kpi-tile",
+                "inputs": {
+                  "label": {
+                    "en": "Account roles",
+                    "fa": "نقش‌های حساب"
+                  },
+                  "icon": "bi-key"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/employee-profile?f.id={{params.id|url}}",
+                    "first": true,
+                    "map": {
+                      "value": "accountRoles"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "back",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "back",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/p/employees",
+                      "text": {
+                        "en": "Back to the list",
+                        "fa": "بازگشت به فهرست"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "edit",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "edit",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/employee/{{params.id|url}}",
+                      "text": {
+                        "en": "Edit the profile",
+                        "fa": "ویرایش پروفایل"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "position",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "position",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/employee-position?employeeId={{params.id|url}}",
+                      "text": {
+                        "en": "Set the organizational position",
+                        "fa": "تعیین سمت سازمانی"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-skills",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-skills",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Skills",
+                        "fa": "مهارت‌ها"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "add-skill",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "add-skill",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/employee-skill-add?employeeId={{params.id|url}}",
+                      "text": {
+                        "en": "Add a skill",
+                        "fa": "افزودن مهارت"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "skills",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 10,
+                  "height": 260
+                },
+                "inputs": {
+                  "id": "skills",
+                  "url": "/d/employee-skills?f.id={{params.id|url}}",
+                  "idField": "employeeSkillId",
+                  "columns": [
+                    {
+                      "key": "skill",
+                      "header": {
+                        "en": "Skill",
+                        "fa": "مهارت"
+                      },
+                      "width": 240
+                    },
+                    {
+                      "key": "proficiency",
+                      "header": {
+                        "en": "Proficiency",
+                        "fa": "سطح"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "certifiedDate",
+                      "header": {
+                        "en": "Certified",
+                        "fa": "تاریخ گواهی"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 110,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "remove",
+                          "url": "/a/employee-skill-remove",
+                          "method": "post",
+                          "confirm": {
+                            "en": "Remove this item?",
+                            "fa": "این مورد حذف شود؟"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-quals",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-quals",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Qualifications",
+                        "fa": "صلاحیت‌ها"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "add-qual",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "add-qual",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/employee-qualification-add?employeeId={{params.id|url}}",
+                      "text": {
+                        "en": "Add a qualification",
+                        "fa": "افزودن صلاحیت"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "qualifications",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 10,
+                  "height": 260
+                },
+                "inputs": {
+                  "id": "qualifications",
+                  "url": "/d/employee-qualifications?f.id={{params.id|url}}",
+                  "idField": "employeeQualificationId",
+                  "columns": [
+                    {
+                      "key": "qualification",
+                      "header": {
+                        "en": "Qualification",
+                        "fa": "صلاحیت"
+                      },
+                      "width": 240
+                    },
+                    {
+                      "key": "issuer",
+                      "header": {
+                        "en": "Issuer",
+                        "fa": "صادرکننده"
+                      },
+                      "width": 180
+                    },
+                    {
+                      "key": "issueDate",
+                      "header": {
+                        "en": "Issued",
+                        "fa": "صدور"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "expiryDate",
+                      "header": {
+                        "en": "Expires",
+                        "fa": "انقضا"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "expiry",
+                      "header": {
+                        "en": "Expiry status",
+                        "fa": "وضعیت انقضا"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 110,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "remove",
+                          "url": "/a/employee-qualification-remove",
+                          "method": "post",
+                          "confirm": {
+                            "en": "Remove this item?",
+                            "fa": "این مورد حذف شود؟"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-certs",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-certs",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Certifications",
+                        "fa": "گواهینامه‌ها"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "add-cert",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "add-cert",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/employee-certification-add?employeeId={{params.id|url}}",
+                      "text": {
+                        "en": "Add a certification",
+                        "fa": "افزودن گواهینامه"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "certifications",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 10,
+                  "height": 260
+                },
+                "inputs": {
+                  "id": "certifications",
+                  "url": "/d/employee-certifications?f.id={{params.id|url}}",
+                  "idField": "employeeCertificationId",
+                  "columns": [
+                    {
+                      "key": "certification",
+                      "header": {
+                        "en": "Certification",
+                        "fa": "گواهینامه"
+                      },
+                      "width": 240
+                    },
+                    {
+                      "key": "certificateNumber",
+                      "header": {
+                        "en": "Number",
+                        "fa": "شماره"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "issuer",
+                      "header": {
+                        "en": "Issuer",
+                        "fa": "صادرکننده"
+                      },
+                      "width": 180
+                    },
+                    {
+                      "key": "issueDate",
+                      "header": {
+                        "en": "Issued",
+                        "fa": "صدور"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "expiryDate",
+                      "header": {
+                        "en": "Expires",
+                        "fa": "انقضا"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "expiry",
+                      "header": {
+                        "en": "Expiry status",
+                        "fa": "وضعیت انقضا"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 110,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "remove",
+                          "url": "/a/employee-certification-remove",
+                          "method": "post",
+                          "confirm": {
+                            "en": "Remove this item?",
+                            "fa": "این مورد حذف شود؟"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-rates",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-rates",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Labor rates",
+                        "fa": "نرخ دستمزد"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "add-rate",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "add-rate",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/f/employee-labor-rate?employeeId={{params.id|url}}",
+                      "text": {
+                        "en": "Set a new labor rate",
+                        "fa": "ثبت نرخ دستمزد جدید"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "rates",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 10,
+                  "height": 260
+                },
+                "inputs": {
+                  "id": "rates",
+                  "url": "/d/employee-labor-rates?f.id={{params.id|url}}",
+                  "idField": "effectiveFrom",
+                  "columns": [
+                    {
+                      "key": "rateType",
+                      "header": {
+                        "en": "Type",
+                        "fa": "نوع"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "rate",
+                      "header": {
+                        "en": "Rate",
+                        "fa": "نرخ"
+                      },
+                      "width": 140
+                    },
+                    {
+                      "key": "currency",
+                      "header": {
+                        "en": "Currency",
+                        "fa": "واحد پول"
+                      },
+                      "width": 100
+                    },
+                    {
+                      "key": "effectiveFrom",
+                      "header": {
+                        "en": "From",
+                        "fa": "از"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "effectiveTo",
+                      "header": {
+                        "en": "To",
+                        "fa": "تا"
+                      },
+                      "width": 120
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "h-team",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "h-team",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 6,
+                      "text": {
+                        "en": "Team history",
+                        "fa": "تاریخچه تیم"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "team-history",
+                "component": "data-grid",
+                "settings": {
+                  "pageSize": 10,
+                  "height": 260
+                },
+                "inputs": {
+                  "id": "team-history",
+                  "url": "/d/employee-team-history?f.id={{params.id|url}}",
+                  "idField": "joinedDate",
+                  "columns": [
+                    {
+                      "key": "team",
+                      "header": {
+                        "en": "Team",
+                        "fa": "تیم"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "role",
+                      "header": {
+                        "en": "Role",
+                        "fa": "نقش"
+                      },
+                      "width": 160
+                    },
+                    {
+                      "key": "supervisor",
+                      "header": {
+                        "en": "Supervisor",
+                        "fa": "سرپرست"
+                      },
+                      "width": 180
+                    },
+                    {
+                      "key": "joinedDate",
+                      "header": {
+                        "en": "Joined",
+                        "fa": "عضویت"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "leftDate",
+                      "header": {
+                        "en": "Left",
+                        "fa": "خروج"
+                      },
+                      "width": 120
+                    },
+                    {
+                      "key": "status",
+                      "width": 100
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forms": {
+      "employee-certification-add": {
+        "version": 1,
+        "title": {
+          "en": "Add a certification",
+          "fa": "افزودن گواهینامه"
+        },
+        "description": {
+          "en": "Add a certification to an employee",
+          "fa": "افزودن گواهینامه به کارمند"
+        },
+        "payload": {
+          "id": "employee-certification-add",
+          "openIn": "dialog",
+          "title": {
+            "en": "Certification",
+            "fa": "گواهینامه"
+          },
+          "submitLabel": {
+            "en": "Add",
+            "fa": "افزودن"
+          },
+          "actionKey": "employee-certification-add",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "employeeId",
+              "label": {
+                "en": "Employee id",
+                "fa": "شناسه کارمند"
+              },
+              "kind": "number",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Employee id is required.",
+                  "fa": "شناسه کارمند الزامی است."
+                }
+              }
+            },
+            {
+              "name": "certificationId",
+              "label": {
+                "en": "Certification",
+                "fa": "گواهینامه"
+              },
+              "kind": "select",
+              "optionsFrom": "employee-certification-choices",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Certification is required.",
+                  "fa": "گواهینامه الزامی است."
+                }
+              }
+            },
+            {
+              "name": "certificateNumber",
+              "label": {
+                "en": "Certificate number",
+                "fa": "شماره گواهی"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "issuer",
+              "label": {
+                "en": "Issuer",
+                "fa": "صادرکننده"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "issueDate",
+              "label": {
+                "en": "Issue date",
+                "fa": "تاریخ صدور"
+              },
+              "kind": "date",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Issue date is required.",
+                  "fa": "تاریخ صدور الزامی است."
+                }
+              }
+            },
+            {
+              "name": "expiryDate",
+              "label": {
+                "en": "Expiry date",
+                "fa": "تاریخ انقضا"
+              },
+              "kind": "date"
+            }
+          ]
+        }
+      },
+      "employee-labor-rate": {
+        "version": 1,
+        "title": {
+          "en": "Set a labor rate",
+          "fa": "ثبت نرخ دستمزد"
+        },
+        "description": {
+          "en": "Set a new labor rate of an employee",
+          "fa": "ثبت نرخ دستمزد جدید برای کارمند"
+        },
+        "payload": {
+          "id": "employee-labor-rate",
+          "openIn": "dialog",
+          "title": {
+            "en": "Labor rate",
+            "fa": "نرخ دستمزد"
+          },
+          "actionKey": "employee-labor-rate",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "employeeId",
+              "label": {
+                "en": "Employee id",
+                "fa": "شناسه کارمند"
+              },
+              "kind": "number",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Employee id is required.",
+                  "fa": "شناسه کارمند الزامی است."
+                }
+              }
+            },
+            {
+              "name": "rateType",
+              "label": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Normal",
+                  "label": {
+                    "en": "Normal",
+                    "fa": "عادی"
+                  }
+                },
+                {
+                  "value": "Overtime",
+                  "label": {
+                    "en": "Overtime",
+                    "fa": "اضافه‌کاری"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "rate",
+              "label": {
+                "en": "Rate",
+                "fa": "نرخ"
+              },
+              "kind": "number",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Rate is required.",
+                  "fa": "نرخ الزامی است."
+                }
+              }
+            },
+            {
+              "name": "currency",
+              "label": {
+                "en": "Currency",
+                "fa": "واحد پول"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Currency is required.",
+                  "fa": "واحد پول الزامی است."
+                }
+              },
+              "maxLength": 10
+            },
+            {
+              "name": "effectiveFrom",
+              "label": {
+                "en": "Effective from",
+                "fa": "از تاریخ"
+              },
+              "kind": "date",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Effective from is required.",
+                  "fa": "از تاریخ الزامی است."
+                }
+              }
+            }
+          ]
+        }
+      },
+      "employee-position": {
+        "version": 1,
+        "title": {
+          "en": "Set the organizational position",
+          "fa": "تعیین سمت سازمانی"
+        },
+        "description": {
+          "en": "Assign a vacant position (SystemAdmin only)",
+          "fa": "تخصیص یک سمت خالی (فقط SystemAdmin)"
+        },
+        "payload": {
+          "id": "employee-position",
+          "title": {
+            "en": "Position",
+            "fa": "سمت"
+          },
+          "actionKey": "employee-position",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "employeeId",
+              "label": {
+                "en": "Employee id",
+                "fa": "شناسه کارمند"
+              },
+              "kind": "number",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Employee id is required.",
+                  "fa": "شناسه کارمند الزامی است."
+                }
+              }
+            },
+            {
+              "name": "positionId",
+              "label": {
+                "en": "Position",
+                "fa": "سمت"
+              },
+              "kind": "select",
+              "optionsFrom": "employee-vacant-positions"
+            }
+          ]
+        }
+      },
+      "employee-qualification-add": {
+        "version": 1,
+        "title": {
+          "en": "Add a qualification",
+          "fa": "افزودن صلاحیت"
+        },
+        "description": {
+          "en": "Add a qualification to an employee",
+          "fa": "افزودن صلاحیت به کارمند"
+        },
+        "payload": {
+          "id": "employee-qualification-add",
+          "openIn": "dialog",
+          "title": {
+            "en": "Qualification",
+            "fa": "صلاحیت"
+          },
+          "submitLabel": {
+            "en": "Add",
+            "fa": "افزودن"
+          },
+          "actionKey": "employee-qualification-add",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "employeeId",
+              "label": {
+                "en": "Employee id",
+                "fa": "شناسه کارمند"
+              },
+              "kind": "number",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Employee id is required.",
+                  "fa": "شناسه کارمند الزامی است."
+                }
+              }
+            },
+            {
+              "name": "qualificationId",
+              "label": {
+                "en": "Qualification",
+                "fa": "صلاحیت"
+              },
+              "kind": "select",
+              "optionsFrom": "employee-qualification-choices",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Qualification is required.",
+                  "fa": "صلاحیت الزامی است."
+                }
+              }
+            },
+            {
+              "name": "issuer",
+              "label": {
+                "en": "Issuer",
+                "fa": "صادرکننده"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "issueDate",
+              "label": {
+                "en": "Issue date",
+                "fa": "تاریخ صدور"
+              },
+              "kind": "date",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Issue date is required.",
+                  "fa": "تاریخ صدور الزامی است."
+                }
+              }
+            },
+            {
+              "name": "expiryDate",
+              "label": {
+                "en": "Expiry date",
+                "fa": "تاریخ انقضا"
+              },
+              "kind": "date"
+            }
+          ]
+        }
+      },
+      "employee-skill-add": {
+        "version": 1,
+        "title": {
+          "en": "Add a skill",
+          "fa": "افزودن مهارت"
+        },
+        "description": {
+          "en": "Add a skill to an employee",
+          "fa": "افزودن مهارت به کارمند"
+        },
+        "payload": {
+          "id": "employee-skill-add",
+          "openIn": "dialog",
+          "title": {
+            "en": "Skill",
+            "fa": "مهارت"
+          },
+          "submitLabel": {
+            "en": "Add",
+            "fa": "افزودن"
+          },
+          "actionKey": "employee-skill-add",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "employeeId",
+              "label": {
+                "en": "Employee id",
+                "fa": "شناسه کارمند"
+              },
+              "kind": "number",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Employee id is required.",
+                  "fa": "شناسه کارمند الزامی است."
+                }
+              }
+            },
+            {
+              "name": "skillId",
+              "label": {
+                "en": "Skill",
+                "fa": "مهارت"
+              },
+              "kind": "select",
+              "optionsFrom": "job-plan-skills",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Skill is required.",
+                  "fa": "مهارت الزامی است."
+                }
+              }
+            },
+            {
+              "name": "proficiencyLevel",
+              "label": {
+                "en": "Proficiency",
+                "fa": "سطح تسلط"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Basic",
+                  "label": {
+                    "en": "Basic",
+                    "fa": "مقدماتی"
+                  }
+                },
+                {
+                  "value": "Intermediate",
+                  "label": {
+                    "en": "Intermediate",
+                    "fa": "متوسط"
+                  }
+                },
+                {
+                  "value": "Advanced",
+                  "label": {
+                    "en": "Advanced",
+                    "fa": "پیشرفته"
+                  }
+                },
+                {
+                  "value": "Expert",
+                  "label": {
+                    "en": "Expert",
+                    "fa": "خبره"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "certifiedDate",
+              "label": {
+                "en": "Certified on",
+                "fa": "تاریخ گواهی"
+              },
+              "kind": "date"
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "employee-certification-choices": {
+        "version": 1,
+        "title": {
+          "en": "Certifications",
+          "fa": "گواهینامه‌ها"
+        },
+        "description": {
+          "en": "Certifications",
+          "fa": "گواهینامه‌ها"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Certification",
+            "value": "CertificationId",
+            "label": "Name",
+            "active": "IsActive"
+          }
+        }
+      },
+      "employee-certifications": {
+        "version": 1,
+        "title": {
+          "en": "Employee certifications",
+          "fa": "گواهینامه‌های کارمند"
+        },
+        "description": {
+          "en": "Employee certifications",
+          "fa": "گواهینامه‌های کارمند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Employee",
+            "action": "Certifications",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "employee-labor-rates": {
+        "version": 1,
+        "title": {
+          "en": "Employee labor rates",
+          "fa": "نرخ دستمزد کارمند"
+        },
+        "description": {
+          "en": "Employee labor rates",
+          "fa": "نرخ دستمزد کارمند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Employee",
+            "action": "LaborRates",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "employee-profile": {
+        "version": 1,
+        "title": {
+          "en": "Employee profile",
+          "fa": "پروفایل کارمند"
+        },
+        "description": {
+          "en": "Employee profile",
+          "fa": "پروفایل کارمند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Employee",
+            "action": "Profile",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "employee-qualification-choices": {
+        "version": 1,
+        "title": {
+          "en": "Qualifications",
+          "fa": "صلاحیت‌ها"
+        },
+        "description": {
+          "en": "Qualifications",
+          "fa": "صلاحیت‌ها"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Qualification",
+            "value": "QualificationId",
+            "label": "Name",
+            "active": "IsActive"
+          }
+        }
+      },
+      "employee-qualifications": {
+        "version": 1,
+        "title": {
+          "en": "Employee qualifications",
+          "fa": "صلاحیت‌های کارمند"
+        },
+        "description": {
+          "en": "Employee qualifications",
+          "fa": "صلاحیت‌های کارمند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Employee",
+            "action": "Qualifications",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "employee-skills": {
+        "version": 1,
+        "title": {
+          "en": "Employee skills",
+          "fa": "مهارت‌های کارمند"
+        },
+        "description": {
+          "en": "Employee skills",
+          "fa": "مهارت‌های کارمند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Employee",
+            "action": "Skills",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "employee-team-history": {
+        "version": 1,
+        "title": {
+          "en": "Employee team history",
+          "fa": "تاریخچه تیم کارمند"
+        },
+        "description": {
+          "en": "Employee team history",
+          "fa": "تاریخچه تیم کارمند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Employee",
+            "action": "TeamHistory",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "employee-vacant-positions": {
+        "version": 1,
+        "title": {
+          "en": "Vacant positions",
+          "fa": "سمت‌های خالی"
+        },
+        "description": {
+          "en": "Vacant positions",
+          "fa": "سمت‌های خالی"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "Employee",
+            "action": "VacantPositions",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      }
+    },
+    "actions": {
+      "employee-certification-add": {
+        "version": 1,
+        "title": {
+          "en": "Add a certification",
+          "fa": "افزودن گواهینامه"
+        },
+        "description": {
+          "en": "Add a certification",
+          "fa": "افزودن گواهینامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Employee",
+            "action": "AddCertification",
+            "args": {
+              "employeeId": "field:employeeId",
+              "certificationId": "field:certificationId",
+              "issueDate": "field:issueDate",
+              "certificateNumber": "field:certificateNumber",
+              "issuer": "field:issuer",
+              "expiryDate": "field:expiryDate"
+            }
+          },
+          "success": {
+            "en": "Certification added.",
+            "fa": "گواهینامه افزوده شد."
+          },
+          "redirect": "/p/employee-details?id={employeeId}"
+        }
+      },
+      "employee-certification-remove": {
+        "version": 1,
+        "title": {
+          "en": "Remove a certification",
+          "fa": "حذف گواهینامه"
+        },
+        "description": {
+          "en": "Remove a certification",
+          "fa": "حذف گواهینامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Employee",
+            "action": "RemoveCertification",
+            "args": {
+              "employeeCertificationId": "field:id"
+            }
+          },
+          "success": {
+            "en": "Certification removed.",
+            "fa": "گواهینامه حذف شد."
+          }
+        }
+      },
+      "employee-labor-rate": {
+        "version": 1,
+        "title": {
+          "en": "Set a labor rate",
+          "fa": "ثبت نرخ دستمزد"
+        },
+        "description": {
+          "en": "Set a labor rate",
+          "fa": "ثبت نرخ دستمزد"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Employee",
+            "action": "SetLaborRate",
+            "args": {
+              "employeeId": "field:employeeId",
+              "rateType": "field:rateType",
+              "rate": "field:rate",
+              "currency": "field:currency",
+              "effectiveFrom": "field:effectiveFrom"
+            }
+          },
+          "success": {
+            "en": "Labor rate saved.",
+            "fa": "نرخ دستمزد ثبت شد."
+          },
+          "redirect": "/p/employee-details?id={employeeId}"
+        }
+      },
+      "employee-position": {
+        "version": 1,
+        "title": {
+          "en": "Set the organizational position",
+          "fa": "تعیین سمت سازمانی"
+        },
+        "description": {
+          "en": "Set the organizational position",
+          "fa": "تعیین سمت سازمانی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Employee",
+            "action": "SetPosition",
+            "args": {
+              "userRoles": "context:roles",
+              "employeeId": "field:employeeId",
+              "positionId": "field:positionId"
+            }
+          },
+          "success": {
+            "en": "Position updated.",
+            "fa": "سمت سازمانی به‌روز شد."
+          },
+          "redirect": "/p/employee-details?id={employeeId}"
+        }
+      },
+      "employee-qualification-add": {
+        "version": 1,
+        "title": {
+          "en": "Add a qualification",
+          "fa": "افزودن صلاحیت"
+        },
+        "description": {
+          "en": "Add a qualification",
+          "fa": "افزودن صلاحیت"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Employee",
+            "action": "AddQualification",
+            "args": {
+              "employeeId": "field:employeeId",
+              "qualificationId": "field:qualificationId",
+              "issueDate": "field:issueDate",
+              "issuer": "field:issuer",
+              "expiryDate": "field:expiryDate"
+            }
+          },
+          "success": {
+            "en": "Qualification added.",
+            "fa": "صلاحیت افزوده شد."
+          },
+          "redirect": "/p/employee-details?id={employeeId}"
+        }
+      },
+      "employee-qualification-remove": {
+        "version": 1,
+        "title": {
+          "en": "Remove a qualification",
+          "fa": "حذف صلاحیت"
+        },
+        "description": {
+          "en": "Remove a qualification",
+          "fa": "حذف صلاحیت"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Employee",
+            "action": "RemoveQualification",
+            "args": {
+              "employeeQualificationId": "field:id"
+            }
+          },
+          "success": {
+            "en": "Qualification removed.",
+            "fa": "صلاحیت حذف شد."
+          }
+        }
+      },
+      "employee-skill-add": {
+        "version": 1,
+        "title": {
+          "en": "Add a skill",
+          "fa": "افزودن مهارت"
+        },
+        "description": {
+          "en": "Add a skill",
+          "fa": "افزودن مهارت"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Employee",
+            "action": "AddSkill",
+            "args": {
+              "employeeId": "field:employeeId",
+              "skillId": "field:skillId",
+              "proficiencyLevel": "field:proficiencyLevel",
+              "certifiedDate": "field:certifiedDate"
+            }
+          },
+          "success": {
+            "en": "Skill added.",
+            "fa": "مهارت افزوده شد."
+          },
+          "redirect": "/p/employee-details?id={employeeId}"
+        }
+      },
+      "employee-skill-remove": {
+        "version": 1,
+        "title": {
+          "en": "Remove a skill",
+          "fa": "حذف مهارت"
+        },
+        "description": {
+          "en": "Remove a skill",
+          "fa": "حذف مهارت"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Employee",
+            "action": "RemoveSkill",
+            "args": {
+              "employeeSkillId": "field:id"
+            }
+          },
+          "success": {
+            "en": "Skill removed.",
+            "fa": "مهارت حذف شد."
+          }
+        }
+      }
+    }
+  }
+}

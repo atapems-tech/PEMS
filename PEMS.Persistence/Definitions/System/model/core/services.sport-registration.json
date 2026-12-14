@@ -1,0 +1,395 @@
+{
+  "kind": "model",
+  "key": "services.sport-registration",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "ثبت‌نام مسابقات و کلاس‌ها",
+    "en": "Contest and class registration"
+  },
+  "description": {
+    "en": "Contest and class registration. Converted from the record type services-sport-registration (SCRUM-1308): its table [mod].[services_sport_registration] moves to [services].[sport-registration] once, with every row.",
+    "fa": "ثبت‌نام مسابقات و کلاس‌ها. برگردانده از نوع رکورد services-sport-registration (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[sport-registration] می‌رود."
+  },
+  "payload": {
+    "model": {
+      "module": "services",
+      "slug": "sport-registration",
+      "titleField": "person-name",
+      "legacy": {
+        "recordType": "services-sport-registration",
+        "columns": {
+          "activityId": "activity",
+          "personName": "person-name",
+          "registeredBy": "registered-by"
+        },
+        "choices": [
+          {
+            "column": "disciplineId",
+            "field": "discipline",
+            "recordType": "services-sport-discipline",
+            "value": "code"
+          }
+        ],
+        "views": [
+          {
+            "key": "services-sport-registration",
+            "columns": {
+              "disciplineName": "discipline"
+            }
+          }
+        ]
+      },
+      "origin": {
+        "kind": "model",
+        "key": "services.sport-registration",
+        "props": [
+          "titleField",
+          "rights",
+          "fields",
+          "rowAccess",
+          "legacy"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "slug": "activity",
+        "type": "lookup",
+        "title": {
+          "fa": "فعالیت",
+          "en": "Activity"
+        },
+        "required": true,
+        "target": "services.sport-activity-plan"
+      },
+      {
+        "slug": "person-name",
+        "type": "text",
+        "title": {
+          "fa": "شرکت‌کننده",
+          "en": "Participant"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "unit",
+        "type": "text",
+        "title": {
+          "fa": "واحد",
+          "en": "Unit"
+        },
+        "maxLength": 100,
+        "required": true
+      },
+      {
+        "slug": "discipline",
+        "type": "choice",
+        "title": {
+          "fa": "رشته",
+          "en": "Discipline"
+        },
+        "choices": [
+          {
+            "slug": "football",
+            "title": {
+              "fa": "فوتبال",
+              "en": "Football"
+            }
+          },
+          {
+            "slug": "futsal",
+            "title": {
+              "fa": "فوتسال",
+              "en": "Futsal"
+            }
+          },
+          {
+            "slug": "volleyball",
+            "title": {
+              "fa": "والیبال",
+              "en": "Volleyball"
+            }
+          },
+          {
+            "slug": "swimming",
+            "title": {
+              "fa": "شنا",
+              "en": "Swimming"
+            }
+          },
+          {
+            "slug": "table-tennis",
+            "title": {
+              "fa": "تنیس روی میز",
+              "en": "Table tennis"
+            }
+          },
+          {
+            "slug": "chess",
+            "title": {
+              "fa": "شطرنج",
+              "en": "Chess"
+            }
+          },
+          {
+            "slug": "fitness",
+            "title": {
+              "fa": "آمادگی جسمانی",
+              "en": "Fitness"
+            }
+          },
+          {
+            "slug": "mountaineering",
+            "title": {
+              "fa": "کوهنوردی",
+              "en": "Mountaineering"
+            }
+          }
+        ]
+      },
+      {
+        "slug": "contact",
+        "type": "text",
+        "title": {
+          "fa": "شماره‌ی تماس",
+          "en": "Contact number"
+        },
+        "maxLength": 30
+      },
+      {
+        "slug": "companions",
+        "type": "number",
+        "title": {
+          "fa": "همراهان خانواده",
+          "en": "Family companions"
+        },
+        "default": 0,
+        "min": 0
+      },
+      {
+        "slug": "registered-by",
+        "type": "user",
+        "title": {
+          "fa": "ثبت‌کننده",
+          "en": "Registered by"
+        },
+        "default": "$user"
+      },
+      {
+        "slug": "accepted",
+        "type": "bool",
+        "title": {
+          "fa": "پذیرفته",
+          "en": "Accepted"
+        },
+        "default": false
+      },
+      {
+        "slug": "note",
+        "type": "text",
+        "title": {
+          "fa": "توضیح",
+          "en": "Note"
+        },
+        "maxLength": 400
+      }
+    ],
+    "access": {
+      "rights": [
+        "create",
+        "edit"
+      ],
+      "rowAccess": {
+        "default": "all",
+        "rules": [
+          {
+            "roles": [
+              "Services.Requester"
+            ],
+            "where": {
+              "registered-by": "$user"
+            }
+          }
+        ]
+      }
+    },
+    "sources": {
+      "services.sport-registration.sport-activity-plan-registrations": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت‌نام‌های فعالیت",
+          "en": "Registrations of an activity"
+        },
+        "description": {
+          "fa": "ثبت‌نام‌های فعالیت",
+          "en": "Registrations of an activity"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "services.sport-registration",
+            "groupBy": "accepted",
+            "measures": [
+              {
+                "name": "registrations",
+                "fn": "count"
+              },
+              {
+                "name": "companions",
+                "fn": "sum",
+                "field": "companions"
+              }
+            ],
+            "filterable": [
+              "activity"
+            ]
+          },
+          "permission": "services.sport-registration.read"
+        }
+      },
+      "services.sport-registration.sport-registrations-by-discipline": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت‌نام به تفکیک رشته",
+          "en": "Registrations by discipline"
+        },
+        "description": {
+          "fa": "ثبت‌نام به تفکیک رشته",
+          "en": "Registrations by discipline"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "services.sport-registration",
+            "groupBy": "discipline",
+            "measures": [
+              {
+                "name": "registrations",
+                "fn": "count"
+              }
+            ]
+          },
+          "permission": "services.sport-registration.read"
+        }
+      },
+      "services.sport-registration.total-sport-registrations": {
+        "version": 1,
+        "title": {
+          "fa": "ثبت‌نام‌های ورزشی (کل)",
+          "en": "Sport registrations (total)"
+        },
+        "description": {
+          "fa": "ثبت‌نام‌های ورزشی (کل)",
+          "en": "Sport registrations (total)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record-aggregate",
+          "parameters": {
+            "recordType": "services.sport-registration",
+            "groupBy": "is-active",
+            "measures": [
+              {
+                "name": "value",
+                "fn": "count"
+              },
+              {
+                "name": "companions",
+                "fn": "sum",
+                "field": "companions"
+              }
+            ],
+            "where": {
+              "is-active": true
+            }
+          },
+          "permission": "services.sport-registration.read"
+        }
+      }
+    },
+    "actions": {
+      "services.sport-registration.accept": {
+        "version": 1,
+        "title": {
+          "fa": "پذیرش یا عدم پذیرش ثبت‌نام",
+          "en": "Accept or decline a registration"
+        },
+        "description": {
+          "fa": "پذیرش یا عدم پذیرش ثبت‌نام",
+          "en": "Accept or decline a registration"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.update",
+          "permission": "services.sport-activity-plan.done",
+          "parameters": {
+            "recordType": "services.sport-registration",
+            "map": {
+              "accepted": "accepted",
+              "note": "note"
+            }
+          },
+          "success": {
+            "fa": "ذخیره شد.",
+            "en": "Saved."
+          },
+          "redirect": "/services/sport-activity-plan",
+          "redirectBack": true
+        }
+      },
+      "services.sport-registration.create": {
+        "version": 1,
+        "title": {
+          "fa": "افزودن ردیف: ثبت‌نام مسابقات و کلاس‌ها",
+          "en": "Add a row: Contest and class registration"
+        },
+        "description": {
+          "fa": "افزودن ردیف: ثبت‌نام مسابقات و کلاس‌ها",
+          "en": "Add a row: Contest and class registration"
+        },
+        "payload": {
+          "kind": "convention",
+          "redirectBack": true
+        }
+      },
+      "services.sport-registration.delete": {
+        "version": 1,
+        "title": {
+          "fa": "حذف ردیف: ثبت‌نام مسابقات و کلاس‌ها",
+          "en": "Delete a row: Contest and class registration"
+        },
+        "description": {
+          "fa": "حذف ردیف: ثبت‌نام مسابقات و کلاس‌ها",
+          "en": "Delete a row: Contest and class registration"
+        },
+        "payload": {
+          "kind": "convention",
+          "confirm": {
+            "fa": "این ردیف حذف شود؟",
+            "en": "Delete this row?"
+          },
+          "redirectBack": true
+        }
+      },
+      "services.sport-registration.edit": {
+        "version": 1,
+        "title": {
+          "fa": "ویرایش ردیف: ثبت‌نام مسابقات و کلاس‌ها",
+          "en": "Edit a row: Contest and class registration"
+        },
+        "description": {
+          "fa": "ویرایش ردیف: ثبت‌نام مسابقات و کلاس‌ها",
+          "en": "Edit a row: Contest and class registration"
+        },
+        "payload": {
+          "kind": "convention",
+          "redirectBack": true
+        }
+      }
+    }
+  }
+}

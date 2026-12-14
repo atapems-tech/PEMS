@@ -1,0 +1,139 @@
+{
+  "kind": "model",
+  "key": "supply.blocked-supplier",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تأمین‌کننده‌ی مسدود",
+    "en": "Blocked supplier"
+  },
+  "payload": {
+    "model": {
+      "module": "supply",
+      "slug": "blocked-supplier",
+      "titleField": "code",
+      "legacy": {
+        "recordType": "supply-blocked-supplier"
+      },
+      "origin": {
+        "kind": "record-type",
+        "key": "supply-blocked-supplier",
+        "props": [
+          "titleField",
+          "fields",
+          "permissions",
+          "listPage"
+        ]
+      }
+    },
+    "fields": [
+      {
+        "name": "code",
+        "type": "text",
+        "title": {
+          "fa": "شماره",
+          "en": "Number"
+        },
+        "maxLength": 30,
+        "unique": true,
+        "numbering": "BL-{jyyyy}-{seq:4}",
+        "searchable": true,
+        "sortable": "desc"
+      },
+      {
+        "name": "vendorId",
+        "type": "number",
+        "title": {
+          "fa": "تأمین‌کننده",
+          "en": "Supplier"
+        },
+        "required": true
+      },
+      {
+        "name": "reason",
+        "type": "text",
+        "title": {
+          "fa": "دلیل",
+          "en": "Reason"
+        },
+        "multiline": true,
+        "required": true
+      },
+      {
+        "name": "fromDate",
+        "type": "date",
+        "title": {
+          "fa": "از تاریخ",
+          "en": "From"
+        },
+        "required": true
+      },
+      {
+        "name": "untilDate",
+        "type": "date",
+        "title": {
+          "fa": "تا تاریخ (خالی = نامحدود)",
+          "en": "Until (empty = open)"
+        }
+      },
+      {
+        "name": "evidence",
+        "type": "file",
+        "title": {
+          "fa": "مستندات",
+          "en": "Evidence"
+        }
+      },
+      {
+        "name": "status",
+        "type": "status",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "workflow": "supply-blocking"
+      }
+    ],
+    "access": {
+      "permissions": {
+        "read": "Supply.View",
+        "create": "Supply.Suppliers",
+        "edit": "Supply.Suppliers",
+        "delete": "Supply.Suppliers"
+      }
+    },
+    "list": {
+      "page": "/p/supply-blocked-suppliers"
+    },
+    "sources": {
+      "supply-blocked-supplier-grid": {
+        "version": 1,
+        "title": {
+          "fa": "فهرست تأمین‌کننده‌ی مسدود",
+          "en": "Blocked supplier list"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "record",
+          "parameters": {
+            "recordType": "supply-blocked-supplier",
+            "fields": [
+              "code",
+              "vendorId",
+              "fromDate",
+              "untilDate",
+              "status",
+              "isActive"
+            ],
+            "search": [
+              "code"
+            ],
+            "sort": [
+              "-code"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
