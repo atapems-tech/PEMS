@@ -4,8 +4,9 @@ using PEMS.Application.Common;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Correspondence;
 
 /// <summary>
 /// شماره‌گذاری نامه با قالب <c>[DEPT]-[YEAR]-[SEQ]</c> (مثلاً ENG-2026-00123) برای همه‌ی انواع نامه. DEPT کد دپارتمان ثبت‌کننده

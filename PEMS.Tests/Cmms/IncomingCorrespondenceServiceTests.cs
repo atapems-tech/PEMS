@@ -7,6 +7,7 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using Microsoft.EntityFrameworkCore;
+using PEMS.Web.Functions.Correspondence;
 
 namespace PEMS.Tests.Cmms;
 

@@ -2,8 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Common;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Correspondence;
 
 /// <summary>
 /// یادآوری روزانه‌ی معوقات مکاتبات (Phase 3):

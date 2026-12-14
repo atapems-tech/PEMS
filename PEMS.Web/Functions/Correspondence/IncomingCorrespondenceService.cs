@@ -6,8 +6,9 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Correspondence;
 
 /// <summary>
 /// ثبت مکاتبه‌ی وارده در DCC. قبلاً Controller خودش شماره می‌گرفت، نامه را می‌ساخت و سپس فایل را جدا ذخیره می‌کرد (خطای وسط راه = نامه‌ی بدون

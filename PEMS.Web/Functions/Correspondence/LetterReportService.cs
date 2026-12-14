@@ -4,8 +4,9 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Application.Organization;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Correspondence;
 
 /// <summary>
 /// گزارش شخصی کارتابل + SLA پاسخ‌خواهی + عملکرد زیردستان. همه‌چیز از داده‌ی موجود محاسبه می‌شود (بدون ستون ذخیره‌شده):

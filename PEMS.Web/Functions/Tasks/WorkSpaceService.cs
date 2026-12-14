@@ -4,8 +4,10 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
+using PEMS.Persistence.Services.TaskManager;
 
-namespace PEMS.Persistence.Services.TaskManager;
+namespace PEMS.Web.Functions.Tasks;
 
 /// <summary>
 /// پیکربندی فضاها فقط با SystemAdmin (فضا، اعضا، طرح وضعیت، گذارها، انواع). Sprintها با Lead همان فضا.

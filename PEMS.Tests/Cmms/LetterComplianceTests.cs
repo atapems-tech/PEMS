@@ -7,6 +7,7 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.BackgroundJobs;
+using PEMS.Web.Functions.Correspondence;
 using static PEMS.Tests.TestSupport.LetterTestWorld;
 
 namespace PEMS.Tests.Cmms;

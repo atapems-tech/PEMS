@@ -4,8 +4,10 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
+using PEMS.Persistence.Services.TaskManager;
 
-namespace PEMS.Persistence.Services.TaskManager;
+namespace PEMS.Web.Functions.Tasks;
 
 /// <summary>
 /// پیاده‌سازی Task Manager روی TaskItem. همه‌ی تصمیم‌های دسترسی در TaskAccess؛ همه‌ی تغییرات از SaveChanges (AuditLog

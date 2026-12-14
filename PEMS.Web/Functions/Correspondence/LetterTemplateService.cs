@@ -4,8 +4,9 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Correspondence;
 
 /// <summary>
 /// قالب‌های آماده‌ی نامه (Phase 2). قالب فقط مقدار اولیه‌ی فرم ایجاد نامه است و بعد از ثبت هیچ پیوندی با نامه ندارد؛
