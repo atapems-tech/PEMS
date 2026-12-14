@@ -36,8 +36,9 @@ public sealed class ModuleFunctionCallTests
     {
         var kind = new FormDefinitionKind();
         var limits = new DefinitionLimits();
-        const string Fields = """ "fields":[{"name":"id","type":"hidden"}] """;
-        Assert.DoesNotContain(kind.Validate("{" + Fields + """, "load":{"query":"shop.order","args":{"id":"param:id"}}}""", limits), e => e.Pointer.StartsWith("/load", StringComparison.Ordinal));
+        // train 7: a form the kind can read (fields have a label and a kind), so the load is what the check looks at
+        const string Fields = """ "id":"shop-order","title":{"en":"Order","fa":"سفارش"},"submitLabel":{"en":"Save","fa":"ذخیره"},"fields":[{"name":"id","label":{"en":"Id","fa":"شناسه"}}] """;
+        Assert.Empty(kind.Validate("{" + Fields + """, "load":{"query":"shop.order","args":{"id":"param:id"}}}""", limits));
         Assert.Contains(kind.Validate("{" + Fields + """, "load":{"query":"shop.order","model":"Shop","action":"One"}}""", limits), e => e.Pointer == "/load/query");
     }
 
