@@ -45,7 +45,8 @@ public sealed record RowAccessRule(IReadOnlyList<string> Roles, JsonObject? Wher
     /// <summary>SCRUM-1324 (G-RA): the permission (Module.Action) whose holders the rule is for; null = a rule of roles.</summary>
     public string? Permission { get; init; }
 
-    /// <summary>SCRUM-1324 (G-RA): the rule is for every signed-in user.</summary>
+    /// <summary>SCRUM-1324 (G-RA): the rule is for every signed-in user. Not written when false (the default, as a rule without "everyone" reads), so a described rule of roles stays as it was.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Everyone { get; init; }
 }
 

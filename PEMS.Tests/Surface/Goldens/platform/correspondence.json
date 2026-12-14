@@ -1,0 +1,1676 @@
+{
+  "addresses": {
+    "/a/correspondence.letter.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "correspondence.letter.delete",
+      "kind": "action",
+      "parameters": {
+        "recordType": "correspondence.letter"
+      },
+      "permission": "correspondence.letter.delete",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
+    "/a/correspondence.letter.export": {
+      "handler": "file.export",
+      "handlerGate": true,
+      "key": "correspondence.letter.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "letter-number",
+            "header": {
+              "en": "Letter number",
+              "fa": "شماره نامه"
+            }
+          },
+          {
+            "field": "letter-type",
+            "header": {
+              "en": "Letter type",
+              "fa": "نوع نامه"
+            }
+          },
+          {
+            "field": "letter-date",
+            "header": {
+              "en": "Letter date",
+              "fa": "تاریخ نامه"
+            }
+          },
+          {
+            "field": "subject",
+            "header": {
+              "en": "Subject",
+              "fa": "موضوع"
+            }
+          },
+          {
+            "field": "status",
+            "header": {
+              "en": "Status",
+              "fa": "وضعیت"
+            }
+          },
+          {
+            "field": "confidentiality",
+            "header": {
+              "en": "Confidentiality",
+              "fa": "سطح محرمانگی"
+            }
+          },
+          {
+            "field": "priority",
+            "header": {
+              "en": "Priority",
+              "fa": "اولویت"
+            }
+          },
+          {
+            "field": "sender",
+            "header": {
+              "en": "Sender",
+              "fa": "فرستنده"
+            }
+          },
+          {
+            "field": "registered-by",
+            "header": {
+              "en": "Registered by",
+              "fa": "ثبت‌کننده"
+            }
+          },
+          {
+            "field": "project",
+            "header": {
+              "en": "Project",
+              "fa": "پروژه"
+            }
+          },
+          {
+            "field": "discipline",
+            "header": {
+              "en": "Discipline",
+              "fa": "رشته"
+            }
+          },
+          {
+            "field": "parent-letter",
+            "header": {
+              "en": "Parent letter",
+              "fa": "نامه‌ی مرجع"
+            }
+          },
+          {
+            "field": "response-required",
+            "header": {
+              "en": "Response required",
+              "fa": "نیاز به پاسخ"
+            }
+          },
+          {
+            "field": "response-due-date",
+            "header": {
+              "en": "Response due date",
+              "fa": "مهلت پاسخ"
+            }
+          }
+        ],
+        "dataSource": "correspondence.letter",
+        "fileName": "correspondence-letter",
+        "format": "xlsx",
+        "title": {
+          "en": "Letter",
+          "fa": "نامه"
+        }
+      },
+      "permission": "correspondence.letter.read"
+    },
+    "/a/correspondence.letter.save": {
+      "handler": "record.save",
+      "key": "correspondence.letter.save",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "confidentiality": "confidentiality",
+          "discipline": "discipline",
+          "letter-date": "letter-date",
+          "letter-number": "letter-number",
+          "letter-type": "letter-type",
+          "parent-letter": "parent-letter",
+          "priority": "priority",
+          "project": "project",
+          "registered-by": "registered-by",
+          "response-due-date": "response-due-date",
+          "response-required": "response-required",
+          "sender": "sender",
+          "status": "status",
+          "subject": "subject"
+        },
+        "recordType": "correspondence.letter"
+      },
+      "permission": "correspondence.letter.write",
+      "redirect": "/correspondence/letter/{id}",
+      "success": {
+        "en": "Letter saved.",
+        "fa": "نامه ذخیره شد."
+      }
+    },
+    "/correspondence/letter": {
+      "kind": "slug",
+      "target": "/p/correspondence.letter"
+    },
+    "/correspondence/letter/new": {
+      "kind": "slug",
+      "target": "/f/correspondence.letter"
+    },
+    "/correspondence/letter/{id}": {
+      "kind": "slug",
+      "target": "/p/correspondence.letter._detail?id={id}"
+    },
+    "/correspondence/letter/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/correspondence.letter/{id}"
+    },
+    "/d/correspondence.letter": {
+      "key": "correspondence.letter",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "letter-number",
+          "letter-type",
+          "letter-date",
+          "subject",
+          "status",
+          "confidentiality",
+          "priority",
+          "sender",
+          "registered-by",
+          "project",
+          "discipline",
+          "parent-letter",
+          "response-required",
+          "response-due-date",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [],
+        "recordType": "correspondence.letter",
+        "search": [
+          "letter-number",
+          "letter-type",
+          "subject",
+          "status",
+          "confidentiality",
+          "priority",
+          "sender"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "correspondence.letter.read",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/correspondence.letter.options": {
+      "key": "correspondence.letter.options",
+      "kind": "data-source",
+      "parameters": {
+        "label": "subject",
+        "recordType": "correspondence.letter"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/f/correspondence.letter": {
+      "fieldOrder": [
+        "letter-number",
+        "letter-type",
+        "letter-date",
+        "subject",
+        "status",
+        "confidentiality",
+        "priority",
+        "sender",
+        "registered-by",
+        "project",
+        "discipline",
+        "parent-letter",
+        "response-required",
+        "response-due-date"
+      ],
+      "fields": {
+        "confidentiality": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Confidentiality",
+            "fa": "سطح محرمانگی"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "confidentiality",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "discipline": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Discipline",
+            "fa": "رشته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "discipline",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "letter-date": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "dateTime",
+          "label": {
+            "en": "Letter date",
+            "fa": "تاریخ نامه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "letter-date",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "letter-number": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Letter number",
+            "fa": "شماره نامه"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "letter-number",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "letter-type": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Letter type",
+            "fa": "نوع نامه"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "letter-type",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "parent-letter": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Parent letter",
+            "fa": "نامه‌ی مرجع"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "parent-letter",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "priority": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Priority",
+            "fa": "اولویت"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "priority",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "project": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "project",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "registered-by": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Registered by",
+            "fa": "ثبت‌کننده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "registered-by",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "response-due-date": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "dateTime",
+          "label": {
+            "en": "Response due date",
+            "fa": "مهلت پاسخ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "response-due-date",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "response-required": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Response required",
+            "fa": "نیاز به پاسخ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "response-required",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "sender": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Sender",
+            "fa": "فرستنده"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "sender",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Status",
+            "fa": "وضعیت"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "status",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "subject": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Subject",
+            "fa": "موضوع"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "subject",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "correspondence.letter",
+      "kind": "form",
+      "mode": "create",
+      "permission": "correspondence.letter.write",
+      "submits": "/a/correspondence.letter.save",
+      "title": {
+        "en": "New Letter",
+        "fa": "ثبت نامه"
+      }
+    },
+    "/f/correspondence.letter/{id}": {
+      "fieldOrder": [
+        "letter-number",
+        "letter-type",
+        "letter-date",
+        "subject",
+        "status",
+        "confidentiality",
+        "priority",
+        "sender",
+        "registered-by",
+        "project",
+        "discipline",
+        "parent-letter",
+        "response-required",
+        "response-due-date"
+      ],
+      "fields": {
+        "confidentiality": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Confidentiality",
+            "fa": "سطح محرمانگی"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "confidentiality",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "discipline": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Discipline",
+            "fa": "رشته"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "discipline",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "letter-date": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "dateTime",
+          "label": {
+            "en": "Letter date",
+            "fa": "تاریخ نامه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "letter-date",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "letter-number": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Letter number",
+            "fa": "شماره نامه"
+          },
+          "labelHidden": false,
+          "maxLength": 100,
+          "multiple": false,
+          "name": "letter-number",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "letter-type": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Letter type",
+            "fa": "نوع نامه"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "letter-type",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "parent-letter": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Parent letter",
+            "fa": "نامه‌ی مرجع"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "parent-letter",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "priority": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Priority",
+            "fa": "اولویت"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "priority",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "project": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Project",
+            "fa": "پروژه"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "project",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "registered-by": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Registered by",
+            "fa": "ثبت‌کننده"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "registered-by",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "response-due-date": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "dateTime",
+          "label": {
+            "en": "Response due date",
+            "fa": "مهلت پاسخ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "response-due-date",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "response-required": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "switch",
+          "label": {
+            "en": "Response required",
+            "fa": "نیاز به پاسخ"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "response-required",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "sender": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Sender",
+            "fa": "فرستنده"
+          },
+          "labelHidden": false,
+          "maxLength": 200,
+          "multiple": false,
+          "name": "sender",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "status": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Status",
+            "fa": "وضعیت"
+          },
+          "labelHidden": false,
+          "maxLength": 50,
+          "multiple": false,
+          "name": "status",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        },
+        "subject": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "hidden": false,
+          "kind": "text",
+          "label": {
+            "en": "Subject",
+            "fa": "موضوع"
+          },
+          "labelHidden": false,
+          "maxLength": 500,
+          "multiple": false,
+          "name": "subject",
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "correspondence.letter",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "correspondence.letter.write",
+      "submits": "/a/correspondence.letter.save",
+      "title": {
+        "en": "Edit Letter",
+        "fa": "ویرایش نامه"
+      }
+    },
+    "/p/correspondence.letter": {
+      "key": "correspondence.letter",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "letter-number",
+            "letter-type",
+            "letter-date",
+            "subject",
+            "status",
+            "confidentiality",
+            "priority",
+            "sender",
+            "registered-by",
+            "project",
+            "discipline",
+            "parent-letter",
+            "response-required",
+            "response-due-date",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "permission": "correspondence.letter.read",
+                  "tone": "secondary",
+                  "url": "/correspondence/letter/{id}",
+                  "values": {}
+                },
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "correspondence.letter.write",
+                  "tone": "secondary",
+                  "url": "/correspondence/letter/{id}/edit",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Letter row?",
+                    "fa": "این ردیف «نامه» حذف شود؟"
+                  },
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "correspondence.letter.delete",
+                  "tone": "danger",
+                  "url": "/a/correspondence.letter.delete",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "confidentiality": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Confidentiality",
+                "fa": "سطح محرمانگی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "confidentiality",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "discipline": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline",
+                "fa": "رشته"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "discipline",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "letter-date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Letter date",
+                "fa": "تاریخ نامه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "letter-date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 140
+            },
+            "letter-number": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Letter number",
+                "fa": "شماره نامه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "letter-number",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "letter-type": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Letter type",
+                "fa": "نوع نامه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "letter-type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "parent-letter": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Parent letter",
+                "fa": "نامه‌ی مرجع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "parent-letter",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "priority": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Priority",
+                "fa": "اولویت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "priority",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "project": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "project",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "registered-by": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Registered by",
+                "fa": "ثبت‌کننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "registered-by",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "response-due-date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Response due date",
+                "fa": "مهلت پاسخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "response-due-date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 140
+            },
+            "response-required": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Response required",
+                "fa": "نیاز به پاسخ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "response-required",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 140
+            },
+            "sender": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Sender",
+                "fa": "فرستنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "sender",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "subject": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Subject",
+                "fa": "موضوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "subject",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/correspondence/letter/export",
+            "url": "/d/correspondence.letter"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          },
+          "links": {
+            "href": "/correspondence/letter/new"
+          },
+          "permission": "correspondence.letter.write"
+        }
+      },
+      "permission": "correspondence.letter.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Letter",
+        "fa": "نامه"
+      }
+    },
+    "/p/correspondence.letter._detail": {
+      "key": "correspondence.letter._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/correspondence/letter"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/correspondence/letter/{{params.id|url}}/edit"
+          },
+          "permission": "correspondence.letter.write"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "letter-number",
+            "letter-type",
+            "letter-date",
+            "subject",
+            "status",
+            "confidentiality",
+            "priority",
+            "sender",
+            "registered-by",
+            "project",
+            "discipline",
+            "parent-letter",
+            "response-required",
+            "response-due-date"
+          ],
+          "fields": {
+            "confidentiality": {
+              "key": "confidentiality",
+              "label": {
+                "en": "Confidentiality",
+                "fa": "سطح محرمانگی"
+              },
+              "type": "text"
+            },
+            "discipline": {
+              "key": "discipline",
+              "label": {
+                "en": "Discipline",
+                "fa": "رشته"
+              },
+              "type": "number"
+            },
+            "letter-date": {
+              "key": "letter-date",
+              "label": {
+                "en": "Letter date",
+                "fa": "تاریخ نامه"
+              },
+              "type": "datetime"
+            },
+            "letter-number": {
+              "key": "letter-number",
+              "label": {
+                "en": "Letter number",
+                "fa": "شماره نامه"
+              },
+              "type": "text"
+            },
+            "letter-type": {
+              "key": "letter-type",
+              "label": {
+                "en": "Letter type",
+                "fa": "نوع نامه"
+              },
+              "type": "text"
+            },
+            "parent-letter": {
+              "key": "parent-letter",
+              "label": {
+                "en": "Parent letter",
+                "fa": "نامه‌ی مرجع"
+              },
+              "type": "number"
+            },
+            "priority": {
+              "key": "priority",
+              "label": {
+                "en": "Priority",
+                "fa": "اولویت"
+              },
+              "type": "text"
+            },
+            "project": {
+              "key": "project",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "type": "number"
+            },
+            "registered-by": {
+              "key": "registered-by",
+              "label": {
+                "en": "Registered by",
+                "fa": "ثبت‌کننده"
+              },
+              "type": "number"
+            },
+            "response-due-date": {
+              "key": "response-due-date",
+              "label": {
+                "en": "Response due date",
+                "fa": "مهلت پاسخ"
+              },
+              "type": "datetime"
+            },
+            "response-required": {
+              "key": "response-required",
+              "label": {
+                "en": "Response required",
+                "fa": "نیاز به پاسخ"
+              },
+              "type": "bool"
+            },
+            "sender": {
+              "key": "sender",
+              "label": {
+                "en": "Sender",
+                "fa": "فرستنده"
+              },
+              "type": "text"
+            },
+            "status": {
+              "key": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "type": "text"
+            },
+            "subject": {
+              "key": "subject",
+              "label": {
+                "en": "Subject",
+                "fa": "موضوع"
+              },
+              "type": "text"
+            }
+          }
+        }
+      },
+      "permission": "correspondence.letter.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Letter",
+        "fa": "نامه"
+      }
+    },
+    "DELETE /api/correspondence/letter/{id}": {
+      "kind": "api",
+      "runs": "/a/correspondence.letter.delete"
+    },
+    "GET /api/correspondence/letter": {
+      "kind": "api",
+      "runs": "/d/correspondence.letter"
+    },
+    "GET /api/correspondence/letter/export": {
+      "kind": "api",
+      "runs": "/a/correspondence.letter.export"
+    },
+    "GET /api/correspondence/letter/{id}": {
+      "kind": "api",
+      "runs": "/d/correspondence.letter"
+    },
+    "POST /api/correspondence/letter": {
+      "kind": "api",
+      "runs": "/a/correspondence.letter.save"
+    },
+    "PUT /api/correspondence/letter/{id}": {
+      "kind": "api",
+      "runs": "/a/correspondence.letter.save"
+    }
+  },
+  "appliers": {},
+  "definitions": {
+    "model": [
+      "correspondence.letter"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {
+      "correspondence.letter": {
+        "afterSave": "detail",
+        "fields": {
+          "confidentiality": {},
+          "discipline": {},
+          "letter-date": {},
+          "letter-number": {},
+          "letter-type": {},
+          "parent-letter": {},
+          "priority": {},
+          "project": {},
+          "registered-by": {},
+          "response-due-date": {},
+          "response-required": {},
+          "sender": {},
+          "status": {},
+          "subject": {}
+        },
+        "read": {
+          "permission": "correspondence.letter.read"
+        },
+        "rowAccess": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "Correspondence.Approve",
+            "roles": []
+          },
+          {
+            "everyone": true,
+            "roles": [],
+            "where": {
+              "registered-by": "$userId"
+            }
+          },
+          {
+            "everyone": true,
+            "roles": [],
+            "where": {
+              "exists": {
+                "entity": "LetterApprovalStep",
+                "match": {
+                  "LetterId": "id"
+                },
+                "userId": "ApproverUserId"
+              }
+            }
+          },
+          {
+            "everyone": true,
+            "roles": [],
+            "where": {
+              "confidentiality": {
+                "in": [
+                  "Public",
+                  "Internal"
+                ]
+              },
+              "status": {
+                "notIn": [
+                  "Draft",
+                  "PendingApproval",
+                  "ReturnedForRevision",
+                  "Approved",
+                  "Rejected"
+                ]
+              }
+            }
+          },
+          {
+            "everyone": true,
+            "roles": [],
+            "where": {
+              "exists": {
+                "employee": "ReferredToEmployeeId",
+                "entity": "LetterReferral",
+                "match": {
+                  "LetterId": "id"
+                }
+              },
+              "status": {
+                "notIn": [
+                  "Draft",
+                  "PendingApproval",
+                  "ReturnedForRevision",
+                  "Approved",
+                  "Rejected"
+                ]
+              }
+            }
+          },
+          {
+            "everyone": true,
+            "roles": [],
+            "where": {
+              "exists": {
+                "employee": "EmployeeId",
+                "entity": "LetterRecipient",
+                "match": {
+                  "LetterId": "id"
+                }
+              },
+              "status": {
+                "notIn": [
+                  "Draft",
+                  "PendingApproval",
+                  "ReturnedForRevision",
+                  "Approved",
+                  "Rejected"
+                ]
+              }
+            }
+          }
+        ],
+        "write": {
+          "create": "correspondence.letter.write",
+          "delete": "correspondence.letter.delete",
+          "edit": "correspondence.letter.write"
+        }
+      }
+    }
+  },
+  "group": "platform/correspondence",
+  "menus": {},
+  "roles": {
+    "SystemAdmin": {
+      "may": {
+        "/a/correspondence.letter.delete": true,
+        "/a/correspondence.letter.export": true,
+        "/a/correspondence.letter.save": true,
+        "/correspondence/letter": true,
+        "/correspondence/letter/new": true,
+        "/correspondence/letter/{id}": true,
+        "/correspondence/letter/{id}/edit": true,
+        "/d/correspondence.letter": true,
+        "/d/correspondence.letter.options": true,
+        "/f/correspondence.letter": true,
+        "/f/correspondence.letter/{id}": true,
+        "/p/correspondence.letter": true,
+        "/p/correspondence.letter._detail": true,
+        "DELETE /api/correspondence/letter/{id}": true,
+        "GET /api/correspondence/letter": true,
+        "GET /api/correspondence/letter/export": true,
+        "GET /api/correspondence/letter/{id}": true,
+        "POST /api/correspondence/letter": true,
+        "PUT /api/correspondence/letter/{id}": true
+      },
+      "menu": {},
+      "shows": {
+        "/p/correspondence.letter": {
+          "grid": {
+            "delete": true,
+            "edit": true,
+            "open": true
+          },
+          "new": true
+        },
+        "/p/correspondence.letter._detail": {
+          "back": true,
+          "edit-at": true,
+          "record": true
+        }
+      }
+    }
+  },
+  "workflows": {}
+}
