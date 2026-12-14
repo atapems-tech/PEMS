@@ -108,12 +108,13 @@ internal sealed class SurfaceWorld : IDisposable
 
     /// <summary>
     /// The start-up of Program.cs that fills the access tables, in its order: each step runs in the world, or is named with the reason it cannot (a step that throws here is added to
-    /// <see cref="Skipped"/> with its error). IdentitySeeder writes the system roles through the role manager (it needs the Identity stores); the rows written here are the same.
+    /// <see cref="Skipped"/> with its error). IdentitySeeder does not run (SCRUM-1301): it writes the system roles through the Identity role manager, which the world does not compose; the world
+    /// writes the same role rows (<c>SystemRoles.All</c>, normalized name and display name) itself.
     /// <c>SurfaceParityTests</c> checks that every seeder of Program.cs that writes roles, permissions or grants is named here.
     /// </summary>
     internal static readonly IReadOnlyList<(string Name, string? NotRun)> Startup =
     [
-        ("IdentitySeeder", null),
+        ("IdentitySeeder", "needs the Identity role manager; the world writes the same SystemRoles.All rows directly"),
         ("SystemDefinitionSeeder", "the world reads the shipped files directly; the database owner serves the same rows (DefinitionCutoverTests)"),
         ("RecordSchemaApplier", "creates record tables: needs SQL Server"),
         ("AdminDefinitionSync", "writes the [admin] tables: needs SQL Server"),
@@ -155,6 +156,7 @@ internal sealed class SurfaceWorld : IDisposable
             }
         }
         var problems = new List<string>();
+        // in place of IdentitySeeder (not run, see Startup): the system roles it creates, as the rows it writes
         foreach (var role in PEMS.Persistence.Identity.SystemRoles.All)
             world.Db.Roles.Add(new PEMS.Persistence.Identity.ApplicationRole(role) { NormalizedName = role.ToUpperInvariant(), DisplayName = PEMS.Persistence.Identity.SystemRoles.DisplayNames.GetValueOrDefault(role, role) });
         await world.Db.SaveChangesAsync();

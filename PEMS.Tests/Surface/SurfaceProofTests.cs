@@ -277,4 +277,44 @@ public sealed class SurfaceProofTests(SurfaceFixture fixture)
         Assert.Equal(2, groups["address /a/x"].Count);
         Assert.Equal(2, groups["field f1"].Count);
     }
+
+    [Fact]
+    public void A_replaced_collection_or_role_is_walked_key_by_key_for_whole_removals_and_widenings()
+    {
+        // SCRUM-1301: a change or improvement that replaces /roles or /addresses with fewer roles or addresses takes them away as a whole: refused unless it is a removal
+        var golden = JsonNode.Parse("""{"addresses":{"/p/a":{"kind":"page"},"/p/b":{"kind":"page"}},"roles":{"R":{"may":{"/p/a":true}},"S":{"may":{"/p/b":true}}}}""")!;
+        SurfaceDiff.Apply(golden, [
+            new AcceptedChange(SurfaceDiff.Pointer("roles"), golden["roles"]!.DeepClone(), JsonNode.Parse("""{"R":{"may":{"/p/a":true}}}"""), "fewer roles", "SCRUM-7"),
+            new AcceptedChange(SurfaceDiff.Pointer("addresses"), golden["addresses"]!.DeepClone(), JsonNode.Parse("""{"/p/a":{"kind":"page"}}"""), "fewer addresses", "SCRUM-7", AcceptedChange.Improvement),
+            new AcceptedChange(SurfaceDiff.Pointer("roles"), golden["roles"]!.DeepClone(), JsonNode.Parse("""{"R":{"may":{"/p/a":true}},"S":{}}"""), "an emptied role", "SCRUM-7"),
+        ], out var refused, out _);
+        Assert.Equal(3, refused.Count);
+        Assert.Contains(refused, r => r.Contains("the whole role S", StringComparison.Ordinal));
+        Assert.Contains(refused, r => r.Contains("the whole address /p/b", StringComparison.Ordinal));
+        var applied = SurfaceDiff.Apply(golden, [
+            new AcceptedChange(SurfaceDiff.Pointer("roles"), golden["roles"]!.DeepClone(), JsonNode.Parse("""{"R":{"may":{"/p/a":true}}}"""), "S retired", "SCRUM-7", AcceptedChange.Removal),
+        ], out var none, out _);
+        Assert.Empty(none);
+        Assert.Equal("""{"R":{"may":{"/p/a":true}}}""", applied["roles"]!.ToJsonString());
+        // the same keys with other values is not a whole removal
+        SurfaceDiff.Apply(golden, [
+            new AcceptedChange(SurfaceDiff.Pointer("addresses"), golden["addresses"]!.DeepClone(), JsonNode.Parse("""{"/p/a":{"kind":"form"},"/p/b":{"kind":"page"}}"""), "kind", "SCRUM-7"),
+        ], out var kept, out _);
+        Assert.Empty(kept);
+
+        // anything added under /roles, at any depth, is a widening: listed and marked WIDENS
+        var roles = golden["roles"]!;
+        Assert.True(SurfaceDiff.Widens(roles, JsonNode.Parse("""{"R":{"may":{"/p/a":true}},"S":{"may":{"/p/b":true}},"T":{"may":{"/p/a":true}}}"""), SurfaceDiff.Pointer("roles")));   // a new role
+        Assert.True(SurfaceDiff.Widens(roles, JsonNode.Parse("""{"R":{"may":{"/p/a":true,"/p/b":true}},"S":{"may":{"/p/b":true}}}"""), SurfaceDiff.Pointer("roles")));            // R reaches more
+        Assert.True(SurfaceDiff.Widens(roles["R"], JsonNode.Parse("""{"may":{"/p/a":true},"shows":{"/p/a":true}}"""), SurfaceDiff.Pointer("roles", "R")));                      // R is shown more
+        Assert.True(SurfaceDiff.Widens(JsonNode.Parse("""{"/p/a":false}"""), JsonNode.Parse("""{"/p/a":true}"""), SurfaceDiff.Pointer("roles", "R", "may")));                    // false turned true
+        Assert.True(SurfaceDiff.Widens(null, JsonNode.Parse("""{"R":{"may":{"/p/a":true}}}"""), SurfaceDiff.Pointer("roles")));                                                  // a /roles that was not there
+        Assert.False(SurfaceDiff.Widens(roles, JsonNode.Parse("""{"R":{"may":{}},"S":{"may":{"/p/b":true}}}"""), SurfaceDiff.Pointer("roles")));                                 // R reaches less
+        Assert.False(SurfaceDiff.Widens(golden["addresses"], JsonNode.Parse("""{"/p/c":{"kind":"page"}}"""), SurfaceDiff.Pointer("addresses")));                                 // not under /roles
+        SurfaceDiff.Apply(golden, [
+            new AcceptedChange(SurfaceDiff.Pointer("roles", "R"), roles["R"]!.DeepClone(), JsonNode.Parse("""{"may":{"/p/a":true,"/p/b":true}}"""), "R opens b", "SCRUM-7"),
+        ], out var fine, out var listed);
+        Assert.Empty(fine);
+        Assert.Contains(listed, l => l.StartsWith("widening /roles/R ", StringComparison.Ordinal));
+    }
 }
