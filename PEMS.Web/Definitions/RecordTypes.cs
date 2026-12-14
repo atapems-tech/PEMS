@@ -130,6 +130,9 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>SCRUM-1310: the grant bound to one user (<see cref="RecordRowAccess.BindAsync"/>); null on the shared type, which then sees no granted row.</summary>
     public RowAccessGranted? RowGranted { get; init; }
 
+    /// <summary>SCRUM-1324 (G-RA): the permission rules and entity memberships of the row access bound to one reader (<see cref="RecordRowAccess.BindRulesAsync"/>); null on the shared type, whose permission rules and entity memberships then let nothing through.</summary>
+    public RowAccessBound? RowBound { get; init; }
+
     /// <summary>SCRUM-1007: the save rules over values, settings and counts (null = none); see <see cref="RecordRules"/>.</summary>
     public IReadOnlyList<RecordRule>? Rules { get; init; }
 

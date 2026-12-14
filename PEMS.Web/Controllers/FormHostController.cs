@@ -211,7 +211,10 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
     [HttpGet("")]
     public async Task<IActionResult> Show(string key, CancellationToken ct)
     {
-        if (!KeyShape.IsMatch(key) || !Servable(await actions.ResolveAsync(key, "core", ct))) return NotFound();
+        if (!KeyShape.IsMatch(key)) return NotFound();
+        var action = await actions.ResolveAsync(key, "core", ct);
+        var download = FunctionCallAction.ServableByGet(action, HttpContext.RequestServices);   // SCRUM-1324 (G-DL): a function that only answers a file (a document, a PDF)
+        if (!download && !Servable(action)) return NotFound();
         // the values of the download: the address's, except a name (the name decides the type served, so only the definition or the stored key gives it)
         var values = Request.Query.Where(q => q.Key != "fileName").ToDictionary(q => q.Key, q => (string?)q.Value.ToString(), StringComparer.Ordinal);
         var roles = User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToList();
@@ -225,6 +228,11 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
             case ActionStatus.Ok when result.Outcome?.File is { Inline: true } file:
                 PEMS.Web.Security.Uploads.SafeFileHeaders.Apply(Response, file.ContentType, file.FileName, inline: RecordFiles.ShownInline(file.FileName));
                 return File(file.Bytes, file.ContentType);
+            case ActionStatus.Ok when download && result.Outcome?.File is { } produced:   // SCRUM-1324 (G-DL): saved under its name, or shown when the function says so
+                Response.Headers.CacheControl = "no-store";
+                if (!produced.Inline) return File(produced.Bytes, produced.ContentType, produced.FileName);
+                PEMS.Web.Security.Uploads.SafeFileHeaders.Apply(Response, produced.ContentType, produced.FileName, inline: RecordFiles.ShownInline(produced.FileName));
+                return File(produced.Bytes, produced.ContentType);
             default:
                 return NotFound();
         }

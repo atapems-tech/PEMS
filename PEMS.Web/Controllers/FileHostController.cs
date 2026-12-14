@@ -60,6 +60,19 @@ public sealed class FileHostController(IDefinitionStore store, IDefinitionAccess
         foreach (var (name, spec) in parameters["datasets"] as JsonObject ?? [])
         {
             if (spec is not JsonObject op) continue;
+            if (DataSourceDefinitionKind.Str(op["query"]) is { } queryName)   // SCRUM-1324 (G-DL): a named query, read with its own permission through the one path of the computed sources
+            {
+                var services = HttpContext.RequestServices;
+                if (services.GetServices<PEMS.Application.Interfaces.INamedQuery>().FirstOrDefault(q => string.Equals(q.Name, queryName, StringComparison.Ordinal)) is not { } named) return NotFound();
+                var (args, missing, _) = ComputedSources.Bind(ComputedSources.Args((op["args"] as JsonObject)?.ToJsonString()), null, query);
+                IReadOnlyList<IReadOnlyDictionary<string, object?>>? rows;
+                try { rows = await ComputedSources.ReadAsync(services, named, args, missing, [], null, roles, currentUser.UserName, culture.TwoLetterISOLanguageName, ct); }
+                catch (UnauthorizedAccessException) { return Forbid(); }   // the query refuses the record, as a refused read operation
+                if (rows is null) return Forbid();
+                if (missing) return NotFound();   // as a read operation with no input
+                data[name] = System.Text.Json.JsonSerializer.SerializeToNode(rows, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)) as JsonArray ?? [];
+                continue;
+            }
             var call = new Dictionary<string, string?> { ["model"] = DataSourceDefinitionKind.Str(op["model"]), ["action"] = DataSourceDefinitionKind.Str(op["action"]), ["args"] = (op["args"] as JsonObject)?.ToJsonString() };
             OperationReader.Invoked invoked;
             try { invoked = await reader.InvokeAsync(call, culture.TwoLetterISOLanguageName, roles, currentUser.UserName, ct, query); }
