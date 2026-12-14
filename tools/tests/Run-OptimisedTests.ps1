@@ -20,7 +20,7 @@
     UseSqlServer, SqlConnection, PEMS_TEST_CONNECTION, or a file name with Sql/LiveDb/RealSql) are excluded from every step and run,
     with -IncludeSql, in groups of at most 5 classes per dotnet test (guideline 05, SCRUM-1211).
     Guard (guideline 05): one test process at a time, a step does not start under -MinFreeGB of free RAM, a step that passes
-    -TimeoutMinutes is killed; what did not run is written to the summary as "not done" lines with the exact command.
+    -TimeoutMinutes (the surface parity step: -SurfaceTimeoutMinutes) is killed; what did not run is written to the summary as "not done" lines with the exact command.
     Results: <ResultsRoot>/<yyyyMMdd-HHmmss>/ holds the build log, one TRX and one log per step, and summary.md.
 
 .EXAMPLE
@@ -41,6 +41,7 @@ param(
     [switch]$ContinueOnFailure,
     [switch]$Force,
     [int]$TimeoutMinutes = 20,
+    [int]$SurfaceTimeoutMinutes = 35,
     [double]$MinFreeGB = 1.5,
     [string]$ResultsRoot = 'C:\titan-wt\test-results',
     [string]$GuardBase = 'origin/main',
@@ -157,7 +158,7 @@ $T2Tests = @(
     'PEMS.Tests.Rcm.RcmCatalogCoverageAndSearchTests'
 )
 # SCRUM-1283: the surface parity of every shipped group ("nothing lost" as a test) and its proof, the reference for the redesign rollout. In memory, but about 15 minutes
-# (every group, every known role, three worlds), so it is a T2 step of its own with its own timeout, not part of T1
+# (every group, every known role, three worlds), so it is a T2 step of its own with its own timeout (-SurfaceTimeoutMinutes, SCRUM-1301), not part of T1
 $T2Surface = @('PEMS.Tests.Surface')
 
 # ---------------------------------------------------------------- helpers
@@ -238,7 +239,7 @@ function Read-Trx([string]$path) {
     return [pscustomobject]@{ Total = [int]$c.total; Passed = [int]$c.passed; Failed = [int]$c.failed; NotRun = [int]$c.notExecuted; FailedNames = $failed }
 }
 
-function Invoke-TestStep([string]$tier, [string]$name, [string]$project, [object[]]$include, [bool]$all, [bool]$sqlGroup) {
+function Invoke-TestStep([string]$tier, [string]$name, [string]$project, [object[]]$include, [bool]$all, [bool]$sqlGroup, [int]$timeoutMin = $TimeoutMinutes) {
     if (-not $all) {
         $include = @($include | Where-Object { -not (Test-Covered $_ @($script:Ran[$project])) })
         if ($include.Count -eq 0) { Add-Row $tier $name 'skipped' 'already ran in a lower tier' ''; return $true }
@@ -262,11 +263,11 @@ function Invoke-TestStep([string]$tier, [string]$name, [string]$project, [object
     }
 
     Write-Host "[$tier] $name ($project) ..." -ForegroundColor Cyan
-    $r = Invoke-Proc 'dotnet' $argLine (Join-Path $out $name) ($TimeoutMinutes * 60000)
+    $r = Invoke-Proc 'dotnet' $argLine (Join-Path $out $name) ($timeoutMin * 60000)
     $t = Read-Trx (Join-Path $out $trx)
     $script:Ran[$project] = @($script:Ran[$project]) + $(if ($all) { @('*') } else { $include })
     if ($r.TimedOut) {
-        Add-Row $tier $name 'timeout' "killed after $TimeoutMinutes min" $command; return $false
+        Add-Row $tier $name 'timeout' "killed after $timeoutMin min" $command; return $false
     }
     $counts = if ($t) { "$($t.Total) tests, $($t.Passed) passed, $($t.Failed) failed, $($t.NotRun) not run, $($r.Minutes) min" } else { "no TRX, exit $($r.Code), $($r.Minutes) min" }
     if ($t -and $t.FailedNames.Count -gt 0) {
@@ -409,7 +410,7 @@ for ($n = [math]::Max($first, 1); $n -le $Tier; $n++) {
         }
         2 {
             $tierOk = (Invoke-TestStep 'T2' 'T2-pems-tests-light' 'PEMS.Tests' $T2Tests $false $false) -and $tierOk
-            $tierOk = (Invoke-TestStep 'T2' 'T2-surface-parity' 'PEMS.Tests' $T2Surface $false $false) -and $tierOk
+            $tierOk = (Invoke-TestStep 'T2' 'T2-surface-parity' 'PEMS.Tests' $T2Surface $false $false $SurfaceTimeoutMinutes) -and $tierOk
             $tierOk = (Invoke-TestStep 'T2' 'T2-ui-tests' 'PEMS.UI.Tests' @() $true $false) -and $tierOk
             $js = @(Get-ChildItem -Path (Join-Path $repo 'tools\js-tests') -Filter *.test.js | ForEach-Object { $_.Name })
             $tierOk = (Invoke-NodeStep 'T2' $js) -and $tierOk

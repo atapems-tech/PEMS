@@ -46,6 +46,30 @@ public static class DefinitionEditorPayload
         return (found, null, false);
     }
 
+    /// <summary>
+    /// SCRUM-1316: as <see cref="LoadAsync"/>, for an old key a stored container holds (a member, or a head kept under another key): the container's open draft, otherwise its published
+    /// version, given back as the old document, with the container's summary under the old kind and key (the designers edit it inside its container, SCRUM-1315).
+    /// </summary>
+    public static async Task<(DefinitionSummary? Definition, string? Payload, bool IsDraft)> LoadServedAsync(IDefinitionService definitions, string reference, CancellationToken ct)
+    {
+        var parts = reference.Split(':', 3);
+        if (parts.Length == 3 && parts[2].Length > 0 && await definitions.HolderAsync(parts[0], parts[1], parts[2], ct) is { SameRow: false } held)
+        {
+            var (container, payload, isDraft) = await LoadAsync(definitions, $"{held.ContainerAppKey}:{held.ContainerKind}:{held.ContainerKey}", ct);
+            if (container is not null)
+                return (container with { Kind = held.Definition.Kind, Key = held.Definition.Key }, MemberOf(held, payload), isDraft);
+        }
+        return await LoadAsync(definitions, reference, ct);
+    }
+
+    /// <summary>SCRUM-1316: the old document <paramref name="held"/> inside the container payload <paramref name="payload"/>; the payload itself when it is not sectioned.</summary>
+    private static string? MemberOf(HeldDefinition held, string? payload)
+    {
+        if (Parse(payload) is not JsonObject root) return payload;
+        if (!DefinitionSections.IsSectioned(held.ContainerKind, root)) return payload;
+        return DefinitionSections.Locate(held.ContainerKind, held.ContainerKey, root, held.Definition.Kind, held.Definition.Key)?.PayloadJson;
+    }
+
     public static JsonNode? Parse(string? payload)
     {
         if (payload is null) return null;
@@ -73,7 +97,7 @@ public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes, Co
         var pointer = WorkbenchRows.FilterValue(request, "pointer");
         if (pointer.Length == 0) pointer = "/";
         using var scope = scopes.CreateScope();
-        var (found, payload, _) = await DefinitionEditorPayload.LoadAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), reference, ct);
+        var (found, payload, _) = await DefinitionEditorPayload.LoadServedAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), reference, ct);   // SCRUM-1316
         if (found is null) return ([], 0);
         var current = DefinitionEditorPayload.Parse(payload);
 
@@ -83,12 +107,17 @@ public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes, Co
         else
         {
             var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-            var examples = await db.Definitions.AsNoTracking()
-                .Where(d => d.Kind == found.Kind && d.PublishedVersionId != null)
-                .OrderByDescending(d => d.DefinitionId)
-                .Take(MaxExamples)
-                .Select(d => d.PublishedVersion!.PayloadJson)
-                .ToListAsync(ct);
+            // SCRUM-1316: a container is compared with the other containers of its kind; any other definition with the definitions of its kind as they are served, the ones the
+            // stored containers give included (their own rows are archived)
+            var examples = payload is not null && DefinitionSections.IsStoredContainer(found.Kind, payload)
+                ? await db.Definitions.AsNoTracking()
+                    .Where(d => d.Kind == found.Kind && d.PublishedVersionId != null)
+                    .OrderByDescending(d => d.DefinitionId)
+                    .Take(MaxExamples)
+                    .Select(d => d.PublishedVersion!.PayloadJson)
+                    .ToListAsync(ct)
+                : (await PEMS.Persistence.Services.DefinitionStore.PublishedOfKindsAsync(db, await WorkbenchRows.SectionsAsync(scope.ServiceProvider, db, ct), [found.Kind], ct))
+                    .Take(MaxExamples).Select(d => d.PayloadJson).ToList();
             var declared = scope.ServiceProvider.GetServices<IDefinitionKind>().OfType<IDefinitionKindSchema>().FirstOrDefault(k => k.Key == found.Kind)?.Schema;
             properties = DefinitionSchemas.Merge(DefinitionSchemas.FromSchema(declared, pointer),
                 DefinitionSchemas.Infer(examples.Select(DefinitionEditorPayload.Parse).Append(current), pointer));
@@ -185,7 +214,7 @@ public sealed class DefinitionProblemsGridProvider(IServiceScopeFactory scopes) 
     {
         var reference = WorkbenchRows.FilterValue(request, "ref");
         using var scope = scopes.CreateScope();
-        var (found, payload, _) = await DefinitionEditorPayload.LoadAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), reference, ct);
+        var (found, payload, _) = await DefinitionEditorPayload.LoadServedAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), reference, ct);   // SCRUM-1316
         if (found is null || payload is null) return ([], 0);
         var rows = Rows(reference, DefinitionEditorPayload.Parse(payload), await DefinitionEditorProblems.OfAsync(scope.ServiceProvider, found, payload, ct));
         var page = Math.Max(1, request.Grid.Page);

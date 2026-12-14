@@ -76,9 +76,9 @@ MENUS_CS = '''
 
 
 class ConvertTests(unittest.TestCase):
-    def run_world(self, docs=None, placements=None):
+    def run_world(self, docs=None, placements=None, areas=None):
         docs = docs or world()
-        conv = cv.convert(docs, cv.read_menus(MENUS_CS), placements or {})
+        conv = cv.convert(docs, cv.read_menus(MENUS_CS), placements or {}, areas or {})
         return docs, conv, conv.build()
 
     def test_every_old_file_comes_back_once_and_unchanged(self):
@@ -208,6 +208,31 @@ class ConvertTests(unittest.TestCase):
         docs[("action", "misc-thing")]["payload"]["parameters"]["big"] = "x" * (cv.MAX_BYTES + 10)
         _, conv, _ = self.run_world(docs)
         self.assertTrue(any("module/core/core.json" in e for e in conv.exceptions))
+
+    def test_an_area_takes_the_shared_members_of_the_module_core_by_key_prefix(self):
+        # SCRUM-1316: what rule 4 put in the module core goes to the headless screen of its area; what another rule placed stays
+        areas = {"screen/core.shared-misc": {"title": T("Shared: misc", "مشترک: متفرقه"), "prefixes": ["misc"]}}
+        docs, conv, out = self.run_world(areas=areas)
+        self.assertEqual(conv.owner[("action", "misc-thing")], ("screen", "core.shared-misc"))
+        self.assertEqual(conv.owner[("form", "misc-form")], ("screen", "core.misc-page"))   # rule 3 still decides
+        area = out["screen/core/core.shared-misc.json"]
+        self.assertEqual(area["payload"]["screen"], {"module": "core", "slug": "shared-misc"})
+        self.assertIn("misc-thing", area["payload"]["actions"])
+        self.assertEqual(set(area["title"]), {"en", "fa"})
+        self.assertEqual(set(area["description"]), {"en", "fa"})
+        self.assertNotIn("actions", out["module/core/core.json"]["payload"])
+        self.assertIn("core.shared-misc", out["module/core/core.json"]["payload"]["contents"]["screens"])
+        self.assertEqual(cv.self_check(docs, out), [])
+        self.assertEqual([h for h in cv.unpack(area) if h["kind"] == "screen"], [])   # no head: it only holds members
+
+    def test_an_area_may_not_take_the_key_of_another_container(self):
+        with self.assertRaises(cv.ConvertError):
+            self.run_world(areas={"screen/core.misc-page": {"title": T("x", "ی"), "prefixes": ["misc"]}})
+
+    def test_a_container_over_70_percent_of_the_store_limit_is_a_problem(self):
+        limit = int(cv.MAX_BYTES * cv.MAX_SHARE)
+        self.assertEqual(cv.oversize({"a.json": b"x" * limit}), [])
+        self.assertEqual(len(cv.oversize({"a.json": b"x" * (limit + 1)})), 1)
 
     def test_output_is_stable(self):
         _, _, a = self.run_world()

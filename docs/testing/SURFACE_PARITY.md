@@ -20,6 +20,7 @@ memory fails it, and a new seeder that writes roles or grants must be added):
 
 | Step | Why it does not run |
 |---|---|
+| `IdentitySeeder` | it needs the Identity role manager; the world writes the same `SystemRoles.All` role rows directly |
 | `SystemDefinitionSeeder` | the world reads the shipped files directly; the database owner serves the same rows (`DefinitionCutoverTests`) |
 | `RecordSchemaApplier`, `ModelSchemaApplier` | they create record and model tables: SQL Server |
 | `AdminDefinitionSync` | it writes the `[admin]` tables: SQL Server |
@@ -133,7 +134,8 @@ When a difference is intended, for example a field renamed by a decision or an a
 - `old` is the golden value. Leave it out (or set it to `null`) for an addition. `new` is the value now. Leave it out for a removal.
 - `reason` must not be empty, `jira` must be `SCRUM-<n>`, the issue where the change was decided, and `kind` is `improvement`, `change` or `removal`.
 - An entry that takes away a whole address (`/addresses/a`), a whole role (`/roles/r`) or a whole top-level collection (`/addresses`, `/roles` ...) is refused unless its kind is
-  `removal`; it then shows as a stale accepted change.
+  `removal`; it then shows as a stale accepted change. An entry that replaces `/addresses` or `/roles` with fewer addresses or roles (or empties one) takes those away as a whole too
+  (SCRUM-1301), and anything it adds under `/roles`, at any depth (a role, an address a role may open, false turned true), is a widening.
 - A loss (`new` missing) needs a decision. Do not accept a loss to make the test pass. Restore the capability instead (see "Make it fit"). A role that gains access is a loss too.
 
 ## Re-recording

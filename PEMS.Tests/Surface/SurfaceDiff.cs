@@ -74,30 +74,53 @@ internal static class SurfaceDiff
 
     /// <summary>
     /// What an accepted change takes away as a whole, or null: an address (<c>/addresses/a</c>), a role (<c>/roles/r</c>) or a top-level collection (<c>/addresses</c>, <c>/roles</c> ...), gone or
-    /// emptied. Only an entry of kind <c>removal</c> may do that.
+    /// emptied. Only an entry of kind <c>removal</c> may do that. SCRUM-1301: a replaced <c>/addresses</c> or <c>/roles</c> is walked key by key, so an entry that replaces the collection with
+    /// fewer addresses or roles takes those away as a whole too.
     /// </summary>
     public static string? WholeRemoval(AcceptedChange change)
     {
         var s = Segments(change.Pointer);
         if (change.Old is null) return null;
-        var gone = change.New is null || change.New is JsonObject { Count: 0 } || change.New is JsonArray { Count: 0 };
-        if (!gone) return null;
-        return s.Count switch
-        {
-            1 => "the whole collection " + s[0],
-            2 when s[0] == "addresses" => "the whole address " + s[1],
-            2 when s[0] == "roles" => "the whole role " + s[1],
-            _ => null,
-        };
+        if (Gone(change.New))
+            return s.Count switch
+            {
+                1 => "the whole collection " + s[0],
+                2 when s[0] == "addresses" => "the whole address " + s[1],
+                2 when s[0] == "roles" => "the whole role " + s[1],
+                _ => null,
+            };
+        if (s.Count != 1 || s[0] is not ("addresses" or "roles") || change.Old is not JsonObject before) return null;
+        var after = change.New as JsonObject;
+        var lost = before.Select(p => p.Key).Where(k => after is null || !after.TryGetPropertyValue(k, out var now) || Gone(now)).ToList();
+        if (lost.Count == 0) return null;
+        return (s[0] == "addresses" ? "the whole address " : "the whole role ") + string.Join(", ", lost);
     }
 
-    /// <summary>Whether a difference gives a role more than it had (a widening of access: a loss, never an improvement): something added under <c>/roles</c>.</summary>
+    /// <summary>Whether a value holds nothing: null, an empty object or an empty array.</summary>
+    private static bool Gone(JsonNode? node) => node is null || node is JsonObject { Count: 0 } || node is JsonArray { Count: 0 };
+
+    /// <summary>
+    /// Whether a difference gives a role more than it had (a widening of access: a loss, never an improvement): something added under <c>/roles</c>. SCRUM-1301: the old and new values are walked
+    /// key by key at any depth, so a replaced <c>/roles</c>, <c>/roles/r</c> or <c>/roles/r/may</c> that adds a role, an address or a reach anywhere below is a widening; so is false turned true.
+    /// </summary>
     public static bool Widens(JsonNode? old, JsonNode? @new, string pointer)
     {
         var s = Segments(pointer);
-        if (s.Count < 2 || s[0] != "roles" || @new is null) return false;
-        if (old is null) return true;
-        return old is JsonObject o && @new is JsonObject n && n.Any(p => !o.ContainsKey(p.Key));
+        if (s.Count < 1 || s[0] != "roles" || @new is null) return false;
+        return Gains(old, @new, s.Count);
+    }
+
+    private static bool Gains(JsonNode? old, JsonNode? @new, int depth)
+    {
+        if (@new is null) return false;
+        if (old is null) return depth >= 2 || !Gone(@new);   // a role, or anything under one, that was not there; a /roles that was not there and now holds a role
+        return (old, @new) switch
+        {
+            (JsonObject o, JsonObject n) => n.Any(p => Gains(o.TryGetPropertyValue(p.Key, out var before) ? before : null, p.Value, depth + 1)),
+            (JsonArray o, JsonArray n) => n.Select(x => x?.ToJsonString()).Except(o.Select(x => x?.ToJsonString())).Any(),
+            (JsonValue o, JsonValue n) => o.TryGetValue<bool>(out var was) && !was && n.TryGetValue<bool>(out var now) && now,
+            _ => false,
+        };
     }
 
     /// <summary>

@@ -1,0 +1,144 @@
+using System.Text.Json.Nodes;
+
+namespace PEMS.Application.Definitions;
+
+/// <summary>What <see cref="DefinitionMembers.Upgrade"/> made: the container to publish, and the members that stay the customer's (by old kind and key; the head as its container kind and key).</summary>
+public sealed record MemberUpgrade(string PayloadJson, IReadOnlyList<string> Kept);
+
+/// <summary>
+/// SCRUM-1316 (customization per member, docs/guidelines/14-four-kinds-structure.md section 10): a stored container holds many old definitions, so a customer who changed one of them
+/// must not stop the product upgrades of the others. Customization is told per member: a member (an entry of a member section, keyed by its old key) or the head (the container's
+/// other sections) is customized when the published container differs from the version shipped before in that member. A product upgrade takes the new shipped container and keeps
+/// only the customized members (a three-way merge, member by member). A customized form member keeps the product's platform fields as before (<see cref="FormOwnership.Merge"/>).
+/// Pure: the definition store calls it when it ships a container over a customized row.
+/// </summary>
+public static class DefinitionMembers
+{
+    /// <summary>One unit of a container: a member (<c>Section</c> = its member section, <c>Key</c> = its old key) or the head (<c>Section</c> empty).</summary>
+    public readonly record struct Unit(string Section, string Key)
+    {
+        public bool IsHead => Section.Length == 0;
+    }
+
+    /// <summary>The units of a sectioned container: each member entry, and the head as one object of every section that is not a member section (absent when there is none).</summary>
+    public static IReadOnlyDictionary<Unit, JsonNode> Units(string kind, JsonObject payload)
+    {
+        var units = new Dictionary<Unit, JsonNode>();
+        var head = new JsonObject();
+        foreach (var (name, value) in payload)
+        {
+            if (value is null) continue;
+            if (IsMemberSection(kind, name) && value is JsonObject entries)
+            {
+                foreach (var (oldKey, entry) in entries)
+                    if (entry is not null) units[new Unit(name, oldKey)] = entry;
+            }
+            else head[name] = value.DeepClone();
+        }
+        if (head.Count > 0) units[new Unit("", kind)] = head;
+        return units;
+    }
+
+    /// <summary>
+    /// The members of <paramref name="published"/> a customer changed against <paramref name="shippedBefore"/> (the version shipped before it), by unit. With no sectioned version shipped
+    /// before, every member that differs from <paramref name="shippedNow"/> counts as changed (nothing tells otherwise; the customer's stays).
+    /// </summary>
+    public static IReadOnlyList<Unit> Customized(string kind, JsonObject? shippedBefore, JsonObject published, JsonObject shippedNow)
+    {
+        var before = shippedBefore is not null && DefinitionSections.IsSectioned(kind, shippedBefore) ? Units(kind, shippedBefore) : null;
+        var mine = Units(kind, published);
+        var now = Units(kind, shippedNow);
+        var found = new List<Unit>();
+        foreach (var unit in mine.Keys.Concat(now.Keys).Concat(before?.Keys ?? []).Distinct())
+        {
+            var m = mine.GetValueOrDefault(unit);
+            if (before is null ? m is null : JsonNode.DeepEquals(m, before.GetValueOrDefault(unit))) continue;   // as shipped: the product's
+            if (JsonNode.DeepEquals(m, now.GetValueOrDefault(unit))) continue;                                     // the customer's change is what the product ships now
+            found.Add(unit);
+        }
+        return found;
+    }
+
+    /// <summary>
+    /// The product upgrade of a customized container row: <paramref name="shippedNow"/> with the customer's members of <paramref name="published"/> kept (<see cref="Customized"/>; a member
+    /// the customer removed stays removed). A published version of today's flat shape under the same kind and key (a model, screen or module customized before the move) is the head: it
+    /// goes into the shipped container's head (<see cref="DefinitionSections.Replace"/>), so the members are served from the container. Null when <paramref name="shippedNow"/> is not
+    /// sectioned or the flat document cannot be put into its head (the row is then kept as it is).
+    /// </summary>
+    public static MemberUpgrade? Upgrade(string kind, string key, JsonObject? shippedBefore, JsonObject published, JsonObject shippedNow)
+    {
+        if (!DefinitionSections.IsContainerKind(kind) || !DefinitionSections.IsSectioned(kind, shippedNow)) return null;
+        var result = (JsonObject)shippedNow.DeepClone();
+        if (!DefinitionSections.IsSectioned(kind, published))
+        {
+            if (shippedBefore is not null && !DefinitionSections.IsSectioned(kind, shippedBefore) && JsonNode.DeepEquals(shippedBefore, published)) return new(result.ToJsonString(), []);
+            if (DefinitionSections.Head(kind, key, result) is not { } head || head.Kind != kind || head.Key != key) return null;
+            if (DefinitionSections.Replace(kind, result, head, (JsonObject)published.DeepClone()) is not null) return null;
+            return new(result.ToJsonString(), [kind + " " + key]);
+        }
+        var mine = Units(kind, published);
+        var kept = new List<string>();
+        foreach (var unit in Customized(kind, shippedBefore, published, shippedNow))
+        {
+            var value = mine.GetValueOrDefault(unit)?.DeepClone();
+            if (unit.IsHead)
+            {
+                foreach (var name in result.Select(p => p.Key).Where(n => !IsMemberSection(kind, n)).ToList()) result.Remove(name);
+                if (value is JsonObject sections)
+                    foreach (var (name, section) in sections) result[name] = section?.DeepClone();
+                kept.Add(kind + " " + key);
+                continue;
+            }
+            if (value is JsonObject entry && unit.Section == "forms" && (result[unit.Section] as JsonObject)?[unit.Key] is JsonObject shipped
+                && entry["payload"] is JsonObject form && shipped["payload"] is JsonObject shippedForm
+                && FormOwnership.Merge(form.ToJsonString(), shippedForm.ToJsonString()) is { Ok: true, MergedJson: { } merged })
+                entry["payload"] = JsonNode.Parse(merged);   // SCRUM-515: the product's platform fields reach a customized form, as before the move
+            if (result[unit.Section] is not JsonObject target)
+            {
+                if (value is null) continue;
+                result[unit.Section] = target = new JsonObject();
+            }
+            if (value is null) target.Remove(unit.Key);
+            else target[unit.Key] = value;
+            if (target.Count == 0) result.Remove(unit.Section);
+            kept.Add(DefinitionSections.Contained[unit.Section] + " " + unit.Key);
+        }
+        return new(result.ToJsonString(), kept);
+    }
+
+    /// <summary>
+    /// SCRUM-1316: the references of a payload of <paramref name="kind"/>: a sectioned container's are those of every definition it gives, each by its old kind's handler; any other payload's
+    /// are its kind's. A kind with no handler gives none.
+    /// </summary>
+    public static IReadOnlyList<DefinitionRef> References(string kind, string payloadJson, IReadOnlyDictionary<string, IDefinitionKind> kinds)
+    {
+        if (Sectioned(kind, payloadJson) is not { } container)
+            return kinds.TryGetValue(kind, out var handler) ? handler.References(payloadJson).Distinct().ToList() : [];
+        return DefinitionSections.Expand(kind, "", container).Definitions.Where(d => kinds.ContainsKey(d.Kind))
+            .SelectMany(d => kinds[d.Kind].References(d.PayloadJson)).Distinct().ToList();
+    }
+
+    /// <summary>
+    /// SCRUM-1316: the compatibility findings (<see cref="DefinitionCompatibility.Analyze"/>) between two payloads of <paramref name="kind"/>: for two sectioned containers, each definition the
+    /// new one gives against the same old (kind, key) of the old one, its paths under the member's place; otherwise the two payloads as they are.
+    /// </summary>
+    public static IReadOnlyList<ImpactItem> Compatibility(string kind, string key, string fromJson, string toJson)
+    {
+        if (Sectioned(kind, fromJson) is not { } from || Sectioned(kind, toJson) is not { } to) return DefinitionCompatibility.Analyze(kind, fromJson, toJson);
+        var before = DefinitionSections.Expand(kind, key, from).Definitions.GroupBy(d => (d.Kind, d.Key)).ToDictionary(g => g.Key, g => g.First());
+        var items = new List<ImpactItem>();
+        foreach (var now in DefinitionSections.Expand(kind, key, to).Definitions)
+            if (before.TryGetValue((now.Kind, now.Key), out var old))
+                items.AddRange(DefinitionCompatibility.Analyze(now.Kind, old.PayloadJson, now.PayloadJson).Select(i => i with { Path = now.Pointer + i.Path }));
+        return items;
+    }
+
+    private static JsonObject? Sectioned(string kind, string payloadJson)
+    {
+        if (!DefinitionSections.IsContainerKind(kind)) return null;
+        try { return JsonNode.Parse(payloadJson) is JsonObject payload && DefinitionSections.IsSectioned(kind, payload) ? payload : null; }
+        catch (System.Text.Json.JsonException) { return null; }
+    }
+
+    private static bool IsMemberSection(string kind, string name) => DefinitionSections.Contained.ContainsKey(name) && DefinitionSections.Sections.TryGetValue(kind, out var s) && s.Contains(name);
+}

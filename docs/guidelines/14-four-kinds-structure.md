@@ -19,7 +19,9 @@ chapter is its spec, and every later agent reads and writes definitions by it.
   `/d/{key}` and `/a/{key}` resolve to the section that now holds that key (the section loader of SCRUM-1313 indexes the sections).
 - **One container per old file.** Every old file lands in exactly one container. `python tools/unify/convert.py --check` proves it.
 - **Size:** a container is at most 1 MiB (`DefinitionLimits.MaxPayloadBytes`, the module guard). The converter reports a larger one as an
-  exception, and an agent moves members out by hand (section 6).
+  exception, and an agent moves members out by hand (section 6). SCRUM-1316: a container over 70% of that limit (734003 bytes) is a problem
+  of `convert.py --check` and fails the light test `SCRUM_1316_no_shipped_container_is_over_70_percent_of_the_store_limit`; move members to
+  another container (an area screen, section 7) before it grows near the limit.
 
 ## 2. Model, `model/<appKey>/<module>.<slug>.json` (old record-type and model)
 
@@ -158,6 +160,13 @@ the platform permission sets.
 5. Otherwise it goes on the exceptions list (`tools/unify/exceptions.md`), and an agent places it by hand in `tools/unify/placements.json`
    (`"<old kind>/<old key>": { "container": "<kind>/<key>", "reason": "..." }`); the next run honours it.
 
+**Areas of the module `core` (SCRUM-1316).** After rule 4, a form, data source or action that rule 4 put in the module `core` goes to the
+screen of its area instead, by its key prefix (the key itself, or the prefix followed by `-` or `.`), as `tools/unify/areas.json` lists them
+(`"screen/core.shared-<area>": { "title": { "en", "fa" }, "prefixes": [...] }`). An area screen has no head: its `screen` section is
+`{ "module": "core", "slug": "shared-<area>" }`, and it holds the members unchanged under their old keys. A key no area names stays in the
+module `core`, which keeps its `permissions`, `routes` and `seed`. Ten areas on 2026-12-14: letters, maintenance, part-catalogue, supply,
+engineering, quality, production, people, tasks, platform (the module `core` went from 769171 to 155986 bytes).
+
 Placed by hand on 2026-12-14: the ten platform help articles (`help-*`, `procurement-help`) went to the screen `core.help` (the help
 centre, `/p/help`), because the module `core` would have been over the 1 MiB store limit.
 
@@ -200,6 +209,8 @@ kinds (record-type twins, workflow stage names, help texts, reference rows) on t
 | module | 12 (11 modules and `core`) |
 | **total** | **791** |
 
+SCRUM-1316 added the ten area screens of the module `core` (section 7): screen 531, total 801.
+
 Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file unplaced.
 
 ## 10. Storage (SCRUM-1315)
@@ -218,6 +229,13 @@ Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file
   (`DefinitionService.ArchiveHeldAsync`). `Retired` already means "kept, not served". The rows, their history and their grants stay.
   A second run finds nothing. A customized or customer row archived this way is logged by name; its version stays in the history.
   Deleting them is SCRUM-1314, only on the owner's go.
+- **Customization per member (SCRUM-1316).** A container holds many old definitions, so a customer's change of one of them does not stop
+  the product upgrades of the others. A unit of a container is a member (an entry of a member section, by its old key) or the head (every
+  section that is not a member section). A unit is customized when the published container differs in it from the version shipped before.
+  A product upgrade of a customized container publishes the new shipped container with only the customized units kept as the customer has
+  them (a member the customer removed stays removed; a customized form member still gets the product's platform fields,
+  `FormOwnership.Merge`); a change the product now ships the same is not customized any more (`DefinitionMembers.Upgrade`). The new shipped
+  version stays in the history beside it, and the seeder logs each kept member. With no unit kept, the upgrade is an ordinary one.
 - **Same-key rows.** A model, screen or module whose head kept its old key is the same row as its container: the shipped container is a
   new version of it, and the old flat version stays in its history. A customized one keeps its flat version published (the shipped
   container waits beside it as a retired version) until it is reset to the shipped version.
@@ -226,3 +244,13 @@ Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file
   from what the container holds now. The designers (`KindDesigner`, `DefinitionDesigner`) edit an old key inside its container
   (`DefinitionSections.Edit`), and read it as its old document.
 - **The `[admin]` tables** list what the store serves under the old kind and key: the container's head (flat), else the row itself.
+- **A flat version of a same-key row (SCRUM-1316).** A same-key row never publishes the old flat shape again, so the container's members are
+  never left to their archived old rows: a flat payload (one customized before the move, met at the next start; a rollback to a version of
+  before the move; a flat draft) goes into the head of the row's container (its published version, else its shipped one), and the container
+  is published with it (`DefinitionService.IntoContainer`, the seeder's repair of a customized flat row).
+- **The tools read through the index (SCRUM-1316).** The workbench's translations grid and kind counts, the definition editor (its payload,
+  problems and schema grids, and the schema's examples) and the impact check enumerate definitions as the engines are served them
+  (`DefinitionStore.PublishedOfKindsAsync`): the ones the stored containers give, by their old kind and key, then the rows of their own. An
+  old key held by a container opens in the editor from its container (`DefinitionEditorPayload.LoadServedAsync`). A container's references
+  are its members' (`DefinitionMembers.References`): the impact check names the member that uses a target, and compares a container draft
+  with the published container member by member (`DefinitionMembers.Compatibility`), each finding at the member's place.

@@ -64,6 +64,12 @@ public static class ModelAdoptions
     /// <summary>The system columns a model adopts by name (<c>id</c> is always the entity's key).</summary>
     public static readonly IReadOnlyList<string> SystemSlugs = ["is-active", "created-at", "created-by", "updated-at", "updated-by"];
 
+    /// <summary>
+    /// SCRUM-1311: the optional system column of the entity's row version (its concurrency token, a <c>byte[]</c> property such as <c>RowVersion</c>). When the adoption maps it, an update with
+    /// an expected version checks that column; when it does not, the model offers no version and an update that names one is refused as stale.
+    /// </summary>
+    public const string VersionSlug = "row-version";
+
     /// <summary>The system columns every adoption maps: the derived list reads them.</summary>
     public static readonly IReadOnlyList<string> Required = ["is-active", "created-at"];
 
@@ -175,8 +181,9 @@ public static class ModelAdoptions
         foreach (var (slug, _) in columns) if (!fieldTypes.ContainsKey(slug)) errors.Add(new($"{at}/columns/{slug}", "unknown-field", "Def_Err_UnknownField", Both($"'{slug}' is not a field of the model.", $"«{slug}» فیلدِ مدل نیست.")));
         var system = adopt["system"] as JsonObject ?? [];
         foreach (var (slug, value) in system)
-            if (!SystemSlugs.Contains(slug, StringComparer.Ordinal) || EntityJson.Str(value) is not { } name || Property(name) is not { } p || !IsScalar(p.PropertyType))
-                errors.Add(new($"{at}/system/{slug}", "unknown-property", "Def_Err_UnknownProperty", Both($"system maps {string.Join(", ", SystemSlugs)} to properties of {entity.Name}.", "system ستون‌های سیستمی را به ویژگی‌های موجودیت نگاشت می‌کند.")));
+            if (!(SystemSlugs.Contains(slug, StringComparer.Ordinal) || slug == VersionSlug) || EntityJson.Str(value) is not { } name || Property(name) is not { } p
+                || (slug == VersionSlug ? p.PropertyType != typeof(byte[]) : !IsScalar(p.PropertyType)))
+                errors.Add(new($"{at}/system/{slug}", "unknown-property", "Def_Err_UnknownProperty", Both($"system maps {string.Join(", ", SystemSlugs)} (and {VersionSlug}, a byte[] row version) to properties of {entity.Name}.", "system ستون‌های سیستمی (و row-version، نسخه‌ی ردیف از نوع byte[]) را به ویژگی‌های موجودیت نگاشت می‌کند.")));
         var write = adopt["write"] is JsonValue wv && wv.TryGetValue<bool>(out var w) ? w : (bool?)null;
         if (adopt["write"] is not null && write is null) errors.Add(new($"{at}/write", "wrong-type", "Def_Err_Type", "write is true or false."));
         foreach (var slug in write == true ? SystemSlugs : Required)

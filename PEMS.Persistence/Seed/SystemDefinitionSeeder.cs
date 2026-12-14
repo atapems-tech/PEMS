@@ -28,6 +28,8 @@ public static class SystemDefinitionSeeder
         var log = services.GetService<ILoggerFactory>()?.CreateLogger("SystemDefinitionSeeder");
         log?.LogInformation("System definitions: {Created} created, {Upgraded} upgraded, {Unchanged} unchanged, {Kept} kept as customized, {Customer} owned by customers.", result.Created, result.Upgraded, result.Unchanged, result.KeptCustomized, result.CustomerOwned);
         foreach (var problem in result.Problems) log?.LogError("System definition not shipped: {Problem}", problem);
+        // SCRUM-1316: a customized container is upgraded member by member; the members the customer changed stay theirs
+        foreach (var member in result.KeptMembers ?? []) log?.LogWarning("Customized member kept, the rest of its container upgraded: {Member}.", member);
         if (!result.Ok) throw new InvalidOperationException("System definitions could not be shipped: " + string.Join("; ", result.Problems.Take(10)));
         // SCRUM-1217: customised and customer definitions still written with one options list per rendered component get settings and inputs
         var upgraded = await services.GetRequiredService<IDefinitionShipper>().UpgradeStoredAsync(ct);

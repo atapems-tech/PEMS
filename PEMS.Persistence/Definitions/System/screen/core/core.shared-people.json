@@ -1,0 +1,829 @@
+{
+  "kind": "screen",
+  "key": "core.shared-people",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Shared: people and organization",
+    "fa": "مشترک: کارکنان و سازمان"
+  },
+  "description": {
+    "en": "Shared definitions of the platform (people and organization), by their old keys.",
+    "fa": "تعریف‌های مشترک سامانه (کارکنان و سازمان)، با کلیدهای قدیمی‌شان."
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "shared-people"
+    },
+    "forms": {
+      "employee": {
+        "version": 1,
+        "title": {
+          "en": "Add an employee",
+          "fa": "افزودن کارمند"
+        },
+        "description": {
+          "en": "Add an employee / Edit an employee (one form, create and edit modes)",
+          "fa": "افزودن کارمند / ویرایش کارمند (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "employee",
+          "openIn": "dialog",
+          "title": {
+            "en": "Employee",
+            "fa": "کارمند"
+          },
+          "columns": 2,
+          "fields": [
+            {
+              "name": "personnelCode",
+              "label": {
+                "en": "Personnel code",
+                "fa": "کد پرسنلی"
+              },
+              "kind": "text",
+              "maxLength": 50
+            },
+            {
+              "name": "firstName",
+              "label": {
+                "en": "First name",
+                "fa": "نام"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "First name is required.",
+                  "fa": "نام الزامی است."
+                }
+              },
+              "maxLength": 100
+            },
+            {
+              "name": "lastName",
+              "label": {
+                "en": "Last name",
+                "fa": "نام خانوادگی"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Last name is required.",
+                  "fa": "نام خانوادگی الزامی است."
+                }
+              },
+              "maxLength": 100
+            },
+            {
+              "name": "email",
+              "label": {
+                "en": "Email",
+                "fa": "ایمیل"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "phone",
+              "label": {
+                "en": "Phone",
+                "fa": "تلفن"
+              },
+              "kind": "text",
+              "maxLength": 50
+            },
+            {
+              "name": "departmentId",
+              "label": {
+                "en": "Department",
+                "fa": "دپارتمان"
+              },
+              "kind": "select",
+              "optionsFrom": "corp-strategy-department-options",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Department is required.",
+                  "fa": "دپارتمان الزامی است."
+                }
+              }
+            },
+            {
+              "name": "disciplineId",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "kind": "select",
+              "optionsFrom": "skills-discipline-id-options",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Discipline is required.",
+                  "fa": "دیسیپلین الزامی است."
+                }
+              }
+            },
+            {
+              "name": "personnelType",
+              "label": {
+                "en": "Personnel type",
+                "fa": "نوع پرسنل"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Internal",
+                  "label": {
+                    "en": "Internal",
+                    "fa": "داخلی"
+                  }
+                },
+                {
+                  "value": "Contractor",
+                  "label": {
+                    "en": "Contractor",
+                    "fa": "پیمانکار"
+                  }
+                },
+                {
+                  "value": "External",
+                  "label": {
+                    "en": "External",
+                    "fa": "خارجی"
+                  }
+                },
+                {
+                  "value": "Temporary",
+                  "label": {
+                    "en": "Temporary",
+                    "fa": "موقت"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "vendorId",
+              "label": {
+                "en": "Vendor (non-internal)",
+                "fa": "فروشنده (غیرداخلی)"
+              },
+              "kind": "select",
+              "optionsFrom": "employee-vendors"
+            },
+            {
+              "name": "hireDate",
+              "label": {
+                "en": "Hire date",
+                "fa": "تاریخ استخدام"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "location",
+              "label": {
+                "en": "Location",
+                "fa": "مکان"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "shift",
+              "label": {
+                "en": "Shift",
+                "fa": "شیفت"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "homeAddress",
+              "label": {
+                "en": "Home address",
+                "fa": "نشانی منزل"
+              },
+              "kind": "text",
+              "maxLength": 500,
+              "span": 2
+            },
+            {
+              "name": "positionId",
+              "label": {
+                "en": "Organizational position (SystemAdmin only)",
+                "fa": "سمت سازمانی (فقط SystemAdmin)"
+              },
+              "kind": "select",
+              "optionsFrom": "employee-vacant-positions",
+              "span": 2
+            },
+            {
+              "name": "createUser",
+              "label": {
+                "en": "Create a system account",
+                "fa": "ساخت حساب کاربری"
+              },
+              "kind": "switch",
+              "span": 2
+            },
+            {
+              "name": "userName",
+              "label": {
+                "en": "User name (when creating an account)",
+                "fa": "نام کاربری (هنگام ساخت حساب)"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "span": 2
+            }
+          ],
+          "modes": {
+            "create": {
+              "submitLabel": {
+                "en": "Add",
+                "fa": "افزودن"
+              },
+              "actionKey": "employee-create",
+              "pageTitle": {
+                "en": "Add an employee",
+                "fa": "افزودن کارمند"
+              }
+            },
+            "edit": {
+              "actionKey": "employee-edit",
+              "warnOnLeave": true,
+              "fields": {
+                "positionId": null,
+                "createUser": null,
+                "userName": null
+              },
+              "pageTitle": {
+                "en": "Edit an employee",
+                "fa": "ویرایش کارمند"
+              }
+            }
+          }
+        }
+      },
+      "organization-import-confirm": {
+        "version": 1,
+        "title": {
+          "en": "Confirm the organization import",
+          "fa": "تأیید ایمپورت ساختار سازمانی"
+        },
+        "description": {
+          "en": "Confirm the organization import",
+          "fa": "تأیید ایمپورت ساختار سازمانی"
+        },
+        "payload": {
+          "id": "organization-import-confirm",
+          "title": {
+            "en": "Confirm the organization import",
+            "fa": "تأیید ایمپورت ساختار سازمانی"
+          },
+          "submitLabel": {
+            "en": "Confirm and save",
+            "fa": "تأیید و ذخیره"
+          },
+          "actionKey": "organization-import-confirm",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "positionsCreated",
+              "label": {
+                "en": "Positions created",
+                "fa": "سمت‌های ایجادشده"
+              },
+              "kind": "number",
+              "readOnly": true
+            },
+            {
+              "name": "positionsUpdated",
+              "label": {
+                "en": "Positions updated",
+                "fa": "سمت‌های به‌روزشده"
+              },
+              "kind": "number",
+              "readOnly": true
+            },
+            {
+              "name": "assignmentsCreated",
+              "label": {
+                "en": "Assignments created",
+                "fa": "تخصیص‌های ایجادشده"
+              },
+              "kind": "number",
+              "readOnly": true
+            },
+            {
+              "name": "assignmentsUpdated",
+              "label": {
+                "en": "Assignments updated",
+                "fa": "تخصیص‌های به‌روزشده"
+              },
+              "kind": "number",
+              "readOnly": true
+            },
+            {
+              "name": "unchanged",
+              "label": {
+                "en": "Unchanged",
+                "fa": "بدون تغییر"
+              },
+              "kind": "number",
+              "readOnly": true
+            },
+            {
+              "name": "warnings",
+              "label": {
+                "en": "Warnings",
+                "fa": "هشدارها"
+              },
+              "kind": "textArea",
+              "readOnly": true
+            },
+            {
+              "name": "confirm",
+              "label": {
+                "en": "Save the validated organization structure",
+                "fa": "ساختار سازمانی اعتبارسنجی‌شده ذخیره شود"
+              },
+              "kind": "switch"
+            }
+          ],
+          "load": {
+            "model": "OrganizationImport",
+            "action": "Pending",
+            "args": {
+              "userName": "context:userName"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "employee-vendors": {
+        "version": 1,
+        "title": {
+          "en": "Vendors",
+          "fa": "فروشندگان"
+        },
+        "description": {
+          "en": "Vendors",
+          "fa": "فروشندگان"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Vendor",
+            "value": "VendorId",
+            "label": "Name",
+            "active": "IsActive"
+          }
+        }
+      },
+      "organization-blocked-rows": {
+        "version": 1,
+        "title": {
+          "en": "Blocked requests",
+          "fa": "Blocked requests"
+        },
+        "description": {
+          "en": "Blocked requests rows",
+          "fa": "Blocked requests rows"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Organization",
+            "action": "Blocked"
+          }
+        }
+      },
+      "organization-department-consistency-rows": {
+        "version": 1,
+        "title": {
+          "en": "Department consistency",
+          "fa": "Department consistency"
+        },
+        "description": {
+          "en": "Department consistency rows",
+          "fa": "Department consistency rows"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Organization",
+            "action": "DepartmentConsistency"
+          }
+        }
+      },
+      "organization-departments": {
+        "version": 1,
+        "title": {
+          "en": "Departments",
+          "fa": "Departments"
+        },
+        "description": {
+          "en": "Departments",
+          "fa": "Departments"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "Organization",
+            "action": "DepartmentOptions",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "organization-employees": {
+        "version": 1,
+        "title": {
+          "en": "Employees",
+          "fa": "Employees"
+        },
+        "description": {
+          "en": "Employees",
+          "fa": "Employees"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "Organization",
+            "action": "EmployeeOptions",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "organization-legacy-positions-rows": {
+        "version": 1,
+        "title": {
+          "en": "Legacy positions",
+          "fa": "Legacy positions"
+        },
+        "description": {
+          "en": "Legacy positions rows",
+          "fa": "Legacy positions rows"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Organization",
+            "action": "LegacyPositions"
+          }
+        }
+      },
+      "organization-positions-options": {
+        "version": 1,
+        "title": {
+          "en": "Positions",
+          "fa": "Positions"
+        },
+        "description": {
+          "en": "Positions",
+          "fa": "Positions"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "Organization",
+            "action": "PositionOptions",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "organization-readiness-rows": {
+        "version": 1,
+        "title": {
+          "en": "Organization readiness",
+          "fa": "Organization readiness"
+        },
+        "description": {
+          "en": "Organization readiness rows",
+          "fa": "Organization readiness rows"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Organization",
+            "action": "Readiness"
+          }
+        }
+      },
+      "skills-discipline-id-options": {
+        "version": 1,
+        "title": {
+          "en": "Discipline options",
+          "fa": "گزینه‌های دیسیپلین"
+        },
+        "description": {
+          "en": "Choices for discipline",
+          "fa": "گزینه‌ها برای دیسیپلین"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Discipline",
+            "value": "DisciplineId",
+            "label": "Name",
+            "active": "IsActive"
+          }
+        }
+      },
+      "team-chart-disciplines": {
+        "version": 1,
+        "title": {
+          "en": "Disciplines of the organization chart",
+          "fa": "دیسیپلین‌های نمودار سازمانی"
+        },
+        "description": {
+          "en": "Disciplines of the organization chart",
+          "fa": "دیسیپلین‌های نمودار سازمانی"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "Team",
+            "action": "ChartDisciplines",
+            "disposition": "inline"
+          }
+        }
+      },
+      "team-employees": {
+        "version": 1,
+        "title": {
+          "en": "Employees",
+          "fa": "کارکنان"
+        },
+        "description": {
+          "en": "Employees",
+          "fa": "کارکنان"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Employee",
+            "value": "EmployeeId",
+            "label": "{FirstName} {LastName}",
+            "active": "IsActive",
+            "orderBy": [
+              "FirstName",
+              "LastName"
+            ]
+          }
+        }
+      },
+      "team-groups": {
+        "version": 1,
+        "title": {
+          "en": "Maintenance groups",
+          "fa": "گروه‌های نگهداری"
+        },
+        "description": {
+          "en": "Maintenance groups",
+          "fa": "گروه‌های نگهداری"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "MaintenanceGroup",
+            "value": "MaintenanceGroupId",
+            "label": "{Name} ({Discipline.Name})",
+            "active": "IsActive",
+            "orderBy": [
+              "Name"
+            ]
+          }
+        }
+      },
+      "team-members-of": {
+        "version": 1,
+        "title": {
+          "en": "Members of a team",
+          "fa": "اعضای تیم"
+        },
+        "description": {
+          "en": "Members of a team",
+          "fa": "اعضای تیم"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "Team",
+            "action": "MembersOf",
+            "args": {
+              "teamId": "param:teamId"
+            },
+            "disposition": "inline"
+          }
+        }
+      },
+      "team-organization-tree": {
+        "version": 1,
+        "title": {
+          "en": "Organization tree",
+          "fa": "درخت سازمانی"
+        },
+        "description": {
+          "en": "Organization tree",
+          "fa": "درخت سازمانی"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "Team",
+            "action": "OrganizationTree",
+            "args": {
+              "disciplineId": "param:disciplineId"
+            },
+            "disposition": "inline"
+          }
+        }
+      },
+      "users-grid": {
+        "version": 1,
+        "title": {
+          "en": "Users",
+          "fa": "کاربران"
+        },
+        "description": {
+          "en": "Users",
+          "fa": "کاربران"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Users",
+            "action": "Rows"
+          }
+        }
+      }
+    },
+    "actions": {
+      "employee-create": {
+        "version": 1,
+        "title": {
+          "en": "Add an employee",
+          "fa": "افزودن کارمند"
+        },
+        "description": {
+          "en": "Add an employee",
+          "fa": "افزودن کارمند"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Employee",
+            "action": "Create",
+            "args": {
+              "userRoles": "context:roles",
+              "firstName": "field:firstName",
+              "lastName": "field:lastName",
+              "departmentId": "field:departmentId",
+              "disciplineId": "field:disciplineId",
+              "personnelCode": "field:personnelCode",
+              "email": "field:email",
+              "phone": "field:phone",
+              "personnelType": "field:personnelType",
+              "vendorId": "field:vendorId",
+              "hireDate": "field:hireDate",
+              "location": "field:location",
+              "shift": "field:shift",
+              "homeAddress": "field:homeAddress",
+              "positionId": "field:positionId",
+              "createUser": "field:createUser",
+              "userName": "field:userName"
+            }
+          },
+          "success": {
+            "en": "Employee added.",
+            "fa": "کارمند افزوده شد."
+          },
+          "redirect": "/p/employees"
+        }
+      },
+      "employee-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit an employee",
+          "fa": "ویرایش کارمند"
+        },
+        "description": {
+          "en": "Edit an employee",
+          "fa": "ویرایش کارمند"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "Employee",
+            "map": {
+              "personnelCode": "PersonnelCode",
+              "firstName": "FirstName",
+              "lastName": "LastName",
+              "email": "Email",
+              "phone": "Phone",
+              "departmentId": "DepartmentId",
+              "disciplineId": "DisciplineId",
+              "personnelType": "PersonnelType",
+              "vendorId": "VendorId",
+              "hireDate": "HireDate",
+              "location": "Location",
+              "shift": "Shift",
+              "homeAddress": "HomeAddress"
+            },
+            "required": [
+              "FirstName",
+              "LastName",
+              "DepartmentId",
+              "DisciplineId"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "PersonnelCode"
+                ],
+                "ignoreEmpty": true,
+                "message": {
+                  "en": "This personnel code is already used by another employee.",
+                  "fa": "این کد پرسنلی برای کارمند دیگری ثبت شده است."
+                }
+              }
+            ],
+            "validate": {
+              "model": "Employee",
+              "action": "ValidateEdit",
+              "args": {
+                "id": "field:id",
+                "firstName": "field:firstName",
+                "lastName": "field:lastName",
+                "departmentId": "field:departmentId",
+                "disciplineId": "field:disciplineId",
+                "personnelType": "field:personnelType",
+                "vendorId": "field:vendorId"
+              }
+            }
+          },
+          "success": {
+            "en": "Employee updated.",
+            "fa": "کارمند به‌روز شد."
+          },
+          "redirect": "/p/employees"
+        }
+      },
+      "organization-import-confirm": {
+        "version": 1,
+        "title": {
+          "en": "Save the validated organization structure",
+          "fa": "ذخیره‌ی ساختار سازمانی اعتبارسنجی‌شده"
+        },
+        "description": {
+          "en": "Save the validated organization structure",
+          "fa": "ذخیره‌ی ساختار سازمانی اعتبارسنجی‌شده"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "OrganizationImport",
+            "action": "Confirm",
+            "args": {
+              "userName": "context:userName"
+            },
+            "require": {
+              "confirm": {
+                "en": "Confirm the save first.",
+                "fa": "ابتدا ذخیره را تأیید کنید."
+              }
+            }
+          },
+          "redirect": "/p/organization-positions"
+        }
+      }
+    }
+  }
+}

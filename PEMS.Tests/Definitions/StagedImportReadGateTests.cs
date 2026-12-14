@@ -225,4 +225,32 @@ public sealed class StagedImportReadGateTests
         Assert.Equal(reads ? new[] { "avl-entry" } : Array.Empty<string>(), granted.ToArray());
         Assert.Equal(reads, await MayAsync(services, StagedImportStageAction.RowRecordType, [role]));
     }
+
+    // SCRUM-1312: the review page names the grant its sources use, and the pipeline asks it after the page's permission: a Viewer is refused the page, a holder of a profile's right opens it
+    private static async Task<PipelineStatus> OpenAsync(ServiceProvider services, string pagePayload, params string[] roles)
+    {
+        var pipeline = new DefinitionPipeline(new Store(Published("page", "staged-import-review", pagePayload)), new Held(DeskRights), [], null,
+            [new RowGrantOpenGate(services.GetRequiredService<IServiceScopeFactory>())]);
+        return (await pipeline.RunAsync(new PipelineRequest("page", "staged-import-review", "core", "en", roles), CancellationToken.None)).Status;
+    }
+
+    [Fact]
+    public async Task The_review_page_opens_only_for_a_user_the_grant_lets_read_an_import_profile()
+    {
+        var page = Shipped("page", "staged-import-review");
+        Assert.Equal(StagedImportReadGrant.SourceName, (string?)page[RowGrantOpenGate.Property]);
+        using var services = Desk();
+        Assert.Equal(PipelineStatus.Forbidden, await OpenAsync(services, page.ToJsonString(), "Viewer"));
+        Assert.Equal(PipelineStatus.Forbidden, await OpenAsync(services, page.ToJsonString(), "Desk.Clerk"));   // the target's create right alone does not read a profile with its own stage right
+        Assert.Equal(PipelineStatus.Ok, await OpenAsync(services, page.ToJsonString(), "Desk.Importer"));
+        Assert.Equal(PipelineStatus.Ok, await OpenAsync(services, page.ToJsonString(), "Desk.Auditor"));
+
+        // a page that names no grant is decided by its permission alone; a grant source that is not registered opens the page to nobody
+        var open = page.DeepClone().AsObject();
+        open.Remove(RowGrantOpenGate.Property);
+        Assert.Equal(PipelineStatus.Ok, await OpenAsync(services, open.ToJsonString(), "Viewer"));
+        var unknown = page.DeepClone().AsObject();
+        unknown[RowGrantOpenGate.Property] = "desk.nothing";
+        Assert.Equal(PipelineStatus.Forbidden, await OpenAsync(services, unknown.ToJsonString(), "Desk.Importer"));
+    }
 }

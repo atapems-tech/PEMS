@@ -27,6 +27,10 @@ internal static class WorkbenchRows
 
     public static string FilterValue(GridDataRequest request, string field)
         => request.Grid.Filters.FirstOrDefault(f => f.Field == field && f.Op == "eq")?.Value ?? "";
+
+    /// <summary>SCRUM-1316: the index of the stored containers (<see cref="DefinitionSectionIndex"/>): the store's cached one, else one built from the database.</summary>
+    public static async Task<DefinitionSectionIndex> SectionsAsync(IServiceProvider services, PEMSDbContext db, CancellationToken ct)
+        => services.GetService<PEMS.Persistence.Services.DefinitionStore>() is { } store ? await store.SectionsAsync(ct) : await PEMS.Persistence.Services.DefinitionStore.BuildSectionsAsync(db, ct);
 }
 
 /// <summary>The definitions of the store as rows: <c>ref</c> (appKey:kind:key, the id of a row), key, kind, appKey, title, origin, publishedVersion, hasDraft, isCustomized, revision, createdAt. Filters kind and appKey; the search matches key and title.</summary>
@@ -66,13 +70,24 @@ public sealed class DefinitionKindsGridProvider(IServiceScopeFactory scopes, Def
         using var scope = scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var kinds = scope.ServiceProvider.GetServices<IDefinitionKind>();
-        var perKind = await db.Definitions.AsNoTracking().GroupBy(d => d.Kind)
-            .Select(g => new { Kind = g.Key, Definitions = g.Count(), Published = g.Count(d => d.PublishedVersionId != null) }).ToListAsync(ct);
+        // SCRUM-1316: counted as the definitions are served: an old definition a stored container gives counts under its old kind (its own row is archived), and a container as a row of
+        // its kind (model, flow, screen, module); one (appKey, key) counts once
+        var names = kinds.Select(k => k.Key).Concat(DefinitionSections.ContainerKinds).Distinct(StringComparer.Ordinal).ToList();
+        var index = await WorkbenchRows.SectionsAsync(scope.ServiceProvider, db, ct);
+        var served = await PEMS.Persistence.Services.DefinitionStore.PublishedOfKindsAsync(db, index, names, ct);
+        var stored = await db.Definitions.AsNoTracking().Select(d => new { d.Kind, d.AppKey, d.Key, Published = d.PublishedVersionId != null }).ToListAsync(ct);
+        var perKind = names.Select(k => new
+        {
+            Kind = k,
+            Definitions = stored.Where(d => d.Kind == k).Select(d => (d.AppKey, d.Key)).Concat(index.All.Where(h => h.Definition.Kind == k).Select(h => (h.Definition.AppKey, h.Definition.Key))).Distinct().Count(),
+            Published = served.Where(d => d.Kind == k).Select(d => (d.AppKey, d.Key))
+                .Concat(stored.Where(d => d.Kind == k && d.Published && index.IsContainer(k, d.Key, d.AppKey)).Select(d => (d.AppKey, d.Key))).Distinct().Count(),
+        }).ToList();
         var versions = await db.DefinitionVersions.AsNoTracking().GroupBy(v => v.Definition!.Kind)
             .Select(g => new { Kind = g.Key, Versions = g.Count(), Drafts = g.Count(v => v.Status == PEMS.Domain.Entities.Definitions.DefinitionStatus.Draft || v.Status == PEMS.Domain.Entities.Definitions.DefinitionStatus.Validated) }).ToListAsync(ct);
         var bytes = await db.Definitions.AsNoTracking().Where(d => d.PublishedVersionId != null).GroupBy(d => d.Kind).Select(g => new { Kind = g.Key, Bytes = g.Sum(d => d.PublishedVersion!.PayloadJson.Length) }).ToListAsync(ct);
 
-        var rows = kinds.Select(k => k.Key).Distinct().OrderBy(k => k, StringComparer.Ordinal).Select(k =>
+        var rows = names.OrderBy(k => k, StringComparer.Ordinal).Select(k =>
         {
             var c = perKind.FirstOrDefault(x => x.Kind == k); var v = versions.FirstOrDefault(x => x.Kind == k); var b = bytes.FirstOrDefault(x => x.Kind == k);
             return (object)new Dictionary<string, object?>
@@ -206,14 +221,14 @@ public sealed class DefinitionTranslationsGridProvider(IServiceScopeFactory scop
         using var scope = scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var kind = WorkbenchRows.FilterValue(request, "kind");
-        var query = db.Definitions.AsNoTracking().Where(d => d.PublishedVersionId != null && (kind == "" ? d.Kind == "form" || d.Kind == "page" || d.Kind == "menu" : d.Kind == kind));
-        var published = await query.Select(d => new { d.Kind, d.Key, d.AppKey, Payload = d.PublishedVersion!.PayloadJson }).ToListAsync(ct);
+        // SCRUM-1316: the definitions as they are served, the ones the stored containers give included (their own rows are archived), by their old kind and key
+        var published = await PEMS.Persistence.Services.DefinitionStore.PublishedOfKindsAsync(db, await WorkbenchRows.SectionsAsync(scope.ServiceProvider, db, ct), kind == "" ? new[] { "form", "page", "menu" } : new[] { kind }, ct);
         var rows = new List<object>();
         foreach (var d in published)
         {
             try
             {
-                using var doc = JsonDocument.Parse(d.Payload);
+                using var doc = JsonDocument.Parse(d.PayloadJson);
                 Walk(doc.RootElement, "", (path, missing, shown) => rows.Add(new Dictionary<string, object?>
                     { ["ref"] = $"{d.AppKey}:{d.Kind}:{d.Key}", ["kind"] = d.Kind, ["key"] = d.Key, ["path"] = path, ["missing"] = missing, ["shown"] = shown }));
             }
@@ -268,7 +283,7 @@ public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) :
         var pointer = WorkbenchRows.FilterValue(request, "pointer");
         if (pointer.Length == 0) pointer = "/fields";
         using var scope = scopes.CreateScope();
-        var (found, payload, _) = await DefinitionEditorPayload.LoadAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), reference, ct);
+        var (found, payload, _) = await DefinitionEditorPayload.LoadServedAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), reference, ct);   // SCRUM-1316
         if (found is null || DefinitionEditorPayload.Parse(payload) is not { } root) return ([], 0);
         var problems = await DefinitionEditorProblems.OfAsync(scope.ServiceProvider, found, payload!, ct);
         var rows = Rows(reference, pointer, JsonPointer.Resolve(root, pointer), problems);

@@ -175,4 +175,27 @@ public sealed class ModelAdoptionTests
         Assert.False(RecordWrites.ReadOnly(ModelRecords.Parse("desk", "minute", Minute))!.Ok);
         Assert.Null(RecordWrites.ReadOnly(ModelRecords.Parse("desk", "minute", Minute.Replace("\"adopt\"", "\"adopted-no\"", StringComparison.Ordinal))));
     }
+
+    // SCRUM-1311: the entity's row version may be mapped as the system column row-version; an expected version then checks it, and without it the model offers no version
+    [Fact]
+    public void An_adoption_may_map_the_entity_row_version_and_only_a_byte_array_property()
+    {
+        var versioned = Kpi.Replace("\"updated-by\": \"ModifiedBy\" }", "\"updated-by\": \"ModifiedBy\", \"row-version\": \"RowVersion\" }", StringComparison.Ordinal);
+        Assert.Contains("\"row-version\": \"RowVersion\"", versioned, StringComparison.Ordinal);
+        Assert.Empty(CheckKpi(versioned));
+        Assert.Contains(CheckKpi(versioned.Replace("\"row-version\": \"RowVersion\"", "\"row-version\": \"KpiKey\"", StringComparison.Ordinal)), e => e.Pointer == "/adopt/system/row-version" && e.Code == "unknown-property");
+        Assert.Contains(CheckKpi(versioned.Replace("\"row-version\": \"RowVersion\"", "\"rowversion\": \"RowVersion\"", StringComparison.Ordinal)), e => e.Pointer == "/adopt/system/rowversion");
+    }
+
+    [Fact]
+    public void The_version_column_of_an_adopted_model_is_the_mapped_one_or_none()
+    {
+        var plain = ModelRecords.Parse("adoptqa", "kpi-plain", Kpi);
+        ModelAdoptions.Set(plain.Key, new AdoptedTable("[dbo].[KpiTargets]", new Dictionary<string, string> { ["id"] = "[KpiTargetId]", ["key"] = "[KpiKey]" }));
+        var versioned = ModelRecords.Parse("adoptqa", "kpi-versioned", Kpi);
+        ModelAdoptions.Set(versioned.Key, new AdoptedTable("[dbo].[KpiTargets]", new Dictionary<string, string> { ["id"] = "[KpiTargetId]", ["key"] = "[KpiKey]", [ModelAdoptions.VersionSlug] = "[RowVersion]" }));
+        Assert.Null(ModelViews.VersionColumnOf(plain));                                             // no version offered: an update that names one is refused as stale, never a SQL error
+        Assert.Equal("[RowVersion]", ModelViews.VersionColumnOf(versioned));
+        Assert.Equal("[row-version]", ModelViews.VersionColumnOf(ModelRecords.Parse("adoptqa", "own", Minute.Replace("\"adopt\"", "\"adopted-no\"", StringComparison.Ordinal))));   // a model with its own table
+    }
 }
