@@ -151,4 +151,57 @@ public sealed class ModelAdoptionSqlTests
             if (id is int made) await db.KpiTargets.Where(k => k.KpiTargetId == made).ExecuteDeleteAsync();
         }
     }
+
+    // SCRUM-1311: an update with an expected version checks the adopted table's mapped row version; without a mapped one the update without a version works and one with a version is stale
+    [Fact]
+    public async Task An_adopted_row_is_updated_with_and_without_a_mapped_version_column()
+    {
+        var catalog = new EntityCatalog().Add<KpiTarget>("KpiTargetId", b => b.Read("Kpi.Read").Readable("KpiKey", "TargetValue", "WarnValue", "IsActive", "CreatedDate"));
+        var versionedPayload = Kpi.Replace("\"updated-by\": \"ModifiedBy\" }", "\"updated-by\": \"ModifiedBy\", \"row-version\": \"RowVersion\" }", StringComparison.Ordinal);
+        Assert.Empty(new ModelDefinitionKind(catalog).Validate(versionedPayload, new DefinitionLimits()));
+        var module = "qa" + Guid.NewGuid().ToString("N")[..12];
+        await using var services = new ServiceCollection()
+            .AddScoped(_ => PemsDbContextFactory.CreateSqlServerOrThrow())
+            .AddSingleton<IDefinitionStore>(new Store(
+                new PublishedDefinition(SlugKinds.Model, Slug.Address(module, "kpi"), "core", 1, Kpi, "h-kpi", """{ "fa": "هدف شاخص", "en": "KPI target" }"""),
+                new PublishedDefinition(SlugKinds.Model, Slug.Address(module, "kpiv"), "core", 1, versionedPayload, "h-kpiv", """{ "fa": "هدف شاخص", "en": "KPI target" }""")))
+            .AddSingleton<IDefinitionAccess>(new Access())
+            .AddScoped<RecordTypeRegistry>()
+            .AddScoped<PEMS.Application.Interfaces.IRichTextSanitizerService, PEMS.Persistence.Services.RichTextSanitizerService>()
+            .BuildServiceProvider();
+        await using var db = PemsDbContextFactory.CreateSqlServerOrThrow();
+        var plain = ModelRecords.Parse(module, "kpi", Kpi);
+        var versioned = ModelRecords.Parse(module, "kpiv", versionedPayload);
+        Assert.Empty(ModelAdoptions.Register(plain, catalog, db.Model));
+        Assert.Empty(ModelAdoptions.Register(versioned, catalog, db.Model));
+        var kpiKey = "qa_" + Guid.NewGuid().ToString("N")[..12];
+        var row = new KpiTarget { KpiKey = kpiKey, TargetValue = 10m, IsActive = true, CreatedBy = "tester" };
+        db.KpiTargets.Add(row);
+        await db.SaveChangesAsync();
+        var id = row.KpiTargetId;
+        try
+        {
+            using var scope = services.CreateScope();
+            Dictionary<string, object?> Current() => new(StringComparer.Ordinal) { ["key"] = kpiKey, ["target"] = 10m, ["warn"] = null };
+            async Task<string> VersionNow() => Convert.ToHexString((await db.KpiTargets.AsNoTracking().SingleAsync(k => k.KpiTargetId == id)).RowVersion!);
+            async Task<ActionOutcome?> Update(RecordType type, decimal target, string? version)
+                => await RecordWrites.UpdateAsync(scope.ServiceProvider, scope.ServiceProvider.GetRequiredService<PEMS.Persistence.Context.PEMSDbContext>(), type, id, Current(),
+                    new Dictionary<string, object?>(StringComparer.Ordinal) { ["target"] = target }, "tester", CancellationToken.None, null, version);
+
+            // mapped: the current version writes, the old one is refused as stale and writes nothing
+            var before = await VersionNow();
+            Assert.Null(await Update(versioned, 11m, before));
+            var stale = await Update(versioned, 12m, before);
+            Assert.False(stale!.Ok);
+            Assert.Equal(11m, (await db.KpiTargets.AsNoTracking().SingleAsync(k => k.KpiTargetId == id)).TargetValue);
+            // not mapped: without a version it writes as before; with one it is refused as stale, not a SQL error
+            Assert.Null(await Update(plain, 13m, null));
+            Assert.False((await Update(plain, 14m, await VersionNow()))!.Ok);
+            Assert.Equal(13m, (await db.KpiTargets.AsNoTracking().SingleAsync(k => k.KpiTargetId == id)).TargetValue);
+        }
+        finally
+        {
+            await db.KpiTargets.Where(k => k.KpiTargetId == id).ExecuteDeleteAsync();
+        }
+    }
 }

@@ -311,6 +311,13 @@ public static class ModelViews
     /// <summary>The column of the row version of a model table (the system column <c>row-version</c>, ModelSql.SystemColumns), which the grid never reads.</summary>
     public const string VersionColumn = "[row-version]";
 
+    /// <summary>
+    /// SCRUM-1311: the row version column of <paramref name="type"/>: a model's <see cref="VersionColumn"/>, a record type's <c>[RowVersion]</c>, and for a model that adopts an entity's table
+    /// the column its adoption maps as <c>row-version</c> (null when it maps none: the model offers no version).
+    /// </summary>
+    public static string? VersionColumnOf(RecordType type)
+        => type.Adopt is not null ? ModelAdoptions.TableOf(type.Key)?.Columns.GetValueOrDefault(ModelAdoptions.VersionSlug) : type.IsModel ? VersionColumn : "[RowVersion]";
+
     /// <summary>A card that was changed since it was loaded (the text of the model workflow's own compare-and-swap).</summary>
     public static readonly TranslatableText Stale = Msg("The record was changed meanwhile; reload and try again.", "رکورد هم‌زمان تغییر کرد؛ دوباره بارگذاری کنید و دوباره تلاش کنید.");
 
@@ -332,8 +339,8 @@ public static class ModelViews
     public static async Task<Dictionary<int, string?>> VersionsAsync(PEMSDbContext db, RecordType type, IReadOnlyList<int> ids, CancellationToken ct)
     {
         var versions = new Dictionary<int, string?>();
-        if (ids.Count == 0 || !type.IsModel) return versions;
-        var sql = $"SELECT {RecordSql.Sys(type, "id")}, {VersionColumn} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} IN ("
+        if (ids.Count == 0 || !type.IsModel || VersionColumnOf(type) is not { } versionColumn) return versions;   // SCRUM-1311: an adopted table without a mapped version offers none
+        var sql = $"SELECT {RecordSql.Sys(type, "id")}, {versionColumn} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} IN ("
                   + string.Join(", ", ids.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture))) + ");";
         foreach (var row in await RecordDb.RowsAsync(db, sql, ids.Cast<object?>().ToList(), ["id", "version"], ct))
             if (RecordLookups.Id(row.GetValueOrDefault("id")) is { } id) versions[id] = Version(row.GetValueOrDefault("version"));
@@ -357,7 +364,9 @@ public static class ModelViews
             return ActionOutcome.Refused(Gone);
         var (transition, refusal) = Pick(flow, row.GetValueOrDefault(field.Name), values.GetValueOrDefault("to")?.Trim());
         if (transition is null) return ActionOutcome.Refused(refusal ?? NotAllowed);
-        var current = Version(await RecordDb.ScalarAsync(db, $"SELECT {VersionColumn} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0;", [id], ct));
+        var current = VersionColumnOf(type) is { } versionColumn   // SCRUM-1311: an adopted table without a mapped version has none; a posted version is then stale
+            ? Version(await RecordDb.ScalarAsync(db, $"SELECT {versionColumn} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0;", [id], ct))
+            : null;
         if (IsStale(values.GetValueOrDefault("version"), current)) return ActionOutcome.Refused(Stale);
         return await ModelFlows.MoveAsync(services, type, id, transition.Slug, values.GetValueOrDefault("comment"), invocation, ct);
     }

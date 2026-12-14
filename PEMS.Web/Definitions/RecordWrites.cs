@@ -150,7 +150,7 @@ public static class RecordWrites
                 case Update:
                     // SCRUM-1302 (A13): with an expected row version (hex text, as the board sends it) the row is written only while it still has that version
                     var version = expectedVersion is null ? null : Version(expectedVersion);
-                    refused = expectedVersion is not null && version is null ? ActionOutcome.Refused(Stale)
+                    refused = expectedVersion is not null && (version is null || ModelViews.VersionColumnOf(type) is null) ? ActionOutcome.Refused(Stale)   // SCRUM-1311: no version column, nothing to check against
                         : await UpdateRowAsync(db, type, id, changes, userName, ct, version) == 0
                         ? ActionOutcome.Refused(expectedVersion is null ? Msg("The record no longer exists.", "رکورد دیگر وجود ندارد.") : Stale)
                         : null;
@@ -478,10 +478,10 @@ public static class RecordWrites
                 sets.Add($"{column} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}");
             }
         var still = "";
-        if (version is not null)   // SCRUM-1302 (A13): the model's [row-version], a record type's [RowVersion]
+        if (version is not null && ModelViews.VersionColumnOf(type) is { } versionColumn)   // SCRUM-1302 (A13): the model's [row-version], a record type's [RowVersion]; SCRUM-1311: an adopted table's mapped one
         {
             parameters.Add(version);
-            still = $" AND {(type.IsModel ? "[row-version]" : "[RowVersion]")} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}";
+            still = $" AND {versionColumn} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}";
         }
         return RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {string.Join(", ", sets)} WHERE {RecordSql.Sys(type, "id")} = @p1{still};", parameters, ct);
     }
