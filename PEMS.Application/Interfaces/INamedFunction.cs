@@ -54,6 +54,15 @@ public sealed record NamedFunctionResult(bool Ok, string? ReasonEn = null, strin
 
     /// <summary>SCRUM-1321: done, with the id of the row the function created as <c>{result}</c>.</summary>
     public static NamedFunctionResult Created(int id) => new(true) { Returned = new Dictionary<string, string?> { ["result"] = id.ToString(System.Globalization.CultureInfo.InvariantCulture) } };
+
+    /// <summary>
+    /// SCRUM-1324 (G-DL): the file a function produced (a document, a PDF, an image, an export); the action sends it instead of redirecting. A function that only reads and answers a file
+    /// declares <see cref="INamedDownload"/>, and then a link may run it by GET (<c>GET /a/{key}</c> of a <c>function.call</c> action with <c>"get": true</c>).
+    /// </summary>
+    public NamedFunctionDownload? File { get; init; }
+
+    /// <summary>SCRUM-1324 (G-DL): done, with <paramref name="file"/> for the user.</summary>
+    public static NamedFunctionResult Download(NamedFunctionDownload file) => new(true) { File = file };
 }
 
 /// <summary>
@@ -61,3 +70,13 @@ public sealed record NamedFunctionResult(bool Ok, string? ReasonEn = null, strin
 /// as the browser sent it, and its bytes, after the upload guard checked it with the action's <c>upload</c> profile. It is the argument's value in <see cref="NamedFunctionCall.Record"/>.
 /// </summary>
 public sealed record NamedFunctionFile(string Field, string FileName, byte[] Bytes);
+
+/// <summary>SCRUM-1324 (G-DL): a file a named function produced: its name, content type and bytes; <paramref name="Inline"/> shows it in the browser (a PDF or an image) instead of saving it.</summary>
+public sealed record NamedFunctionDownload(string FileName, string ContentType, byte[] Bytes, bool Inline = false);
+
+/// <summary>
+/// SCRUM-1324 (G-DL): a named function that only reads and answers a file (<see cref="NamedFunctionResult.Download"/>). Its code declares that it changes nothing, so a link may run it by GET
+/// (<c>GET /a/{key}</c>, an action <c>function.call</c> with <c>"get": true</c>), which carries no antiforgery token; any other function stays POST only. Its permission is its
+/// <see cref="ICodePermission"/>, as for every function an action calls.
+/// </summary>
+public interface INamedDownload : INamedFunction { }

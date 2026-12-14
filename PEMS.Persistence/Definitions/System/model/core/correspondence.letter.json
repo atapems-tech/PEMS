@@ -1,0 +1,263 @@
+{
+  "kind": "model",
+  "key": "correspondence.letter",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "نامه",
+    "en": "Letter"
+  },
+  "description": {
+    "fa": "نامه‌های مکاتبات (جدول Letters، فقط خواندنی تا وقتی LetterService آخرین نویسنده است). سطرها با همان قاعده‌ی محرمانگی LetterVisibility دیده می‌شوند.",
+    "en": "The correspondence letters (the Letters table, read only while LetterService is its last writer). Rows are seen under the confidentiality rule of LetterVisibility."
+  },
+  "payload": {
+    "model": {
+      "module": "correspondence",
+      "slug": "letter",
+      "titleField": "subject"
+    },
+    "storage": {
+      "adopt": {
+        "entity": "Letter",
+        "columns": {
+          "letter-number": "LetterNumber",
+          "letter-type": "LetterType",
+          "letter-date": "LetterDate",
+          "subject": "Subject",
+          "status": "Status",
+          "confidentiality": "ConfidentialityLevel",
+          "priority": "Priority",
+          "sender": "Sender",
+          "registered-by": "RegisteredById",
+          "project": "ProjectId",
+          "discipline": "DisciplineId",
+          "parent-letter": "ParentLetterId",
+          "response-required": "ResponseRequired",
+          "response-due-date": "ResponseDueDate"
+        },
+        "system": {
+          "is-active": "IsActive",
+          "created-at": "CreatedDate"
+        },
+        "write": false
+      }
+    },
+    "fields": [
+      {
+        "slug": "letter-number",
+        "type": "text",
+        "title": {
+          "fa": "شماره نامه",
+          "en": "Letter number"
+        },
+        "maxLength": 100
+      },
+      {
+        "slug": "letter-type",
+        "type": "text",
+        "title": {
+          "fa": "نوع نامه",
+          "en": "Letter type"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "letter-date",
+        "type": "datetime",
+        "title": {
+          "fa": "تاریخ نامه",
+          "en": "Letter date"
+        }
+      },
+      {
+        "slug": "subject",
+        "type": "text",
+        "title": {
+          "fa": "موضوع",
+          "en": "Subject"
+        },
+        "maxLength": 500
+      },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": {
+          "fa": "وضعیت",
+          "en": "Status"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "confidentiality",
+        "type": "text",
+        "title": {
+          "fa": "سطح محرمانگی",
+          "en": "Confidentiality"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "priority",
+        "type": "text",
+        "title": {
+          "fa": "اولویت",
+          "en": "Priority"
+        },
+        "maxLength": 50
+      },
+      {
+        "slug": "sender",
+        "type": "text",
+        "title": {
+          "fa": "فرستنده",
+          "en": "Sender"
+        },
+        "maxLength": 200
+      },
+      {
+        "slug": "registered-by",
+        "type": "number",
+        "title": {
+          "fa": "ثبت‌کننده",
+          "en": "Registered by"
+        }
+      },
+      {
+        "slug": "project",
+        "type": "number",
+        "title": {
+          "fa": "پروژه",
+          "en": "Project"
+        }
+      },
+      {
+        "slug": "discipline",
+        "type": "number",
+        "title": {
+          "fa": "رشته",
+          "en": "Discipline"
+        }
+      },
+      {
+        "slug": "parent-letter",
+        "type": "number",
+        "title": {
+          "fa": "نامه‌ی مرجع",
+          "en": "Parent letter"
+        }
+      },
+      {
+        "slug": "response-required",
+        "type": "bool",
+        "title": {
+          "fa": "نیاز به پاسخ",
+          "en": "Response required"
+        }
+      },
+      {
+        "slug": "response-due-date",
+        "type": "datetime",
+        "title": {
+          "fa": "مهلت پاسخ",
+          "en": "Response due date"
+        }
+      }
+    ],
+    "access": {
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          },
+          {
+            "permission": "Correspondence.Approve"
+          },
+          {
+            "everyone": true,
+            "where": {
+              "registered-by": "$userId"
+            }
+          },
+          {
+            "everyone": true,
+            "where": {
+              "exists": {
+                "entity": "LetterApprovalStep",
+                "match": {
+                  "LetterId": "id"
+                },
+                "userId": "ApproverUserId"
+              }
+            }
+          },
+          {
+            "everyone": true,
+            "where": {
+              "status": {
+                "notIn": [
+                  "Draft",
+                  "PendingApproval",
+                  "ReturnedForRevision",
+                  "Approved",
+                  "Rejected"
+                ]
+              },
+              "confidentiality": {
+                "in": [
+                  "Public",
+                  "Internal"
+                ]
+              }
+            }
+          },
+          {
+            "everyone": true,
+            "where": {
+              "status": {
+                "notIn": [
+                  "Draft",
+                  "PendingApproval",
+                  "ReturnedForRevision",
+                  "Approved",
+                  "Rejected"
+                ]
+              },
+              "exists": {
+                "entity": "LetterReferral",
+                "match": {
+                  "LetterId": "id"
+                },
+                "employee": "ReferredToEmployeeId"
+              }
+            }
+          },
+          {
+            "everyone": true,
+            "where": {
+              "status": {
+                "notIn": [
+                  "Draft",
+                  "PendingApproval",
+                  "ReturnedForRevision",
+                  "Approved",
+                  "Rejected"
+                ]
+              },
+              "exists": {
+                "entity": "LetterRecipient",
+                "match": {
+                  "LetterId": "id"
+                },
+                "employee": "EmployeeId"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

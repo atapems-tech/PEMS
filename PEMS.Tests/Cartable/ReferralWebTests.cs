@@ -56,11 +56,11 @@ public class ReferralWebTests
 
     // ------------------------------------------------------------------ designated approver authority
     // SCRUM-716: the review steps are operations (the definitions run them); a refusal is an UnauthorizedAccessException (the 403 page)
-    private static (PEMS.Web.Services.LetterOperations Ops, PEMSDbContext Ctx) Operations(string name, int userId, bool allowAll = false)
+    private static (PEMS.Web.Functions.Correspondence.LetterFunctions Ops, PEMSDbContext Ctx) Operations(string name, int userId, bool allowAll = false)
     {
         var ctx = LetterTestWorld.NewContext("RefWeb_" + name);
         var letters = new LetterService(ctx, sanitizer: null!, knowledgeBaseService: null!);
-        return (new PEMS.Web.Services.LetterOperations(ctx, letters, null!, null!, null!, new User { UserId = userId }, new FakePermissionService { AllowAll = allowAll }, null!), ctx);
+        return (new PEMS.Web.Functions.Correspondence.LetterFunctions(ctx, letters, null!, null!, null!, new User { UserId = userId }, new FakePermissionService { AllowAll = allowAll }, null!), ctx);
     }
 
     private static Letter PendingLetter(PEMSDbContext ctx, params int[] approvers)

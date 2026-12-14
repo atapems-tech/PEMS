@@ -33,7 +33,7 @@ public class TagDeleteOutcomeTests
     {
         var (db, parent, _, free, personal) = Seed();
         using var _db = db;
-        var svc = new PEMS.Persistence.Services.TagService(db);
+        var svc = new PEMS.Web.Functions.Correspondence.TagService(db);
 
         Assert.Equal(TagDeleteOutcome.HasSubTags, await svc.DeleteAsync(parent.TagId, actorUserId: 1));
         Assert.Equal(TagDeleteOutcome.NotOwner, await svc.DeleteAsync(personal.TagId, actorUserId: 1));
@@ -53,7 +53,7 @@ public class TagDeleteOutcomeTests
         var (db, parent, _, free, _) = Seed();
         using var _db = db;
         // SCRUM-1320: the delete is the named action correspondence.delete-tag (the same code)
-        var service = new PEMS.Persistence.Services.TagService(db);
+        var service = new PEMS.Web.Functions.Correspondence.TagService(db);
         var localizer = new PEMS.Tests.Api.KeyLocalizer();
 
         var refused = await PEMS.Web.Functions.Correspondence.TagWrites.DeleteAsync(service, 1, localizer, parent.TagId);

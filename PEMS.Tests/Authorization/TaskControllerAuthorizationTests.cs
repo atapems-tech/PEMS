@@ -29,7 +29,7 @@ public class TaskControllerAuthorizationTests
     {
         var (controller, ctx) = await CreateController(dbName, role);
         var accessControl = new AccessControlService(ctx);
-        var manager = new PEMS.Persistence.Services.TaskManager.TaskManagerService(ctx, new PermissionService(ctx, accessControl), new FakeNumberingService());
+        var manager = new PEMS.Web.Functions.Tasks.TaskManagerService(ctx, new PermissionService(ctx, accessControl), new FakeNumberingService());
         var user = new FakeCurrentUserService { Roles = role != null ? new List<string> { role } : new List<string>(), UserId = 1 };
         return (new PEMS.Web.Functions.Tasks.TaskItemCommands(manager, user, new KeyLocalizer()), ctx);   // SCRUM-1320: the named actions tasks.create-task / update-task-status
     }
@@ -57,7 +57,7 @@ public class TaskControllerAuthorizationTests
         };
 
         var taskService = new TaskService(ctx, null!);
-        var manager = new PEMS.Persistence.Services.TaskManager.TaskManagerService(ctx, permissionService, new FakeNumberingService());
+        var manager = new PEMS.Web.Functions.Tasks.TaskManagerService(ctx, permissionService, new FakeNumberingService());
         var controller = new TaskController(taskService, manager, currentUser, permissionService).WithTempData();
         return (controller, ctx);
     }

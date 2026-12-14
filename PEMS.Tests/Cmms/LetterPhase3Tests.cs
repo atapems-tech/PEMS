@@ -10,6 +10,7 @@ using PEMS.Persistence.Identity;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.BackgroundJobs;
+using PEMS.Web.Functions.Correspondence;
 
 namespace PEMS.Tests.Cmms;
 

@@ -6,14 +6,14 @@ using PEMS.Persistence.Context;
 namespace PEMS.Persistence.Services;
 
 /// <summary>هویت بیننده برای پوشه‌ها: کاربر، کارمند و دپارتمان او، و کارمندانی که کارتابلشان به او تفویض شده (فقط دیدن).</summary>
-internal sealed record CartableActor(int UserId, int? EmployeeId, int? DepartmentId,
+public sealed record CartableActor(int UserId, int? EmployeeId, int? DepartmentId,
     IReadOnlyList<int> DelegatorEmployeeIds, IReadOnlyList<int> DelegatorDepartmentIds);
 
 /// <summary>
 /// پوشه‌های کارتابل روی IQueryable نامه. هیچ‌چیز این‌جا دسترسی را بیشتر نمی‌کند: پوشه همیشه بعد از
 /// <see cref="LetterVisibility"/> اعمال می‌شود، و کارتابل تفویضی با محرمانگیِ خودِ تفویض‌گیرنده فیلتر می‌شود.
 /// </summary>
-internal static class LetterFolderQuery
+public static class LetterFolderQuery
 {
     private static readonly string[] DraftLike = { "Draft", "ReturnedForRevision" };
 

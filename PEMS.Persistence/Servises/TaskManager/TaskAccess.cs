@@ -14,7 +14,7 @@ namespace PEMS.Persistence.Services.TaskManager;
 ///  * رتبه/Sprint: فقط Lead فضا.
 /// SystemAdmin هیچ دسترسی ضمنی به وظایف ندارد (فقط پیکربندی فضاها) - تصمیم سیاستی «دید مدیریتی کل سازمان» باز است.
 /// </summary>
-internal sealed class TaskAccess
+public sealed class TaskAccess
 {
     public TaskActor Actor { get; }
     public bool RoleView { get; }

@@ -53,6 +53,8 @@ public sealed class FunctionCallAction(IServiceScopeFactory scopes) : IActionHan
         }
         if (parameters?["upload"] is { } up && (up is not JsonObject u || !OperationInvokeAction.UploadProfiles.ContainsKey(EntityJson.Str(u["profile"]) ?? "")))   // SCRUM-1320
             errors.Add(new("/upload", "wrong-type", "Def_Err_Type", $"upload is {{ profile, maxFileMb }}; profile is one of: {string.Join(", ", OperationInvokeAction.UploadProfiles.Keys)}."));
+        if (parameters?["get"] is { } getNode && (getNode is not System.Text.Json.Nodes.JsonValue gv || !gv.TryGetValue<bool>(out _)))   // SCRUM-1324 (G-DL)
+            errors.Add(new("/get", "wrong-type", "Def_Err_Type", "get is true or false: true lets a link run a function that only answers a file (INamedDownload) by GET."));
         if (parameters?["guard"] is { } guardNode)
         {
             if (guardNode is not JsonObject g) errors.Add(new("/guard", "wrong-guard", "Def_Err_Type", "guard is an object: { resource, action, resourceId, mode }."));
@@ -70,6 +72,14 @@ public sealed class FunctionCallAction(IServiceScopeFactory scopes) : IActionHan
         }
         return errors;
     }
+
+    /// <summary>
+    /// SCRUM-1324 (G-DL): whether a GET may run the action <paramref name="action"/>: a <c>function.call</c> with <c>"get": true</c> whose function only reads and answers a file
+    /// (<see cref="INamedDownload"/>, declared in its code). Every other action stays POST only.
+    /// </summary>
+    public static bool ServableByGet(JsonObject? action, IServiceProvider services)
+        => action is not null && EntityJson.Str(action["handler"]) == HandlerKey && action["parameters"] is JsonObject p && p["get"] is JsonValue g && g.TryGetValue<bool>(out var get) && get
+           && Find(services, p) is INamedDownload;
 
     /// <summary>The function the parameters name, among the registered ones of <paramref name="services"/>; null when there is none.</summary>
     private static INamedFunction? Find(IServiceProvider services, JsonObject? parameters)
@@ -136,6 +146,8 @@ public sealed class FunctionCallAction(IServiceScopeFactory scopes) : IActionHan
         }
 
         var message = Text(result);
+        if (result.Ok && result.File is { } produced)   // SCRUM-1324 (G-DL): a document or an export the function produced is sent to the user
+            return ActionOutcome.Download(new FileResult(produced.Bytes, produced.FileName, produced.ContentType, produced.Inline), message);
         return result.Ok
             ? ActionOutcome.Done(message, returned: result.Returned)
             : ActionOutcome.Refused(message ?? Msg("The operation was refused.", "عملیات پذیرفته نشد."));

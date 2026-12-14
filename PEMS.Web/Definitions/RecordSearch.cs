@@ -107,7 +107,7 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
                 if (searched.Count == 0) continue;
                 var parameters = new List<object?>();
                 var filter = new RecordFilter(type, parameters);
-                RecordRowAccess.Apply(filter, type, roles, userName);   // SCRUM-1005
+                RecordRowAccess.Apply(filter, await RecordRowAccess.BindAsync(services, type, roles, ct), roles, userName);   // SCRUM-1005; SCRUM-1324 (G-RA): bound to the reader (permission rules, entity memberships, grant)
                 filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
                 filter.Fixed(spec.Where, userName);
                 filter.Search(term, searched);

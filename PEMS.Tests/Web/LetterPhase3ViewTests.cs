@@ -100,7 +100,7 @@ public class LetterPhase3ViewTests
     // ------------------------------------------------------------------ manual reminder run
 
     // SCRUM-716: the manual run is the operation Letter.SendReminders
-    private static PEMS.Web.Services.LetterOperations RemindersOperations(ILetterReminderService? reminders, params string[] roles)
+    private static PEMS.Web.Functions.Correspondence.LetterFunctions RemindersOperations(ILetterReminderService? reminders, params string[] roles)
         => new(PemsDbContextFactory.CreateInMemory("LetterOps_" + Guid.NewGuid()), new FakeLetterService(), null!, null!, null!, new FakeUser { Roles = roles }, new FakePermissionService(), null!, null, null, reminders);
 
     [Fact]

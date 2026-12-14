@@ -240,17 +240,13 @@ builder.Services.AddScoped<PEMS.Application.Interfaces.IReliabilityPagesOperatio
 builder.Services.AddScoped<PEMS.Application.Interfaces.IEquipmentPagesOperations, PEMS.Web.Services.EquipmentPagesOperations>();   // SCRUM-692
 builder.Services.AddScoped<PEMS.Application.Interfaces.IEquipmentImportOperations, PEMS.Web.Services.EquipmentImportOperations>();   // SCRUM-742
 builder.Services.AddScoped<PEMS.Application.Interfaces.IEquipmentFunctionalLocationAssignmentOperations, PEMS.Web.Services.EquipmentFunctionalLocationAssignmentOperations>();   // SCRUM-694
-builder.Services.AddScoped<PEMS.Application.Interfaces.ITaskManagerOperations, PEMS.Web.Services.TaskManagerOperations>();   // SCRUM-756
 builder.Services.AddScoped<PEMS.Application.Interfaces.ICalendarOperations, PEMS.Web.Services.CalendarOperations>();   // SCRUM-721
 builder.Services.AddScoped<PEMS.Application.Interfaces.IVdrOperations, PEMS.Web.Services.VdrOperations>();   // SCRUM-761
 builder.Services.AddScoped<PEMS.Application.Interfaces.IImportReviewOperations, PEMS.Web.Services.ImportReviewOperations>();   // SCRUM-719, 762
 builder.Services.AddScoped<PEMS.Application.Interfaces.IDocumentFileOperations, PEMS.Web.Services.DocumentFileOperations>();   // SCRUM-690, 761, 685
 builder.Services.AddScoped<PEMS.Application.Interfaces.ITableExtractionOperations, PEMS.Web.Services.TableExtractionOperations>();   // SCRUM-753
 builder.Services.AddScoped<PEMS.Application.Interfaces.IDocumentUploadOperations, PEMS.Web.Services.DocumentUploadOperations>();   // SCRUM-685
-builder.Services.AddScoped<PEMS.Application.Interfaces.ILetterCartableOperations, PEMS.Web.Services.LetterCartableOperations>();   // SCRUM-714
-builder.Services.AddScoped<PEMS.Application.Interfaces.IDccOperations, PEMS.Web.Services.DccOperations>();   // SCRUM-679
 builder.Services.AddScoped<PEMS.Application.Interfaces.IEngineeringDocumentOperations, PEMS.Web.Services.EngineeringDocumentOperations>();   // SCRUM-690
-builder.Services.AddScoped<PEMS.Application.Interfaces.ILetterOperations, PEMS.Web.Services.LetterOperations>();   // SCRUM-716, 715
 builder.Services.AddScoped<PEMS.Application.Interfaces.IContractOperations, PEMS.Web.Services.ContractOperations>();   // SCRUM-676
 builder.Services.AddScoped<PEMS.Application.Interfaces.IPermitDetailsOperations, PEMS.Web.Services.PermitDetailsOperations>();   // SCRUM-817
 builder.Services.AddScoped<PEMS.Application.Interfaces.IMaintenancePlanOperations, PEMS.Web.Services.MaintenancePlanOperations>();   // SCRUM-724
@@ -266,17 +262,11 @@ builder.Services.AddScoped<PEMS.Application.Interfaces.IDocImportPagesOperations
 builder.Services.AddScoped<PEMS.Application.Interfaces.IDocumentPagesOperations, PEMS.Web.Services.DocumentPagesOperations>();   // SCRUM-830
 builder.Services.AddScoped<PEMS.Application.Interfaces.IVdrDetailsOperations, PEMS.Web.Services.VdrDetailsOperations>();   // SCRUM-830
 builder.Services.AddScoped<PEMS.Application.Interfaces.IEngDocDetailsOperations, PEMS.Web.Services.EngDocDetailsOperations>();   // SCRUM-830
-builder.Services.AddScoped<PEMS.Application.Interfaces.IDccIncomingOperations, PEMS.Web.Services.DccIncomingOperations>();   // SCRUM-830
-builder.Services.AddScoped<PEMS.Application.Interfaces.ILetterPagesOperations, PEMS.Web.Services.LetterPagesOperations>();   // SCRUM-830
 builder.Services.AddScoped<PEMS.Application.Interfaces.IPcFormOperations, PEMS.Web.Services.PcFormOperations>();   // SCRUM-830
-builder.Services.AddScoped<PEMS.Application.Interfaces.ILetterPdfOperations, PEMS.Web.Services.LetterPdfOperations>();   // SCRUM-830
-builder.Services.AddScoped<PEMS.Application.Interfaces.ILetterDetailsOperations, PEMS.Web.Services.LetterDetailsOperations>();   // SCRUM-830
-builder.Services.AddScoped<PEMS.Application.Interfaces.ILetterComposeFormOperations, PEMS.Web.Services.LetterComposeFormOperations>();   // SCRUM-840
 builder.Services.AddScoped<PEMS.Application.Interfaces.IShellOperations, PEMS.Web.Services.ShellOperations>();   // SCRUM-841
 builder.Services.AddScoped<PEMS.Application.Interfaces.IEquipmentTagScanOperations, PEMS.Web.Services.EquipmentTagScanOperations>();   // SCRUM-841
 builder.Services.AddScoped<PEMS.Application.Interfaces.IEngineeringDocumentFormOperations, PEMS.Web.Services.EngineeringDocumentFormOperations>();   // SCRUM-830
 builder.Services.AddScoped<PEMS.Application.Interfaces.ITableExtractionPagesOperations, PEMS.Web.Services.TableExtractionPagesOperations>();   // SCRUM-830
-builder.Services.AddScoped<PEMS.Application.Interfaces.ITaskManagerPagesOperations, PEMS.Web.Services.TaskManagerPagesOperations>();   // SCRUM-831
 builder.Services.AddScoped<PEMS.Application.Interfaces.IWorkOrderPagesOperations, PEMS.Web.Services.WorkOrderPagesOperations>();   // SCRUM-831
 builder.Services.AddScoped<PEMS.Application.Interfaces.IWorkOrderDetailsOperations, PEMS.Web.Services.WorkOrderDetailsOperations>();   // SCRUM-831
 builder.Services.AddScoped<PEMS.Application.Interfaces.IHelpPagesOperations, PEMS.Web.Services.HelpPagesOperations>();   // SCRUM-832
@@ -846,11 +836,7 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddScoped<IMyWorkService, PEMS.Persistence.Services.MyWorkService>();
 
 builder.Services.AddScoped<ILetterService, LetterService>();
-builder.Services.AddScoped<ILetterTemplateService, LetterTemplateService>();
-builder.Services.AddScoped<ILetterReminderService, LetterReminderService>();
 builder.Services.AddScoped<ILetterComposeService, LetterComposeService>();
-builder.Services.AddScoped<ILetterComplianceService, LetterComplianceService>();
-builder.Services.AddScoped<IIncomingCorrespondenceService, IncomingCorrespondenceService>();
 builder.Services.AddScoped<IExecutiveDashboardService, ExecutiveDashboardService>();
 builder.Services.Configure<PEMS.Web.BackgroundJobs.LetterReminderOptions>(builder.Configuration.GetSection("LetterReminders"));
 builder.Services.AddHostedService<PEMS.Web.BackgroundJobs.LetterReminderBackgroundService>();
@@ -858,25 +844,15 @@ PEMS.Web.Definitions.EngineRegistrations.AddModelEngineJobs(builder.Services, bu
 
 builder.Services.AddScoped<ILetterReferralService, LetterReferralService>();
 
-builder.Services.AddScoped<ITagService, TagService>();
 
 // کارتابل نامه‌نگاری: پوشه/سطل/آرشیو شخصی، درخت برچسب، تفویض، قانون مسیریابی، مخاطبین، یادآور شخصی، گزارش (روی چارت سازمانی)
 builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationSubordinateResolver, PEMS.Persistence.Services.OrganizationSubordinateResolver>();
-builder.Services.AddScoped<ILetterCartableService, LetterCartableService>();
-builder.Services.AddScoped<ILetterTagTreeService, LetterTagTreeService>();
-builder.Services.AddScoped<ILetterUserSettingsService, LetterUserSettingsService>();
-builder.Services.AddScoped<ILetterDelegationService, LetterDelegationService>();
 builder.Services.AddScoped<ILetterRoutingRuleService, LetterRoutingRuleService>();
-builder.Services.AddScoped<ILetterContactService, LetterContactService>();
-builder.Services.AddScoped<ILetterPersonalReminderService, LetterPersonalReminderService>();
-builder.Services.AddScoped<ILetterReportService, LetterReportService>();
 builder.Services.AddHostedService<PEMS.Web.BackgroundJobs.LetterPersonalReminderBackgroundService>();
 
 builder.Services.AddScoped<ITaskService, TaskService>();
 
 // Task Manager (فضا/Backlog/Board/Sprint روی همان TaskItem) - دسترسی سطح-شیء در TaskAccess
-builder.Services.AddScoped<ITaskManagerService, PEMS.Persistence.Services.TaskManager.TaskManagerService>();
-builder.Services.AddScoped<IWorkSpaceService, PEMS.Persistence.Services.TaskManager.WorkSpaceService>();
 
 builder.Services.AddScoped<ICorrespondenceReportService, CorrespondenceReportService>();
 
@@ -891,7 +867,6 @@ builder.Services.AddScoped<IProcurementReportService, ProcurementReportService>(
 
 builder.Services.AddScoped<IRichTextSanitizerService, RichTextSanitizerService>();
 
-builder.Services.AddScoped<ILetterNumberingService, LetterNumberingService>();
 
 
 
