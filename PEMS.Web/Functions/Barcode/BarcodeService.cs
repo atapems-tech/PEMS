@@ -4,8 +4,9 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Barcode;
 
 /// <summary>
 /// طبق «PEMS — Enterprise Barcode System»: هسته‌ی مشترک شناسایی/چرخه‌عمر/Resolve - یک سرویس

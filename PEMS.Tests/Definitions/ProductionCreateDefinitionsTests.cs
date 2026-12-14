@@ -12,6 +12,7 @@ using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 using PEMS.Web.Services;
+using PEMS.Web.Functions.Production;
 
 namespace PEMS.Tests.Definitions;
 
@@ -45,7 +46,7 @@ public sealed class ProductionCreateDefinitionsTests
         Assert.Equal(material.MaterialItemId, saved.MaterialItemId);
         Assert.Equal(equipment.EquipmentId, saved.EquipmentId);
         Assert.Equal(product.ProductionProductId, saved.ProductionProductId);
-        var reopened = Assert.Single(await scope.ServiceProvider.GetRequiredService<IProductionOperations>().OrderHeadAsync(saved.ProductionOrderId));
+        var reopened = Assert.Single(await scope.ServiceProvider.GetRequiredService<ProductionReads>().OrderHeadAsync(saved.ProductionOrderId));
         Assert.Equal("CAT-42 - Catalog product", reopened.CatalogProduct);
         Assert.Equal("EQ-1", reopened.Equipment);
         Assert.Contains("MAT-12", reopened.Material);
@@ -142,7 +143,7 @@ public sealed class ProductionCreateDefinitionsTests
             .AddSingleton<INumberingService, FixedNumbering>()
             .AddScoped<IProductionOrderService, ProductionOrderService>()
             .AddScoped<IProductionRecipeService, ProductionRecipeService>()
-            .AddScoped<IProductionOperations>(services => new ProductionOperations(
+            .AddScoped(services => new ProductionReads(
                 services.GetRequiredService<IProductionOrderService>(), null!,
                 services.GetRequiredService<IProductionRecipeService>(),
                 null!, services.GetRequiredService<PEMSDbContext>()))

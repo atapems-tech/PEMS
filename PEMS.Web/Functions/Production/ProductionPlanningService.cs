@@ -2,8 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Exceptions;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Production;
 
 public sealed class ProductionPlanningService(PEMSDbContext context, IProductionRecipeService recipes) : IProductionPlanningService
 {

@@ -12,6 +12,7 @@ using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Definitions;
 

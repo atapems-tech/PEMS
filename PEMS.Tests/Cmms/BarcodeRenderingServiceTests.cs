@@ -1,5 +1,6 @@
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Services;
+using PEMS.Web.Functions.Barcode;
 
 namespace PEMS.Tests.Cmms;
 

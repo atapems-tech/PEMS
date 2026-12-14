@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Services;
+using PEMS.Web.Functions.Barcode;
 using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Cmms;

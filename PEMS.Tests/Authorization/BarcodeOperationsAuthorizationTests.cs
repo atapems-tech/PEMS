@@ -8,7 +8,7 @@ namespace PEMS.Tests.Authorization;
 
 public sealed class BarcodeOperationsAuthorizationTests
 {
-    private static readonly OperationCatalog Catalog = OperationCatalog.Scan(typeof(IBarcodeOperations).Assembly);
+    private static readonly OperationCatalog Catalog = OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly);
 
     private sealed class DenyAccess : IDefinitionAccess
     {

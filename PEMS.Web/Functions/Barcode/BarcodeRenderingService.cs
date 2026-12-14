@@ -3,8 +3,9 @@ using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using ZXing;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Barcode;
 
 /// <summary>
 /// طبق «PEMS — Enterprise Barcode System» بند «Rendering / Label Engine»: تولید کاملا محلی

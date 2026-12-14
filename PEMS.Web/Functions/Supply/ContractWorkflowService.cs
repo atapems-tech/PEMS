@@ -6,8 +6,9 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Seed;
 using PEMS.WorkflowPlatform.Interfaces;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Supply;
 
 /// <summary>
 /// طبق ممیزی Package Procurement Contract Finalization (§D/§F، Phase 2): جایگزین

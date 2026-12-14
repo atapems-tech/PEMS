@@ -8,6 +8,7 @@ using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.WorkflowPlatform.Services;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Authorization;
 
