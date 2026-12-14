@@ -39,7 +39,7 @@ public sealed class AuthorizationReportDefinitionsTests
         return (new OperationGridProvider(new OperationReader(sp.GetRequiredService<IServiceScopeFactory>(), Operations)), reports);
     }
 
-    private static JsonObject Source(string key) => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, "data-source", "core", key + ".json")))!["payload"]!["parameters"]!.AsObject();
+    private static JsonObject Source(string key) => (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Load("data-source", key)!["payload"]!["parameters"]!.AsObject();
 
     private static GridDataRequest Ask(string source, params GridFilter[] filters)
     {

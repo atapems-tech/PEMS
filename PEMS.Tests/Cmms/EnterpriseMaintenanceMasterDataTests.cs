@@ -257,7 +257,7 @@ public class EnterpriseMaintenanceMasterDataTests
 
     private static ActionInvocation Run(string action, params (string, string?)[] values)
         => new(values.ToDictionary(v => v.Item1, v => v.Item2), "en", [SystemRoles.MaintenanceEngineer], "x",
-            (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, "action", "core", action + ".json")))!["payload"]!["parameters"]!.AsObject());
+            (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Load("action", action)!["payload"]!["parameters"]!.AsObject());
 
     [Fact]
     public async Task CreateMaintenanceType_DuplicateCode_Rejected_NoMutation()

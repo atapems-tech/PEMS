@@ -313,7 +313,7 @@ public sealed class StagedImportClassifierTests
     public void Avl_classification_is_unchanged()
     {
         JsonObject Payload(string kind, string key) =>
-            JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "definitions-system", kind, "core", key + ".json")))!["payload"]!.AsObject();
+            PEMS.Tests.TestSupport.ShippedDefinitions.Load(kind, key)!["payload"]!.AsObject();
         var avl = RecordTypeKind.Parse("avl-entry", Payload("record-type", "avl-entry").ToJsonString());
         var p = Payload("action", "avl-import-stage")["parameters"]!.AsObject();
         var identity = EntityJsonNames(p["identityKey"]);

@@ -1,4 +1,3 @@
-using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using PEMS.Application.Definitions;
@@ -45,12 +44,9 @@ public static class SystemDefinitionSeeder
         // the package is read as files whatever the runtime ownership says: it is only the source of what the seeder installs
         var ownership = new DefinitionOwnership(kinds.ToDictionary(k => k.Key, _ => "files", StringComparer.Ordinal));
         using var reader = new FileDefinitionStore(kinds, limits, new DefinitionFileOptions { Folder = folder, Watch = false, FailOnInvalid = true }, ownership);
-        return reader.All.OrderBy(d => d.Kind, StringComparer.Ordinal).ThenBy(d => d.AppKey, StringComparer.Ordinal).ThenBy(d => d.Key, StringComparer.Ordinal).Select(d =>
-        {
-            string? description = null;
-            var path = Path.Combine(folder, d.Kind, d.AppKey, d.Key + ".json");
-            if (File.Exists(path) && JsonNode.Parse(File.ReadAllText(path)) is JsonObject envelope && envelope["description"] is { } desc) description = desc.ToJsonString();
-            return new ShippedDefinition(d.Kind, d.Key, d.AppKey, d.TitleJson ?? "{}", description, d.PayloadJson);
-        }).ToList();
+        // SCRUM-1313: a sectioned container (model, flow, screen, module) ships every old definition it holds and its own flat payload, each under its old kind and key, so the
+        // definition tables get the same rows as before the move; the description is the file's, or the held definition's in its container
+        return reader.All.OrderBy(d => d.Kind, StringComparer.Ordinal).ThenBy(d => d.AppKey, StringComparer.Ordinal).ThenBy(d => d.Key, StringComparer.Ordinal)
+            .Select(d => new ShippedDefinition(d.Kind, d.Key, d.AppKey, d.TitleJson ?? "{}", reader.DescriptionOf(d.Kind, d.Key, d.AppKey), d.PayloadJson)).ToList();
     }
 }

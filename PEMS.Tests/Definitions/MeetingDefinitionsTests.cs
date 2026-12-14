@@ -29,7 +29,7 @@ public sealed class MeetingDefinitionsTests
     }
 
     private static JsonObject Shipped(string kind, string key)
-        => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, kind, "core", key + ".json")))!["payload"]!;
+        => (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Load(kind, key)!["payload"]!;
 
     private static GridDataRequest Grid(string dataSource, params (string, string)[] query)
         => new(GridRequest.FromQuery(query.Select(q => new KeyValuePair<string, string?>(q.Item1, q.Item2))), "en", ["Engineer"], "x",

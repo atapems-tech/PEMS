@@ -18,7 +18,7 @@ public sealed class DisciplineDefinitionsTests
     private static readonly OperationCatalog Operations = OperationCatalog.Scan(typeof(PemsOperationAttribute).Assembly);
 
     private static JsonObject Shipped(string kind, string key)
-        => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, kind, "core", key + ".json")))!["payload"]!;
+        => (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Load(kind, key)!["payload"]!;
 
     [Theory]
     [InlineData("DisciplineWorkspace", "Workspaces", "DisciplineWorkspace.View")]

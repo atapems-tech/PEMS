@@ -603,6 +603,7 @@ public static class RecordSql
 /// <summary>
 /// The record types of the database (published definitions), read through the definition store (cached there and refreshed by its stamp). SCRUM-1258: a key that is the slug address of a model
 /// (<c>m.x</c>) is the published <c>model</c> of that key, read by the same engine (<see cref="ModelRecords"/>); <see cref="AllAsync"/> stays the record types of schema <c>mod</c>.
+/// SCRUM-1313: the old key of a record type converted to a model (its <c>legacy.recordType</c>) is that model (<see cref="ConvertedKeys"/>).
 /// </summary>
 public sealed class RecordTypeRegistry(IDefinitionStore store)
 {
@@ -615,7 +616,10 @@ public sealed class RecordTypeRegistry(IDefinitionStore store)
         }
         if (key is null || !RecordSql.TypeKey.IsMatch(key)) return null;
         var published = await store.GetPublishedAsync("record-type", key, "core", ct);
-        return published is null ? null : RecordTypeKind.Parse(key, published.PayloadJson);
+        if (published is not null) return RecordTypeKind.Parse(key, published.PayloadJson);
+        // SCRUM-1313: a record type converted to a model keeps answering by its old key: the model whose legacy.recordType it is (only when no record type of that key is published)
+        return await ConvertedKeys.ModelOfRecordTypeAsync(store, key, ct) is { } converted && RecordSql.IsModelKey(converted.Key, out var convertedModule, out var convertedModel)
+            ? ModelRecords.Parse(convertedModule, convertedModel, converted.PayloadJson) : null;
     }
 
     public async Task<IReadOnlyList<RecordType>> AllAsync(CancellationToken ct)

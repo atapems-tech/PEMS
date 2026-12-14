@@ -33,7 +33,7 @@ public sealed class RolesDefinitionsTests
 
     /// <summary>The payload of a shipped definition file, as the engine reads it.</summary>
     private static JsonObject Shipped(string kind, string key)
-        => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, kind, "core", key + ".json")))!["payload"]!;
+        => (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Load(kind, key)!["payload"]!;
 
     private static GridDataRequest Grid(string dataSource, params (string, string)[] query)
     {

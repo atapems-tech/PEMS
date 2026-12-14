@@ -17,8 +17,9 @@ public sealed class DefinitionEditorPageTests
         return Path.Combine(dir!.FullName, "PEMS.Persistence", "Definitions", "System");
     }
 
-    private static JsonObject Read(string kind, string key) => JsonNode.Parse(File.ReadAllText(Path.Combine(Root, kind, "core", key + ".json")))!.AsObject();
-    private static bool Exists(string kind, string key) => File.Exists(Path.Combine(Root, kind, "core", key + ".json"));
+    // SCRUM-1313: by kind and key, its own file or its container
+    private static JsonObject Read(string kind, string key) => PEMS.Tests.TestSupport.ShippedDefinitions.Load(kind, key, Root);
+    private static bool Exists(string kind, string key) => PEMS.Tests.TestSupport.ShippedDefinitions.Exists(kind, key, Root);
 
     private static IEnumerable<JsonObject> Instances() => Read("page", "definition-editor")["payload"]!["regions"]!.AsObject().SelectMany(r => r.Value!.AsArray()).Select(i => i!.AsObject());
 

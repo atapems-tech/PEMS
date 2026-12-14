@@ -382,8 +382,7 @@ public class AdminAccountServiceTests
     [Fact]
     public void ResetAdmin_IsADefinition_ConfirmedByASwitch_AndTheListOffersItOnlyForAdministrators()
     {
-        var root = RepoRoot();
-        string Def(string kind, string key) => File.ReadAllText(Path.Combine(root, "PEMS.Persistence", "Definitions", "System", kind, "core", key + ".json"));
+        string Def(string kind, string key) => PEMS.Tests.TestSupport.ShippedDefinitions.Text(kind, key);   // SCRUM-1313: its own file or its container
         Assert.Contains("\"require\"", Def("action", "users-reset-admin"));
         Assert.Contains("row.isAdmin == true", Def("page", "users"));
     }

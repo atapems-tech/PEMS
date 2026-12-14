@@ -43,7 +43,7 @@ public sealed class DatabaseUpdateDefinitionsTests
         return (sp.GetRequiredService<IServiceScopeFactory>(), updates);
     }
 
-    private static JsonObject Params(string action) => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, "action", "core", action + ".json")))!["payload"]!["parameters"]!.AsObject();
+    private static JsonObject Params(string action) => (JsonObject)PEMS.Tests.TestSupport.ShippedDefinitions.Load("action", action)!["payload"]!["parameters"]!.AsObject();
 
     private static ActionInvocation Run(params (string, string?)[] values) => new(values.ToDictionary(v => v.Item1, v => v.Item2), "en", Admin, "hamid", Params("database-update-apply"));
 

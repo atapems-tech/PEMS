@@ -38,9 +38,9 @@ public sealed class FormLinkQueryKeysTests
     private static Dictionary<string, HashSet<string>> FormsAndTheirKeys()
     {
         var forms = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(SystemDefinitions(), "form"), "*.json", SearchOption.AllDirectories))
+        foreach (var shipped in PEMS.Tests.TestSupport.ShippedDefinitions.All("form", SystemDefinitions()))   // SCRUM-1313: its own file or its container
         {
-            var root = JsonNode.Parse(File.ReadAllText(file))!.AsObject();
+            var root = shipped.Envelope;
             var payload = root["payload"]?.AsObject();
             var keys = new HashSet<string>(StringComparer.Ordinal);
             Names(payload?["fields"], keys);
@@ -61,13 +61,13 @@ public sealed class FormLinkQueryKeysTests
         var forms = FormsAndTheirKeys();
         var wrong = new List<string>();
         var checkedLinks = 0;
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(SystemDefinitions(), "page"), "*.json", SearchOption.AllDirectories))
-            foreach (Match link in FormLink.Matches(File.ReadAllText(file)))
+        foreach (var shipped in PEMS.Tests.TestSupport.ShippedDefinitions.All("page", SystemDefinitions()))   // SCRUM-1313: its own file or its container
+            foreach (Match link in FormLink.Matches(PEMS.Persistence.Definitions.ShippedDefinitionFiles.Text(shipped)))
             {
                 if (!forms.TryGetValue(link.Groups[1].Value, out var reads)) continue;   // a form shipped elsewhere is not this check's business
                 checkedLinks++;
                 foreach (Match key in QueryKey.Matches(link.Groups[2].Value))
-                    if (!reads.Contains(key.Groups[1].Value)) wrong.Add($"{Path.GetFileName(file)}: /f/{link.Groups[1].Value}?{key.Groups[1].Value}=");
+                    if (!reads.Contains(key.Groups[1].Value)) wrong.Add($"{shipped.Key}.json: /f/{link.Groups[1].Value}?{key.Groups[1].Value}=");
             }
         Assert.True(checkedLinks > 100, "the scan found the form links");
         Assert.Empty(wrong);
@@ -76,7 +76,7 @@ public sealed class FormLinkQueryKeysTests
     [Fact]
     public void The_engineering_document_summary_carries_the_document_into_Comment_and_Upload()
     {
-        var page = File.ReadAllText(Path.Combine(SystemDefinitions(), "page", "core", "eng-doc-details.json"));
+        var page = PEMS.Tests.TestSupport.ShippedDefinitions.Text("page", "eng-doc-details", SystemDefinitions());
         Assert.Contains("\"/f/eng-doc-comment-add?documentId={{params.id|url}}\"", page, StringComparison.Ordinal);
         Assert.Contains("\"/f/eng-doc-upload-attachment?documentId={{params.id|url}}\"", page, StringComparison.Ordinal);
     }

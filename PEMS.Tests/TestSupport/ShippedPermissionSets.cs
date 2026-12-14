@@ -23,15 +23,15 @@ public static class ShippedPermissionSets
 
     public static async Task ApplyAsync(PEMSDbContext db, params string[] keys)
     {
-        var source = Path.Combine(AppContext.BaseDirectory, "definitions-system");
-        string? copy = null;
+        // SCRUM-1313: each permission set as its own file, whether it ships as one or is held in a container (the package itself holds containers of every kind)
+        var source = ShippedDefinitions.Copy;
+        string? copy = Path.Combine(Path.GetTempPath(), "pems-permission-sets-" + Guid.NewGuid().ToString("N"));
+        var target = Path.Combine(copy, "permission-set", "core");
+        Directory.CreateDirectory(target);
         if (keys.Length > 0)
-        {
-            copy = Path.Combine(Path.GetTempPath(), "pems-permission-sets-" + Guid.NewGuid().ToString("N"));
-            var target = Path.Combine(copy, "permission-set", "core");
-            Directory.CreateDirectory(target);
-            foreach (var key in keys) File.Copy(Path.Combine(source, "permission-set", "core", key + ".json"), Path.Combine(target, key + ".json"));
-        }
+            foreach (var key in keys) File.WriteAllText(Path.Combine(target, key + ".json"), ShippedDefinitions.Text("permission-set", key, source));
+        else
+            foreach (var set in ShippedDefinitions.All("permission-set", source)) File.WriteAllText(Path.Combine(target, set.Key + ".json"), ShippedDefinitionFiles.Text(set));
         try
         {
             IDefinitionKind[] kinds = [new PermissionSetKind()];

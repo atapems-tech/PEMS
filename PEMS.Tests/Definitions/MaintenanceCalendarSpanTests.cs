@@ -7,10 +7,7 @@ public sealed class MaintenanceCalendarSpanTests
 {
     private static JsonObject Page()
     {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "AGENTS.md"))) dir = dir.Parent;
-        var file = Path.Combine(dir!.FullName, "PEMS.Persistence", "Definitions", "System", "page", "core", "maintenance-calendar.json");
-        return JsonNode.Parse(File.ReadAllText(file))!.AsObject();
+        return PEMS.Tests.TestSupport.ShippedDefinitions.Load("page", "maintenance-calendar");   // SCRUM-1313: its own file or its container
     }
 
     [Fact]

@@ -20,8 +20,8 @@ public static class ShippedRouteTable
     /// <summary>Every row of the shipped route definitions, single or list.</summary>
     public static IEnumerable<JsonObject> Rows()
     {
-        foreach (var file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName, "route", "core"), "*.json"))
-            foreach (var row in RouteDefinitionKind.Rows(JsonNode.Parse(File.ReadAllText(file))!["payload"]!.AsObject()))
+        foreach (var shipped in PEMS.Tests.TestSupport.ShippedDefinitions.All("route", PEMS.Tests.TestSupport.ShippedDefinitions.Copy))   // SCRUM-1313: its own file or its container
+            foreach (var row in RouteDefinitionKind.Rows(PEMS.Tests.TestSupport.ShippedDefinitions.Payload("route", shipped.Key, PEMS.Tests.TestSupport.ShippedDefinitions.Copy)))
                 yield return row;
     }
 
@@ -40,10 +40,10 @@ public static class ShippedRouteTable
             lock (_byKind)
             {
                 if (_byKind.TryGetValue(kind, out var list)) return list;
-                var dir = Path.Combine(folder, kind, "core");
-                list = !Directory.Exists(dir) ? [] : Directory.GetFiles(dir, "*.json").Select(f =>
+                // SCRUM-1313: every definition of the kind, its own file or held in a container
+                list = PEMS.Tests.TestSupport.ShippedDefinitions.All(kind, folder).Select(f =>
                 {
-                    var doc = JsonNode.Parse(File.ReadAllText(f))!.AsObject();
+                    var doc = f.Envelope;
                     var payload = doc["payload"]!.ToJsonString();
                     return new PublishedDefinition(kind, (string)doc["key"]!, "core", 1, payload, payload.GetHashCode().ToString());
                 }).ToList();

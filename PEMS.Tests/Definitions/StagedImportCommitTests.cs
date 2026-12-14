@@ -119,7 +119,7 @@ public sealed class StagedImportCommitTests
         Assert.Equal("An included row has errors. Exclude it, or fix the file and stage it again.", plan.Refusal!.Resolve(En));
 
         // the review: the rule of staged-import-row refuses to include it
-        var json = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "definitions-system", "record-type", "core", "staged-import-row.json")))!["payload"]!.ToJsonString();
+        var json = PEMS.Tests.TestSupport.ShippedDefinitions.Load("record-type", "staged-import-row")!["payload"]!.ToJsonString();
         var rowType = RecordTypeKind.Parse("staged-import-row", json);
         var none = new Dictionary<string, IReadOnlyDictionary<string, object?>>();
         var noCounts = new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>>();
@@ -302,7 +302,7 @@ public sealed class StagedImportCommitTests
     [Fact]
     public async Task The_avl_commit_without_a_profile_keeps_its_own_identityKey()
     {
-        var own = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "definitions-system", "action", "core", "avl-import-commit.json")))!["payload"]!["parameters"]!.AsObject();
+        var own = PEMS.Tests.TestSupport.ShippedDefinitions.Load("action", "avl-import-commit")!["payload"]!["parameters"]!.AsObject();
 
         var (profile, refusal) = await StagedImportProfile.OfAsync(Profiles, own, CancellationToken.None);
         Assert.Null(refusal);

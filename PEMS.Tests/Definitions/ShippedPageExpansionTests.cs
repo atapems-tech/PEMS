@@ -16,11 +16,11 @@ public class ShippedPageExpansionTests
     {
         var provider = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
         var catalog = provider.GetRequiredService<ComponentManifestCatalog>();
-        var root = Path.Combine(AppContext.BaseDirectory, "definitions-system");
         var problems = new List<string>();
-        foreach (var file in Directory.GetFiles(Path.Combine(root, "page", "core"), "*.json"))
+        foreach (var shipped in PEMS.Tests.TestSupport.ShippedDefinitions.All("page"))   // SCRUM-1313: its own file or its container
         {
-            var page = JsonNode.Parse(File.ReadAllText(file))?["payload"];
+            var file = shipped.Key + ".json";
+            var page = shipped.Envelope["payload"];
             // SCRUM-1241: the details page a list page holds is expanded and checked too
             foreach (var regions in new[] { page?["regions"], page?["details"]?["payload"]?["regions"] }.OfType<JsonObject>())
             foreach (var (_, list) in regions)
