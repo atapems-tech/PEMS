@@ -94,6 +94,7 @@ internal sealed class SurfaceWorld : IDisposable
             .AddSingleton<PEMS.Application.Interfaces.INavigationMenuService>(new NavigationMenuService(Db, new MemoryCache(new MemoryCacheOptions())))
             .AddSingleton(_ => new DataSourceExecutor(Store, Access, GridProviders!));
         foreach (var rowGrant in ShippedKinds.RowGrantSources()) services.AddSingleton(rowGrant);   // SCRUM-1310: the row grants of the app (staged import batches and rows)
+        foreach (var function in ShippedKinds.ModuleFunctions()) services.AddSingleton(function);   // train 7: the named functions of the home, so function.call decides with their permission as Program.cs does
         _scope = services.BuildServiceProvider();
         var scopes = _scope.GetRequiredService<IServiceScopeFactory>();
 

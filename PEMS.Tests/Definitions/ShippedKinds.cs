@@ -60,4 +60,8 @@ internal static class ShippedKinds
     /// <summary>SCRUM-1320/1321 (train 7): the named queries of the function home, as EngineRegistrations.Functions.cs registers them.</summary>
     public static PEMS.Application.Interfaces.INamedQuery[] ModuleQueries()
         => [.. EngineRegistrations.ModuleQueryTypes(typeof(EngineRegistrations).Assembly, EngineRegistrations.FunctionNamespace).Select(t => (PEMS.Application.Interfaces.INamedQuery)Activator.CreateInstance(t)!)];
+
+    /// <summary>Train 7: the named functions of the function home, as EngineRegistrations.Functions.cs registers them (function.call finds them by name).</summary>
+    public static PEMS.Application.Interfaces.INamedFunction[] ModuleFunctions()
+        => [.. EngineRegistrations.ModuleFunctionTypes(typeof(EngineRegistrations).Assembly, EngineRegistrations.FunctionNamespace).Select(t => (PEMS.Application.Interfaces.INamedFunction)Activator.CreateInstance(t)!)];
 }
