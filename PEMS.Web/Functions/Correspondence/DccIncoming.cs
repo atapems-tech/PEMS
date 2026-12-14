@@ -8,11 +8,12 @@ using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.Web.Resources;
 using PEMS.Web.Security;
+using PEMS.Web.Services;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Correspondence;
 
-/// <summary>SCRUM-838: registering an incoming letter as an operation (see <see cref="IDccIncomingOperations"/>): the same mapping, rules and messages as DCCController.RegisterIncoming.</summary>
-public sealed class DccIncomingOperations(IIncomingCorrespondenceService incoming, ICurrentUserService currentUser, PEMSDbContext context, IStringLocalizer<SharedResource> localizer) : IDccIncomingOperations
+/// <summary>SCRUM-838: registering an incoming letter as an operation (see <c>IDccIncomingOperations</c> (removed, SCRUM-1324)): the same mapping, rules and messages as DCCController.RegisterIncoming.</summary>
+public sealed class DccIncomingFunctions(IIncomingCorrespondenceService incoming, ICurrentUserService currentUser, PEMSDbContext context, IStringLocalizer<SharedResource> localizer)
 {
     private sealed class LinkJson { public string? LinkType { get; set; } public int TargetId { get; set; } }
 
@@ -24,6 +25,7 @@ public sealed class DccIncomingOperations(IIncomingCorrespondenceService incomin
         return (l.ResourceNotFound ? issue.Code : l.Value).Replace("{0}", issue.Detail ?? "").Trim();
     }
 
+    [PEMS.Application.Common.PemsOperation("DccIncoming", "Register", "Correspondence.Create")]
     public async Task<DccIncomingAnswer> RegisterAsync(int? correspondentPartyId, string? newPartyName, string? newPartyType, int? projectId, int? contractId, string? senderReference, string? documentDate, string? receivedDate, string? receiptChannel, string subject, string? summary,
         string? priority, string? category, string? confidentialityLevel, int? disciplineId, int? parentLetterId, bool responseRequired, string? responseDueDate, int? ownerEmployeeId, List<int>? ccEmployeeIds, string? instruction, string? links, bool confirmDuplicate,
         IReadOnlyList<OperationFile>? files, int? employeeId, string culture,
@@ -64,6 +66,8 @@ public sealed class DccIncomingOperations(IIncomingCorrespondenceService incomin
         finally { foreach (var s in streams) await s.DisposeAsync(); }
     }
 
+    [PEMS.Application.Common.PemsOperation("DccIncoming", "Parties", "Correspondence.Create")]
     public async Task<List<DccChoice>> PartiesAsync() => (await incoming.SearchPartiesAsync(null, null, 200)).Select(p => new DccChoice(p.Id.ToString(), p.Name)).ToList();
+    [PEMS.Application.Common.PemsOperation("DccIncoming", "Employees", "Correspondence.Create")]
     public async Task<List<DccChoice>> EmployeesAsync() => await context.Employees.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.LastName).Select(x => new DccChoice(x.EmployeeId.ToString(), x.FirstName + " " + x.LastName)).ToListAsync();
 }

@@ -8,12 +8,13 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.Web.Resources;
+using PEMS.Web.Services;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Correspondence;
 
-/// <summary>SCRUM-840: what LetterComposeController did (see <see cref="ILetterComposeFormOperations"/>): the same services, the same rules and the same refusals; the page is the form definition <c>letter-compose</c>.</summary>
-public sealed class LetterComposeFormOperations(ILetterComposeService compose, ILetterService letters, ILetterComplianceService compliance, IPermissionService permissions, ICurrentUserService currentUser,
-    PEMSDbContext context, IStringLocalizer<SharedResource> localizer, ILetterNumberingService numbering, PEMS.Application.Uploads.IProtectedImageStore images, ILetterTemplateService? templates = null, IFileStorageService? storage = null, ILetterCartableOperations? cartableOperations = null) : ILetterComposeFormOperations
+/// <summary>SCRUM-840: what LetterComposeController did (see <c>ILetterComposeFormOperations</c> (removed, SCRUM-1324)): the same services, the same rules and the same refusals; the page is the form definition <c>letter-compose</c>.</summary>
+public sealed class LetterComposeFormFunctions(ILetterComposeService compose, ILetterService letters, ILetterComplianceService compliance, IPermissionService permissions, ICurrentUserService currentUser,
+    PEMSDbContext context, IStringLocalizer<SharedResource> localizer, ILetterNumberingService numbering, PEMS.Application.Uploads.IProtectedImageStore images, ILetterTemplateService? templates = null, IFileStorageService? storage = null, ILetterCartableOperations? cartableOperations = null)
 {
     private bool IsAdmin => currentUser.Roles.Contains("SystemAdmin");
     private async Task<bool> CanSeeAllAsync() => IsAdmin || await permissions.HasPermissionAsync(currentUser.Roles, "Correspondence", "Approve");
@@ -62,6 +63,7 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
         ["SenderTitle"] = sender.Title ?? "", ["SenderDepartment"] = sender.DepartmentName ?? ""
     };
 
+    [PEMS.Application.Common.PemsOperation("LetterCompose", "Record", "Correspondence.Create")]
     public async Task<List<LetterComposeFormRow>> RecordAsync(int? id = null, string? letterType = null, int? templateId = null, int? replyTo = null, int? referTo = null)
     {
         var actor = await ActorAsync();
@@ -234,6 +236,7 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
 
     private LetterComposeCommandResult Refused(LetterComposeResult r) => new(false, string.Join("\n", r.Errors.Select(e => Translate(e, false))), r.LetterId);
 
+    [PEMS.Application.Common.PemsOperation("LetterCompose", "Save", "Correspondence.Create")]
     public async Task<LetterComposeCommandResult> SaveAsync(int? letterId, string? rowVersion, int? parentLetterId, string? isReferral, string? letterType, string? category, string? subject, string? body, string? priority,
         string? confidentialityLevel, DateTime? letterDate, string? referenceNumber, int? projectId, int? disciplineId, int? relatedDepartmentId, int? senderDepartmentId, string? toEmployeeIds, string? ccEmployeeIds,
         string? bccEmployeeIds, string? externalReceiver, int? correspondentPartyId, string? responseRequired, DateTime? responseDueDate, string? approvalRequired, string? approverUserIds, string? manualNumber,
@@ -254,6 +257,7 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
         return new(true, null, result.LetterId);
     }
 
+    [PEMS.Application.Common.PemsOperation("LetterCompose", "Submit", "Correspondence.Create")]
     public async Task<LetterComposeCommandResult> SubmitAsync(int? letterId, string? rowVersion, int? parentLetterId, string? isReferral, string? letterType, string? category, string? subject, string? body, string? priority,
         string? confidentialityLevel, DateTime? letterDate, string? referenceNumber, int? projectId, int? disciplineId, int? relatedDepartmentId, int? senderDepartmentId, string? toEmployeeIds, string? ccEmployeeIds,
         string? bccEmployeeIds, string? externalReceiver, int? correspondentPartyId, string? responseRequired, DateTime? responseDueDate, string? approvalRequired, string? approverUserIds, string? manualNumber,
@@ -279,6 +283,7 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
         return ok ? new(true, null, saved.LetterId) : new(false, error ?? "The letter could not be submitted.", saved.LetterId);
     }
 
+    [PEMS.Application.Common.PemsOperation("LetterCompose", "Approvers", "Correspondence.Create")]
     public async Task<List<LetterOption>> ApproversAsync()
         => (await compose.GetApproverOptionsAsync(currentUser.UserId)).Select(a => new LetterOption(a.UserId.ToString(CultureInfo.InvariantCulture), a.FullName + (string.IsNullOrWhiteSpace(a.Position) ? "" : " - " + a.Position))).ToList();
 
@@ -286,6 +291,7 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
 
     private async Task<bool> MayAuditAsync(int id) => await letters.CanViewAsync(id, await ViewerAsync()) && await CanAuditAsync(id);
 
+    [PEMS.Application.Common.PemsOperation("LetterCompose", "HistoryHead", "Correspondence.View")]
     public async Task<List<LetterHistoryHeadRow>> HistoryHeadAsync(int id)
     {
         if (!await MayAuditAsync(id)) return [];
@@ -293,12 +299,15 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
         return report is null ? [] : [new LetterHistoryHeadRow(report.LetterId, report.LetterNumber, report.Subject, report.Status, report.ConfidentialityLevel)];
     }
 
+    [PEMS.Application.Common.PemsOperation("LetterCompose", "Viewed", "Correspondence.View")]
     public async Task<List<LetterViewedRow>> ViewedAsync(int id)
         => !await MayAuditAsync(id) ? [] : (await compliance.GetViewLogAsync(id)).Select((v, i) => new LetterViewedRow(i + 1, v.UserName, v.FirstViewedDate, v.LastViewedDate, v.ViewCount)).ToList();
 
+    [PEMS.Application.Common.PemsOperation("LetterCompose", "Versions", "Correspondence.View")]
     public async Task<List<LetterVersionRow>> VersionsAsync(int id)
         => !await MayAuditAsync(id) ? [] : (await compose.GetVersionsAsync(id)).OrderByDescending(v => v.VersionNo).Select(v => new LetterVersionRow(v.VersionNo, v.VersionNo, v.Reason, v.SavedByName ?? "", v.SavedDate, v.Subject)).ToList();
 
+    [PEMS.Application.Common.PemsOperation("LetterCompose", "Audit", "Correspondence.View")]
     public async Task<List<LetterAuditRow>> AuditAsync(int id)
     {
         if (!await MayAuditAsync(id)) return [];
@@ -314,6 +323,7 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
         return "\"" + text.Replace("\"", "\"\"") + "\"";
     }
 
+    [PEMS.Application.Common.PemsOperation("LetterCompose", "ComplianceCsv", "Correspondence.View")]
     public async Task<BarcodeFileResult> ComplianceCsvAsync(int id)
     {
         if (!await MayAuditAsync(id) || await compliance.BuildComplianceReportAsync(id) is not { } report) return new(false, "Not found.", [], "", "text/plain");
@@ -327,6 +337,7 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
 
     // ------------------------------------------------------------------ register an incoming letter, the editor image
 
+    [PEMS.Application.Common.PemsOperation("LetterCompose", "IncomingRecord", "Correspondence.Create")]
     public async Task<List<LetterIncomingFormRow>> IncomingRecordAsync(int? templateId = null)
     {
         var row = new LetterIncomingFormRow(DateTime.Today, "", "", "Normal", "Internal");
@@ -346,6 +357,7 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
         return employeeId.HasValue ? await context.Employees.Where(e => e.EmployeeId == employeeId.Value).Select(e => (int?)e.DepartmentId).FirstOrDefaultAsync() : null;
     }
 
+    [PEMS.Application.Common.PemsOperation("LetterCompose", "RegisterIncoming", "Correspondence.Create")]
     public async Task<LetterComposeCommandResult> RegisterIncomingAsync(string? letterNumber, DateTime? letterDate, string? sender, string? subject, string? body, string? priority, string? confidentialityLevel, int? projectId, int? disciplineId,
         int? relatedDocumentId, int? relatedMRId, string? useManualNumber, string? responseRequired, DateTime? responseDueDate)
     {
@@ -362,10 +374,12 @@ public sealed class LetterComposeFormOperations(ILetterComposeService compose, I
         return new(true, null, id);
     }
 
+    [PEMS.Application.Common.PemsOperation("LetterCompose", "Documents", "Correspondence.Create")]
     public async Task<List<LetterOption>> DocumentsAsync()
         => (await context.Documents.AsNoTracking().Where(x => x.IsActive).OrderByDescending(x => x.CreatedDate).Take(200).Select(x => new { x.DocumentId, x.DocumentNo, x.Title }).ToListAsync())
             .Select(x => new LetterOption(x.DocumentId.ToString(CultureInfo.InvariantCulture), x.DocumentNo + " - " + x.Title)).ToList();
 
+    [PEMS.Application.Common.PemsOperation("LetterCompose", "EditorImage", "Correspondence.Create")]
     public async Task<LetterEditorImageResult> EditorImageAsync(OperationFile? file)
     {
         if (file is null || file.Bytes.Length == 0) return new(false, "Choose a picture.", "");

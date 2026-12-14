@@ -133,12 +133,12 @@ public class CartableWebTests
     }
 
     // SCRUM-716: the bulk action and the empty trash are the operations Letter.Bulk and Letter.EmptyTrash
-    private static (PEMS.Web.Services.LetterOperations Ops, PEMSDbContext Ctx, LetterCartableService Cart) Operations(string name, ICurrentUserService? user = null)
+    private static (PEMS.Web.Functions.Correspondence.LetterFunctions Ops, PEMSDbContext Ctx, LetterCartableService Cart) Operations(string name, ICurrentUserService? user = null)
     {
         var ctx = LetterTestWorld.NewContext("CartOps_" + name);
         var cart = new LetterCartableService(ctx, new OrganizationSubordinateResolver(ctx));
         var letters = new LetterService(ctx, sanitizer: null!, knowledgeBaseService: null!);
-        var ops = new PEMS.Web.Services.LetterOperations(ctx, letters, null!, null!, null!, user ?? new FakeUser(), new FakePermissionService { AllowAll = false }, null!, cart, new LetterTagTreeService(ctx));
+        var ops = new PEMS.Web.Functions.Correspondence.LetterFunctions(ctx, letters, null!, null!, null!, user ?? new FakeUser(), new FakePermissionService { AllowAll = false }, null!, cart, new LetterTagTreeService(ctx));
         return (ops, ctx, cart);
     }
 

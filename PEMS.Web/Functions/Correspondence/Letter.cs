@@ -3,11 +3,12 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.Web.Security;
+using PEMS.Web.Services;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Correspondence;
 
 /// <summary>SCRUM-716, 715: the letter commands of LetterController and LetterComposeController (same access rules, same services, same texts). A letter the user may not see is a refusal (the 403 page, as before).</summary>
-public sealed class LetterOperations(PEMSDbContext context, ILetterService letters, ILetterReferralService referrals, ITagService tags, ILetterComposeService compose, ICurrentUserService currentUser, IPermissionService permissions, IFileStorageService storage, ILetterCartableService? cartable = null, ILetterTagTreeService? tagTree = null, ILetterReminderService? reminders = null) : ILetterOperations
+public sealed class LetterFunctions(PEMSDbContext context, ILetterService letters, ILetterReferralService referrals, ITagService tags, ILetterComposeService compose, ICurrentUserService currentUser, IPermissionService permissions, IFileStorageService storage, ILetterCartableService? cartable = null, ILetterTagTreeService? tagTree = null, ILetterReminderService? reminders = null)
 {
     private bool IsAdmin => currentUser.Roles.Contains("SystemAdmin");
 
@@ -38,12 +39,14 @@ public sealed class LetterOperations(PEMSDbContext context, ILetterService lette
 
     private static (bool Success, string? Error) Ok() => (true, null);
 
+    [PEMS.Application.Common.PemsOperation("Letter", "SetResponseDue")]
     public async Task<(bool Success, string? Error)> SetResponseDueAsync(int letterId, bool responseRequired, DateTime? responseDueDate)
     {
         await AccessAsync(letterId);
         return await letters.SetResponseDueAsync(letterId, responseRequired, responseDueDate, currentUser.UserId, await CanSeeAllAsync());
     }
 
+    [PEMS.Application.Common.PemsOperation("Letter", "ToggleStar")]
     public async Task<(bool Success, string? Error)> ToggleStarAsync(int letterId)
     {
         await AccessAsync(letterId);
@@ -51,6 +54,7 @@ public sealed class LetterOperations(PEMSDbContext context, ILetterService lette
         return Ok();
     }
 
+    [PEMS.Application.Common.PemsOperation("Letter", "AddRecipient")]
     public async Task<(bool Success, string? Error)> AddRecipientAsync(int letterId, string recipientType, int? employeeId, int? departmentId, string? externalName)
     {
         await AccessAsync(letterId);
@@ -58,6 +62,7 @@ public sealed class LetterOperations(PEMSDbContext context, ILetterService lette
         return Ok();
     }
 
+    [PEMS.Application.Common.PemsOperation("Letter", "MarkRecipientRead")]
     public async Task<(bool Success, string? Error)> MarkRecipientReadAsync(int letterId, int letterRecipientId)
     {
         await AccessAsync(letterId);
@@ -65,6 +70,7 @@ public sealed class LetterOperations(PEMSDbContext context, ILetterService lette
         return Ok();
     }
 
+    [PEMS.Application.Common.PemsOperation("Letter", "AttachTag")]
     public async Task<(bool Success, string? Error)> AttachTagAsync(int letterId, int? tagId, string? newTagName, string? newTagColor)
     {
         await AccessAsync(letterId);
@@ -74,6 +80,7 @@ public sealed class LetterOperations(PEMSDbContext context, ILetterService lette
         return Ok();
     }
 
+    [PEMS.Application.Common.PemsOperation("Letter", "DetachTag")]
     public async Task<(bool Success, string? Error)> DetachTagAsync(int letterId, int tagId)
     {
         await AccessAsync(letterId);
@@ -81,22 +88,31 @@ public sealed class LetterOperations(PEMSDbContext context, ILetterService lette
         return Ok();
     }
 
+    [PEMS.Application.Common.PemsOperation("Letter", "SubmitForReview")]
     public Task<(bool Success, string? Error)> SubmitForReviewAsync(int letterId) => letters.SubmitForReviewAsync(letterId, currentUser.UserId);
 
+    [PEMS.Application.Common.PemsOperation("Letter", "Approve")]
     public async Task<(bool Success, string? Error)> ApproveAsync(int letterId, string? comment) { await ReviewerAsync(letterId); return await letters.ApproveAsync(letterId, currentUser.UserId, comment); }
 
+    [PEMS.Application.Common.PemsOperation("Letter", "ReturnForRevision")]
     public async Task<(bool Success, string? Error)> ReturnForRevisionAsync(int letterId, string reason) { await ReviewerAsync(letterId); return await letters.ReturnForRevisionAsync(letterId, currentUser.UserId, reason); }
 
+    [PEMS.Application.Common.PemsOperation("Letter", "Reject")]
     public async Task<(bool Success, string? Error)> RejectAsync(int letterId, string reason) { await ReviewerAsync(letterId); return await letters.RejectAsync(letterId, currentUser.UserId, reason); }
 
+    [PEMS.Application.Common.PemsOperation("Letter", "Issue", "Correspondence.Approve")]
     public Task<(bool Success, string? Error)> IssueAsync(int letterId) => letters.IssueAsync(letterId, currentUser.UserId);
 
+    [PEMS.Application.Common.PemsOperation("Letter", "Close", "Correspondence.Approve")]
     public Task<(bool Success, string? Error)> CloseAsync(int letterId) => letters.CloseAsync(letterId, currentUser.UserId);
 
+    [PEMS.Application.Common.PemsOperation("Letter", "SaveDraft")]
     public Task<(bool Success, string? Error)> SaveDraftAsync(int letterId, string subject, string body, string? rowVersion) => letters.SaveDraftEditAsync(letterId, subject, body, UserIdOrDeny(), Version(rowVersion));
 
+    [PEMS.Application.Common.PemsOperation("Letter", "Resubmit")]
     public Task<(bool Success, string? Error)> ResubmitAsync(int letterId, string subject, string body, string? rowVersion) => letters.ResubmitAsync(letterId, subject, body, UserIdOrDeny(), Version(rowVersion));
 
+    [PEMS.Application.Common.PemsOperation("Letter", "Refer")]
     public async Task<(bool Success, string? Error)> ReferAsync(int letterId, int? referredToEmployeeId, int? referredToDepartmentId, string? instructions, DateTime? dueDate)
     {
         await AccessAsync(letterId);
@@ -104,6 +120,7 @@ public sealed class LetterOperations(PEMSDbContext context, ILetterService lette
         return Ok();
     }
 
+    [PEMS.Application.Common.PemsOperation("Letter", "MarkReferralRead")]
     public async Task<(bool Success, string? Error)> MarkReferralReadAsync(int referralId, int letterId)
     {
         await AccessAsync(letterId);
@@ -111,6 +128,7 @@ public sealed class LetterOperations(PEMSDbContext context, ILetterService lette
         return Ok();
     }
 
+    [PEMS.Application.Common.PemsOperation("Letter", "CompleteReferral")]
     public async Task<(bool Success, string? Error)> CompleteReferralAsync(int referralId, int letterId, string? responseNote)
     {
         await AccessAsync(letterId);
@@ -118,6 +136,7 @@ public sealed class LetterOperations(PEMSDbContext context, ILetterService lette
         return Ok();
     }
 
+    [PEMS.Application.Common.PemsOperation("Letter", "Sign")]
     public async Task<(bool Success, string? Error)> SignAsync(int letterId, string signedByName)
     {
         await AccessAsync(letterId);
@@ -125,12 +144,16 @@ public sealed class LetterOperations(PEMSDbContext context, ILetterService lette
         return Ok();
     }
 
+    [PEMS.Application.Common.PemsOperation("Letter", "Send")]
     public Task<(bool Success, string? Error)> SendAsync(int letterId) => letters.SendAsync(letterId, currentUser.UserId);
 
+    [PEMS.Application.Common.PemsOperation("Letter", "Archive")]
     public async Task<(bool Success, string? Error)> ArchiveAsync(int letterId) => await letters.ArchiveAsync(letterId, currentUser.UserId, await CanSeeAllAsync());
 
+    [PEMS.Application.Common.PemsOperation("Letter", "ReassignApprover")]
     public Task<(bool Success, string? Error)> ReassignApproverAsync(int letterId, int stepOrder, int newApproverUserId) => letters.ReassignApprovalStepAsync(letterId, stepOrder, newApproverUserId, currentUser.UserId, IsAdmin);
 
+    [PEMS.Application.Common.PemsOperation("Letter", "Bulk")]
     public async Task<(bool Success, string? Error)> BulkAsync(string op, int[]? ids, string? reason, int? tagId)
     {
         if (ids is null || ids.Length == 0 || !currentUser.UserId.HasValue) return (false, "No letters were selected.");
@@ -184,6 +207,7 @@ public sealed class LetterOperations(PEMSDbContext context, ILetterService lette
         return cart.Success ? (true, $"{cart.Affected} letter(s) {verb}.") : (false, cart.ErrorKey == "Cart_Err_NothingToDo" ? "Nothing to change for the selected letters." : cart.ErrorKey);
     }
 
+    [PEMS.Application.Common.PemsOperation("Letter", "EmptyTrash")]
     public async Task<(bool Success, string? Error)> EmptyTrashAsync()
     {
         if (cartable is null || !currentUser.UserId.HasValue) throw new UnauthorizedAccessException();
@@ -191,6 +215,7 @@ public sealed class LetterOperations(PEMSDbContext context, ILetterService lette
         return (true, r.Success ? $"{r.Affected} letter(s) removed from your trash for good." : null);
     }
 
+    [PEMS.Application.Common.PemsOperation("Letter", "SendReminders")]
     public async Task<(bool Success, string? Error)> SendRemindersAsync()
     {
         if (!IsAdmin) throw new UnauthorizedAccessException();
@@ -201,6 +226,7 @@ public sealed class LetterOperations(PEMSDbContext context, ILetterService lette
         return (true, message);
     }
 
+    [PEMS.Application.Common.PemsOperation("Letter", "UploadAttachment")]
     public async Task<(bool Success, string? Error)> UploadAttachmentAsync(int letterId, PEMS.Application.Common.OperationFile? file)
     {
         await AccessAsync(letterId);
@@ -218,6 +244,7 @@ public sealed class LetterOperations(PEMSDbContext context, ILetterService lette
         return Ok();
     }
 
+    [PEMS.Application.Common.PemsOperation("Letter", "DiscardDraft")]
     public async Task<(bool Success, string? Error)> DiscardDraftAsync(int letterId)
     {
         var userId = UserIdOrDeny();
@@ -225,6 +252,7 @@ public sealed class LetterOperations(PEMSDbContext context, ILetterService lette
         return await compose.DiscardDraftAsync(letterId, new LetterComposeActor(userId, currentUser.UserName, await EmployeeIdAsync(), manual, IsAdmin));
     }
 
+    [PEMS.Application.Common.PemsOperation("Letter", "RemoveAttachment", "Correspondence.Create")]
     public async Task<(bool Success, string? Error)> RemoveAttachmentAsync(int letterId, int attachmentId)
     {
         var userId = UserIdOrDeny();
@@ -238,9 +266,11 @@ public sealed class LetterOperations(PEMSDbContext context, ILetterService lette
         return Ok();
     }
 
+    [PEMS.Application.Common.PemsOperation("Letter", "EmployeePicker")]
     public async Task<List<LetterEmployeeChoice>> EmployeePickerAsync()
         => await context.Employees.Where(x => x.IsActive).OrderBy(x => x.FirstName).ThenBy(x => x.LastName).Select(x => new LetterEmployeeChoice(x.EmployeeId, x.FirstName + " " + x.LastName)).ToListAsync();
 
+    [PEMS.Application.Common.PemsOperation("Letter", "ThreadMembers")]
     public async Task<List<LetterThreadMemberRow>> ThreadMembersAsync(int id)
     {
         if (cartable == null) throw new InvalidOperationException("The cartable service is not available.");

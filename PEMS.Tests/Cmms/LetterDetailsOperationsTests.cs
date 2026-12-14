@@ -32,7 +32,7 @@ public sealed class LetterDetailsOperationsTests
                 : null,
             TimelineProvider = _ => []
         };
-        var operations = new LetterDetailsOperations(
+        var operations = new PEMS.Web.Functions.Correspondence.LetterDetailsFunctions(
             letters,
             compose: null!,
             tags: null!,
@@ -75,7 +75,7 @@ public sealed class LetterDetailsOperationsTests
             DetailProvider = id => id == 7 ? new LetterDetailDto { Letter = new LetterDto { LetterId = 7, LetterNumber = "LTR-7", Subject = "S", LetterType = "Internal", Status = "Sent", Priority = "Normal", ConfidentialityLevel = "Internal", LetterDate = new DateTime(2026, 12, 1) } } : null,
             TimelineProvider = _ => [new LetterTimelineEventDto { EventDate = new DateTime(2026, 11, 1), EventType = "A", Description = "old" }, new LetterTimelineEventDto { EventDate = new DateTime(2026, 11, 2), EventType = "B", Description = "new" }]
         };
-        var operations = new LetterDetailsOperations(letters, compose: null!, tags: null!, notifications: null!, permissions: new FakePermissionService(), currentUser: new FakeCurrentUserService(), context: context);
+        var operations = new PEMS.Web.Functions.Correspondence.LetterDetailsFunctions(letters, compose: null!, tags: null!, notifications: null!, permissions: new FakePermissionService(), currentUser: new FakeCurrentUserService(), context: context);
 
         Assert.Equal(["old", "new"], (await operations.TimelineAsync(7)).Select(e => e.Description));
         Assert.Equal(["new", "old"], (await operations.TimelineAsync(7, order: "desc")).Select(e => e.Description));

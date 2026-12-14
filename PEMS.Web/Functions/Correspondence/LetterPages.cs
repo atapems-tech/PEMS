@@ -4,11 +4,12 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Web.Helpers;
 using PEMS.Web.Security;
+using PEMS.Web.Services;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Correspondence;
 
-/// <summary>SCRUM-828: the letter list, counters, export, dashboard and my referrals as operations (see <see cref="ILetterPagesOperations"/>).</summary>
-public sealed class LetterPagesOperations(ILetterService letters, ILetterReferralService referrals, ILetterCartableService cartable, ILetterReportService reports, IPermissionService permissions, ICurrentUserService currentUser) : ILetterPagesOperations
+/// <summary>SCRUM-828: the letter list, counters, export, dashboard and my referrals as operations (see <c>ILetterPagesOperations</c> (removed, SCRUM-1324)).</summary>
+public sealed class LetterPagesFunctions(ILetterService letters, ILetterReferralService referrals, ILetterCartableService cartable, ILetterReportService reports, IPermissionService permissions, ICurrentUserService currentUser)
 {
     private static readonly string[] KnownPriorities = ["Low", "Normal", "High", "Urgent"];
     private static int? Int(string? s) => int.TryParse(s, out var v) ? v : null;
@@ -35,6 +36,7 @@ public sealed class LetterPagesOperations(ILetterService letters, ILetterReferra
         l.IsTrashed ? "strikethrough" : (l.HasOverdueReferral || l.ResponseOverdue) ? "danger" : null,
         l.ThreadCount);
 
+    [PEMS.Application.Common.PemsOperation("LetterPage", "List", "Correspondence.View")]
     public async Task<List<LetterListRow>> ListAsync(string? letterType = null, string? letterNumber = null, string? subject = null, string? sender = null, string? receiver = null, string? projectId = null, string? disciplineId = null, string? status = null,
         string? fromDate = null, string? toDate = null, string? starred = null, string? priority = null, string? hasAttachments = null, string? hasReferrals = null, string? overdueReferral = null, string? overdueResponse = null, string? unread = null,
         string? q = null, string? folder = null, string? tagId = null, string? confidentiality = null, string? view = null)
@@ -44,6 +46,7 @@ public sealed class LetterPagesOperations(ILetterService letters, ILetterReferra
         return result.Items.Select(Row).ToList();
     }
 
+    [PEMS.Application.Common.PemsOperation("LetterPage", "Counts", "Correspondence.View")]
     public async Task<List<LetterCountsRow>> CountsAsync()
     {
         var c = currentUser.UserId.HasValue ? await cartable.GetCountsAsync(currentUser.UserId.Value, await ConfidentialAsync()) : new CartableCountsDto();
@@ -55,6 +58,7 @@ public sealed class LetterPagesOperations(ILetterService letters, ILetterReferra
             states.PendingApproval, states.ReturnedForRevision, states.Approved, dash.MyOpenReferrals)];
     }
 
+    [PEMS.Application.Common.PemsOperation("LetterPage", "Export", "Correspondence.View")]
     public async Task<LetterFileResult> ExportAsync(string? format = null, string? letterType = null, string? letterNumber = null, string? subject = null, string? sender = null, string? receiver = null, string? projectId = null, string? disciplineId = null, string? status = null,
         string? fromDate = null, string? toDate = null, string? starred = null, string? priority = null, string? hasAttachments = null, string? hasReferrals = null, string? overdueReferral = null, string? overdueResponse = null, string? unread = null,
         string? q = null, string? folder = null, string? tagId = null, string? confidentiality = null, string? view = null)
@@ -69,6 +73,7 @@ public sealed class LetterPagesOperations(ILetterService letters, ILetterReferra
 
     private async Task<LetterWorkspaceDashboardDto> WorkspaceAsync() { var review = await ConfidentialAsync(); return await letters.GetWorkspaceDashboardAsync(review, currentUser.UserId, review); }
 
+    [PEMS.Application.Common.PemsOperation("LetterPage", "Dashboard", "Correspondence.View")]
     public async Task<List<LetterDashboardRow>> DashboardAsync()
     {
         var d = await WorkspaceAsync();
@@ -81,13 +86,19 @@ public sealed class LetterPagesOperations(ILetterService letters, ILetterReferra
     private static string LocalizeDashboardKey(string key)
         => PEMS.UI.Abstractions.DefaultTexts.Find("letters.dashboard." + key) is { } text ? PEMS.UI.Abstractions.DefaultTexts.In(text, IsFa() ? "fa" : "en") : key;
 
+    [PEMS.Application.Common.PemsOperation("LetterPage", "DashboardStatus", "Correspondence.View")]
     public async Task<List<LetterBreakdownRow>> DashboardStatusAsync() => (await WorkspaceAsync()).ByStatus.Select(x => new LetterBreakdownRow(LocalizeDashboardKey(x.Key), x.Value)).ToList();
+    [PEMS.Application.Common.PemsOperation("LetterPage", "DashboardType", "Correspondence.View")]
     public async Task<List<LetterBreakdownRow>> DashboardTypeAsync() => (await WorkspaceAsync()).ByType.Select(x => new LetterBreakdownRow(LocalizeDashboardKey(x.Key), x.Value)).ToList();
+    [PEMS.Application.Common.PemsOperation("LetterPage", "DashboardPriority", "Correspondence.View")]
     public async Task<List<LetterBreakdownRow>> DashboardPriorityAsync() => (await WorkspaceAsync()).ByPriority.OrderByDescending(x => x.Value).Select(x => new LetterBreakdownRow(LocalizeDashboardKey(x.Key), x.Value)).ToList();
 
+    [PEMS.Application.Common.PemsOperation("LetterPage", "DashboardAging", "Correspondence.View")]
     public async Task<List<LetterBreakdownRow>> DashboardAgingAsync() => (await WorkspaceAsync()).Aging.Select(x => new LetterBreakdownRow(LocalizeDashboardKey(x.Key), x.Count)).ToList();
+    [PEMS.Application.Common.PemsOperation("LetterPage", "Attention", "Correspondence.View")]
     public async Task<List<LetterAttentionRow>> AttentionAsync() => (await WorkspaceAsync()).NeedsAttention.Select(a => new LetterAttentionRow(a.LetterId, a.LetterNumber, a.Subject, LocalizeDashboardKey(a.Reason), a.DueDate, a.DaysOverdue)).ToList();
 
+    [PEMS.Application.Common.PemsOperation("LetterPage", "MyReferrals", "Correspondence.View")]
     public async Task<List<LetterListRow>> MyReferralsAsync()
         => currentUser.UserId == null ? [] : (await referrals.GetMyReferralsAsync(currentUser.UserId.Value)).Select(Row).ToList();
 
@@ -103,6 +114,7 @@ public sealed class LetterPagesOperations(ILetterService letters, ILetterReferra
 
     private static string Days(double? d) => d.HasValue ? d.Value.ToString("0.0", CultureInfo.InvariantCulture) : "-";
 
+    [PEMS.Application.Common.PemsOperation("LetterPage", "Report", "Correspondence.View")]
     public async Task<List<LetterReportRow>> ReportAsync(string? from = null, string? to = null)
     {
         var r = await ReportDtoAsync(from, to);
@@ -111,9 +123,12 @@ public sealed class LetterPagesOperations(ILetterService letters, ILetterReferra
             r.ResponseRequired == 0 ? "-" : ((int)Math.Round(r.OnTimePercent)).ToString(System.Globalization.CultureInfo.InvariantCulture), r.AnsweredOnTime, r.AnsweredLate, r.OpenOverdue, r.OpenWithinSla)];
     }
 
+    [PEMS.Application.Common.PemsOperation("LetterPage", "ReportMonths", "Correspondence.View")]
     public async Task<List<LetterBucketRow>> ReportMonthsAsync(string? from = null, string? to = null) => (await ReportDtoAsync(from, to)).ByMonth.Select(b => new LetterBucketRow(b.Label, b.Count)).ToList();
+    [PEMS.Application.Common.PemsOperation("LetterPage", "ReportDisciplines", "Correspondence.View")]
     public async Task<List<LetterBucketRow>> ReportDisciplinesAsync(string? from = null, string? to = null) => (await ReportDtoAsync(from, to)).ByDiscipline.Select(b => new LetterBucketRow(b.Label, b.Count)).ToList();
 
+    [PEMS.Application.Common.PemsOperation("LetterPage", "ReportSla", "Correspondence.View")]
     public async Task<List<LetterBucketRow>> ReportSlaAsync(string? from = null, string? to = null, string? culture = null)
     {
         var r = await ReportDtoAsync(from, to);
@@ -127,6 +142,7 @@ public sealed class LetterPagesOperations(ILetterService letters, ILetterReferra
         ];
     }
 
+    [PEMS.Application.Common.PemsOperation("LetterPage", "ReportSubordinates", "Correspondence.View")]
     public async Task<List<LetterSubordinateRow>> ReportSubordinatesAsync(string? from = null, string? to = null)
         => (await ReportDtoAsync(from, to)).Subordinates.Select(s => new LetterSubordinateRow(s.EmployeeId, new string('-', Math.Max(0, s.Depth - 1)) + (s.Depth > 1 ? " " : "") + s.Name, s.Position, s.Received, s.Unread, s.OpenReferrals, s.OverdueReferrals, s.CompletedReferrals, Days(s.AvgReferralDays))).ToList();
 }
