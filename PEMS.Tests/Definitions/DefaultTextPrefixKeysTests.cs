@@ -7,6 +7,7 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Services;
 using PEMS.UI.Abstractions;
 using PEMS.Web.Definitions;
+using PEMS.Web.Functions.Correspondence;
 
 namespace PEMS.Tests.Definitions;
 

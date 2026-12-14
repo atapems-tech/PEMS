@@ -403,7 +403,10 @@ public static class EntityFlowCutoverRun
             var decision = EntityFlowCutover.Decide(legacy, stored, instance?.BusinessObjectType, stage);
             if (decision.Report is { } line) report.Add($"{id}: {line}");
             if (decision.Status is { } status && !string.Equals(status, stored, StringComparison.Ordinal))
-                await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {statusColumn} = @p0 WHERE {RecordSql.Sys(type, "id")} = @p1;", [status, id], ct);
+            {
+                var (writeColumn, writeValue) = ModelAdoptions.WriteColumn(type, ModelFlow.StatusField(type)!.Name, status);   // SCRUM-1323 (G-WA): as the table stores it
+                await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {writeColumn} = @p0 WHERE {RecordSql.Sys(type, "id")} = @p1;", [writeValue, id], ct);
+            }
 
             // the open task: only from a running instance that agrees with the column (a disagreeing one would hand its candidates a status they were not resolved for)
             if (running && decision is { InstanceStep: true, Report: null, Status: { } open } && flow.Status(open) is { Final: false } && instance!.CurrentStageId is { } stageId)

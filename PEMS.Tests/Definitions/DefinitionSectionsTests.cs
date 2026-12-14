@@ -567,6 +567,7 @@ internal static class SpecSections
         {
             ["titleField"] = ("model", "titleField"), ["legacy"] = ("model", "legacy"), ["workflow"] = ("model", "workflow"), ["system"] = ("model", "system"), ["fields"] = ("fields", null),
             ["indexes"] = ("storage", "indexes"), ["unique"] = ("rules", "unique"), ["rules"] = ("rules", "validation"), ["rowAccess"] = ("access", "rowAccess"), ["rights"] = ("access", "rights"),
+            ["adopt"] = ("storage", "adopt"),   // guideline 14 row added by SCRUM-1323 (storage.adopt)
         },
         ["workflow"] = new()
         {

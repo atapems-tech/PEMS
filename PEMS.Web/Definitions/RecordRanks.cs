@@ -349,7 +349,7 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
         if (writes.Count == 0) return;
         await using var own = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null;
         foreach (var write in writes)
-            await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {Column(type, field.Name)} = @p0, {RecordSql.Sys(type, "updatedAtUtc")} = SYSUTCDATETIME(), {RecordSql.Sys(type, "updatedBy")} = @p1 WHERE {RecordSql.Sys(type, "id")} = @p2;",
+            await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {Column(type, field.Name)} = @p0{ModelAdoptions.Stamp(type, "@p1")} WHERE {RecordSql.Sys(type, "id")} = @p2;",   // SCRUM-1323 (G-WA)
                 [write.Rank, userName, write.Id], ct);
         if (own is not null) await own.CommitAsync(ct);
     }

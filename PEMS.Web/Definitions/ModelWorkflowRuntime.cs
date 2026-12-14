@@ -131,6 +131,12 @@ public sealed record FlowTransition(string Slug, string? En, string? Fa, IReadOn
     /// <summary>SCRUM-1304 (E1-B11): the approve or reject step of a vote status it leaves: a participant taking it casts that vote, and the votes take it.</summary>
     public bool ByVote { get; init; }
 
+    /// <summary>
+    /// SCRUM-1323 (G-2LEG, one flow from two old lifecycles): <c>flow</c> when only a record started in this flow (it has a start row: a governed record of the old platform, carried over with its
+    /// Start row, or one created here) may take this step, <c>legacy</c> when only a record that never started (one the old service moved without an instance) may; null for every record.
+    /// </summary>
+    public string? Lifecycle { get; init; }
+
     public string Title(string? culture) => (culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? Fa ?? En : En ?? Fa) ?? Slug;
 }
 
@@ -191,6 +197,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
                 ForbidInitiator = Flag(t["forbidInitiator"]), Start = Flag(t["start"]), FromResponsible = from.Any(f => statuses.Any(x => x.Slug == f && x.Responsible)),
                 ByVote = from.Any(f => statuses.Any(x => x.Slug == f && x.Vote is { } vote && (vote.Approve == slug || vote.Reject == slug))),
                 RequirePermission = Flag(t["requirePermission"]),
+                Lifecycle = KindChecks.Str(t["lifecycle"]),   // SCRUM-1323 (G-2LEG)
                 Guards = RecordRules.Parse(t["guards"]) ?? [],
                 CheckFunction = KindChecks.Str(t["check"]),
             });
@@ -389,7 +396,8 @@ public static class ModelFlows
         {
             // the old AutoSkip: a history row with the reason and no actor, then the skip transition's move and effects
             await WriteHistoryAsync(db, type, Id, skip.Slug, status.Slug, skip.To, "auto-skip: " + reason, null, null, null, ct);
-            await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {RecordSql.Column(type, statusField.Name)} = @p0 WHERE {RecordSql.Sys(type, "id")} = @p1;", [skip.To, Id], ct);
+            var (skipColumn, skipStored) = ModelAdoptions.WriteColumn(type, statusField.Name, skip.To);   // SCRUM-1323 (G-WA): as the table stores it
+            await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {skipColumn} = @p0 WHERE {RecordSql.Sys(type, "id")} = @p1;", [skipStored, Id], ct);
             row[statusField.Name] = skip.To;
             foreach (var effect in skip.Effects)
                 if (await RunEffectAsync(services, db, type, Id, row, statusField, skip, status.Slug, effect, invocation, ct) is { } refused) return refused;
@@ -429,6 +437,8 @@ public static class ModelFlows
     public static async Task<FlowCheck> CheckAsync(IServiceProvider services, RecordType type, FlowTransition transition, IReadOnlyDictionary<string, object?> row, IReadOnlyCollection<string> roles,
         string? userName, CancellationToken ct, FlowParties? parties = null)
     {
+        // SCRUM-1323 (G-2LEG): a step of the other lifecycle of the record is not offered at all (as the old service refused it before any other check)
+        if (transition.Lifecycle is not null && await OtherLifecycleAsync(services, type, transition, row, ct) is { } other) return other;
         // SCRUM-1304 (E1-B11): a vote's approve or reject is offered to its participants only (no role, no permission; as the old parallel stage's participants), and cast as their vote
         if (transition.ByVote) return await VoteCheckAsync(services, type, transition, row, roles, userName, ct);
         if (await RefusalAsync(services, type, transition, roles, ct) is { } refused) return new(false, false, refused);
@@ -474,6 +484,19 @@ public static class ModelFlows
             return new(false, true, Msg("The step was refused.", "گام پذیرفته نشد."));
         }
         return result.Ok ? FlowCheck.Yes : new(false, true, Msg(result.ReasonEn ?? result.ReasonFa ?? "The step was refused.", result.ReasonFa ?? result.ReasonEn ?? "گام پذیرفته نشد."));
+    }
+
+    /// <summary>
+    /// SCRUM-1323 (G-2LEG): null when the record is of the step's lifecycle (<see cref="FlowTransition.Lifecycle"/>: <c>flow</c> has a start row, <c>legacy</c> has none); else the step is not
+    /// offered. A record with no id or a flow that is not published is not set up (fail closed).
+    /// </summary>
+    private static async Task<FlowCheck?> OtherLifecycleAsync(IServiceProvider services, RecordType type, FlowTransition transition, IReadOnlyDictionary<string, object?> row, CancellationToken ct)
+    {
+        if (ModelFlowActors.Employee(row.GetValueOrDefault("id")) is not { } recordId || await ForAsync(services, type, ct) is not { } lifecycleFlow) return NotSetUpCheck();
+        var started = await ModelFlowActors.StartedAsync(services.GetRequiredService<PEMSDbContext>(), lifecycleFlow, type, recordId, ct);
+        return ModelFlowActors.OfLifecycle(transition.Lifecycle, started)
+            ? null
+            : new(false, false, Msg("This step belongs to the other lifecycle of the record.", "این گام به چرخه‌ی دیگرِ این رکورد تعلق دارد."));
     }
 
     /// <summary>SCRUM-1304 (E1-B11): allowed when the user has a pending vote on the open task of the status the step leaves; otherwise not offered.</summary>
@@ -586,11 +609,13 @@ public static class ModelFlows
         string? stored, string? current, FlowTransition transition, string? comment, int? actor, int? initiator, ActionInvocation invocation, CancellationToken ct)
     {
         // the move, only from the status that was read (a second click or another user in between changes nothing)
-        var parameters = new List<object?> { transition.To, invocation.UserName, id };
+        // SCRUM-1323 (G-WA): the status column as the table stores it (an adopted entity's own values), and only the stamp columns the table has
+        var (statusColumn, storedTo) = ModelAdoptions.WriteColumn(type, field.Name, transition.To);
+        var parameters = new List<object?> { storedTo, invocation.UserName, id };
         var still = stored is null ? $"{RecordSql.Column(type, field.Name)} IS NULL" : $"{RecordSql.Column(type, field.Name)} = @p3";
         if (stored is not null) parameters.Add(stored);
-        var moved = await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {RecordSql.Column(type, field.Name)} = @p0, {RecordSql.Sys(type, "updatedAtUtc")} = SYSUTCDATETIME(), " +
-            $"{RecordSql.Sys(type, "updatedBy")} = @p1 WHERE {RecordSql.Sys(type, "id")} = @p2 AND {still};", parameters, ct);
+        var moved = await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {statusColumn} = @p0{ModelAdoptions.Stamp(type, "@p1")} " +
+            $"WHERE {RecordSql.Sys(type, "id")} = @p2 AND {still};", parameters, ct);
         if (moved == 0) return ActionOutcome.Refused(Msg("The record was changed meanwhile; reload and try again.", "رکورد هم‌زمان تغییر کرد؛ دوباره بارگذاری کنید و دوباره تلاش کنید."));
         var before = new Dictionary<string, object?>(row, StringComparer.Ordinal);
         row[field.Name] = transition.To;

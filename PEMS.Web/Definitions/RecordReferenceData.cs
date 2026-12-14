@@ -88,7 +88,7 @@ public static class RecordReferenceDataApplier
                             problems.Add($"reference-data {definition.Key}: row {step.Key} was changed by the customer and is kept ({string.Join(", ", step.ChangedFields)}).");
                             break;
                         case RowAction.Retire:
-                            await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {RecordSql.Sys(type, "isActive")} = 0, {Audit(type)} WHERE {RecordSql.Column(type, key)} = @p0;", [KeyValue(type, key, step.Key)], ct);
+                            await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {RecordSql.Sys(type, "isActive")} = 0{ModelAdoptions.Stamp(type, "N'system'")} WHERE {RecordSql.Column(type, key)} = @p0;", [KeyValue(type, key, step.Key)], ct);
                             retired++;
                             break;
                     }
@@ -159,8 +159,9 @@ public static class RecordReferenceDataApplier
     private static async Task InsertAsync(PEMSDbContext db, RecordType type, string keyName, ShippedRow row, CancellationToken ct)
     {
         var parameters = new List<object?> { KeyValue(type, keyName, row.Key) };
-        var columns = new List<string> { RecordSql.Column(type, keyName), RecordSql.Sys(type, "createdBy") };
-        var values = new List<string> { "@p0", "N'system'" };
+        var columns = new List<string> { RecordSql.Column(type, keyName) };
+        var values = new List<string> { "@p0" };
+        if (ModelAdoptions.HasSystem(type, "createdBy")) { columns.Add(RecordSql.Sys(type, "createdBy")); values.Add("N'system'"); }   // SCRUM-1323 (G-WA)
         foreach (var (name, text) in row.Values)
         {
             parameters.Add(Value(type, name, text));
@@ -173,7 +174,8 @@ public static class RecordReferenceDataApplier
     private static async Task UpdateAsync(PEMSDbContext db, RecordType type, string keyName, ShippedRow row, CancellationToken ct)
     {
         var parameters = new List<object?> { KeyValue(type, keyName, row.Key) };
-        var sets = new List<string> { Audit(type) };
+        var sets = new List<string>();
+        if (Audit(type) is { Length: > 0 } audit) sets.Add(audit);   // SCRUM-1323 (G-WA): an adopted table may have no stamp columns
         foreach (var (name, text) in row.Values)
         {
             parameters.Add(Value(type, name, text));
@@ -199,7 +201,7 @@ public static class RecordReferenceDataApplier
     /// <summary>A row key as its column stores it: the text itself for RecordKey and record-key, the converted value for a model's key field (a number key of a number field).</summary>
     private static object? KeyValue(RecordType type, string keyName, string key) => type.Field(keyName) is not null ? Value(type, keyName, key) : key;
 
-    private static string Audit(RecordType type) => $"{RecordSql.Sys(type, "updatedAtUtc")} = SYSUTCDATETIME(), {RecordSql.Sys(type, "updatedBy")} = N'system'";
+    private static string Audit(RecordType type) => ModelAdoptions.Stamp(type, "N'system'").TrimStart(',', ' ');   // SCRUM-1323 (G-WA): only the stamp columns the table has
 
     private static object? Value(RecordType type, string name, string? canonical)
         => RecordValues.TryConvert(RecordFields.Of(type, name)!, canonical, "system", out var v) ? v : null;

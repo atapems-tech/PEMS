@@ -60,7 +60,8 @@ public static class DefinitionSections
                 ("unique", "rules", "unique"), ("rules", "rules", "validation"), ("rowAccess", "access", "rowAccess"), ("defaults", "defaults", null), ("reminders", "reminders", null),
                 ("search", "search", null)),
             ["model"] = Rows(("titleField", "model", "titleField"), ("legacy", "model", "legacy"), ("workflow", "model", "workflow"), ("system", "model", "system"), ("fields", "fields", null),
-                ("indexes", "storage", "indexes"), ("unique", "rules", "unique"), ("rules", "rules", "validation"), ("rowAccess", "access", "rowAccess"), ("rights", "access", "rights")),
+                ("indexes", "storage", "indexes"), ("unique", "rules", "unique"), ("rules", "rules", "validation"), ("rowAccess", "access", "rowAccess"), ("rights", "access", "rights"),
+                ("adopt", "storage", "adopt")),   // SCRUM-1323: an adopted EF table (storage.adopt, F1 of the fast waves)
             ["workflow"] = Rows(("module", "flow", "module"), ("context", "flow", "context"), ("name", "flow", "name"), ("description", "flow", "description"), ("slug", "flow", "slug"),
                 ("model", "flow", "model"), ("stages", "statuses", null), ("statuses", "statuses", null), ("transitions", "transitions", null), ("legacy", "legacy", null)),
             ["screen"] = null,

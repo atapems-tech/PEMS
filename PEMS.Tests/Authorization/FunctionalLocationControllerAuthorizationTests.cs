@@ -38,7 +38,7 @@ public class FunctionalLocationControllerAuthorizationTests
     }
 
     // SCRUM-700: the list is a read operation (FunctionalLocation.View, checked by the host); the nodes of the picker are the read operation TreeNodes (served at /x/functional-location-tree-nodes)
-    private static string ViewPermission() => ((PEMS.Application.Common.PemsOperationAttribute)typeof(PEMS.Application.Interfaces.IAssetPagesOperations).GetMethod("LocationListAsync")!
+    private static string ViewPermission() => ((PEMS.Application.Common.PemsOperationAttribute)typeof(PEMS.Web.Functions.Assets.AssetPagesFunctions).GetMethod("LocationListAsync")!
         .GetCustomAttributes(typeof(PEMS.Application.Common.PemsOperationAttribute), false)[0]).Permission!;
 
     [Fact]
@@ -61,7 +61,7 @@ public class FunctionalLocationControllerAuthorizationTests
         var child = new PEMS.Domain.Entities.FunctionalLocation { Code = "C", Name = "Child", ParentId = parent.FunctionalLocationId, IsActive = true, CreatedDate = DateTime.Now };
         ctx.FunctionalLocations.Add(child);
         await ctx.SaveChangesAsync();
-        var ops = new PEMS.Web.Services.AssetPagesOperations(ctx, null!, new FunctionalLocationService(ctx));
+        var ops = new PEMS.Web.Functions.Assets.AssetPagesFunctions(ctx, null!, new FunctionalLocationService(ctx));
         Assert.Equal(2, (await ops.LocationListAsync()).Count);
         Assert.False((await ops.ValidateLocationAsync(parent.FunctionalLocationId, "P", child.FunctionalLocationId)).Success);   // the parent under its own child
         Assert.False((await ops.ValidateLocationAsync(child.FunctionalLocationId, "P")).Success);                                  // a code already used
@@ -69,10 +69,10 @@ public class FunctionalLocationControllerAuthorizationTests
     }
 
     // Create and Edit are the operations FunctionalLocation.Create / Edit (permissions FunctionalLocation.Create / Edit, SCRUM-700); the operation host refuses a role without them.
-    private static (PEMS.Web.Services.AssetRegisterOperations Ops, PEMS.Persistence.Context.PEMSDbContext Ctx) Operations(string name)
+    private static (PEMS.Web.Functions.Assets.AssetRegisterFunctions Ops, PEMS.Persistence.Context.PEMSDbContext Ctx) Operations(string name)
     {
         var ctx = PemsDbContextFactory.CreateInMemory($"FLOps_{name}");
-        var ops = new PEMS.Web.Services.AssetRegisterOperations(null!, new FunctionalLocationService(ctx), null!, new FakeCurrentUserService { UserName = "tester" });
+        var ops = new PEMS.Web.Functions.Assets.AssetRegisterFunctions(null!, new FunctionalLocationService(ctx), null!, new FakeCurrentUserService { UserName = "tester" });
         return (ops, ctx);
     }
 

@@ -76,7 +76,7 @@ public sealed class ManualContractCreationSqlTests : IAsyncLifetime
         return new Seed(m1, m2, viewer, project.ProjectId, vendor.VendorId);
     }
 
-    private sealed record Env(PEMSDbContext Ctx, ContractService Service, AccessControlService AccessControl, ContractOperations Operations, FakeCurrentUserService CurrentUser);
+    private sealed record Env(PEMSDbContext Ctx, ContractService Service, AccessControlService AccessControl, ContractPages Operations, FakeCurrentUserService CurrentUser);
 
     private Env NewEnv(string? userName, int? userId, string? role = SystemRoles.ContractManager, IEnumerable<IInterceptor>? interceptors = null,
         Func<ExecutionStrategyDependencies, IExecutionStrategy>? strategy = null, int lockTimeoutMs = 15000)
@@ -89,7 +89,7 @@ public sealed class ManualContractCreationSqlTests : IAsyncLifetime
         var currentUser = new FakeCurrentUserService { UserId = userId, Roles = role == null ? Array.Empty<string>() : new[] { role } };
         var runtime = new FakeWorkflowRuntime();
         var workflow = new ContractWorkflowService(ctx, runtime, accessControl, _numbering);
-        var operations = new ContractOperations(service, workflow, ctx, currentUser, accessControl);
+        var operations = new ContractPages(service, workflow, ctx, currentUser, accessControl);
         return new Env(ctx, service, accessControl, operations, currentUser);
     }
 

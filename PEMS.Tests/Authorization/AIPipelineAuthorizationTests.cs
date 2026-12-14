@@ -109,7 +109,7 @@ public class AIPipelineAuthorizationTests
     public async Task Relationship_ConfirmSuggestedLinkOperation_Confirms()
     {
         var service = new FakeRelationshipService();
-        var ops = new PEMS.Web.Services.ReliabilityRegisterOperations(null!, null!, service, new FakeCurrentUserService { UserName = "tester" });
+        var ops = new PEMS.Web.Functions.Reliability.ReliabilityRegisterFunctions(null!, null!, service, new FakeCurrentUserService { UserName = "tester" });
 
         var result = await ops.ConfirmSuggestedLinkAsync(1, "MR", 1);
 

@@ -349,8 +349,9 @@ public static class RecordWrites
             row[f.Name] = f.Type == "decimal" ? 0m : 0;   // SCRUM-35: a new record has no children yet
         var writable = row.Where(r => r.Key != "id" && r.Key != numbered?.Name).ToList();
         var parameters = new List<object?> { userName };
-        var columns = new List<string> { RecordSql.Sys(type, "createdBy") };
-        var values = new List<string> { "@p0" };
+        // SCRUM-1323 (G-WA): created-by only where the table has it (an adopted table may not)
+        var columns = ModelAdoptions.HasSystem(type, "createdBy") ? new List<string> { RecordSql.Sys(type, "createdBy") } : new List<string>();
+        var values = columns.Count > 0 ? new List<string> { "@p0" } : new List<string>();
         foreach (var (name, value) in writable)
             foreach (var (column, stored) in ModelAdoptions.WriteColumns(type, name, value))   // SCRUM-1302 (A8): a reference on an adopted table fills two columns
             {
@@ -470,7 +471,9 @@ public static class RecordWrites
     private static Task<int> UpdateRowAsync(PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> changes, string? userName, CancellationToken ct, byte[]? version = null)
     {
         var parameters = new List<object?> { userName, id };
-        var sets = new List<string> { RecordSql.Sys(type, "updatedAtUtc") + " = SYSUTCDATETIME()", RecordSql.Sys(type, "updatedBy") + " = @p0" };
+        var sets = new List<string>();   // SCRUM-1323 (G-WA): the change stamp, only the columns the table has
+        if (ModelAdoptions.HasSystem(type, "updatedAtUtc")) sets.Add(RecordSql.Sys(type, "updatedAtUtc") + " = SYSUTCDATETIME()");
+        if (ModelAdoptions.HasSystem(type, "updatedBy")) sets.Add(RecordSql.Sys(type, "updatedBy") + " = @p0");
         foreach (var (name, value) in changes.Where(c => c.Key != "id"))
             foreach (var (column, stored) in ModelAdoptions.WriteColumns(type, name, value))   // SCRUM-1302 (A8): a reference on an adopted table fills two columns
             {
@@ -483,8 +486,13 @@ public static class RecordWrites
             parameters.Add(version);
             still = $" AND {versionColumn} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}";
         }
+        if (sets.Count == 0)   // SCRUM-1323 (G-WA): nothing to write on a table without stamp columns: the row (at the expected version) is only counted, as the update would have counted it
+            return CountAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p1{still};", parameters, ct);
         return RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {string.Join(", ", sets)} WHERE {RecordSql.Sys(type, "id")} = @p1{still};", parameters, ct);
     }
+
+    private static async Task<int> CountAsync(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, CancellationToken ct)
+        => Convert.ToInt32(await RecordDb.ScalarAsync(db, sql, parameters, ct), CultureInfo.InvariantCulture);
 
     /// <summary>SCRUM-35: the rollups of the parents of <paramref name="rows"/>. Never refuses (null).</summary>
     internal static async Task<ActionOutcome?> RollupsAsync(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyList<IReadOnlyDictionary<string, object?>> rows, string? userName, CancellationToken ct)

@@ -361,11 +361,8 @@ public class PurchaseOrderApprovalService : IPurchaseOrderApprovalService
     {
         var po = await _context.PurchaseOrders.FirstOrDefaultAsync(p => p.PoId == poId && p.IsActive);
         if (po == null) return PoResult.Fail("Po_Err_NotFound");
-        if (po.Status != PurchaseOrderStatuses.Submitted) return PoResult.Fail("Po_Err_NotSubmitted");
-        if (string.IsNullOrEmpty(po.ApproverRole)) return PoResult.Fail("Po_ResponsibleNotSet");
-        if (!actor.Roles.Contains(po.ApproverRole, StringComparer.OrdinalIgnoreCase)) return PoResult.Fail("Po_Err_NotApprover");
-        if (IsSamePerson(actor.UserName, po.CreatedBy) || IsSamePerson(actor.UserName, po.SubmittedByUserName))
-            return PoResult.Fail("Po_Err_SoD");
+        // SCRUM-1325: the one authority check of the approval (PoAuthority), the same the details page offers Approve by
+        if (PoAuthority.ApproveRefusal(po.Status, po.ApproverRole, po.CreatedBy, po.SubmittedByUserName, actor.Roles, actor.UserName) is { } refusal) return PoResult.Fail(refusal);
 
         po.Status = PurchaseOrderStatuses.Approved;
         po.ApprovedAt = DateTime.Now;
@@ -471,8 +468,6 @@ public class PurchaseOrderApprovalService : IPurchaseOrderApprovalService
 
     // ================================================================== helpers
 
-    private static bool IsSamePerson(string? a, string? b) =>
-        !string.IsNullOrWhiteSpace(a) && !string.IsNullOrWhiteSpace(b) && string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);
 
     private void Audit(int poId, string action, string summary, PoActor actor) =>
         _context.AuditLogs.Add(new AuditLog

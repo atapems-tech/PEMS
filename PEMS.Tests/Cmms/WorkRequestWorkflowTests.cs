@@ -445,7 +445,7 @@ public class WorkRequestWorkflowTests : IDisposable
         string? path = null;
         for (var d = new DirectoryInfo(AppContext.BaseDirectory); d != null; d = d.Parent)
         {
-            var c = Path.Combine(d.FullName, "PEMS.Web", "Services", "WorkRequestDetailsOperations.cs");
+            var c = Path.Combine(d.FullName, "PEMS.Web", "Services", "PEMS.Web.Functions.Work.WorkRequestDetailsFunctions.cs");
             if (File.Exists(c)) { path = c; break; }
         }
         Assert.NotNull(path);

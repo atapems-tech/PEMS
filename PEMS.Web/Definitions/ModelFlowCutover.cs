@@ -308,7 +308,10 @@ public sealed class SqlCutoverTarget(IServiceProvider services, PEMSDbContext db
     }
 
     public Task SetStatusAsync(int id, string status, CancellationToken ct)
-        => RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {RecordSql.Column(type, ModelFlow.StatusField(type)!.Name)} = @p0 WHERE {RecordSql.Sys(type, "id")} = @p1;", [status, id], ct);
+    {
+        var (column, stored) = ModelAdoptions.WriteColumn(type, ModelFlow.StatusField(type)!.Name, status);   // SCRUM-1323 (G-WA): as the table stores it
+        return RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {column} = @p0 WHERE {RecordSql.Sys(type, "id")} = @p1;", [stored, id], ct);
+    }
 
     public Task AddHistoryAsync(int id, CutoverHistoryRow r, CancellationToken ct)
         => RecordDb.ExecuteAsync(db, HistoryInsert, [Module, Model, id, r.Transition, r.From, r.To, r.Comment, r.Role, r.CreatedBy, r.CreatedAtUtc, r.Employee, r.Legacy, r.Action], ct);

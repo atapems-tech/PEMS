@@ -69,7 +69,8 @@ HEAD_MAP = {
                     "search": ("search", None)},
     "model": {"titleField": ("model", "titleField"), "legacy": ("model", "legacy"), "workflow": ("model", "workflow"),
               "system": ("model", "system"), "fields": ("fields", None), "indexes": ("storage", "indexes"), "unique": ("rules", "unique"),
-              "rules": ("rules", "validation"), "rowAccess": ("access", "rowAccess"), "rights": ("access", "rights")},
+              "rules": ("rules", "validation"), "rowAccess": ("access", "rowAccess"), "rights": ("access", "rights"),
+              "adopt": ("storage", "adopt")},   # SCRUM-1323: an adopted EF table (F1 of the fast waves)
     "workflow": {"module": ("flow", "module"), "context": ("flow", "context"), "name": ("flow", "name"), "description": ("flow", "description"),
                  "slug": ("flow", "slug"), "model": ("flow", "model"), "stages": ("statuses", None), "statuses": ("statuses", None),
                  "transitions": ("transitions", None), "legacy": ("legacy", None)},

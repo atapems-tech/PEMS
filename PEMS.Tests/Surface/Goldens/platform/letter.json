@@ -1471,11 +1471,10 @@
       "parameters": {
         "datasets": {
           "letter": {
-            "action": "Record",
             "args": {
               "id": "param:id"
             },
-            "model": "LetterPdf"
+            "query": "correspondence.letter-pdf"
           }
         },
         "disposition": "attachment",
