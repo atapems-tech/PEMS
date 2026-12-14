@@ -29123,10 +29123,6 @@
         "fa": "ویرایش زمان کار و نرخ دستمزد"
       }
     },
-    "/p/services-report": {
-      "found": false,
-      "kind": "page"
-    },
     "/p/services.accommodation-inspection": {
       "key": "services.accommodation-inspection",
       "kind": "page",
@@ -45674,7 +45670,7 @@
             }
           },
           "links": {
-            "resetUrl": "/p/services-report"
+            "resetUrl": "/services/report"
           }
         },
         "period-note": {
