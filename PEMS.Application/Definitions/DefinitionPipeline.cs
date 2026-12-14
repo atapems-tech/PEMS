@@ -131,6 +131,15 @@ public interface IDefinitionAccess
     Task<bool> CanOpenAsync(string kind, string key, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => CanOpenAsync(permission, roles, ct);
 }
 
+/// <summary>
+/// SCRUM-1312: a further check of stage 2 that a definition names in its payload (a page's <c>grant</c>), asked after its permission and grants allowed it. Every caller of the pipeline (the
+/// page host, the surface) decides through it, so there is one gate. A gate answers true for a definition that names nothing it checks.
+/// </summary>
+public interface IDefinitionOpenGate
+{
+    Task<bool> MayOpenAsync(string kind, string key, JsonNode payload, IReadOnlyCollection<string> roles, CancellationToken ct = default);
+}
+
 /// <summary>Stage 3: resolves what the definition declares for this request (options, lookups, values, the parts the user may see). Runs in <see cref="Order"/>, never changes the cached definition.</summary>
 public interface IDefinitionHydrator
 {
@@ -142,9 +151,20 @@ public interface IDefinitionHydrator
 /// Resolve, authorize, hydrate (evaluate and render follow with the expression engine and the page host). The published definition comes from its single owner
 /// through <see cref="IDefinitionStore"/>; the time of every stage is returned so the engine can be measured (SCRUM-577).
 /// </summary>
-public sealed class DefinitionPipeline(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IDefinitionHydrator> hydrators, RenderPlanCache? plans = null)
+public sealed class DefinitionPipeline(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IDefinitionHydrator> hydrators, RenderPlanCache? plans = null,
+    IEnumerable<IDefinitionOpenGate>? gates = null)
 {
+    private readonly IReadOnlyList<IDefinitionOpenGate> _gates = (gates ?? []).ToList();
+
     private readonly IReadOnlyList<IDefinitionHydrator> _hydrators = hydrators.OrderBy(h => h.Order).ToList();
+
+    /// <summary>SCRUM-1312: every <see cref="IDefinitionOpenGate"/> allows the definition (true when none is registered).</summary>
+    private async Task<bool> GatesAllowAsync(string kind, string key, JsonNode payload, IReadOnlyCollection<string> roles, CancellationToken ct)
+    {
+        foreach (var gate in _gates)
+            if (!await gate.MayOpenAsync(kind, key, payload, roles, ct)) return false;
+        return true;
+    }
 
     public async Task<PipelineResult> RunAsync(PipelineRequest request, CancellationToken ct = default)
     {
@@ -172,6 +192,7 @@ public sealed class DefinitionPipeline(IDefinitionStore store, IDefinitionAccess
         clock.Restart();
         var permission = payload is JsonObject o && o["permission"] is JsonValue pv && pv.TryGetValue<string>(out var p) ? p : null;
         var allowed = await access.CanOpenAsync(request.Kind, published.Key, permission, request.Roles, ct);   // SCRUM-1225: the grants of the definition found (the merged form for an old key)
+        if (allowed) allowed = await GatesAllowAsync(request.Kind, published.Key, payload, request.Roles, ct);   // SCRUM-1312
         timings["authorize"] = clock.Elapsed;
         if (!allowed) return new PipelineResult(PipelineStatus.Forbidden, null, timings, new Dictionary<string, int> { ["definitions"] = 1 });
 

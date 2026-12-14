@@ -199,7 +199,9 @@ internal sealed class SurfaceWorld : IDisposable
     /// <summary>Every definition the package ships (its kind and key, from the files), sorted: the list every golden together must cover once.</summary>
     public static IReadOnlyList<(string Kind, string Key)> ShippedDefinitions() => Shipped.Value;
 
-    public DefinitionPipeline Pipeline(bool open = false) => new(Store, open ? Open : Access, [], Plans);
+    /// <summary>The pipeline of the world: with the product's access and its open gates (SCRUM-1312: a page that names a row grant), or open (every definition, to read its parts).</summary>
+    public DefinitionPipeline Pipeline(bool open = false)
+        => new(Store, open ? Open : Access, [], Plans, open ? null : new IDefinitionOpenGate[] { new RowGrantOpenGate(_scope.GetRequiredService<IServiceScopeFactory>()) });
 
     public PageRenderer Renderer(bool open = false)
         => new(_ui.GetRequiredService<IPemsComponentRenderer>(), _ui.GetRequiredService<ComponentManifestCatalog>(), Store, data: null, access: open ? Open : Access);

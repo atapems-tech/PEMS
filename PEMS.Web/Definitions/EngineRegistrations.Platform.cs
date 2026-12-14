@@ -10,5 +10,6 @@ public static partial class EngineRegistrations
         services.AddScoped<PEMS.Application.Interfaces.IMyWorkSource, PEMS.Web.Definitions.ModelInboxSource>();   // SCRUM-1303 (C3): the tasks of model flows in MyWork
         services.AddScoped<PEMS.Application.Definitions.IDefinitionKeyedCheck, PEMS.Web.Definitions.ModelFlowCutoverCheck>();   // SCRUM-1303 (C2): a flow's legacy block maps every old stage and end
         services.AddHostedService<PEMS.Web.Definitions.ModelFlowCutoverStep>();   // SCRUM-1303 (C2): the cut-over of record workflows, once per model, after the start appliers
+        services.AddSingleton<PEMS.Application.Definitions.IDefinitionOpenGate, PEMS.Web.Definitions.RowGrantOpenGate>();   // SCRUM-1312: a page that names a row grant opens only for who it grants
     }
 }
