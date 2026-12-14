@@ -157,12 +157,11 @@
       "key": "mdb-equipment-options",
       "kind": "data-source",
       "parameters": {
-        "action": "Equipment",
         "label": "label",
-        "model": "MdbOptions",
+        "query": "documents.mdb-equipment",
         "value": "value"
       },
-      "provider": "operation-options",
+      "provider": "computed-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -244,12 +243,11 @@
       "key": "mdb-po-options",
       "kind": "data-source",
       "parameters": {
-        "action": "PurchaseOrders",
         "label": "label",
-        "model": "MdbOptions",
+        "query": "documents.mdb-purchase-orders",
         "value": "value"
       },
-      "provider": "operation-options",
+      "provider": "computed-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -274,12 +272,11 @@
       "key": "mdb-vendor-options",
       "kind": "data-source",
       "parameters": {
-        "action": "Vendors",
         "label": "label",
-        "model": "MdbOptions",
+        "query": "documents.mdb-vendors",
         "value": "value"
       },
-      "provider": "operation-options",
+      "provider": "computed-options",
       "providerGate": true,
       "serves": "provider"
     },

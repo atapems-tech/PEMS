@@ -1,12 +1,11 @@
 {
   "addresses": {
     "/a/task-create": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "task-create",
       "kind": "action",
       "parameters": {
-        "action": "Create",
         "args": {
           "assignedToEmployeeId": "field:assignedToEmployeeId",
           "description": "field:description",
@@ -14,7 +13,7 @@
           "priority": "field:priority",
           "title": "field:title"
         },
-        "model": "TaskItem"
+        "function": "tasks.create-task"
       },
       "redirect": "/p/task-actions",
       "success": {
@@ -23,19 +22,18 @@
       }
     },
     "/a/task-update-status": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "task-update-status",
       "kind": "action",
       "parameters": {
-        "action": "UpdateStatus",
         "args": {
           "completionNote": "field:completionNote",
           "rowVersion": "field:rowVersion",
           "status": "field:status",
           "taskItemId": "field:taskItemId"
         },
-        "model": "TaskItem"
+        "function": "tasks.update-task-status"
       },
       "redirect": "/p/task-actions",
       "success": {
@@ -47,10 +45,10 @@
       "key": "task-action-items",
       "kind": "data-source",
       "parameters": {
-        "action": "ActionItems",
-        "model": "TaskPage"
+        "filterRows": true,
+        "query": "tasks.action-items"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },
@@ -159,12 +157,11 @@
       "key": "task-assignee-options-opts",
       "kind": "data-source",
       "parameters": {
-        "action": "AssigneeOptions",
         "label": "label",
-        "model": "TaskPage",
+        "query": "tasks.assignee-options",
         "value": "value"
       },
-      "provider": "operation-options",
+      "provider": "computed-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -270,10 +267,10 @@
       "key": "task-followup-items",
       "kind": "data-source",
       "parameters": {
-        "action": "FollowUp",
-        "model": "TaskPage"
+        "filterRows": true,
+        "query": "tasks.follow-up"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },

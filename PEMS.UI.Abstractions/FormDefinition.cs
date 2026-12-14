@@ -145,8 +145,13 @@ public enum FormSectionPresentation { Plain, Card, Tab, Summary, Disclosure }
 /// </summary>
 public sealed record FormLoad
 {
-    public required string Model { get; init; }
-    public required string Action { get; init; }
+    public string? Model { get; init; }
+    public string? Action { get; init; }
+    /// <summary>
+    /// SCRUM-1321: a named query instead of an operation (<c>module.query</c>): the form's values are its first row, read with the query's permission; the args name the query's arguments
+    /// (<c>param:id</c> the id of the address, <c>param:name</c> a value of the query string, else a literal value). One of <see cref="Model"/> and <see cref="Action"/>, or this, is given.
+    /// </summary>
+    public string? Query { get; init; }
     public IReadOnlyDictionary<string, string>? Args { get; init; }
 }
 

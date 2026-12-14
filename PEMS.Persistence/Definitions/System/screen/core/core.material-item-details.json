@@ -817,13 +817,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "MaterialItem",
-            "action": "Detail",
+            "query": "warehouse.material-item",
             "args": {
               "materialItemId": "param:materialItemId"
-            }
+            },
+            "filterable": [
+              "*"
+            ]
           }
         }
       },
@@ -839,13 +841,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "MaterialItem",
-            "action": "Imports",
+            "query": "warehouse.material-item-imports",
             "args": {
               "materialItemId": "param:materialItemId"
-            }
+            },
+            "filterable": [
+              "*"
+            ]
           }
         }
       },
@@ -861,13 +865,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "MaterialItem",
-            "action": "Stocks",
+            "query": "warehouse.material-item-stocks",
             "args": {
               "materialItemId": "param:materialItemId"
-            }
+            },
+            "filterable": [
+              "*"
+            ]
           }
         }
       },
@@ -883,13 +889,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "MaterialItem",
-            "action": "Transactions",
+            "query": "warehouse.material-item-transactions",
             "args": {
               "materialItemId": "param:materialItemId"
-            }
+            },
+            "filterable": [
+              "*"
+            ]
           }
         }
       },
@@ -929,11 +937,11 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "MaterialStock",
-            "action": "Adjust",
+            "function": "warehouse.post-inventory",
             "args": {
+              "movement": "literal:adjust",
               "materialItemId": "field:materialItemId",
               "warehouseId": "field:warehouseId",
               "newOnHandQuantity": "field:newOnHandQuantity",
@@ -960,11 +968,11 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "MaterialStock",
-            "action": "Receive",
+            "function": "warehouse.post-inventory",
             "args": {
+              "movement": "literal:receive",
               "materialItemId": "field:materialItemId",
               "warehouseId": "field:warehouseId",
               "quantity": "field:quantity",
@@ -991,11 +999,11 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "MaterialStock",
-            "action": "Transfer",
+            "function": "warehouse.post-inventory",
             "args": {
+              "movement": "literal:transfer",
               "materialItemId": "field:materialItemId",
               "fromWarehouseId": "field:fromWarehouseId",
               "toWarehouseId": "field:toWarehouseId",

@@ -489,10 +489,12 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "Inventory",
-            "action": "Summary"
+            "query": "warehouse.inventory-summary",
+            "filterable": [
+              "*"
+            ]
           }
         }
       }

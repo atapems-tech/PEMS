@@ -1,18 +1,17 @@
 {
   "addresses": {
     "/a/tender-approve-negotiation": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "tender-approve-negotiation",
       "kind": "action",
       "parameters": {
-        "action": "ApproveNegotiation",
         "args": {
           "bidNegotiationId": "field:bidNegotiationId",
           "ip": "context:ip",
           "tenderId": "field:tenderId"
         },
-        "model": "TenderPage"
+        "function": "supply.tender-approve-negotiation"
       },
       "redirect": "/p/tender-details?id={tenderId}",
       "success": {
@@ -21,16 +20,15 @@
       }
     },
     "/a/tender-close-bidding": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "tender-close-bidding",
       "kind": "action",
       "parameters": {
-        "action": "CloseBidding",
         "args": {
           "tenderId": "field:tenderId"
         },
-        "model": "Tender"
+        "function": "supply.tender-close-bidding"
       },
       "redirect": "/Tender/Details/{tenderId}",
       "success": {
@@ -39,12 +37,11 @@
       }
     },
     "/a/tender-create": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "tender-create",
       "kind": "action",
       "parameters": {
-        "action": "Create",
         "args": {
           "commercialRequirements": "field:commercialRequirements",
           "contractualRequirements": "field:contractualRequirements",
@@ -56,7 +53,7 @@
           "technicalRequirements": "field:technicalRequirements",
           "title": "field:title"
         },
-        "model": "Tender"
+        "function": "supply.tender-create"
       },
       "redirect": "/p/tenders",
       "success": {
@@ -65,12 +62,11 @@
       }
     },
     "/a/tender-create-contract": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "tender-create-contract",
       "kind": "action",
       "parameters": {
-        "action": "CreateContract",
         "args": {
           "contractNo": "field:contractNo",
           "endDate": "field:endDate",
@@ -78,7 +74,7 @@
           "startDate": "field:startDate",
           "tenderId": "field:tenderId"
         },
-        "model": "TenderPage"
+        "function": "supply.tender-create-contract"
       },
       "redirect": "/p/contract-details?id={result}",
       "success": {
@@ -87,17 +83,16 @@
       }
     },
     "/a/tender-invite-vendor": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "tender-invite-vendor",
       "kind": "action",
       "parameters": {
-        "action": "InviteVendor",
         "args": {
           "tenderId": "field:tenderId",
           "vendorId": "field:vendorId"
         },
-        "model": "Tender"
+        "function": "supply.tender-invite-vendor"
       },
       "redirect": "/Tender/Details/{tenderId}",
       "success": {
@@ -106,16 +101,15 @@
       }
     },
     "/a/tender-open-for-bidding": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "tender-open-for-bidding",
       "kind": "action",
       "parameters": {
-        "action": "OpenForBidding",
         "args": {
           "tenderId": "field:tenderId"
         },
-        "model": "Tender"
+        "function": "supply.tender-open-for-bidding"
       },
       "redirect": "/Tender/Details/{tenderId}",
       "success": {
@@ -124,12 +118,11 @@
       }
     },
     "/a/tender-raise-clarification": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "tender-raise-clarification",
       "kind": "action",
       "parameters": {
-        "action": "RaiseClarification",
         "args": {
           "body": "field:body",
           "procurementPackageId": "field:procurementPackageId",
@@ -138,7 +131,7 @@
           "type": "field:type",
           "vendorId": "field:vendorId"
         },
-        "model": "TenderPage"
+        "function": "supply.tender-raise-clarification"
       },
       "redirect": "/Tender/Details/{tenderId}",
       "success": {
@@ -147,12 +140,11 @@
       }
     },
     "/a/tender-record-evaluation": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "tender-record-evaluation",
       "kind": "action",
       "parameters": {
-        "action": "RecordBidEvaluation",
         "args": {
           "bidId": "field:bidId",
           "comment": "field:comment",
@@ -160,7 +152,7 @@
           "evaluationType": "field:evaluationType",
           "evaluatorEmployeeId": "context:employeeId"
         },
-        "model": "Tender"
+        "function": "supply.tender-record-evaluation"
       },
       "redirect": "/Tender/Details/{tenderId}",
       "success": {
@@ -169,12 +161,11 @@
       }
     },
     "/a/tender-request-negotiation": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "tender-request-negotiation",
       "kind": "action",
       "parameters": {
-        "action": "RequestNegotiation",
         "args": {
           "actorEmployeeId": "context:employeeId",
           "bidId": "field:bidId",
@@ -182,7 +173,7 @@
           "negotiatedValue": "field:negotiatedValue",
           "participants": "field:participants"
         },
-        "model": "Tender"
+        "function": "supply.tender-request-negotiation"
       },
       "redirect": "/Tender/Details/{tenderId}",
       "success": {
@@ -191,18 +182,17 @@
       }
     },
     "/a/tender-respond-clarification": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "tender-respond-clarification",
       "kind": "action",
       "parameters": {
-        "action": "RespondClarification",
         "args": {
           "communicationId": "field:communicationId",
           "procurementPackageId": "field:procurementPackageId",
           "responseText": "field:responseText"
         },
-        "model": "TenderPage"
+        "function": "supply.tender-respond-clarification"
       },
       "redirect": "/Tender/Details/{tenderId}",
       "success": {
@@ -211,18 +201,17 @@
       }
     },
     "/a/tender-select-winner": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "tender-select-winner",
       "kind": "action",
       "parameters": {
-        "action": "SelectWinner",
         "args": {
           "bidId": "field:bidId",
           "ip": "context:ip",
           "tenderId": "field:tenderId"
         },
-        "model": "TenderPage"
+        "function": "supply.tender-select-winner"
       },
       "redirect": "/p/tender-details?id={tenderId}",
       "success": {
@@ -231,18 +220,17 @@
       }
     },
     "/a/tender-send-invitations": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "tender-send-invitations",
       "kind": "action",
       "parameters": {
-        "action": "SendInvitations",
         "args": {
           "tenderId": "field:tenderId",
           "userName": "context:userName",
           "vendorId": "field:vendorIds"
         },
-        "model": "TenderPage"
+        "function": "supply.tender-send-invitations"
       },
       "redirect": "/Tender/Details/{tenderId}",
       "success": {
@@ -251,12 +239,11 @@
       }
     },
     "/a/tender-submit-bid": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "tender-submit-bid",
       "kind": "action",
       "parameters": {
-        "action": "SubmitBid",
         "args": {
           "commercialSubmissionReference": "field:commercialSubmissionReference",
           "currency": "field:currency",
@@ -265,7 +252,7 @@
           "tenderId": "field:tenderId",
           "vendorId": "field:vendorId"
         },
-        "model": "Tender"
+        "function": "supply.tender-submit-bid"
       },
       "redirect": "/Tender/Details/{tenderId}",
       "success": {
@@ -277,13 +264,15 @@
       "key": "tender-bids",
       "kind": "data-source",
       "parameters": {
-        "action": "Bids",
         "args": {
           "id": "param:id"
         },
-        "model": "TenderDetails"
+        "filterable": [
+          "*"
+        ],
+        "query": "supply.tender-bids"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },
@@ -291,13 +280,15 @@
       "key": "tender-clarifications",
       "kind": "data-source",
       "parameters": {
-        "action": "Clarifications",
         "args": {
           "id": "param:id"
         },
-        "model": "TenderDetails"
+        "filterable": [
+          "*"
+        ],
+        "query": "supply.tender-clarifications"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },
@@ -305,13 +296,15 @@
       "key": "tender-head",
       "kind": "data-source",
       "parameters": {
-        "action": "Head",
         "args": {
           "id": "param:id"
         },
-        "model": "TenderDetails"
+        "filterable": [
+          "*"
+        ],
+        "query": "supply.tender"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },
@@ -319,13 +312,15 @@
       "key": "tender-invitation-log",
       "kind": "data-source",
       "parameters": {
-        "action": "InvitationLog",
         "args": {
           "id": "param:id"
         },
-        "model": "TenderDetails"
+        "filterable": [
+          "*"
+        ],
+        "query": "supply.tender-invitation-log"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },
@@ -350,13 +345,15 @@
       "key": "tender-list",
       "kind": "data-source",
       "parameters": {
-        "action": "List",
         "args": {
-          "procurementPackageId": "param:procurementPackageId"
+          "procurementPackageId": "param:procurementPackageId?"
         },
-        "model": "TenderPage"
+        "filterable": [
+          "*"
+        ],
+        "query": "supply.tenders"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },

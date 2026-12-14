@@ -77,12 +77,11 @@
       }
     },
     "/a/vendor-qualification": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "vendor-qualification",
       "kind": "action",
       "parameters": {
-        "action": "SetQualification",
         "args": {
           "actorEmployeeId": "context:employeeId",
           "category": "field:category",
@@ -93,7 +92,7 @@
           "reason": "field:reason",
           "vendorId": "field:id"
         },
-        "model": "Vendor"
+        "function": "supply.vendor-set-qualification"
       },
       "redirect": "/p/vendor-details?id={id}",
       "success": {
@@ -102,16 +101,15 @@
       }
     },
     "/a/vendor-recalculate-risk": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "vendor-recalculate-risk",
       "kind": "action",
       "parameters": {
-        "action": "RecalculateRisk",
         "args": {
           "vendorId": "field:id"
         },
-        "model": "Vendor"
+        "function": "supply.vendor-recalculate-risk"
       },
       "redirect": "/p/vendor-details?id={id}",
       "success": {
@@ -196,13 +194,15 @@
       "key": "vendor-qualification-history",
       "kind": "data-source",
       "parameters": {
-        "action": "QualificationHistory",
         "args": {
           "id": "param:id"
         },
-        "model": "Vendor"
+        "filterable": [
+          "*"
+        ],
+        "query": "supply.vendor-qualification-history"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },

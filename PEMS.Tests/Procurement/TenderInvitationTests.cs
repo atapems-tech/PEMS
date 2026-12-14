@@ -10,6 +10,7 @@ using PEMS.Infrastructure.Email;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Procurement;
 
@@ -36,7 +37,7 @@ public class TenderInvitationTests
     private static readonly TenderInvitationTemplate Fa = new("دعوت {TenderNumber}", "{Vendor}|{Title}|{Package}|{Deadline}|{Requirements}|{Company}",
         new CultureInfo("fa-IR"), "شرکت نمونه");
 
-    private static async Task<(PEMSDbContext Db, FakeSender Mail, TenderInvitationService Svc, int TenderId, int WithMail, int NoMail)> EnvAsync(string name, string status = "Open")
+    private static async Task<(PEMSDbContext Db, FakeSender Mail, TenderInvitations Svc, int TenderId, int WithMail, int NoMail)> EnvAsync(string name, string status = "Open")
     {
         var db = PemsDbContextFactory.CreateInMemory("tinv_" + name);
         var project = new Project { ProjectName = "P", ProjectCode = "P1", IsActive = true };
@@ -57,7 +58,7 @@ public class TenderInvitationTests
         db.Tenders.Add(tender);
         await db.SaveChangesAsync();
         var mail = new FakeSender();
-        return (db, mail, new TenderInvitationService(db, mail), tender.TenderId, withMail.VendorId, noMail.VendorId);
+        return (db, mail, new TenderInvitations(db, mail), tender.TenderId, withMail.VendorId, noMail.VendorId);
     }
 
     [Fact]

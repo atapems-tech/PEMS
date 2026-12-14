@@ -1,6 +1,7 @@
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.Warehouse;
 
 namespace PEMS.Tests.Inventory;
 
@@ -13,12 +14,12 @@ namespace PEMS.Tests.Inventory;
 /// </summary>
 public class MaterialItemLowStockPaginationTests
 {
-    private static MaterialItemService CreateService(string dbName, out PEMS.Persistence.Context.PEMSDbContext ctx)
+    private static MaterialItemReads CreateService(string dbName, out PEMS.Persistence.Context.PEMSDbContext ctx)
     {
         ctx = PemsDbContextFactory.CreateInMemory($"MaterialItemLowStock_{dbName}");
         ctx.Warehouses.Add(new Warehouse { WarehouseId = 1, Code = "WH1", Name = "Main Warehouse", IsActive = true });
         ctx.SaveChanges();
-        return new MaterialItemService(ctx);
+        return new MaterialItemReads(ctx);
     }
 
     private static int _nextId = 1;

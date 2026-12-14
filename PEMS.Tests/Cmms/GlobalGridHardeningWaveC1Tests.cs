@@ -1,6 +1,7 @@
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Cmms;
 
@@ -201,7 +202,7 @@ public class GlobalGridHardeningWaveC1Tests
     public async Task ProcurementPackage_GetPagedAsync_PagesCorrectly_AndFiltersInactive()
     {
         var ctx = PemsDbContextFactory.CreateInMemory($"WaveC1ProcPkg_{nameof(ProcurementPackage_GetPagedAsync_PagesCorrectly_AndFiltersInactive)}");
-        var service = new ProcurementPackageService(ctx);
+        var service = new ProcurementPackageLifecycle(ctx);
 
         ctx.Projects.Add(new Project { ProjectId = 1, ProjectCode = "P1", ProjectName = "Project One", IsActive = true });
         await ctx.SaveChangesAsync();

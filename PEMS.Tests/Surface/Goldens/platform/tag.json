@@ -1,17 +1,16 @@
 {
   "addresses": {
     "/a/tag-create": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "tag-create",
       "kind": "action",
       "parameters": {
-        "action": "Create",
         "args": {
           "color": "field:color",
           "name": "field:name"
         },
-        "model": "Tag"
+        "function": "correspondence.create-tag"
       },
       "redirect": "/p/tags",
       "success": {
@@ -20,16 +19,15 @@
       }
     },
     "/a/tag-delete": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "tag-delete",
       "kind": "action",
       "parameters": {
-        "action": "Delete",
         "args": {
           "tagId": "field:id"
         },
-        "model": "Tag"
+        "function": "correspondence.delete-tag"
       },
       "redirect": "/p/tags",
       "success": {

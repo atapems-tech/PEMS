@@ -130,10 +130,12 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "Qc",
-            "action": "NcrList"
+            "query": "quality.qc-ncrs",
+            "filterable": [
+              "*"
+            ]
           }
         }
       }

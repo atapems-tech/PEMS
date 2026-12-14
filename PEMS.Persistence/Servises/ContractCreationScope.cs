@@ -12,7 +12,7 @@ public sealed class ContractLockBusyException : Exception
 }
 
 /// <summary>
-/// P0.3 / P0.4 - تراکنش صریح + Execution Strategy + قفل‌های کاربردیِ مسیرهای «ساخت قرارداد» (مسیر مناقصه و مسیر دستی)؛ از TenderService استخراج شد تا هر دو
+/// P0.3 / P0.4 - تراکنش صریح + Execution Strategy + قفل‌های کاربردیِ مسیرهای «ساخت قرارداد» (مسیر مناقصه و مسیر دستی)؛ از TenderService (از SCRUM-1321 کد ماژول supply: PEMS.Web/Functions/Supply/TenderLifecycle.cs) استخراج شد تا هر دو
 /// مسیر دقیقاً یک پیاده‌سازی داشته باشند (الگوی PostingScope، با سه تفاوت: چند قفل، پاک‌سازی فقط مدخل‌های همین عملیات، ردیابی تلاش Commit).
 /// قفل‌ها Exclusive با مالک Transaction هستند؛ ترتیب ثابت: مناقصه → شماره‌ی قرارداد → رویداد ایجادکننده (نام منابع: ContractCreationLocks).
 /// روی Provider بدون تراکنش (InMemory) یا وقتی تراکنش بیرونی هست، فقط بدنه اجرا می‌شود (اتمیک‌بودن تضمین نمی‌شود).

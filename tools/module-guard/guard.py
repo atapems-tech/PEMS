@@ -6,6 +6,9 @@ Checks a branch against its base:
                        C# seeder or module service fails; an owner exception is `owner-exception: SCRUM-n` in the PR description.
   2. engine/library  - any other NEW code file (.cs .cshtml .razor .js .ts .css .scss) outside tests and tools needs
                        `engine-change: SCRUM-n` (or `library-change: SCRUM-n`) in the PR description.
+     module function - (SCRUM-1318) a NEW file in PEMS.Web/Functions/<Module>/ is a named function of that module, the one place where code
+                       may name a module: the folder is a module key in PascalCase (a module/<appKey>/<key>.json exists), every function name
+                       in the file starts with that module key, and the PR declares `engine-change: SCRUM-n`.
   3. definitions     - every file under PEMS.Persistence/Definitions/System has the ADR-0014 envelope, the path kind/appKey/key.json,
                        a registered kind (tools/module-guard/kinds.txt), fa and en in every translatable text; changed files also carry
                        no script, event handler, inline style or external address.
@@ -53,6 +56,9 @@ FREE = [
     "*.Tests/**", "*.Tests.*/**", "PEMS.Tests/**", "PEMS.UI.Tests/**", "tools/**", "docs/**", "plan/**", ".github/**", ".claude/**",
     "env/**", "deploy/**", "scripts/**", "dev/**", DEFS + "**", "legacy-trash/**", "0 - trash/**", "graphify-out/**",
 ]
+# SCRUM-1318 (W0-1): the home of the named functions (INamedFunction), one folder per module (EngineRegistrations.Functions.cs scans it)
+FUNCTION_FILE = re.compile(r"^PEMS\.Web/Functions/(?P<folder>[A-Z][A-Za-z0-9]*)/.+\.cs$")
+FUNCTION_NAME = re.compile(r"\bName\s*(?:=>|\{\s*get;\s*\}\s*=)\s*\"(?P<name>[^\"]*)\"")
 DECLARE = re.compile(r"(engine-change|library-change)\s*:\s*SCRUM-\d+", re.I)
 EXCEPTION = re.compile(r"owner-exception\s*:\s*SCRUM-\d+", re.I)
 UNSAFE = [
@@ -69,20 +75,42 @@ def match(path: str, patterns: list[str]) -> bool:
 
 
 def classify(path: str) -> str:
-    """free | module | engine | other (not code)."""
+    """free | module | function | engine | other (not code)."""
     if match(path, FREE):
         return "free"
     if match(path, MODULE_CODE):
         return "module"
+    if FUNCTION_FILE.match(path):
+        return "function"
     if Path(path).suffix.lower() in CODE_EXT:
         return "engine"
     return "other"
 
 
-def check_files(added: list[str], body: str) -> list[str]:
+def kebab(name: str) -> str:
+    return re.sub(r"(?<=[a-z0-9])([A-Z])", r"-\1", name).lower()
+
+
+def module_keys() -> set[str]:
+    """The module keys: the module containers on disk (module/<appKey>/<key>.json)."""
+    return {p.stem for p in (ROOT / DEFS / "module").glob("*/*.json")}
+
+
+def check_function(path: str, text: str, modules: set[str]) -> list[str]:
+    """SCRUM-1318: a module function file: its folder is a module, and each function it names belongs to that module (`<module>.<slug>`)."""
+    module = kebab(FUNCTION_FILE.match(path).group("folder"))
+    if module not in modules:
+        return [f"{path}: the folder is not a module: '{module}' has no module container (module/<appKey>/{module}.json); "
+                "a named function lives in the folder of its module (PascalCase of the module key)."]
+    return [f"{path}: the function name '{m.group('name')}' does not start with its module '{module}.' (INamedFunction: the module first)"
+            for m in FUNCTION_NAME.finditer(text) if not m.group("name").startswith(module + ".")]
+
+
+def check_files(added: list[str], body: str, read=None, modules: set[str] | None = None) -> list[str]:
     problems = []
     declared = bool(DECLARE.search(body or ""))
     excepted = bool(EXCEPTION.search(body or ""))
+    read = read or (lambda p: (ROOT / p).read_text(encoding="utf-8-sig") if (ROOT / p).exists() else "")
     for path in sorted(added):
         c = classify(path)
         if c == "module" and not excepted:
@@ -91,6 +119,11 @@ def check_files(added: list[str], body: str) -> list[str]:
         elif c == "engine" and not declared:
             problems.append(f"{path}: new engine or library code needs `engine-change: SCRUM-n` in the pull request description "
                             "(generic, no module name in the code, guideline 10 section 4).")
+        elif c == "function":
+            if not declared:
+                problems.append(f"{path}: a new module function needs `engine-change: SCRUM-n` in the pull request description "
+                                "(guideline 10 section 4a).")
+            problems += check_function(path, read(path), module_keys() if modules is None else modules)
     return problems
 
 
@@ -320,6 +353,19 @@ def self_test() -> int:
     expect(classify("PEMS.Tests/Definitions/RecordTypeTests.cs") == "free", "tests are free")
     expect(classify(DEFS + "form/strategy/objective.json") == "free", "definitions are free")
     expect(classify("docs/how-to/x.md") == "free", "docs are free")
+    # SCRUM-1318: the home of the module functions
+    expect(classify("PEMS.Web/Functions/Warehouse/PostInventory.cs") == "function", "a file in a module folder of the home is a module function")
+    expect(classify("PEMS.Web/Functions/PartCatalogue/Sub/Retry.cs") == "function", "a file below a module folder is a module function")
+    expect(classify("PEMS.Web/Functions/EngineRegistrations.Functions.cs") == "engine", "the home's own scan is engine code")
+    expect(classify("PEMS.Web/Definitions/Warehouse/PostInventory.cs") == "engine", "a module folder elsewhere is engine code")
+    fn = 'public sealed class PostInventory : INamedFunction { public string Name => "warehouse.post-inventory"; }'
+    mods = {"warehouse", "part-catalogue"}
+    expect(check_files(["PEMS.Web/Functions/Warehouse/PostInventory.cs"], "engine-change: SCRUM-1318", lambda p: fn, mods) == [], "a declared module function passes")
+    expect(any("engine-change" in p for p in check_files(["PEMS.Web/Functions/Warehouse/PostInventory.cs"], "", lambda p: fn, mods)), "an undeclared module function refused")
+    expect(any("not a module" in p for p in check_files(["PEMS.Web/Functions/Shop/X.cs"], "engine-change: SCRUM-1", lambda p: fn, mods)), "a folder that is no module refused")
+    expect(check_files(["PEMS.Web/Functions/PartCatalogue/Retry.cs"], "engine-change: SCRUM-1", lambda p: 'Name { get; } = "part-catalogue.retry";', mods) == [], "a kebab module from its PascalCase folder")
+    expect(any("does not start with its module" in p for p in check_files(["PEMS.Web/Functions/Warehouse/PostInventory.cs"], "engine-change: SCRUM-1", lambda p: fn.replace("warehouse.", "supply."), mods)), "a function named for another module refused")
+    expect("supply" in module_keys() and "core" in module_keys(), "the module keys are read from the module containers")
     expect(len(check_files(["PEMS.Web/Controllers/XController.cs"], "")) == 1, "controller refused")
     expect(len(check_files(["PEMS.Web/Controllers/XController.cs"], "owner-exception: SCRUM-1")) == 0, "owner exception")
     expect(len(check_files(["PEMS.Web/Definitions/X.cs"], "")) == 1, "engine needs declaration")

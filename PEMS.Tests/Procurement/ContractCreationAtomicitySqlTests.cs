@@ -14,6 +14,7 @@ using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Services;
 using Xunit.Abstractions;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Procurement;
 
@@ -69,7 +70,7 @@ public sealed class ContractCreationAtomicitySqlTests : IAsyncLifetime
         ctx.Vendors.Add(vendor);
         await ctx.SaveChangesAsync();
 
-        var service = new TenderService(ctx, _numbering);
+        var service = new TenderLifecycle(ctx, _numbering);
         var tenderId = await service.CreateAsync(package.ProcurementPackageId, $"Pump Tender {n}", null, null, false, null, null, null, null);
         await service.InviteVendorAsync(tenderId, vendor.VendorId);
         await service.OpenForBiddingAsync(tenderId);
@@ -82,13 +83,13 @@ public sealed class ContractCreationAtomicitySqlTests : IAsyncLifetime
         return tenderId;
     }
 
-    private (TenderService Service, PEMSDbContext Ctx) NewService(string? userName, IEnumerable<IInterceptor>? interceptors = null,
+    private (TenderLifecycle Service, PEMSDbContext Ctx) NewService(string? userName, IEnumerable<IInterceptor>? interceptors = null,
         Func<Microsoft.EntityFrameworkCore.Storage.ExecutionStrategyDependencies, Microsoft.EntityFrameworkCore.Storage.IExecutionStrategy>? strategy = null,
         int lockTimeoutMs = 15000)
     {
         var ctx = _db.NewContext(interceptors, strategy);
         ctx.CurrentUserName = userName;
-        return (new TenderService(ctx, _numbering, null, lockTimeoutMs), ctx);
+        return (new TenderLifecycle(ctx, _numbering, null, lockTimeoutMs), ctx);
     }
 
     // =============================================================== خواندن وضعیت ذخیره‌شده (اتصال جداگانه، SQL خام)
@@ -632,7 +633,7 @@ public sealed class ContractCreationAtomicitySqlTests : IAsyncLifetime
     private const string ManagerOne = "manager.one";
     private const string ManagerTwo = "manager.two";
 
-    private sealed record Rig(TenderOperations Operations, PEMSDbContext Ctx, FakeCurrentUserService User, AccessControlService AccessControl,
+    private sealed record Rig(TenderApprovals Operations, PEMSDbContext Ctx, FakeCurrentUserService User, AccessControlService AccessControl,
         NthSaveFaultInterceptor Faults, int ManagerOneId, int ManagerTwoId);
 
     private async Task<Rig> BuildRigAsync()
@@ -667,8 +668,8 @@ public sealed class ContractCreationAtomicitySqlTests : IAsyncLifetime
         // SCRUM-498: a signed-in user always has a user name; without it the tender creator separation (P0-10) cannot verify
         // the approver and fails closed with Forbid
         var user2 = new FakeCurrentUserService { UserId = m1, UserName = ManagerOne, Roles = new[] { SystemRoles.ContractManager } };
-        var tenderService = new TenderService(ctx, _numbering);
-        var operations = new TenderOperations(ctx, null!, null!, null!, null!, null!, user2, tenderService, permissionService, accessControl);
+        var tenderService = new TenderLifecycle(ctx, _numbering);
+        var operations = new TenderApprovals(ctx, null!, null!, null!, null!, null!, user2, tenderService, permissionService, accessControl);
         ctx.CurrentUserName = ManagerOne;
         return new Rig(operations, ctx, user2, accessControl, faults, m1, m2);
     }

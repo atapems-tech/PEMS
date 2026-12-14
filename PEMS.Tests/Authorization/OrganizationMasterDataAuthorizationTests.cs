@@ -64,17 +64,6 @@ public class OrganizationMasterDataAuthorizationTests
         public Task RemoveMemberAsync(int crewMemberId) { RemoveCalled = true; return Task.CompletedTask; }
     }
 
-    private class FakeDisciplineWorkspaceService : IDisciplineWorkspaceService
-    {
-        public bool AddTaskCalled;
-        public bool SetTaskStatusCalled;
-        public Task<List<DisciplineSummaryDto>> GetSummaryListAsync() => Task.FromResult(new List<DisciplineSummaryDto>());
-        public Task<DisciplineWorkspaceDto?> GetWorkspaceAsync(int disciplineId, int? projectId = null) => Task.FromResult<DisciplineWorkspaceDto?>(null);
-        public Task<int> AddTaskAsync(int disciplineId, int? projectId, string title, string? description, string type, int? responsibleEmployeeId, DateTime? dueDate)
-        { AddTaskCalled = true; return Task.FromResult(1); }
-        public Task SetTaskStatusAsync(int taskId, string status) { SetTaskStatusCalled = true; return Task.CompletedTask; }
-    }
-
     // ================= Team =================
 
 

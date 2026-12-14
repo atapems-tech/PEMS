@@ -242,7 +242,7 @@ public class EnterpriseMaintenanceMasterDataTests
 
     // ================= Integrity: duplicate codes rejected (controller-level, mutation-proof) =================
 
-    private static PEMS.Web.Services.MaintenanceMasterDataOperations CreateController(PEMS.Persistence.Context.PEMSDbContext ctx, string role) => new(ctx, new OrganizationStructureService(ctx));
+    private static PEMS.Web.Functions.Maintenance.MaintenanceMasterDataFunctions CreateController(PEMS.Persistence.Context.PEMSDbContext ctx, string role) => new(ctx, new OrganizationStructureService(ctx));
 
     // SCRUM-1144: the simple creates and toggles are shipped definitions on the generic entity handlers; the tests run the shipped action
     private sealed class AllowAll : PEMS.Application.Definitions.IDefinitionAccess

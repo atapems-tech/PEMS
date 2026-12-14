@@ -430,13 +430,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "Qc",
-            "action": "NcrHead",
+            "query": "quality.qc-ncr",
             "args": {
               "id": "param:id"
-            }
+            },
+            "filterable": [
+              "*"
+            ]
           }
         }
       }
@@ -454,10 +456,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "Qc",
-            "action": "NcrApprove",
+            "function": "quality.qc-ncr-approve",
             "args": {
               "id": "field:id",
               "decision": "field:decision",
@@ -483,10 +484,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "Qc",
-            "action": "NcrClose",
+            "function": "quality.qc-ncr-close",
             "args": {
               "id": "field:id"
             }
@@ -510,10 +510,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "Qc",
-            "action": "NcrDisposition",
+            "function": "quality.qc-ncr-disposition",
             "args": {
               "id": "field:id",
               "disposition": "field:disposition",

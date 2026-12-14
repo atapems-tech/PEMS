@@ -477,13 +477,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "TechnicalQueryPage",
-            "action": "Attachments",
+            "query": "documents.technical-query-attachments",
             "args": {
-              "id": "param:id"
-            }
+              "id": "param:id?"
+            },
+            "filterRows": true
           }
         }
       },
@@ -499,13 +499,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "TechnicalQueryPage",
-            "action": "Head",
+            "query": "documents.technical-query-head",
             "args": {
-              "id": "param:id"
-            }
+              "id": "param:id?"
+            },
+            "filterRows": true
           }
         }
       }
@@ -618,10 +618,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "TechnicalQueryPage",
-            "action": "UploadAttachment",
+            "function": "documents.technical-query-upload",
             "args": {
               "employeeId": "context:employeeId",
               "technicalQueryId": "field:technicalQueryId",

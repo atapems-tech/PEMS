@@ -1755,6 +1755,1269 @@
           ]
         }
       }
+    },
+    "forms": {
+      "material-categories": {
+        "version": 1,
+        "title": {
+          "en": "Create material category",
+          "fa": "ایجاد دسته‌بندی مواد"
+        },
+        "description": {
+          "en": "Create material category / Edit material category (one form, create and edit modes)",
+          "fa": "ایجاد دسته‌بندی مواد / ویرایش دسته‌بندی مواد (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "material-categories",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "code",
+              "owner": "platform",
+              "label": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "kind": "text",
+              "maxLength": 30,
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Code is required.",
+                  "fa": "کد الزامی است."
+                }
+              }
+            },
+            {
+              "name": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Name is required.",
+                  "fa": "نام الزامی است."
+                }
+              }
+            },
+            {
+              "name": "parentCategoryId",
+              "label": {
+                "en": "Parent category",
+                "fa": "دسته‌ی والد"
+              },
+              "kind": "select",
+              "optionsFrom": "material-categories-parent-category-id-options"
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 500,
+              "span": 2
+            }
+          ],
+          "modes": {
+            "create": {
+              "openIn": "dialog",
+              "title": {
+                "en": "New material category",
+                "fa": "دسته‌بندی مواد جدید"
+              },
+              "submitLabel": {
+                "en": "Create",
+                "fa": "ایجاد"
+              },
+              "actionKey": "material-categories-create",
+              "pageTitle": {
+                "en": "Create material category",
+                "fa": "ایجاد دسته‌بندی مواد"
+              }
+            },
+            "edit": {
+              "title": {
+                "en": "Edit material category",
+                "fa": "ویرایش دسته‌بندی مواد"
+              },
+              "actionKey": "material-categories-edit",
+              "fields": {
+                "code": {
+                  "readOnly": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "material-item": {
+        "version": 1,
+        "title": {
+          "en": "New material",
+          "fa": "ماده‌ی جدید"
+        },
+        "description": {
+          "en": "New material / Material (one form, create and edit modes)",
+          "fa": "ماده‌ی جدید / ماده (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "material-item",
+          "openIn": "dialog",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "materialCode",
+              "label": {
+                "en": "Material code",
+                "fa": "کد ماده"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "materialType",
+              "label": {
+                "en": "Material type",
+                "fa": "نوع ماده"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 500,
+              "span": 2
+            },
+            {
+              "name": "longDescription",
+              "label": {
+                "en": "Long description",
+                "fa": "شرح کامل"
+              },
+              "kind": "textArea",
+              "maxLength": 2000,
+              "span": 2
+            },
+            {
+              "name": "categoryId",
+              "label": {
+                "en": "Category",
+                "fa": "دسته‌بندی"
+              },
+              "kind": "select",
+              "optionsFrom": "material-item-categories"
+            },
+            {
+              "name": "disciplineId",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "kind": "select",
+              "optionsFrom": "material-item-disciplines"
+            },
+            {
+              "name": "uomId",
+              "label": {
+                "en": "Unit of measure",
+                "fa": "واحد"
+              },
+              "kind": "select",
+              "optionsFrom": "material-item-uoms"
+            },
+            {
+              "name": "vendorId",
+              "label": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "kind": "select",
+              "optionsFrom": "material-item-vendors"
+            },
+            {
+              "name": "manufacturer",
+              "label": {
+                "en": "Manufacturer",
+                "fa": "سازنده"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "manufacturerPartNumber",
+              "label": {
+                "en": "Manufacturer part number",
+                "fa": "شماره قطعه‌ی سازنده"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "model",
+              "label": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "size",
+              "label": {
+                "en": "Size",
+                "fa": "اندازه"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "materialGrade",
+              "label": {
+                "en": "Material grade",
+                "fa": "گرید"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "specification",
+              "label": {
+                "en": "Specification",
+                "fa": "مشخصات"
+              },
+              "kind": "text",
+              "maxLength": 500
+            },
+            {
+              "name": "isStockItem",
+              "label": {
+                "en": "Stock item",
+                "fa": "کالای انباری"
+              },
+              "kind": "switch"
+            },
+            {
+              "name": "isCritical",
+              "label": {
+                "en": "Critical",
+                "fa": "بحرانی"
+              },
+              "kind": "switch"
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "en": "New material",
+                "fa": "ماده‌ی جدید"
+              },
+              "submitLabel": {
+                "en": "Create",
+                "fa": "ایجاد"
+              },
+              "actionKey": "material-item-create"
+            },
+            "edit": {
+              "title": {
+                "en": "Material",
+                "fa": "ماده"
+              },
+              "actionKey": "material-item-edit"
+            }
+          }
+        }
+      },
+      "tender-create": {
+        "version": 1,
+        "title": {
+          "en": "New tender",
+          "fa": "مناقصه جدید"
+        },
+        "description": {
+          "en": "New tender",
+          "fa": "مناقصه جدید"
+        },
+        "payload": {
+          "id": "tender-create",
+          "title": {
+            "en": "New tender",
+            "fa": "مناقصه جدید"
+          },
+          "submitLabel": {
+            "en": "Create",
+            "fa": "ایجاد"
+          },
+          "actionKey": "tender-create",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "procurementPackageId",
+              "label": {
+                "en": "Package id",
+                "fa": "شناسه‌ی پکیج"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "title",
+              "label": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 300
+            },
+            {
+              "name": "issueDate",
+              "label": {
+                "en": "Issue date",
+                "fa": "تاریخ انتشار"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "responseDeadline",
+              "label": {
+                "en": "Response deadline",
+                "fa": "مهلت پاسخ"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "requiresVendorQualification",
+              "label": {
+                "en": "Requires vendor qualification",
+                "fa": "نیازمند احراز صلاحیت فروشنده"
+              },
+              "kind": "checkbox"
+            },
+            {
+              "name": "technicalRequirements",
+              "label": {
+                "en": "Technical requirements",
+                "fa": "الزامات فنی"
+              },
+              "kind": "text",
+              "maxLength": 4000
+            },
+            {
+              "name": "commercialRequirements",
+              "label": {
+                "en": "Commercial requirements",
+                "fa": "الزامات بازرگانی"
+              },
+              "kind": "text",
+              "maxLength": 4000
+            },
+            {
+              "name": "inspectionRequirements",
+              "label": {
+                "en": "Inspection requirements",
+                "fa": "الزامات بازرسی"
+              },
+              "kind": "text",
+              "maxLength": 4000
+            },
+            {
+              "name": "contractualRequirements",
+              "label": {
+                "en": "Contractual requirements",
+                "fa": "الزامات قراردادی"
+              },
+              "kind": "text",
+              "maxLength": 4000
+            }
+          ]
+        }
+      },
+      "uoms": {
+        "version": 1,
+        "title": {
+          "en": "Create unit of measure",
+          "fa": "ایجاد واحد اندازه‌گیری"
+        },
+        "description": {
+          "en": "Create unit of measure / Edit unit of measure (one form, create and edit modes)",
+          "fa": "ایجاد واحد اندازه‌گیری / ویرایش واحد اندازه‌گیری (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "uoms",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "code",
+              "owner": "platform",
+              "label": {
+                "en": "Code",
+                "fa": "کد"
+              },
+              "kind": "text",
+              "maxLength": 30,
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Code is required.",
+                  "fa": "کد الزامی است."
+                }
+              }
+            },
+            {
+              "name": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Name is required.",
+                  "fa": "نام الزامی است."
+                }
+              }
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 500,
+              "span": 2
+            }
+          ],
+          "modes": {
+            "create": {
+              "openIn": "dialog",
+              "title": {
+                "en": "New unit of measure",
+                "fa": "واحد اندازه‌گیری جدید"
+              },
+              "submitLabel": {
+                "en": "Create",
+                "fa": "ایجاد"
+              },
+              "actionKey": "uoms-create",
+              "pageTitle": {
+                "en": "Create unit of measure",
+                "fa": "ایجاد واحد اندازه‌گیری"
+              }
+            },
+            "edit": {
+              "title": {
+                "en": "Edit unit of measure",
+                "fa": "ویرایش واحد اندازه‌گیری"
+              },
+              "actionKey": "uoms-edit",
+              "fields": {
+                "code": {
+                  "readOnly": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "vendor": {
+        "version": 1,
+        "title": {
+          "en": "New vendor",
+          "fa": "فروشنده‌ی جدید"
+        },
+        "description": {
+          "en": "New vendor / Vendor (one form, create and edit modes)",
+          "fa": "فروشنده‌ی جدید / فروشنده (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "vendor",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "name",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 200,
+              "span": 2
+            },
+            {
+              "name": "vendorCode",
+              "label": {
+                "en": "Vendor code",
+                "fa": "کد فروشنده"
+              },
+              "kind": "text",
+              "maxLength": 50
+            },
+            {
+              "name": "country",
+              "label": {
+                "en": "Country",
+                "fa": "کشور"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "contactName",
+              "label": {
+                "en": "Contact name",
+                "fa": "نام رابط"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "contactEmail",
+              "label": {
+                "en": "Contact email",
+                "fa": "ایمیل رابط"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "contactPhone",
+              "label": {
+                "en": "Contact phone",
+                "fa": "تلفن رابط"
+              },
+              "kind": "text",
+              "maxLength": 50
+            }
+          ],
+          "modes": {
+            "create": {
+              "openIn": "dialog",
+              "title": {
+                "en": "New vendor",
+                "fa": "فروشنده‌ی جدید"
+              },
+              "submitLabel": {
+                "en": "Create",
+                "fa": "ایجاد"
+              },
+              "actionKey": "vendor-create"
+            },
+            "edit": {
+              "title": {
+                "en": "Vendor",
+                "fa": "فروشنده"
+              },
+              "actionKey": "vendor-edit"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "material-categories-grid": {
+        "version": 1,
+        "title": {
+          "en": "Material categories rows",
+          "fa": "ردیف‌های دسته‌بندی‌های مواد"
+        },
+        "description": {
+          "en": "The rows of the material categories grid",
+          "fa": "ردیف‌های جدول دسته‌بندی‌های مواد"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "MaterialCategory",
+            "fields": [
+              "Code",
+              "Name",
+              "Description",
+              "ParentCategoryId",
+              "IsActive"
+            ],
+            "search": [
+              "Code",
+              "Name",
+              "Description"
+            ]
+          }
+        }
+      },
+      "material-categories-parent-category-id-options": {
+        "version": 1,
+        "title": {
+          "en": "Parent category options",
+          "fa": "گزینه‌های دسته‌ی والد"
+        },
+        "description": {
+          "en": "Choices for parent category",
+          "fa": "گزینه‌ها برای دسته‌ی والد"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "MaterialCategory",
+            "value": "MaterialCategoryId",
+            "label": "Name",
+            "active": "IsActive"
+          }
+        }
+      },
+      "material-item-categories": {
+        "version": 1,
+        "title": {
+          "en": "Material categories",
+          "fa": "دسته‌بندی مواد"
+        },
+        "description": {
+          "en": "Material categories",
+          "fa": "دسته‌بندی مواد"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "MaterialCategory",
+            "value": "MaterialCategoryId",
+            "label": "Name",
+            "active": "IsActive"
+          },
+          "permission": "MaterialItem.View"
+        }
+      },
+      "material-item-disciplines": {
+        "version": 1,
+        "title": {
+          "en": "Disciplines",
+          "fa": "دیسیپلین‌ها"
+        },
+        "description": {
+          "en": "Disciplines",
+          "fa": "دیسیپلین‌ها"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Discipline",
+            "value": "DisciplineId",
+            "label": "Name",
+            "active": "IsActive",
+            "orderBy": "Name"
+          },
+          "permission": "MaterialItem.View"
+        }
+      },
+      "material-item-uoms": {
+        "version": 1,
+        "title": {
+          "en": "Units of measure",
+          "fa": "واحدها"
+        },
+        "description": {
+          "en": "Units of measure",
+          "fa": "واحدها"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "MaterialUOM",
+            "value": "MaterialUOMId",
+            "label": "Code",
+            "active": "IsActive"
+          },
+          "permission": "MaterialItem.View"
+        }
+      },
+      "material-item-vendors": {
+        "version": 1,
+        "title": {
+          "en": "Vendors",
+          "fa": "فروشندگان"
+        },
+        "description": {
+          "en": "Vendors",
+          "fa": "فروشندگان"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Vendor",
+            "value": "VendorId",
+            "label": "Name",
+            "orderBy": "Name"
+          },
+          "permission": "MaterialItem.View"
+        }
+      },
+      "po-requisitions": {
+        "version": 1,
+        "title": {
+          "en": "Requisitions that may feed an order",
+          "fa": "MRهای قابل تبدیل به سفارش"
+        },
+        "description": {
+          "en": "Requisitions that may feed an order",
+          "fa": "MRهای قابل تبدیل به سفارش"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "PurchaseOrder",
+            "action": "Requisitions",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "po-vendors": {
+        "version": 2,
+        "title": {
+          "en": "Vendors",
+          "fa": "فروشندگان"
+        },
+        "description": {
+          "en": "Vendors",
+          "fa": "فروشندگان"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "permission": "PurchaseOrder.Create",
+          "parameters": {
+            "entity": "Vendor",
+            "value": "VendorId",
+            "label": "Name",
+            "active": "IsActive"
+          }
+        }
+      },
+      "uoms-grid": {
+        "version": 1,
+        "title": {
+          "en": "Units of measure rows",
+          "fa": "ردیف‌های واحدهای اندازه‌گیری"
+        },
+        "description": {
+          "en": "The rows of the units of measure grid",
+          "fa": "ردیف‌های جدول واحدهای اندازه‌گیری"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "MaterialUOM",
+            "fields": [
+              "Code",
+              "Name",
+              "Description",
+              "ConversionFactor",
+              "IsActive"
+            ],
+            "search": [
+              "Code",
+              "Name",
+              "Description"
+            ]
+          }
+        }
+      }
+    },
+    "actions": {
+      "material-categories-create": {
+        "version": 1,
+        "title": {
+          "en": "Create material category",
+          "fa": "ایجاد دسته‌بندی مواد"
+        },
+        "description": {
+          "en": "Create material category",
+          "fa": "ایجاد دسته‌بندی مواد"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "MaterialCategory",
+            "map": {
+              "code": "Code",
+              "name": "Name",
+              "parentCategoryId": "ParentCategoryId",
+              "description": "Description"
+            },
+            "required": [
+              "Code",
+              "Name"
+            ],
+            "defaults": {
+              "IsActive": true,
+              "CreatedDate": "$now"
+            },
+            "unique": [
+              {
+                "fields": [
+                  "Code"
+                ],
+                "message": {
+                  "en": "This code already exists.",
+                  "fa": "این کد از قبل وجود دارد."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Material category created.",
+            "fa": "دسته‌بندی مواد ایجاد شد."
+          },
+          "redirect": "/p/material-categories"
+        }
+      },
+      "material-categories-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit material category",
+          "fa": "ویرایش دسته‌بندی مواد"
+        },
+        "description": {
+          "en": "Edit material category",
+          "fa": "ویرایش دسته‌بندی مواد"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "MaterialCategory",
+            "map": {
+              "name": "Name",
+              "parentCategoryId": "ParentCategoryId",
+              "description": "Description"
+            },
+            "required": [
+              "Name"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "Code"
+                ],
+                "message": {
+                  "en": "This code already exists.",
+                  "fa": "این کد از قبل وجود دارد."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Material category saved.",
+            "fa": "دسته‌بندی مواد ذخیره شد."
+          },
+          "redirect": "/p/material-categories"
+        }
+      },
+      "material-categories-toggle": {
+        "version": 1,
+        "title": {
+          "en": "Activate or deactivate",
+          "fa": "فعال یا غیرفعال کردن"
+        },
+        "description": {
+          "en": "Activate or deactivate",
+          "fa": "فعال یا غیرفعال کردن"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.toggle",
+          "parameters": {
+            "entity": "MaterialCategory",
+            "property": "IsActive"
+          },
+          "success": {
+            "en": "Status updated.",
+            "fa": "وضعیت به‌روز شد."
+          },
+          "redirect": "/p/material-categories"
+        }
+      },
+      "material-item-create": {
+        "version": 1,
+        "title": {
+          "en": "New material",
+          "fa": "ماده‌ی جدید"
+        },
+        "description": {
+          "en": "New material",
+          "fa": "ماده‌ی جدید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "MaterialItem",
+            "map": {
+              "materialCode": "MaterialCode",
+              "materialType": "MaterialType",
+              "description": "Description",
+              "longDescription": "LongDescription",
+              "categoryId": "CategoryId",
+              "disciplineId": "DisciplineId",
+              "uomId": "UomId",
+              "vendorId": "VendorId",
+              "manufacturer": "Manufacturer",
+              "manufacturerPartNumber": "ManufacturerPartNumber",
+              "model": "Model",
+              "size": "Size",
+              "materialGrade": "MaterialGrade",
+              "specification": "Specification",
+              "isStockItem": "IsStockItem",
+              "isCritical": "IsCritical"
+            },
+            "required": [
+              "MaterialCode",
+              "Description"
+            ],
+            "defaults": {
+              "IsActive": true,
+              "CreatedDate": "$now"
+            },
+            "unique": [
+              {
+                "fields": [
+                  "MaterialCode"
+                ],
+                "message": {
+                  "en": "This material code is already used.",
+                  "fa": "این کد ماده قبلاً استفاده شده است."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The material was created.",
+            "fa": "ماده ساخته شد."
+          },
+          "redirect": "/p/material-items"
+        }
+      },
+      "material-item-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit a material",
+          "fa": "ویرایش ماده"
+        },
+        "description": {
+          "en": "Edit a material",
+          "fa": "ویرایش ماده"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "MaterialItem",
+            "map": {
+              "materialCode": "MaterialCode",
+              "materialType": "MaterialType",
+              "description": "Description",
+              "longDescription": "LongDescription",
+              "categoryId": "CategoryId",
+              "disciplineId": "DisciplineId",
+              "uomId": "UomId",
+              "vendorId": "VendorId",
+              "manufacturer": "Manufacturer",
+              "manufacturerPartNumber": "ManufacturerPartNumber",
+              "model": "Model",
+              "size": "Size",
+              "materialGrade": "MaterialGrade",
+              "specification": "Specification",
+              "isStockItem": "IsStockItem",
+              "isCritical": "IsCritical"
+            },
+            "required": [
+              "MaterialCode",
+              "Description"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "MaterialCode"
+                ],
+                "message": {
+                  "en": "This material code is already used.",
+                  "fa": "این کد ماده قبلاً استفاده شده است."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The material was updated.",
+            "fa": "ماده به‌روزرسانی شد."
+          },
+          "redirect": "/p/material-items"
+        }
+      },
+      "tender-create": {
+        "version": 1,
+        "title": {
+          "en": "New tender",
+          "fa": "مناقصه جدید"
+        },
+        "description": {
+          "en": "New tender",
+          "fa": "مناقصه جدید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "function.call",
+          "parameters": {
+            "function": "supply.tender-create",
+            "args": {
+              "procurementPackageId": "field:procurementPackageId",
+              "title": "field:title",
+              "issueDate": "field:issueDate",
+              "responseDeadline": "field:responseDeadline",
+              "requiresVendorQualification": "field:requiresVendorQualification",
+              "technicalRequirements": "field:technicalRequirements",
+              "commercialRequirements": "field:commercialRequirements",
+              "inspectionRequirements": "field:inspectionRequirements",
+              "contractualRequirements": "field:contractualRequirements"
+            }
+          },
+          "success": {
+            "en": "The tender was created.",
+            "fa": "مناقصه ایجاد شد."
+          },
+          "redirect": "/p/tenders"
+        }
+      },
+      "uoms-create": {
+        "version": 1,
+        "title": {
+          "en": "Create unit of measure",
+          "fa": "ایجاد واحد اندازه‌گیری"
+        },
+        "description": {
+          "en": "Create unit of measure",
+          "fa": "ایجاد واحد اندازه‌گیری"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "MaterialUOM",
+            "map": {
+              "code": "Code",
+              "name": "Name",
+              "description": "Description"
+            },
+            "required": [
+              "Code",
+              "Name"
+            ],
+            "defaults": {
+              "IsActive": true,
+              "CreatedDate": "$now"
+            },
+            "unique": [
+              {
+                "fields": [
+                  "Code"
+                ],
+                "message": {
+                  "en": "This code already exists.",
+                  "fa": "این کد از قبل وجود دارد."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Unit of measure created.",
+            "fa": "واحد اندازه‌گیری ایجاد شد."
+          },
+          "redirect": "/p/uoms"
+        }
+      },
+      "uoms-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit unit of measure",
+          "fa": "ویرایش واحد اندازه‌گیری"
+        },
+        "description": {
+          "en": "Edit unit of measure",
+          "fa": "ویرایش واحد اندازه‌گیری"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "MaterialUOM",
+            "map": {
+              "name": "Name",
+              "description": "Description"
+            },
+            "required": [
+              "Name"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "Code"
+                ],
+                "message": {
+                  "en": "This code already exists.",
+                  "fa": "این کد از قبل وجود دارد."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Unit of measure saved.",
+            "fa": "واحد اندازه‌گیری ذخیره شد."
+          },
+          "redirect": "/p/uoms"
+        }
+      },
+      "uoms-toggle": {
+        "version": 1,
+        "title": {
+          "en": "Activate or deactivate",
+          "fa": "فعال یا غیرفعال کردن"
+        },
+        "description": {
+          "en": "Activate or deactivate",
+          "fa": "فعال یا غیرفعال کردن"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.toggle",
+          "parameters": {
+            "entity": "MaterialUOM",
+            "property": "IsActive"
+          },
+          "success": {
+            "en": "Status updated.",
+            "fa": "وضعیت به‌روز شد."
+          },
+          "redirect": "/p/uoms"
+        }
+      },
+      "vendor-create": {
+        "version": 1,
+        "title": {
+          "en": "New vendor",
+          "fa": "فروشنده‌ی جدید"
+        },
+        "description": {
+          "en": "New vendor",
+          "fa": "فروشنده‌ی جدید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "Vendor",
+            "map": {
+              "name": "Name",
+              "vendorCode": "VendorCode",
+              "country": "Country",
+              "contactName": "ContactName",
+              "contactEmail": "ContactEmail",
+              "contactPhone": "ContactPhone"
+            },
+            "required": [
+              "Name"
+            ],
+            "defaults": {
+              "IsActive": true,
+              "CreatedDate": "$now"
+            },
+            "unique": [
+              {
+                "fields": [
+                  "Name"
+                ],
+                "message": {
+                  "en": "A vendor with this name already exists.",
+                  "fa": "فروشنده‌ای با این نام وجود دارد."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The vendor was created.",
+            "fa": "فروشنده ساخته شد."
+          },
+          "redirect": "/p/vendors"
+        }
+      },
+      "vendor-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit a vendor",
+          "fa": "ویرایش فروشنده"
+        },
+        "description": {
+          "en": "Edit a vendor",
+          "fa": "ویرایش فروشنده"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "Vendor",
+            "map": {
+              "name": "Name",
+              "vendorCode": "VendorCode",
+              "country": "Country",
+              "contactName": "ContactName",
+              "contactEmail": "ContactEmail",
+              "contactPhone": "ContactPhone"
+            },
+            "required": [
+              "Name"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "Name"
+                ],
+                "message": {
+                  "en": "A vendor with this name already exists.",
+                  "fa": "فروشنده‌ای با این نام وجود دارد."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "The vendor was updated.",
+            "fa": "فروشنده به‌روز شد."
+          },
+          "redirect": "/p/vendors"
+        }
+      }
     }
   }
 }

@@ -4,6 +4,7 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Procurement;
 
@@ -34,7 +35,7 @@ public class TenderAwardHardeningTests
         return new PEMSDbContext(builder.Options);
     }
 
-    private sealed record Arrange(PEMSDbContext Ctx, TenderService Service, int TenderId, int BidId);
+    private sealed record Arrange(PEMSDbContext Ctx, TenderLifecycle Service, int TenderId, int BidId);
 
     /// <summary>مناقصه‌ی بسته‌شده با یک پیشنهاد؛ ارزیابی‌ها را هر تست خودش ثبت می‌کند.</summary>
     private static async Task<Arrange> ClosedTenderWithBidAsync(string db, FailOnNthSave? interceptor = null)
@@ -49,7 +50,7 @@ public class TenderAwardHardeningTests
         ctx.Vendors.Add(vendor);
         await ctx.SaveChangesAsync();
 
-        var service = new TenderService(ctx, new FakeNumberingService());
+        var service = new TenderLifecycle(ctx, new FakeNumberingService());
         var tenderId = await service.CreateAsync(package.ProcurementPackageId, "Pump Tender", null, null, false, null, null, null, null);
         await service.InviteVendorAsync(tenderId, vendor.VendorId);
         await service.OpenForBiddingAsync(tenderId);

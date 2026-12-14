@@ -27,7 +27,7 @@ public class ReplenishmentIsolationTests
     private static readonly string[] Forbidden =
     {
         "IMaterialStockService", "MaterialStockService", "StockRowResolver", "IStoreRequisitionLifecycleService", "StoreRequisitionLifecycleService",
-        "IPurchaseOrderService", "PurchaseOrderService", "IProcurementPackageService", "IMaterialRequisition", "IProductionRunService",
+        "IPurchaseOrderService", "PurchaseOrderService", "IProcurementPackageService", "ProcurementPackageLifecycle", "IMaterialRequisition", "IProductionRunService",
         ".InventoryTransactions", ".MaterialReservations", ".PurchaseOrders", ".MaterialRequisitions", ".MaterialRequisitionItems",
         ".ProcurementPackages", ".StoreRequisitions.Add", ".WorkOrders.Add", "StoreRequisitionStatuses", "ExecuteSql", "ExecuteUpdate", "ExecuteDelete"
     };

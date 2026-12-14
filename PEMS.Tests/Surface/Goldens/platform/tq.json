@@ -31,19 +31,18 @@
       }
     },
     "/a/tq-upload-attachment": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "tq-upload-attachment",
       "kind": "action",
       "parameters": {
-        "action": "UploadAttachment",
         "args": {
           "employeeId": "context:employeeId",
           "file": "file:file",
           "fileName": "field:fileName",
           "technicalQueryId": "field:technicalQueryId"
         },
-        "model": "TechnicalQueryPage",
+        "function": "documents.technical-query-upload",
         "upload": {
           "maxFileMb": 20,
           "profile": "attachment"
@@ -59,13 +58,13 @@
       "key": "tq-attachments",
       "kind": "data-source",
       "parameters": {
-        "action": "Attachments",
         "args": {
-          "id": "param:id"
+          "id": "param:id?"
         },
-        "model": "TechnicalQueryPage"
+        "filterRows": true,
+        "query": "documents.technical-query-attachments"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },
@@ -73,15 +72,15 @@
       "key": "tq-counts",
       "kind": "data-source",
       "parameters": {
-        "action": "Counts",
         "args": {
-          "projectId": "param:projectId",
-          "queryType": "param:queryType",
-          "status": "param:status"
+          "projectId": "param:projectId?",
+          "queryType": "param:queryType?",
+          "status": "param:status?"
         },
-        "model": "TechnicalQueryPage"
+        "filterRows": true,
+        "query": "documents.technical-query-counts"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },
@@ -89,12 +88,11 @@
       "key": "tq-disciplines",
       "kind": "data-source",
       "parameters": {
-        "action": "DisciplineChoices",
         "label": "label",
-        "model": "TechnicalQueryPage",
+        "query": "documents.technical-query-disciplines",
         "value": "value"
       },
-      "provider": "operation-options",
+      "provider": "computed-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -102,13 +100,13 @@
       "key": "tq-head",
       "kind": "data-source",
       "parameters": {
-        "action": "Head",
         "args": {
-          "id": "param:id"
+          "id": "param:id?"
         },
-        "model": "TechnicalQueryPage"
+        "filterRows": true,
+        "query": "documents.technical-query-head"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },
@@ -116,15 +114,15 @@
       "key": "tq-list",
       "kind": "data-source",
       "parameters": {
-        "action": "List",
         "args": {
-          "projectId": "param:projectId",
-          "queryType": "param:queryType",
-          "status": "param:status"
+          "projectId": "param:projectId?",
+          "queryType": "param:queryType?",
+          "status": "param:status?"
         },
-        "model": "TechnicalQueryPage"
+        "filterRows": true,
+        "query": "documents.technical-queries"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },

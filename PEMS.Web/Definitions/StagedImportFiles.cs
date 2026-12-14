@@ -9,7 +9,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 // SCRUM-1290 (E2 IA4a, Robust Flexible DEC: engine): the pure template and error-report builders of the generic staged import (parity item 26).
-// Reused: the workbook shape of StrategyImportService.BuildTemplate (bold header row, one example row, fitted columns) and BuildErrorReport
+// Reused: the workbook shape of the earlier service import templates (bold header row, one example row, fitted columns) and error reports
 // (Row, Reference, Status, Message; one line per message; rows not accepted or with messages), the `columns` forms of record.import.stage
 // and its staged-import-row fields. Extended: the headers come from the import profile (the stage action's parameters), the texts are fa+en
 // by culture and a Persian report reads right to left. SCRUM-1305 (IA4b): wired by the record.import.template and .errors handlers below.

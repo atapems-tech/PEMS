@@ -27,7 +27,7 @@ public interface IContractService
     Task<ContractCreateResult> CreateWithCreatorEventAsync(string contractNo, int projectId, int vendorId, string? scope,
         decimal? value, DateTime? startDate, DateTime? endDate, bool requiresInspection, int creatorUserId, string? ipAddress);
 
-    /// <summary>ترمیم رویداد ایجادکننده برای هر قرارداد (حتی قراردادهای دستی/قدیمی)؛ همان منطق ITenderService.EnsureContractCreatorEventAsync.</summary>
+    /// <summary>ترمیم رویداد ایجادکننده برای هر قرارداد (حتی قراردادهای دستی/قدیمی)؛ همان منطق EnsureContractCreatorEventAsync در کد مناقصه‌ی ماژول supply (SCRUM-1321: TenderLifecycle).</summary>
     Task<ContractCreatorEventStatus> EnsureCreatorEventAsync(int contractId, string? ipAddress = null);
     Task ChangeStatusAsync(int contractId, string status);
 }

@@ -118,10 +118,12 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "Qc",
-            "action": "ItpList"
+            "query": "quality.qc-itps",
+            "filterable": [
+              "*"
+            ]
           }
         }
       }

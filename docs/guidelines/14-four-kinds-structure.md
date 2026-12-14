@@ -17,11 +17,12 @@ chapter is its spec, and every later agent reads and writes definitions by it.
   same commit; the converter refuses a payload property it has no row for (`HEAD_MAP`), so a new one is added there too.
 - **Old payloads move unchanged** into their section, keyed by their old key. Every old address keeps working: `/p/{key}`, `/f/{key}`,
   `/d/{key}` and `/a/{key}` resolve to the section that now holds that key (the section loader of SCRUM-1313 indexes the sections).
-- **One container per old file.** Every old file lands in exactly one container. `python tools/unify/convert.py --check` proves it.
+- **One container per old file.** Every old file lands in exactly one container. `python tools/unify/convert.py --check` proves it (SCRUM-1318:
+  on the containers as they are, so it holds after every later edit).
 - **Size:** a container is at most 1 MiB (`DefinitionLimits.MaxPayloadBytes`, the module guard). The converter reports a larger one as an
   exception, and an agent moves members out by hand (section 6). SCRUM-1316: a container over 70% of that limit (734003 bytes) is a problem
   of `convert.py --check` and fails the light test `SCRUM_1316_no_shipped_container_is_over_70_percent_of_the_store_limit`; move members to
-  another container (an area screen, section 7) before it grows near the limit.
+  another container (an area module or screen, section 7) before it grows near the limit.
 
 ## 2. Model, `model/<appKey>/<module>.<slug>.json` (old record-type and model)
 
@@ -167,18 +168,35 @@ screen of its area instead, by its key prefix (the key itself, or the prefix fol
 module `core`, which keeps its `permissions`, `routes` and `seed`. Ten areas on 2026-12-14: letters, maintenance, part-catalogue, supply,
 engineering, quality, production, people, tasks, platform (the module `core` went from 769171 to 155986 bytes).
 
+**Area modules (SCRUM-1318, W0-2 of the fast waves).** An area may also be a module, `"module/<key>": { "title", "prefixes" }`, and the longest
+matching prefix wins (`vdr-import` before `vdr`; one prefix in two areas is refused). A module with a module file (`supply`) takes the members in
+its shared sections (`forms`, `sources`, `actions`) and keeps its head; any other is made without a head, `{ "module": { "slug": "<key>" } }`
+with the area's title (no module switch is added, so it is on and nothing new is served). A module area with no prefix is made empty, as the
+home of a later wave. On 2026-12-14 the members of eight area screens moved, unchanged and under their old keys, into the module containers of
+the fast waves: assets, maintenance, reliability, work, permits, moc, organization, production, correspondence, documents, vdr, imports, tasks,
+help, ai, workspace, part-catalogue, warehouse, barcode, quality, and supply. What no module takes stays in `core.shared-platform` and
+`core.shared-people`; the emptied area screens were deleted (a stored row of one that is left in a database gives its members after the
+modules, which the section index orders first).
+
 Placed by hand on 2026-12-14: the ten platform help articles (`help-*`, `procurement-help`) went to the screen `core.help` (the help
 centre, `/p/help`), because the module `core` would have been over the 1 MiB store limit.
 
 ## 8. The converter
 
 ```
-python tools/unify/convert.py                 # convert the old kind folders of the working tree, write the containers
-python tools/unify/convert.py --check         # regenerate from tools/unify/source-ref.txt, compare with the files, self-check
-python tools/unify/test_convert.py            # the self-test
+python tools/unify/convert.py --check                                    # the checks that hold forever, on the containers on disk
+python tools/unify/convert.py --source-ref $(cat tools/unify/source-ref.txt)   # the one-shot conversion (history), writes the containers
+python tools/unify/test_convert.py                                       # the self-test
 ```
 
-The self-check unpacks every container (`convert.unpack`) and proves that each old file comes back exactly once, identical to the old
+`--check` (SCRUM-1318, W0-3) reads the containers as they are and proves: each file is a container of the four kinds at its path, with only
+the sections of this chapter and member sections of old documents by old key; each head gives back its old document by `origin.props`; each
+old (kind, key) is held by exactly one container; each module menu is the one `ModuleMenus.Data.cs` writes; no file is over the size guard.
+It no longer regenerates from the frozen source ref and compares, which failed at the first container edit after the conversion. The
+one-shot conversion is kept for history (and for a re-run of the area split): it converts the old files at the source ref, self-checks and
+writes every container, so a container edited since must be put back by hand (`git checkout` of that file) after such a re-run.
+
+The self-check of the conversion unpacks every container (`convert.unpack`) and proves that each old file comes back exactly once, identical to the old
 document (envelope and payload) after JSON normalisation. The module guard uses the same `unpack` to keep the bilingual rules of the old
 kinds (record-type twins, workflow stage names, help texts, reference rows) on the payloads inside the containers.
 
@@ -209,7 +227,8 @@ kinds (record-type twins, workflow stage names, help texts, reference rows) on t
 | module | 12 (11 modules and `core`) |
 | **total** | **791** |
 
-SCRUM-1316 added the ten area screens of the module `core` (section 7): screen 531, total 801.
+SCRUM-1316 added the ten area screens of the module `core` (section 7): screen 531, total 801. SCRUM-1318 moved eight of them into module
+containers and added twenty modules (section 7): module 32, screen 523, total 813.
 
 Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file unplaced.
 

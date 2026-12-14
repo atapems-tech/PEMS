@@ -291,10 +291,10 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "TaskPage",
-            "action": "ActionItems"
+            "query": "tasks.action-items",
+            "filterRows": true
           }
         }
       },
@@ -310,10 +310,9 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "computed-options",
           "parameters": {
-            "model": "TaskPage",
-            "action": "AssigneeOptions",
+            "query": "tasks.assignee-options",
             "value": "value",
             "label": "label"
           }
@@ -333,10 +332,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "TaskItem",
-            "action": "Create",
+            "function": "tasks.create-task",
             "args": {
               "title": "field:title",
               "description": "field:description",

@@ -6,7 +6,7 @@ namespace PEMS.Application.Interfaces;
 /// SCRUM-1303 (redesign C5, E1-C2): a <b>named query</b>, the escape hatch for rows that no model, aggregate or entity grid can give (a Pareto, a reliability curve, a dashboard figure worked
 /// out in code). Queries are registered in one list (<c>AddSingleton&lt;INamedQuery, ...&gt;</c>; a query reads through <see cref="NamedQueryCall.Services"/>, the request's scope) and a
 /// data source reads one by its name with the provider <c>computed</c>: <c>{ "kind": "grid", "provider": "computed", "parameters": { "query": "shop.top-customers", "args": { "top": 10 } } }</c>.
-/// The provider checks the read permission <c>{name}.read</c> first, then pages and sorts the rows the query returns. A named function (<see cref="INamedFunction"/>) is bound to a transition;
+/// The provider checks the read permission <c>{name}.read</c> first (or the one the query declares in code, <see cref="ICodePermission"/>), then pages and sorts the rows the query returns. A named function (<see cref="INamedFunction"/>) is bound to a transition;
 /// a named query is not.
 /// </summary>
 public interface INamedQuery

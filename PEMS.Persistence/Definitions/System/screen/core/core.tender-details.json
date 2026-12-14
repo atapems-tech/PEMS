@@ -653,8 +653,7 @@
             }
           ],
           "load": {
-            "model": "TenderDetails",
-            "action": "PendingNegotiation",
+            "query": "supply.tender-pending-negotiation",
             "args": {
               "bidId": "param:bidId"
             }
@@ -953,8 +952,7 @@
             }
           ],
           "load": {
-            "model": "TenderDetails",
-            "action": "Head",
+            "query": "supply.tender",
             "args": {
               "id": "param:tenderId"
             }
@@ -1191,8 +1189,7 @@
             }
           ],
           "load": {
-            "model": "TenderDetails",
-            "action": "Head",
+            "query": "supply.tender",
             "args": {
               "id": "param:tenderId"
             }
@@ -1384,13 +1381,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "TenderDetails",
-            "action": "Bids",
+            "query": "supply.tender-bids",
             "args": {
               "id": "param:id"
-            }
+            },
+            "filterable": [
+              "*"
+            ]
           }
         }
       },
@@ -1406,13 +1405,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "TenderDetails",
-            "action": "Clarifications",
+            "query": "supply.tender-clarifications",
             "args": {
               "id": "param:id"
-            }
+            },
+            "filterable": [
+              "*"
+            ]
           }
         }
       },
@@ -1428,13 +1429,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "TenderDetails",
-            "action": "Head",
+            "query": "supply.tender",
             "args": {
               "id": "param:id"
-            }
+            },
+            "filterable": [
+              "*"
+            ]
           }
         }
       },
@@ -1450,13 +1453,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "TenderDetails",
-            "action": "InvitationLog",
+            "query": "supply.tender-invitation-log",
             "args": {
               "id": "param:id"
-            }
+            },
+            "filterable": [
+              "*"
+            ]
           }
         }
       },
@@ -1557,10 +1562,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "TenderPage",
-            "action": "ApproveNegotiation",
+            "function": "supply.tender-approve-negotiation",
             "args": {
               "tenderId": "field:tenderId",
               "bidNegotiationId": "field:bidNegotiationId",
@@ -1586,10 +1590,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "Tender",
-            "action": "CloseBidding",
+            "function": "supply.tender-close-bidding",
             "args": {
               "tenderId": "field:tenderId"
             }
@@ -1613,10 +1616,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "TenderPage",
-            "action": "CreateContract",
+            "function": "supply.tender-create-contract",
             "args": {
               "tenderId": "field:tenderId",
               "contractNo": "field:contractNo",
@@ -1644,10 +1646,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "Tender",
-            "action": "InviteVendor",
+            "function": "supply.tender-invite-vendor",
             "args": {
               "tenderId": "field:tenderId",
               "vendorId": "field:vendorId"
@@ -1672,10 +1673,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "Tender",
-            "action": "OpenForBidding",
+            "function": "supply.tender-open-for-bidding",
             "args": {
               "tenderId": "field:tenderId"
             }
@@ -1699,10 +1699,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "TenderPage",
-            "action": "RaiseClarification",
+            "function": "supply.tender-raise-clarification",
             "args": {
               "tenderId": "field:tenderId",
               "procurementPackageId": "field:procurementPackageId",
@@ -1731,10 +1730,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "Tender",
-            "action": "RecordBidEvaluation",
+            "function": "supply.tender-record-evaluation",
             "args": {
               "bidId": "field:bidId",
               "evaluationType": "field:evaluationType",
@@ -1762,10 +1760,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "Tender",
-            "action": "RequestNegotiation",
+            "function": "supply.tender-request-negotiation",
             "args": {
               "bidId": "field:bidId",
               "negotiatedValue": "field:negotiatedValue",
@@ -1793,10 +1790,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "TenderPage",
-            "action": "RespondClarification",
+            "function": "supply.tender-respond-clarification",
             "args": {
               "procurementPackageId": "field:procurementPackageId",
               "communicationId": "field:communicationId",
@@ -1822,10 +1818,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "TenderPage",
-            "action": "SelectWinner",
+            "function": "supply.tender-select-winner",
             "args": {
               "tenderId": "field:tenderId",
               "bidId": "field:bidId",
@@ -1851,10 +1846,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "TenderPage",
-            "action": "SendInvitations",
+            "function": "supply.tender-send-invitations",
             "args": {
               "userName": "context:userName",
               "tenderId": "field:tenderId",
@@ -1880,10 +1874,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "Tender",
-            "action": "SubmitBid",
+            "function": "supply.tender-submit-bid",
             "args": {
               "tenderId": "field:tenderId",
               "vendorId": "field:vendorId",

@@ -1,16 +1,15 @@
 {
   "addresses": {
     "/a/ocr-retry": {
-      "handler": "operation.invoke",
+      "handler": "function.call",
       "handlerGate": true,
       "key": "ocr-retry",
       "kind": "action",
       "parameters": {
-        "action": "Retry",
         "args": {
           "id": "field:id"
         },
-        "model": "OcrPage"
+        "function": "documents.retry-ocr"
       },
       "redirect": "/p/ocr-processing",
       "success": {
@@ -22,10 +21,10 @@
       "key": "ocr-counts",
       "kind": "data-source",
       "parameters": {
-        "action": "Counts",
-        "model": "OcrPage"
+        "filterRows": true,
+        "query": "documents.ocr-counts"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },
@@ -33,13 +32,13 @@
       "key": "ocr-queue",
       "kind": "data-source",
       "parameters": {
-        "action": "Queue",
         "args": {
-          "status": "param:status"
+          "status": "param:status?"
         },
-        "model": "OcrPage"
+        "filterRows": true,
+        "query": "documents.ocr-queue"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },

@@ -7,6 +7,7 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
+using PEMS.Web.Functions.Moc;
 using PEMS.Persistence.Workflow;
 using PEMS.Tests.TestSupport;
 using PEMS.WorkflowPlatform.Entities;
@@ -157,7 +158,7 @@ public class PemsWorkflowContractTests : IDisposable
         Assert.Equal(Const(typeof(MOCService), "BusinessObjectType"), Contract("MOC", "ChangeApproval").EntityType);
         Assert.Equal(Const(typeof(TechnicalQueryService), "BusinessObjectType"), Contract("TechnicalQuery", "Response").EntityType);
         Assert.Equal(Const(typeof(WorkOrderReviewService), "BusinessObjectType"), Contract("WorkOrder", "MultiDisciplineReview").EntityType);
-        Assert.Equal(Const(typeof(PEMS.Web.Services.QcOperations), "NcrBusinessObjectType"), Contract("NCR", "CriticalApproval").EntityType);
+        Assert.Equal(Const(typeof(PEMS.Web.Functions.Quality.QualityControl), "NcrBusinessObjectType"), Contract("NCR", "CriticalApproval").EntityType);
         await Task.CompletedTask;
     }
 

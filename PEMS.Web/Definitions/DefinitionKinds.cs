@@ -107,7 +107,13 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
         errors.AddRange(FormEngine.CheckDefinition(form));   // SCRUM-578: conditions, rules, messages and options are checked when the definition is loaded
         if (form.Load is { } load)
         {
-            if (string.IsNullOrWhiteSpace(load.Model) || string.IsNullOrWhiteSpace(load.Action)) errors.Add(new("/load", "required", "Def_Err_Required", "load names the model and the action of a read operation."));
+            if (load.Query is not null)
+            {
+                // SCRUM-1321: a named query (module.query); the query itself is checked when the form is read (an unknown one loads nothing and refuses)
+                if (!ComputedSources.IsName(load.Query) || load.Model is not null || load.Action is not null)
+                    errors.Add(new("/load/query", "wrong-type", "Def_Err_Type", "load.query is the name of a named query (module.query), given without model and action."));
+            }
+            else if (string.IsNullOrWhiteSpace(load.Model) || string.IsNullOrWhiteSpace(load.Action)) errors.Add(new("/load", "required", "Def_Err_Required", "load names the model and the action of a read operation."));
             else if (reader is not null)
             {
                 // the same check a data source gets: the operation exists, its arguments are its parameters, their sources are param:, literal: or context:

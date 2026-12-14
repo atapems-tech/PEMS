@@ -294,10 +294,10 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "OcrPage",
-            "action": "Counts"
+            "query": "documents.ocr-counts",
+            "filterRows": true
           }
         }
       },
@@ -313,13 +313,13 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "OcrPage",
-            "action": "Queue",
+            "query": "documents.ocr-queue",
             "args": {
-              "status": "param:status"
-            }
+              "status": "param:status?"
+            },
+            "filterRows": true
           }
         }
       }

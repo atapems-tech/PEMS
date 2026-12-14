@@ -9,6 +9,7 @@ using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Procurement;
 
@@ -123,7 +124,7 @@ public class ProcurementP0ReadAndSodDecisionTests
     // P0-10 / D-OPEN-04: ایجادکننده‌ی مناقصه ≠ تأییدکننده (SystemAdmin مستثنا با ثبت ممیزی)
     // ==============================================================================
 
-    private static async Task<(PEMSDbContext Ctx, TenderService Service, int TenderId, int NegotiationId)> TenderAsync(string name, string? creator)
+    private static async Task<(PEMSDbContext Ctx, TenderLifecycle Service, int TenderId, int NegotiationId)> TenderAsync(string name, string? creator)
     {
         var ctx = PemsDbContextFactory.CreateInMemory($"P0Tender_{name}");
         ctx.CurrentUserName = creator;                                // همان مسیری که DbContext در برنامه CreatedBy را می‌نویسد
@@ -137,7 +138,7 @@ public class ProcurementP0ReadAndSodDecisionTests
         ctx.BidNegotiations.Add(negotiation);
         await ctx.SaveChangesAsync();
         ctx.CurrentUserName = null;
-        return (ctx, new TenderService(ctx, new FakeNumberingService()), tender.TenderId, negotiation.BidNegotiationId);
+        return (ctx, new TenderLifecycle(ctx, new FakeNumberingService()), tender.TenderId, negotiation.BidNegotiationId);
     }
 
     [Fact]
@@ -212,7 +213,7 @@ public class ProcurementP0ReadAndSodDecisionTests
         await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());
 
         var user = new FakeCurrentUserService { UserId = 7, UserName = "alice", Roles = new List<string> { SystemRoles.ContractManager } };
-        var operations = new PEMS.Web.Services.TenderOperations(ctx, null!, null!, null!, null!, null!, user, svc, permissions, access);
+        var operations = new PEMS.Web.Functions.Supply.TenderApprovals(ctx, null!, null!, null!, null!, null!, user, svc, permissions, access);
 
         var result = await operations.ApproveNegotiationAsync(tenderId, negotiationId, null);
 

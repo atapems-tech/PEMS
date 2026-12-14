@@ -606,13 +606,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "Vendor",
-            "action": "QualificationHistory",
+            "query": "supply.vendor-qualification-history",
             "args": {
               "id": "param:id"
-            }
+            },
+            "filterable": [
+              "*"
+            ]
           }
         }
       }
@@ -630,10 +632,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "Vendor",
-            "action": "SetQualification",
+            "function": "supply.vendor-set-qualification",
             "args": {
               "vendorId": "field:id",
               "newStatus": "field:newStatus",
@@ -664,10 +665,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "Vendor",
-            "action": "RecalculateRisk",
+            "function": "supply.vendor-recalculate-risk",
             "args": {
               "vendorId": "field:id"
             }

@@ -122,10 +122,10 @@
       "key": "discipline-workspaces-grid",
       "kind": "data-source",
       "parameters": {
-        "action": "Workspaces",
-        "model": "DisciplineWorkspace"
+        "filterRows": true,
+        "query": "documents.discipline-workspaces"
       },
-      "provider": "operation",
+      "provider": "computed",
       "providerGate": true,
       "serves": "grid"
     },

@@ -4,11 +4,14 @@
 Owner decision 2026-12-14: a mechanical move only. No payload, address, permission name or text changes; every old file lands in exactly ONE
 container, its payload unchanged inside its section, keyed by its old key. Spec: docs/guidelines/14-four-kinds-structure.md.
 
-    python tools/unify/convert.py                       # convert the old kind folders of the working tree, write the containers
-    python tools/unify/convert.py --source-ref <ref>    # convert the old files as they were at a git revision
-    python tools/unify/convert.py --check               # regenerate from tools/unify/source-ref.txt, compare with the containers on disk,
-                                                        # and prove that the containers give back every old file (self-check)
+    python tools/unify/convert.py --check               # the checks that hold forever, on the containers on disk: every old key held once
+                                                        # across the containers, sections valid, menus as ModuleMenus.Data.cs, the size guard
+    python tools/unify/convert.py --source-ref <ref>    # the one-shot conversion (history): convert the old files as they were at a git
+                                                        # revision (tools/unify/source-ref.txt), self-check, write the containers
     python tools/unify/test_convert.py                  # the self-test
+
+SCRUM-1318 (W0-3): `--check` no longer regenerates from a frozen source ref and compares, because every container edit after the conversion
+(a later wave's member, a fix) made that fail. It checks what must stay true however the containers are edited.
 
 The self-check unpacks every container back into old documents and proves: each old file comes back exactly once, and its whole document
 (envelope and payload) is identical to the old one after JSON normalisation (sorted keys, no whitespace). Whatever ownership rule 5 could not
@@ -256,7 +259,7 @@ class Converter:
         self.docs = docs
         self.menus = menus or {}
         self.placements = placements or {}
-        self.areas = areas or {}   # SCRUM-1316: "screen/core.<slug>" -> {"title", "prefixes"} (tools/unify/areas.json)
+        self.areas = areas or {}   # SCRUM-1316: "screen/core.<slug>" -> {"title", "prefixes"}; SCRUM-1318: or "module/<key>" (tools/unify/areas.json)
         self.modules = sorted({k for (kind, k) in docs if kind == "module"}, key=len, reverse=True)
         self.containers: dict[tuple[str, str], dict] = {}   # (new kind, key) -> {"module", "head": (kind, key) | None, "members": {section: [old key]}}
         self.owner: dict[tuple[str, str], tuple[str, str]] = {}   # old (kind, key) -> container (kind, key)
@@ -295,12 +298,20 @@ class Converter:
         return "core", key
 
     def area_of(self, key: str) -> tuple[str, str] | None:
-        """SCRUM-1316: the area screen of the module core whose prefix the key starts with (the key itself, or the prefix and - or .)."""
+        """SCRUM-1316: the area of the module core whose prefix the key starts with (the key itself, or the prefix and - or .). SCRUM-1318: the longest
+        such prefix wins ("vdr-import" before "vdr"); two areas with the same prefix are refused."""
+        best: tuple[int, str] | None = None
         for spec, area in sorted(self.areas.items()):
-            if any(key == p or key.startswith(p + "-") or key.startswith(p + ".") for p in area["prefixes"]):
-                kind, key2 = spec.split("/", 1)
-                return (kind, key2)
-        return None
+            for p in area["prefixes"]:
+                if key == p or key.startswith(p + "-") or key.startswith(p + "."):
+                    if best and best[0] == len(p) and best[1] != spec:
+                        raise ConvertError(f"areas.json: the prefix '{p}' is in {best[1]} and {spec}")
+                    if not best or len(p) > best[0]:
+                        best = (len(p), spec)
+        if best is None:
+            return None
+        kind, key2 = best[1].split("/", 1)
+        return (kind, key2)
 
     def new_container(self, kind: str, module: str, slug: str, head: tuple[str, str] | None) -> tuple[str, str]:
         key = module if kind == "module" else f"{module}.{slug}"
@@ -481,26 +492,43 @@ class Converter:
                 continue
             self.place(old, self.ensure_module(module), "4")
 
-        # SCRUM-1316: the areas of the module core: a form, data source or action rule 4 put in the module core goes to the screen of its area
-        # (tools/unify/areas.json), so the module core stays far below the store limit; a key no area names stays in the module core
+        # SCRUM-1316: the areas of the module core: a form, data source or action rule 4 put in the module core goes to the container of its area
+        # (tools/unify/areas.json), so the module core stays far below the store limit; a key no area names stays in the module core.
+        # SCRUM-1318 (W0-2): an area is a headless screen of the module core ("screen/core.<slug>") or a module ("module/<key>"): a module with a
+        # module file takes the members in its shared sections, any other module is made headless with the area's title. Every module area is
+        # made, even with no member yet: it is the home of a later wave's definitions.
         core = ("module", "core")
         for old in sorted(k for k, c in self.owner.items() if c == core and self.rule.get(k) == "4" and k[0] in ("form", "data-source", "action")):
             area = self.area_of(old[1])
             if area is None:
                 continue
-            if area not in self.containers:
-                if area[0] != "screen" or not area[1].startswith("core."):
-                    raise ConvertError(f"areas.json: {area[0]}/{area[1]} is not a screen of the module core")
-                self.new_container("screen", "core", area[1].split(".", 1)[1], None)
-                self.containers[area]["area"] = self.areas[f"{area[0]}/{area[1]}"]
-            elif "area" not in self.containers[area]:
-                raise ConvertError(f"areas.json: {area[0]}/{area[1]} is taken by another container")
+            self.area_container(area)
             self.containers[core]["members"][KIND_MEMBER[old[0]]].remove(old[1])
             self.place(old, area, "area")
+        for spec in sorted(self.areas):
+            if spec.startswith("module/"):
+                self.area_container(tuple(spec.split("/", 1)))
 
         missing = [k for k in docs if k not in self.owner]
         if missing and not self.exceptions:
             raise ConvertError(f"not placed: {missing[:5]}")
+
+    def area_container(self, area: tuple[str, str]) -> None:
+        """SCRUM-1316/1318: the container of an area, made on first use: a headless screen of the module core, or a module (headless unless a module
+        file made it)."""
+        spec = f"{area[0]}/{area[1]}"
+        if area in self.containers:
+            c = self.containers[area]
+            if "area" not in c and not (area[0] == "module" and c["head"] is not None and area[1] != "core"):
+                raise ConvertError(f"areas.json: {spec} is taken by another container")
+            return
+        if area[0] == "screen" and area[1].startswith("core."):
+            self.new_container("screen", "core", area[1].split(".", 1)[1], None)
+        elif area[0] == "module" and area[1] != "core" and re.fullmatch(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*", area[1]):
+            self.new_container("module", area[1], "", None)
+        else:
+            raise ConvertError(f"areas.json: {spec} is neither a screen of the module core nor a module")
+        self.containers[area]["area"] = self.areas[spec]
 
     # -- the containers
     def head_sections(self, container_key: str, module: str, old_kind: str, old_key: str, doc: dict) -> dict:
@@ -572,6 +600,12 @@ class Converter:
                 hdoc = self.docs[head]
                 sections = self.head_sections(key, c["module"], head[0], head[1], hdoc)
                 env = {k: v for k, v in hdoc.items() if k not in ("kind", "key", "payload")}
+            elif "area" in c and kind == "module":   # SCRUM-1318: a module made for an area (no module file: it holds the moved members)
+                sections = {"module": {"slug": key}}
+                title = c["area"]["title"]
+                env = {"appKey": "core", "version": 1, "title": title,
+                       "description": {"en": f"The definitions of {title['en'].lower()}, moved from the shared definitions of the platform by their old keys.",
+                                       "fa": f"تعریف‌های {title['fa']}، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."}}
             elif "area" in c:   # SCRUM-1316: an area screen of the module core (no head: it only holds shared members)
                 sections = {"screen": {"module": c["module"], "slug": key.split(".", 1)[1]}}
                 title = c["area"]["title"]
@@ -708,18 +742,85 @@ def load_inputs(source_ref: str | None) -> tuple[dict, dict]:
     return parse_docs(files), read_menus(menus_text)
 
 
+def check_containers(files: dict[str, str], menus: dict[str, dict]) -> list[str]:
+    """SCRUM-1318 (W0-3): the checks that hold however the containers are edited, on the container files (path relative to the definitions folder
+    -> text): each file is a container of the four kinds at its path, with known sections; each old (kind, key) is held by exactly one container
+    (by unpack, the self-check's own rule); each module menu is the one ModuleMenus.Data.cs writes; no file is over the size guard."""
+    problems, held = [], defaultdict(list)
+    for path, text in sorted(files.items()):
+        try:
+            doc = json.loads(text)
+        except json.JSONDecodeError as ex:
+            problems.append(f"{path}: not valid JSON ({ex})")
+            continue
+        kind, key, app = doc.get("kind"), doc.get("key"), doc.get("appKey", "core")
+        if kind not in NEW_KINDS or not isinstance(key, str) or path != f"{kind}/{app}/{key}.json":
+            problems.append(f"{path}: not a container of the four kinds at {kind}/{app}/{key}.json")
+            continue
+        payload = doc.get("payload")
+        if not isinstance(payload, dict) or not isinstance(payload.get(HEAD[kind]), dict):
+            problems.append(f"{path}: the payload has no '{HEAD[kind]}' section")
+            continue
+        unknown = [name for name in payload if name not in SECTION_ORDER[kind]]
+        if unknown:
+            problems.append(f"{path}: sections {unknown} are not in the spec of a {kind} (docs/guidelines/14-four-kinds-structure.md)")
+        for section in MEMBER_KIND:
+            members = payload.get(section)
+            if members is None or section not in SECTION_ORDER[kind]:
+                continue
+            if not isinstance(members, dict) or not all(isinstance(m, dict) and isinstance(m.get("payload"), (dict, list)) for m in members.values()):
+                problems.append(f"{path}: the section '{section}' is not an object of old documents by old key")
+                break
+        else:
+            try:
+                for old in unpack(doc):
+                    held[(old["kind"], old["key"])].append(path)
+            except (KeyError, TypeError, AttributeError) as ex:
+                problems.append(f"{path}: the head does not give back its old document by origin.props ({ex!r})")
+    for (kind, key), paths in sorted(held.items()):
+        if len(paths) > 1:
+            problems.append(f"{kind} {key}: held by {len(paths)} containers {paths}")
+    for module, menu in sorted(menus.items()):
+        path = f"module/core/{module}.json"
+        try:
+            ok = path in files and json.loads(files[path])["payload"].get("menu") == menu
+        except (json.JSONDecodeError, KeyError, TypeError, AttributeError):
+            ok = False
+        if not ok:
+            problems.append(f"menu of {module}: not the same as {MENUS_FILE}")
+    problems += oversize({p: t.encode("utf-8") for p, t in sorted(files.items())})
+    return problems
+
+
+def read_containers(root: Path) -> dict[str, str]:
+    base = root / DEFS
+    return {p.relative_to(base).as_posix(): p.read_text(encoding="utf-8-sig") for k in NEW_KINDS for p in sorted((base / k).rglob("*.json"))}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--source-ref", help="read the old files from this git revision instead of the working tree")
-    ap.add_argument("--check", action="store_true", help="compare with the containers on disk and run the self-check; write nothing but exceptions.md")
-    ap.add_argument("--counts", action="store_true", help="print the counts as JSON")
+    ap.add_argument("--source-ref", help="the one-shot conversion: read the old files from this git revision (tools/unify/source-ref.txt)")
+    ap.add_argument("--check", action="store_true", help="check the containers on disk (unique keys, sections, menus, size guard); write nothing")
     a = ap.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
-    ref = a.source_ref or (SOURCE_REF_FILE.read_text(encoding="utf-8").strip() if a.check and SOURCE_REF_FILE.exists() else None)
+    if a.check:
+        try:
+            menus = read_menus((ROOT / MENUS_FILE).read_text(encoding="utf-8"))
+        except ConvertError as ex:
+            print(f"convert: {ex}", file=sys.stderr)
+            return 2
+        files = read_containers(ROOT)
+        problems = check_containers(files, menus)
+        for p in problems:
+            print("PROBLEM " + p)
+        print(f"{len(files)} containers checked, {len(problems)} problems")
+        return 1 if problems else 0
     placements = json.loads(PLACEMENTS_FILE.read_text(encoding="utf-8")) if PLACEMENTS_FILE.exists() else {}
     areas = json.loads(AREAS_FILE.read_text(encoding="utf-8")).get("areas", {}) if AREAS_FILE.exists() else {}
     try:
-        docs, menus = load_inputs(ref)
+        docs, menus = load_inputs(a.source_ref)
+        if not docs:
+            raise ConvertError(f"no old files in the working tree: the conversion is one-shot, give --source-ref (the ref of 2026-12-14 is in {SOURCE_REF_FILE.name})")
         conv = convert(docs, menus, placements, areas)
         containers = conv.build()
     except ConvertError as ex:
@@ -732,27 +833,15 @@ def main(argv=None) -> int:
             problems.append(f"menu of {module}: not the same as {MENUS_FILE}")
     EXCEPTIONS_FILE.write_text(write_exceptions(conv, placements), encoding="utf-8", newline="\n")
     base = ROOT / DEFS
-    if a.check:
-        for path, doc in containers.items():
-            f = base / path
-            if not f.exists():
-                problems.append(f"{path}: missing on disk")
-            elif f.read_text(encoding="utf-8-sig") != dump(doc):
-                problems.append(f"{path}: differs from the converter's output")
-        on_disk = {p.relative_to(base).as_posix() for k in NEW_KINDS for p in (base / k).rglob("*.json")}
-        for path in sorted(on_disk - set(containers)):
-            problems.append(f"{path}: on disk, not made by the converter")
-        problems += oversize({p: (base / p).read_bytes() for p in sorted(on_disk)})
-    else:
-        problems += oversize({p: dump(doc).encode("utf-8") for p, doc in sorted(containers.items())})
-    if not a.check:
-        for path, doc in containers.items():
-            f = base / path
-            f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_text(dump(doc), encoding="utf-8", newline="\n")
+    problems += oversize({p: dump(doc).encode("utf-8") for p, doc in sorted(containers.items())})
+    for path, doc in containers.items():
+        f = base / path
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(dump(doc), encoding="utf-8", newline="\n")
+    for path in sorted(set(read_containers(ROOT)) - set(containers)):
+        print(f"NOTE {path}: on disk, not made by this conversion (a later container, or one this run emptied: delete it by hand)")
     c = counts(docs, containers, conv)
-    if a.counts or not a.check:
-        print(json.dumps(c, indent=2))
+    print(json.dumps(c, indent=2))
     for p in problems:
         print("PROBLEM " + p)
     if conv.exceptions:
