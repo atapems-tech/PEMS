@@ -14,7 +14,7 @@ namespace PEMS.Web.Functions.Correspondence;
 
 /// <summary>SCRUM-840: what LetterComposeController did (see <c>ILetterComposeFormOperations</c> (removed, SCRUM-1324)): the same services, the same rules and the same refusals; the page is the form definition <c>letter-compose</c>.</summary>
 public sealed class LetterComposeFormFunctions(ILetterComposeService compose, ILetterService letters, ILetterComplianceService compliance, IPermissionService permissions, ICurrentUserService currentUser,
-    PEMSDbContext context, IStringLocalizer<SharedResource> localizer, ILetterNumberingService numbering, PEMS.Application.Uploads.IProtectedImageStore images, ILetterTemplateService? templates = null, IFileStorageService? storage = null, ILetterCartableOperations? cartableOperations = null)
+    PEMSDbContext context, IStringLocalizer<SharedResource> localizer, ILetterNumberingService numbering, PEMS.Application.Uploads.IProtectedImageStore images, ILetterTemplateService? templates = null, IFileStorageService? storage = null, LetterCartableFunctions? cartableOperations = null)
 {
     private bool IsAdmin => currentUser.Roles.Contains("SystemAdmin");
     private async Task<bool> CanSeeAllAsync() => IsAdmin || await permissions.HasPermissionAsync(currentUser.Roles, "Correspondence", "Approve");
