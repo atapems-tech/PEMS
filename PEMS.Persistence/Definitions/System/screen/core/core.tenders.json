@@ -175,13 +175,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "TenderPage",
-            "action": "List",
+            "query": "supply.tenders",
             "args": {
-              "procurementPackageId": "param:procurementPackageId"
-            }
+              "procurementPackageId": "param:procurementPackageId?"
+            },
+            "filterable": [
+              "*"
+            ]
           }
         }
       }

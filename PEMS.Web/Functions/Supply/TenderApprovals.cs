@@ -8,11 +8,15 @@ using PEMS.Persistence.Context;
 using PEMS.Web.Resources;
 using PEMS.Web.Security;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Supply;
 
-/// <summary>SCRUM-759: the list, invitations and clarifications of TenderController (it used the context inline), as operations.</summary>
-public sealed class TenderOperations(PEMSDbContext context, IProcurementPackageService packages, ITenderInvitationService invitations, IBackgroundJobClient jobs, IStringLocalizer<SharedResource> localizer,
-    IConfiguration configuration, ICurrentUserService currentUser, ITenderService tenders, IPermissionService permissions, IAccessControlService accessControl) : ITenderOperations
+/// <summary>
+/// SCRUM-759, 817; SCRUM-1321 (W1-S): the tender commands of the old TenderOperations, moved unchanged into the home of the supply functions: the list, the queued email invitations,
+/// raising and answering a clarification, and the guarded approvals (the negotiation, the winner, the contract from the winning bid) with the shared access decision (separation of
+/// duties, audited) and the creator-approver separation in the same order as before. The supply functions (SupplyFunctions.cs) call it.
+/// </summary>
+public sealed class TenderApprovals(PEMSDbContext context, ProcurementPackageLifecycle packages, TenderInvitations invitations, IBackgroundJobClient jobs, IStringLocalizer<SharedResource> localizer,
+    IConfiguration configuration, ICurrentUserService currentUser, TenderLifecycle tenders, IPermissionService permissions, IAccessControlService accessControl)
 {
     public async Task<List<TenderRow>> TendersAsync(int? procurementPackageId = null)
     {
@@ -26,7 +30,7 @@ public sealed class TenderOperations(PEMSDbContext context, IProcurementPackageS
         var template = new TenderInvitationTemplate(localizer["Tinv_MailSubject"].Value, localizer["Tinv_MailBody"].Value, CultureInfo.CurrentUICulture, configuration["Letterhead:CompanyName"]);
         var result = await invitations.QueueAsync(tenderId, template, userName, vendorId.HasValue ? [vendorId.Value] : null);
         if (result.Error != null) return (false, localizer[result.Error].Value);
-        foreach (var dispatchId in result.QueuedDispatchIds) jobs.Enqueue<ITenderInvitationService>(s => s.SendAsync(dispatchId));
+        foreach (var dispatchId in result.QueuedDispatchIds) jobs.Enqueue<TenderInvitations>(s => s.SendAsync(dispatchId));
         return (true, null);
     }
 
@@ -118,3 +122,7 @@ public sealed class TenderOperations(PEMSDbContext context, IProcurementPackageS
         return new(false, result.Error);
     }
 }
+
+public sealed record TenderRow(int TenderId, string TenderNumber, string Title, string Package, int? PackageId, string Status, DateTime? IssueDate, DateTime? ResponseDeadline, int BidCount, int? ContractId);
+
+public sealed record TenderStep(bool Success, string? Error, object?[]? Args = null, int? NewId = null);

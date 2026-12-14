@@ -311,16 +311,18 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "MaterialItem",
-            "action": "List",
+            "query": "warehouse.material-items",
             "args": {
-              "q": "param:q",
-              "categoryId": "param:categoryId",
-              "lowStockOnly": "param:lowStockOnly",
-              "criticalOnly": "param:criticalOnly"
-            }
+              "q": "param:q?",
+              "categoryId": "param:categoryId?",
+              "lowStockOnly": "param:lowStockOnly?",
+              "criticalOnly": "param:criticalOnly?"
+            },
+            "filterable": [
+              "*"
+            ]
           }
         }
       }

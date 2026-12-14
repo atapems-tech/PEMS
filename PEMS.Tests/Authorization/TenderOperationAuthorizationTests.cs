@@ -6,6 +6,7 @@ using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Services;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Authorization;
 
@@ -15,7 +16,7 @@ namespace PEMS.Tests.Authorization;
 /// </summary>
 public class TenderOperationAuthorizationTests
 {
-    private static async Task<(TenderOperations Operations, PEMS.Persistence.Context.PEMSDbContext Ctx)> CreateController(string dbName, string? role)
+    private static async Task<(TenderApprovals Operations, PEMS.Persistence.Context.PEMSDbContext Ctx)> CreateController(string dbName, string? role)
     {
         var ctx = PemsDbContextFactory.CreateInMemory($"TenderCtrlAuth_{dbName}");
         foreach (var roleName in SystemRoles.All)
@@ -31,8 +32,8 @@ public class TenderOperationAuthorizationTests
         await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());
 
         var currentUser = new FakeCurrentUserService { UserId = 1, Roles = role != null ? new List<string> { role } : new List<string>() };
-        var service = new TenderService(ctx, new FakeNumberingService());
-        var operations = new TenderOperations(ctx, null!, null!, null!, null!, null!, currentUser, service, permissionService, accessControl);
+        var service = new TenderLifecycle(ctx, new FakeNumberingService());
+        var operations = new TenderApprovals(ctx, null!, null!, null!, null!, null!, currentUser, service, permissionService, accessControl);
 
         return (operations, ctx);
     }

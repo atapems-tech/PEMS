@@ -227,10 +227,12 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "Qc",
-            "action": "Kpi"
+            "query": "quality.qc-kpi",
+            "filterable": [
+              "*"
+            ]
           }
         }
       },
@@ -246,10 +248,12 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "Qc",
-            "action": "KpiByDiscipline"
+            "query": "quality.qc-kpi-by-discipline",
+            "filterable": [
+              "*"
+            ]
           }
         }
       },
@@ -265,10 +269,12 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "Qc",
-            "action": "KpiByMonth"
+            "query": "quality.qc-kpi-by-month",
+            "filterable": [
+              "*"
+            ]
           }
         }
       },
@@ -284,10 +290,12 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "Qc",
-            "action": "KpiBySeverity"
+            "query": "quality.qc-kpi-by-severity",
+            "filterable": [
+              "*"
+            ]
           }
         }
       }

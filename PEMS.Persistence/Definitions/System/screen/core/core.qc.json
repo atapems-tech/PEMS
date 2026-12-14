@@ -290,10 +290,12 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "Qc",
-            "action": "RecentItps"
+            "query": "quality.qc-recent-itps",
+            "filterable": [
+              "*"
+            ]
           }
         }
       },
@@ -309,10 +311,12 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "Qc",
-            "action": "RecentNcrs"
+            "query": "quality.qc-recent-ncrs",
+            "filterable": [
+              "*"
+            ]
           }
         }
       },
@@ -328,10 +332,12 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "Qc",
-            "action": "Summary"
+            "query": "quality.qc-summary",
+            "filterable": [
+              "*"
+            ]
           }
         }
       }

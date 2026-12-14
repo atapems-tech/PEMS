@@ -2790,10 +2790,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "Tender",
-            "action": "Create",
+            "function": "supply.tender-create",
             "args": {
               "procurementPackageId": "field:procurementPackageId",
               "title": "field:title",

@@ -3,15 +3,16 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Supply;
 
 /// <summary>
 /// پیاده‌سازی Procurement Package طبق سند Engineering Intelligence Redesign: MR، MRQ،
 /// Vendor Inquiry/Technical Clarification/Engineering Question/Response، و Approval History
 /// همه زیر یک Entity والد یکپارچه مدیریت می‌شوند.
 /// </summary>
-public class ProcurementPackageService : IProcurementPackageService
+public class ProcurementPackageLifecycle
 {
     private readonly PEMSDbContext _context;
 
@@ -21,7 +22,7 @@ public class ProcurementPackageService : IProcurementPackageService
     private readonly INumberingService _numbering;
 
     // SCRUM-40: شماره‌گذاری اختیاری در سازنده تا تست‌های تک‌پارامتری سازگار بمانند؛ DI آن را می‌دهد
-    public ProcurementPackageService(PEMSDbContext context, INumberingService? numbering = null)
+    public ProcurementPackageLifecycle(PEMSDbContext context, INumberingService? numbering = null)
     {
         _context = context;
         _numbering = numbering ?? new NumberingService(context);

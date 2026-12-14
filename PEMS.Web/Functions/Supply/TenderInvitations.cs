@@ -3,14 +3,15 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Supply;
 
 /// <summary>
 /// SCRUM-429: دعوت‌نامه‌ی مناقصه با ایمیل سازمانی. برای هر فروشنده‌ی دعوت‌شده یک ردیف سابقه (متن دقیق ارسالی، نتیجه، تعداد تلاش،
 /// آخرین خطا) ثبت و ارسال در پس‌زمینه انجام می‌شود؛ فروشنده‌ی بدون ایمیل «ردشده» ثبت می‌شود. ردیف‌ها پاک نمی‌شوند؛ ارسال دوباره ردیف تازه است.
 /// </summary>
-public class TenderInvitationService : ITenderInvitationService
+public class TenderInvitations
 {
     /// <summary>Attempts before a row stays Failed (the job runner retries while fewer).</summary>
     public const int MaxAttempts = 3;
@@ -20,7 +21,7 @@ public class TenderInvitationService : ITenderInvitationService
     private readonly PEMSDbContext _context;
     private readonly IEmailSender _email;
 
-    public TenderInvitationService(PEMSDbContext context, IEmailSender email)
+    public TenderInvitations(PEMSDbContext context, IEmailSender email)
     {
         _context = context;
         _email = email;
@@ -158,3 +159,19 @@ public class TenderInvitationService : ITenderInvitationService
 
     private static string Truncate(string s, int max) => s.Length <= max ? s : s[..max];
 }
+
+/// <summary>
+/// The invitation text with placeholders, in the language of the person who sends it (texts are inputs: the page supplies them from
+/// its resources). Placeholders: {Vendor} {TenderNumber} {Title} {Package} {IssueDate} {Deadline} {Requirements} {Company}.
+/// </summary>
+public sealed record TenderInvitationTemplate(string Subject, string Body, CultureInfo Culture, string? Company);
+
+/// <summary>Result of queueing: the rows to send in the background, and how many vendors had no email.</summary>
+public sealed record TenderInvitationQueueResult(IReadOnlyList<int> QueuedDispatchIds, int SkippedWithoutEmail, string? Error)
+{
+    public static TenderInvitationQueueResult Fail(string error) => new(Array.Empty<int>(), 0, error);
+}
+
+public sealed record TenderInvitationDispatchDto(
+    int Id, int VendorId, string VendorName, string ToAddress, string Subject, string Status, int Attempts, string? LastError,
+    string? QueuedBy, DateTime QueuedAt, DateTime? SentAt);

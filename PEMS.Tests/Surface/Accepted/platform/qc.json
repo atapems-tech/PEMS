@@ -1,1 +1,709 @@
-[]
+[
+  {
+    "pointer": "/addresses/~1a~1qc-itp-add-line-item/handler",
+    "old": "operation.invoke",
+    "new": "function.call",
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1qc-itp-add-line-item/parameters",
+    "old": {
+      "action": "ItpAddLineItem",
+      "args": {
+        "acceptanceCriteria": "field:acceptanceCriteria",
+        "activity": "field:activity",
+        "inspectionCategory": "field:inspectionCategory",
+        "itpId": "field:itpId",
+        "qcDisciplineId": "field:qcDisciplineId",
+        "referenceCodeStandard": "field:referenceCodeStandard",
+        "responsibleParty": "field:responsibleParty"
+      },
+      "model": "Qc"
+    },
+    "new": {
+      "function": "quality.qc-itp-add-line-item",
+      "args": {
+        "itpId": "field:itpId",
+        "activity": "field:activity",
+        "qcDisciplineId": "field:qcDisciplineId",
+        "inspectionCategory": "field:inspectionCategory",
+        "acceptanceCriteria": "field:acceptanceCriteria",
+        "referenceCodeStandard": "field:referenceCodeStandard",
+        "responsibleParty": "field:responsibleParty"
+      }
+    },
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1qc-itp-approve/handler",
+    "old": "operation.invoke",
+    "new": "function.call",
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1qc-itp-approve/parameters",
+    "old": {
+      "action": "ItpApprove",
+      "args": {
+        "id": "field:id"
+      },
+      "model": "Qc"
+    },
+    "new": {
+      "function": "quality.qc-itp-approve",
+      "args": {
+        "id": "field:id"
+      }
+    },
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1qc-itp-create/handler",
+    "old": "operation.invoke",
+    "new": "function.call",
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1qc-itp-create/parameters",
+    "old": {
+      "action": "ItpCreate",
+      "args": {
+        "contractId": "field:contractId",
+        "description": "field:description",
+        "equipmentId": "field:equipmentId",
+        "itpNumber": "field:itpNumber",
+        "procurementPackageId": "field:procurementPackageId",
+        "projectId": "field:projectId",
+        "qcDisciplineId": "field:qcDisciplineId",
+        "referenceCodeStandard": "field:referenceCodeStandard",
+        "title": "field:title"
+      },
+      "model": "Qc"
+    },
+    "new": {
+      "function": "quality.qc-itp-create",
+      "args": {
+        "itpNumber": "field:itpNumber",
+        "projectId": "field:projectId",
+        "qcDisciplineId": "field:qcDisciplineId",
+        "title": "field:title",
+        "equipmentId": "field:equipmentId",
+        "referenceCodeStandard": "field:referenceCodeStandard",
+        "description": "field:description",
+        "procurementPackageId": "field:procurementPackageId",
+        "contractId": "field:contractId"
+      }
+    },
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1qc-itp-notify-hold-point/handler",
+    "old": "operation.invoke",
+    "new": "function.call",
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1qc-itp-notify-hold-point/parameters",
+    "old": {
+      "action": "ItpNotifyHoldPoint",
+      "args": {
+        "lineItemId": "field:lineItemId"
+      },
+      "model": "Qc"
+    },
+    "new": {
+      "function": "quality.qc-itp-notify-hold-point",
+      "args": {
+        "lineItemId": "field:lineItemId"
+      }
+    },
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1qc-itp-perform-inspection/handler",
+    "old": "operation.invoke",
+    "new": "function.call",
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1qc-itp-perform-inspection/parameters",
+    "old": {
+      "action": "ItpPerformInspection",
+      "args": {
+        "description": "field:description",
+        "inspector": "field:inspector",
+        "lineItemId": "field:lineItemId",
+        "result": "field:result"
+      },
+      "model": "Qc"
+    },
+    "new": {
+      "function": "quality.qc-itp-perform-inspection",
+      "args": {
+        "lineItemId": "field:lineItemId",
+        "result": "field:result",
+        "inspector": "field:inspector",
+        "description": "field:description"
+      }
+    },
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1qc-ncr-approve/handler",
+    "old": "operation.invoke",
+    "new": "function.call",
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1qc-ncr-approve/parameters",
+    "old": {
+      "action": "NcrApprove",
+      "args": {
+        "comment": "field:comment",
+        "decision": "field:decision",
+        "id": "field:id"
+      },
+      "model": "Qc"
+    },
+    "new": {
+      "function": "quality.qc-ncr-approve",
+      "args": {
+        "id": "field:id",
+        "decision": "field:decision",
+        "comment": "field:comment"
+      }
+    },
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1qc-ncr-close/handler",
+    "old": "operation.invoke",
+    "new": "function.call",
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1qc-ncr-close/parameters",
+    "old": {
+      "action": "NcrClose",
+      "args": {
+        "id": "field:id"
+      },
+      "model": "Qc"
+    },
+    "new": {
+      "function": "quality.qc-ncr-close",
+      "args": {
+        "id": "field:id"
+      }
+    },
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1qc-ncr-create/handler",
+    "old": "operation.invoke",
+    "new": "function.call",
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1qc-ncr-create/parameters",
+    "old": {
+      "action": "NcrCreate",
+      "args": {
+        "description": "field:description",
+        "equipmentId": "field:equipmentId",
+        "itpLineItemId": "field:itpLineItemId",
+        "ncrNumber": "field:ncrNumber",
+        "projectId": "field:projectId",
+        "qcDisciplineId": "field:qcDisciplineId",
+        "severity": "field:severity"
+      },
+      "model": "Qc"
+    },
+    "new": {
+      "function": "quality.qc-ncr-create",
+      "args": {
+        "ncrNumber": "field:ncrNumber",
+        "projectId": "field:projectId",
+        "qcDisciplineId": "field:qcDisciplineId",
+        "description": "field:description",
+        "severity": "field:severity",
+        "equipmentId": "field:equipmentId",
+        "itpLineItemId": "field:itpLineItemId"
+      }
+    },
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1qc-ncr-disposition/handler",
+    "old": "operation.invoke",
+    "new": "function.call",
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1qc-ncr-disposition/parameters",
+    "old": {
+      "action": "NcrDisposition",
+      "args": {
+        "correctiveAction": "field:correctiveAction",
+        "disposition": "field:disposition",
+        "id": "field:id",
+        "preventiveAction": "field:preventiveAction",
+        "rootCause": "field:rootCause"
+      },
+      "model": "Qc"
+    },
+    "new": {
+      "function": "quality.qc-ncr-disposition",
+      "args": {
+        "id": "field:id",
+        "disposition": "field:disposition",
+        "rootCause": "field:rootCause",
+        "correctiveAction": "field:correctiveAction",
+        "preventiveAction": "field:preventiveAction"
+      }
+    },
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-contract-options/provider",
+    "old": "operation-options",
+    "new": "computed-options",
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-contract-options/parameters",
+    "old": {
+      "action": "ContractOptions",
+      "label": "label",
+      "model": "Qc",
+      "value": "value"
+    },
+    "new": {
+      "query": "quality.qc-contract-options",
+      "value": "value",
+      "label": "label"
+    },
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-equipment-options/provider",
+    "old": "operation-options",
+    "new": "computed-options",
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-equipment-options/parameters",
+    "old": {
+      "action": "EquipmentOptions",
+      "label": "label",
+      "model": "Qc",
+      "value": "value"
+    },
+    "new": {
+      "query": "quality.qc-equipment-options",
+      "value": "value",
+      "label": "label"
+    },
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-itp-head/provider",
+    "old": "operation",
+    "new": "computed",
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-itp-head/parameters",
+    "old": {
+      "action": "ItpHead",
+      "args": {
+        "id": "param:id"
+      },
+      "model": "Qc"
+    },
+    "new": {
+      "query": "quality.qc-itp",
+      "args": {
+        "id": "param:id"
+      },
+      "filterable": [
+        "*"
+      ]
+    },
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-itp-line-items/provider",
+    "old": "operation",
+    "new": "computed",
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-itp-line-items/parameters",
+    "old": {
+      "action": "ItpLineItems",
+      "args": {
+        "id": "param:id"
+      },
+      "model": "Qc"
+    },
+    "new": {
+      "query": "quality.qc-itp-line-items",
+      "args": {
+        "id": "param:id"
+      },
+      "filterable": [
+        "*"
+      ]
+    },
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-itp-list/provider",
+    "old": "operation",
+    "new": "computed",
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-itp-list/parameters",
+    "old": {
+      "action": "ItpList",
+      "model": "Qc"
+    },
+    "new": {
+      "query": "quality.qc-itps",
+      "filterable": [
+        "*"
+      ]
+    },
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-kpi/provider",
+    "old": "operation",
+    "new": "computed",
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-kpi/parameters",
+    "old": {
+      "action": "Kpi",
+      "model": "Qc"
+    },
+    "new": {
+      "query": "quality.qc-kpi",
+      "filterable": [
+        "*"
+      ]
+    },
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-kpi-by-discipline/provider",
+    "old": "operation",
+    "new": "computed",
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-kpi-by-discipline/parameters",
+    "old": {
+      "action": "KpiByDiscipline",
+      "model": "Qc"
+    },
+    "new": {
+      "query": "quality.qc-kpi-by-discipline",
+      "filterable": [
+        "*"
+      ]
+    },
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-kpi-by-month/provider",
+    "old": "operation",
+    "new": "computed",
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-kpi-by-month/parameters",
+    "old": {
+      "action": "KpiByMonth",
+      "model": "Qc"
+    },
+    "new": {
+      "query": "quality.qc-kpi-by-month",
+      "filterable": [
+        "*"
+      ]
+    },
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-kpi-by-severity/provider",
+    "old": "operation",
+    "new": "computed",
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-kpi-by-severity/parameters",
+    "old": {
+      "action": "KpiBySeverity",
+      "model": "Qc"
+    },
+    "new": {
+      "query": "quality.qc-kpi-by-severity",
+      "filterable": [
+        "*"
+      ]
+    },
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-ncr-head/provider",
+    "old": "operation",
+    "new": "computed",
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-ncr-head/parameters",
+    "old": {
+      "action": "NcrHead",
+      "args": {
+        "id": "param:id"
+      },
+      "model": "Qc"
+    },
+    "new": {
+      "query": "quality.qc-ncr",
+      "args": {
+        "id": "param:id"
+      },
+      "filterable": [
+        "*"
+      ]
+    },
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-ncr-list/provider",
+    "old": "operation",
+    "new": "computed",
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-ncr-list/parameters",
+    "old": {
+      "action": "NcrList",
+      "model": "Qc"
+    },
+    "new": {
+      "query": "quality.qc-ncrs",
+      "filterable": [
+        "*"
+      ]
+    },
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-package-options/provider",
+    "old": "operation-options",
+    "new": "computed-options",
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-package-options/parameters",
+    "old": {
+      "action": "PackageOptions",
+      "label": "label",
+      "model": "Qc",
+      "value": "value"
+    },
+    "new": {
+      "query": "quality.qc-package-options",
+      "value": "value",
+      "label": "label"
+    },
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-project-options/provider",
+    "old": "operation-options",
+    "new": "computed-options",
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-project-options/parameters",
+    "old": {
+      "action": "ProjectOptions",
+      "label": "label",
+      "model": "Qc",
+      "value": "value"
+    },
+    "new": {
+      "query": "quality.qc-project-options",
+      "value": "value",
+      "label": "label"
+    },
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-recent-itps/provider",
+    "old": "operation",
+    "new": "computed",
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-recent-itps/parameters",
+    "old": {
+      "action": "RecentItps",
+      "model": "Qc"
+    },
+    "new": {
+      "query": "quality.qc-recent-itps",
+      "filterable": [
+        "*"
+      ]
+    },
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-recent-ncrs/provider",
+    "old": "operation",
+    "new": "computed",
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-recent-ncrs/parameters",
+    "old": {
+      "action": "RecentNcrs",
+      "model": "Qc"
+    },
+    "new": {
+      "query": "quality.qc-recent-ncrs",
+      "filterable": [
+        "*"
+      ]
+    },
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-summary/provider",
+    "old": "operation",
+    "new": "computed",
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1qc-summary/parameters",
+    "old": {
+      "action": "Summary",
+      "model": "Qc"
+    },
+    "new": {
+      "query": "quality.qc-summary",
+      "filterable": [
+        "*"
+      ]
+    },
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  }
+]

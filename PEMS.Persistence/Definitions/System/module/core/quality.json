@@ -258,10 +258,9 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "computed-options",
           "parameters": {
-            "model": "Qc",
-            "action": "ContractOptions",
+            "query": "quality.qc-contract-options",
             "value": "value",
             "label": "label"
           }
@@ -279,10 +278,9 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "computed-options",
           "parameters": {
-            "model": "Qc",
-            "action": "EquipmentOptions",
+            "query": "quality.qc-equipment-options",
             "value": "value",
             "label": "label"
           }
@@ -300,10 +298,9 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "computed-options",
           "parameters": {
-            "model": "Qc",
-            "action": "PackageOptions",
+            "query": "quality.qc-package-options",
             "value": "value",
             "label": "label"
           }
@@ -321,10 +318,9 @@
         },
         "payload": {
           "kind": "provider",
-          "provider": "operation-options",
+          "provider": "computed-options",
           "parameters": {
-            "model": "Qc",
-            "action": "ProjectOptions",
+            "query": "quality.qc-project-options",
             "value": "value",
             "label": "label"
           }
@@ -344,10 +340,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "Qc",
-            "action": "ItpCreate",
+            "function": "quality.qc-itp-create",
             "args": {
               "itpNumber": "field:itpNumber",
               "projectId": "field:projectId",
@@ -379,10 +374,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "Qc",
-            "action": "NcrCreate",
+            "function": "quality.qc-ncr-create",
             "args": {
               "ncrNumber": "field:ncrNumber",
               "projectId": "field:projectId",

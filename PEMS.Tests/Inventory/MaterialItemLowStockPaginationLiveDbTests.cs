@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.Warehouse;
 
 namespace PEMS.Tests.Inventory;
 
@@ -40,7 +41,7 @@ public class MaterialItemLowStockPaginationLiveDbTests
     public async Task GetListAsync_LowStockOnly_AgainstRealPEMSDB_ExecutesWithoutError()
     {
         using var ctx = PemsDbContextFactory.CreateSqlServerOrThrow();
-        var service = new MaterialItemService(ctx);
+        var service = new MaterialItemReads(ctx);
 
         // اجرای واقعی Read-only روی PEMSDB - جدول فعلاً خالی است، اما این تضمین می‌کند کوئری
         // واقعاً روی SQL Server اجرا می‌شود (نه فقط ToQueryString) و خطای ترجمه‌ی EF نمی‌دهد.

@@ -8,6 +8,7 @@ using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Authorization;
 
@@ -21,7 +22,7 @@ public class ProcurementPackageCloseoutSafetyTests
 {
     // ───────────────────────── Service level ─────────────────────────
 
-    private static async Task<(PEMSDbContext Ctx, ProcurementPackageService Service, int PackageId)> CreateServiceAsync(
+    private static async Task<(PEMSDbContext Ctx, ProcurementPackageLifecycle Service, int PackageId)> CreateServiceAsync(
         string dbName, bool requiresInspection = false, string status = "Open")
     {
         var ctx = PemsDbContextFactory.CreateInMemory($"PkgCloseout_{dbName}");
@@ -41,7 +42,7 @@ public class ProcurementPackageCloseoutSafetyTests
         ctx.ProcurementPackages.Add(package);
         await ctx.SaveChangesAsync();
 
-        return (ctx, new ProcurementPackageService(ctx), package.ProcurementPackageId);
+        return (ctx, new ProcurementPackageLifecycle(ctx), package.ProcurementPackageId);
     }
 
     [Fact]

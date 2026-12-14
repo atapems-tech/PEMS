@@ -5,8 +5,9 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Supply;
 
 /// <summary>
 /// طبق ممیزی Package Procurement Contract Finalization (§C/§D/§I، Phase 3). سه قاعده‌ی حیاتی
@@ -16,16 +17,16 @@ namespace PEMS.Persistence.Services;
 /// بحرانی - اگر Tender.RequiresVendorQualification=true، دعوت و برد فقط برای فروشندگانی مجاز است
 /// که در لحظه‌ی دعوت واجد صلاحیت بوده‌اند.
 /// </summary>
-public class TenderService : ITenderService
+public class TenderLifecycle
 {
     private readonly PEMSDbContext _context;
     private readonly INumberingService _numbering;
-    private readonly ILogger<TenderService>? _logger;
+    private readonly ILogger<TenderLifecycle>? _logger;
     private readonly ContractCreationScope _scope;
 
     // logger اختیاری است تا سازنده‌ی دو-پارامتری موجود (تست‌ها) سازگار بماند؛ DI آن را خودکار تأمین می‌کند.
     // P0.3: lockTimeoutMs مهلت انتظار قفل‌های کاربردی مسیر ساخت قرارداد است (پیش‌فرض ۱۵ ثانیه، هم‌اندازه با PostingScope)؛ فقط تست‌ها آن را کوتاه می‌کنند.
-    public TenderService(PEMSDbContext context, INumberingService numbering, ILogger<TenderService>? logger = null, int lockTimeoutMs = 15000)
+    public TenderLifecycle(PEMSDbContext context, INumberingService numbering, ILogger<TenderLifecycle>? logger = null, int lockTimeoutMs = 15000)
     {
         _context = context;
         _numbering = numbering;

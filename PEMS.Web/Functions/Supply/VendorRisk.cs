@@ -1,19 +1,20 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Supply;
 
 /// <summary>
 /// نسخه‌ی اول (Heuristic) امتیازدهی ریسک Vendor طبق معماری پیشنهادی:
 /// ترکیب وزن‌دار درصد به‌موقع بودن، نرخ رد/اصلاح (CO/AC/RE)، و تعداد آیتم‌های معوق فعلی.
 /// امتیاز بین 0 (کم‌ریسک) تا 1 (پرریسک) است.
 /// </summary>
-public class VendorRiskService : IVendorRiskService
+public class VendorRisk
 {
     private readonly PEMSDbContext _context;
 
-    public VendorRiskService(PEMSDbContext context)
+    public VendorRisk(PEMSDbContext context)
     {
         _context = context;
     }

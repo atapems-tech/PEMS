@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
 using PEMS.Application.Interfaces;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
@@ -11,10 +12,10 @@ namespace PEMS.Web.Definitions;
 // { "kind": "grid", "provider": "computed", "parameters": { "query": "shop.top-customers", "args": { "top": 10 }, "filterable": [ "region" ] } }.
 // The read permission is the query's own, {name}.read (as m.x.read of a model); a filter the definition does not list in filterable is refused; the grid's sort and paging apply to the rows
 // the query returns. A query name is unique: two queries with one name stop the start (ComputedQueryStartCheck).
-// SCRUM-1320: a query may name the permission and roles that read it (INamedQuery.Permission, Roles: the floor a read operation set, kept when it moves); an argument "param:x" takes the
-// value of the grid's filter x (or the query value x of a choices source), as a read operation's argument did, and that filter is the query's, not a filter of the rows; with
-// "filterRows": true the other grid filters and the quick search apply to the rows the query returns (equality or contains over their text), as the rows of a read operation were
-// filtered; without it a filter the definition does not list in filterable is refused, as before. The provider "computed-options" gives the rows of a query as choices (value, label).
+// SCRUM-1321: a query that declares its permission in code (ICodePermission, as an old service operation did) reads with it instead of {name}.read. An argument "param:<name>" takes the value
+// of the grid's filter of that name, or of the request's query ("param:<name>?" may be missing): a filter a query takes as its argument is not one of its column filters, and without a value for
+// a required one the source has no rows (the old operation grid: "nothing typed yet"). "filterable": ["*"] lets the grid filter by any column, as the operation grid did. The provider
+// computed-options gives the choices of a query (value and label columns), and a form may load its values from a query (FormLoad.Query); all three read through ComputedSources.ReadAsync.
 
 /// <summary>The pure parts of the computed data source: the index of the queries, the parameters, and the sort and paging of the rows.</summary>
 public static class ComputedSources
@@ -41,88 +42,53 @@ public static class ComputedSources
     /// <summary>The read permission of a query: <c>{name}.read</c>.</summary>
     public static string Permission(string name) => name + ".read";
 
-    /// <summary>SCRUM-1320: the permission that reads <paramref name="query"/>: the one it names, else <c>{name}.read</c>; an empty text is none (any signed-in user).</summary>
-    public static string PermissionOf(INamedQuery query) => query.Permission ?? Permission(query.Name);
+    /// <summary>SCRUM-1321: the read permission of <paramref name="query"/> for <paramref name="args"/>: the one its code declares (<see cref="ICodePermission"/>), else <c>{name}.read</c>.</summary>
+    public static string? Permission(INamedQuery query, IReadOnlyDictionary<string, string?> args)
+        => query is ICodePermission declared ? declared.Permission(NamedArgs.Input(args)) : Permission(query.Name);
 
-    /// <summary>SCRUM-1320: whether <paramref name="roles"/> may read <paramref name="query"/>: its permission, and one of its roles when it names any. The gate and the run ask this one method.</summary>
-    public static async Task<bool> MayRunAsync(IServiceProvider services, INamedQuery query, IReadOnlyCollection<string> roles, CancellationToken ct)
-        => await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(PermissionOf(query), roles, ct)
-           && (query.Roles is not { Count: > 0 } only || roles.Any(r => only.Contains(r, StringComparer.OrdinalIgnoreCase)));
+    /// <summary>SCRUM-1321: whether <paramref name="roles"/> may read <paramref name="query"/> with <paramref name="args"/>: the one check of the grid, the choices and the form load.</summary>
+    public static Task<bool> MayReadAsync(IServiceProvider services, INamedQuery query, IReadOnlyDictionary<string, string?> args, IReadOnlyCollection<string> roles, CancellationToken ct)
+        => services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(Permission(query, args), roles, ct);
 
-    /// <summary>SCRUM-1320: the names after <c>param:</c> in the definition's <c>args</c> (the grid filters the query takes as its arguments).</summary>
-    public static IReadOnlySet<string> ParamNames(string? argsJson)
+    /// <summary>SCRUM-1321: the prefix of an argument whose value the request gives (a filter of the grid, or a value of the query); <c>param:name?</c> is optional.</summary>
+    public const string ParamPrefix = "param:";
+
+    /// <summary>
+    /// SCRUM-1321: the arguments with their <c>param:</c> values bound: from the grid filter of that name (<paramref name="filters"/>), else from <paramref name="query"/>. <c>Missing</c> is true when a
+    /// required one has no value (the source then has no rows); <c>Taken</c> are the names of the filters bound as arguments, which are no column filters.
+    /// </summary>
+    public static (IReadOnlyDictionary<string, string?> Args, bool Missing, ISet<string> Taken) Bind(IReadOnlyDictionary<string, string?> args, IReadOnlyList<GridFilter>? filters,
+        IReadOnlyDictionary<string, string?>? query)
     {
-        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        if (string.IsNullOrWhiteSpace(argsJson)) return names;
-        JsonObject? root;
-        try { root = JsonNode.Parse(argsJson) as JsonObject; }
-        catch (JsonException) { return names; }
-        foreach (var (_, value) in root ?? []) if (EntityJson.Str(value) is { Length: > 6 } text && text.StartsWith("param:", StringComparison.Ordinal)) names.Add(text[6..]);
-        return names;
+        var bound = new Dictionary<string, string?>(StringComparer.Ordinal);
+        var taken = new HashSet<string>(StringComparer.Ordinal);
+        var missing = false;
+        foreach (var (name, value) in args)
+        {
+            if (value is null || !value.StartsWith(ParamPrefix, StringComparison.Ordinal)) { bound[name] = value; continue; }
+            var param = value[ParamPrefix.Length..];
+            var optional = param.EndsWith('?');
+            if (optional) param = param[..^1];
+            var filter = filters?.FirstOrDefault(f => string.Equals(f.Field, param, StringComparison.Ordinal));
+            if (filter is not null) taken.Add(param);
+            var given = filter?.Value ?? query?.GetValueOrDefault(param);
+            if (string.IsNullOrWhiteSpace(given)) { given = null; missing |= !optional; }
+            bound[name] = given;
+        }
+        return (bound, missing, taken);
     }
 
     /// <summary>
-    /// SCRUM-1320: the definition's <c>args</c> with each <c>param:x</c> replaced by the value of the grid filter x, else of the query value x, else null (as a read operation's argument).
+    /// SCRUM-1321: the rows of <paramref name="query"/> for a caller: null when the caller may not read it (<see cref="MayReadAsync"/>), no rows when a required <c>param:</c> argument has no value,
+    /// else the query's answer. <paramref name="filters"/> are the column filters left after the binding.
     /// </summary>
-    public static IReadOnlyDictionary<string, string?> Args(string? argsJson, IReadOnlyList<GridFilter> filters, IReadOnlyDictionary<string, string?>? query)
+    public static async Task<IReadOnlyList<IReadOnlyDictionary<string, object?>>?> ReadAsync(IServiceProvider services, INamedQuery query, IReadOnlyDictionary<string, string?> args, bool missing,
+        IReadOnlyList<GridFilter> filters, string? search, IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
-        var args = new Dictionary<string, string?>(StringComparer.Ordinal);
-        foreach (var (name, value) in Args(argsJson))
-        {
-            if (value is not { Length: > 6 } text || !text.StartsWith("param:", StringComparison.Ordinal)) { args[name] = value; continue; }
-            var param = text[6..];
-            args[name] = filters.FirstOrDefault(f => string.Equals(f.Field, param, StringComparison.OrdinalIgnoreCase))?.Value
-                         ?? (query is not null && query.FirstOrDefault(q => string.Equals(q.Key, param, StringComparison.OrdinalIgnoreCase)) is { Key: not null } hit ? hit.Value : null);
-        }
-        return args;
-    }
-
-    /// <summary>SCRUM-1320: <c>filterRows</c> of the definition (true or "true").</summary>
-    public static bool FilterRows(string? value) => string.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>
-    /// SCRUM-1320: the rows kept by the grid's other filters (eq: the text equal, ignoring case; any other: the text contains the value) and by the quick search (a text value contains it; skipped
-    /// when the query takes the search itself, <c>param:search</c>), as the rows of a read operation were filtered.
-    /// </summary>
-    public static IReadOnlyList<IReadOnlyDictionary<string, object?>> FilterRows(IReadOnlyList<IReadOnlyDictionary<string, object?>> rows, IEnumerable<GridFilter> filters, string? search, bool searchTaken)
-    {
-        static string? Text(IReadOnlyDictionary<string, object?> row, string field) => row.TryGetValue(field, out var v) ? Convert.ToString(v, CultureInfo.InvariantCulture) : null;
-        IEnumerable<IReadOnlyDictionary<string, object?>> kept = rows;
-        if (!searchTaken && !string.IsNullOrWhiteSpace(search))
-        {
-            var q = search.Trim();
-            kept = kept.Where(r => r.Values.Any(v => v is string s && s.Contains(q, StringComparison.OrdinalIgnoreCase)));
-        }
-        foreach (var f in filters)
-        {
-            var (field, value) = (f.Field, f.Value);
-            kept = f.Op == "eq" ? kept.Where(r => string.Equals(Text(r, field), value, StringComparison.OrdinalIgnoreCase)) : kept.Where(r => (Text(r, field) ?? "").Contains(value, StringComparison.OrdinalIgnoreCase));
-        }
-        return kept.ToList();
-    }
-
-    /// <summary>
-    /// SCRUM-1320: the rows of an answer object, as a read operation gave them: one row per item of a list (its properties of simple types, the first letter lower-case), a text or a number as a
-    /// row with a "value" column, and one object as one row. A named query that moved from a read operation answers its rows with this.
-    /// </summary>
-    public static IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows(object? answer)
-    {
-        if (answer is null) return [];
-        IEnumerable<object?> items = answer is string or IReadOnlyDictionary<string, object?> ? [answer] : answer is System.Collections.IEnumerable e ? e.Cast<object?>() : [answer];
-        return items.Select(Row).ToList();
-    }
-
-    private static IReadOnlyDictionary<string, object?> Row(object? item)
-    {
-        if (item is null or string || item.GetType().IsPrimitive || item is decimal) return new Dictionary<string, object?> { ["value"] = item };
-        if (item is IReadOnlyDictionary<string, object?> ready) return ready;
-        static bool Show(Type t)
-        {
-            t = Nullable.GetUnderlyingType(t) ?? t;
-            return t == typeof(string) || t.IsPrimitive || t == typeof(decimal) || t == typeof(DateTime) || t == typeof(DateTimeOffset) || t == typeof(TimeSpan) || t.IsEnum;
-        }
-        return item.GetType().GetProperties().Where(p => p.GetIndexParameters().Length == 0 && Show(p.PropertyType))
-            .ToDictionary(p => char.ToLowerInvariant(p.Name[0]) + p.Name[1..], p => p.GetValue(item), StringComparer.Ordinal);
+        if (!await MayReadAsync(services, query, args, roles, ct)) return null;
+        if (missing) return [];
+        var (rows, _) = await query.RunAsync(new NamedQueryCall(args, filters, search, roles, userName, culture, services), ct);
+        return rows;
     }
 
     /// <summary>The definition's <c>args</c>: name to value as text (a string as it is, any other value as JSON).</summary>
@@ -145,16 +111,21 @@ public static class ComputedSources
         catch (JsonException) { return []; }
     }
 
-    /// <summary>The grid's filters, each on a name of <paramref name="filterable"/>; another is refused (the grid answers it as an invalid request).</summary>
-    public static IReadOnlyList<GridFilter> Filters(GridRequest grid, IReadOnlyList<string> filterable) => Filters(grid.Filters, filterable);
-
-    /// <summary>SCRUM-1320: <see cref="Filters(GridRequest, IReadOnlyList{string})"/> over a list of filters (those the query does not take as arguments).</summary>
-    public static IReadOnlyList<GridFilter> Filters(IReadOnlyList<GridFilter> filters, IReadOnlyList<string> filterable)
+    /// <summary>
+    /// The grid's filters, each on a name of <paramref name="filterable"/>; another is refused (the grid answers it as an invalid request). SCRUM-1321: <c>*</c> in <paramref name="filterable"/> allows
+    /// any name; the filters in <paramref name="taken"/> are arguments of the query, not column filters, and are left out.
+    /// </summary>
+    public static IReadOnlyList<GridFilter> Filters(GridRequest grid, IReadOnlyList<string> filterable, ISet<string>? taken = null)
     {
-        foreach (var f in filters)
-            if (!filterable.Contains(f.Field, StringComparer.Ordinal)) throw new GridQueryException($"'{f.Field}' is not a filter of this data source.");
-        return filters;
+        var any = filterable.Contains(AnyFilter, StringComparer.Ordinal);
+        var kept = grid.Filters.Where(f => taken is null || !taken.Contains(f.Field)).ToList();
+        foreach (var f in kept)
+            if (!any && !filterable.Contains(f.Field, StringComparer.Ordinal)) throw new GridQueryException($"'{f.Field}' is not a filter of this data source.");
+        return kept;
     }
+
+    /// <summary>SCRUM-1321: the entry of <c>filterable</c> that allows a filter on any column.</summary>
+    public const string AnyFilter = "*";
 
     /// <summary>The rows sorted by the grid's sort (empty values first, numbers as numbers, dates as dates, text by the invariant culture) and cut to its page.</summary>
     public static IReadOnlyList<IReadOnlyDictionary<string, object?>> Page(IReadOnlyList<IReadOnlyDictionary<string, object?>> rows, GridRequest grid)
@@ -207,12 +178,13 @@ public sealed class ComputedGridProvider(IServiceScopeFactory scopes, IEnumerabl
         if (parameters?["args"] is { } args && args is not JsonObject) errors.Add(new("/args", "wrong-type", "Def_Err_Type", "args is an object: name to value."));
         if (parameters?["filterable"] is { } filterable && (filterable is not JsonArray list || list.Any(n => EntityJson.Str(n) is not { Length: > 0 })))
             errors.Add(new("/filterable", "wrong-type", "Def_Err_Type", "filterable is a list of the names a grid may filter by."));
-        if (parameters?["filterRows"] is { } rowsNode && !(rowsNode is JsonValue rv && rv.TryGetValue<bool>(out _)))   // SCRUM-1320
-            errors.Add(new("/filterRows", "wrong-type", "Def_Err_Type", "filterRows is true or false."));
         return errors;
     }
 
-    /// <summary>The gate of the run: the query's read permission (its own, else <c>{name}.read</c>) and roles for these roles (true for an unknown query, which the run refuses for another reason).</summary>
+    /// <summary>
+    /// The gate of the run: the query's read permission (<c>{name}.read</c>, or the one its code declares, SCRUM-1321) for these roles (true for an unknown query, which the run refuses for another
+    /// reason).
+    /// </summary>
     public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
@@ -221,24 +193,69 @@ public sealed class ComputedGridProvider(IServiceScopeFactory scopes, IEnumerabl
 
     private async Task<bool> MayAsync(IServiceProvider services, GridDataRequest request, CancellationToken ct)
         => request.Parameters.GetValueOrDefault("query") is not { } name || !_queries.TryGetValue(name, out var query)
-           || await ComputedSources.MayRunAsync(services, query, request.Roles, ct);
+           || await ComputedSources.MayReadAsync(services, query, Bound(request).Args, request.Roles, ct);
+
+    private static (IReadOnlyDictionary<string, string?> Args, bool Missing, ISet<string> Taken) Bound(GridDataRequest request)
+        => ComputedSources.Bind(ComputedSources.Args(request.Parameters.GetValueOrDefault("args")), request.Grid.Filters, request.Query);
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
         if (request.Parameters.GetValueOrDefault("query") is not { } name || !_queries.TryGetValue(name, out var query)) throw new GridQueryException("unknown named query");
-        if (!await ComputedSources.MayRunAsync(scope.ServiceProvider, query, request.Roles, ct)) throw new UnauthorizedAccessException();
-        var argsJson = request.Parameters.GetValueOrDefault("args");
-        var taken = ComputedSources.ParamNames(argsJson);   // SCRUM-1320: the filters the query takes as its arguments
-        var rest = request.Grid.Filters.Where(f => !taken.Contains(f.Field)).ToList();
-        var filterable = ComputedSources.Filterable(request.Parameters.GetValueOrDefault("filterable"));
-        var filterRows = ComputedSources.FilterRows(request.Parameters.GetValueOrDefault("filterRows"));
-        var filters = filterRows ? rest.Where(f => filterable.Contains(f.Field, StringComparer.Ordinal)).ToList() : ComputedSources.Filters(rest, filterable);
-        var call = new NamedQueryCall(ComputedSources.Args(argsJson, request.Grid.Filters, request.Query), filters, request.Grid.Search, request.Roles, request.UserName, request.Culture,
-            scope.ServiceProvider);
-        var (rows, _) = await query.RunAsync(call, ct);
-        if (filterRows) rows = ComputedSources.FilterRows(rows, rest, request.Grid.Search, taken.Contains("search"));
+        var (args, missing, taken) = Bound(request);
+        var filters = ComputedSources.Filters(request.Grid, ComputedSources.Filterable(request.Parameters.GetValueOrDefault("filterable")), taken);
+        var rows = await ComputedSources.ReadAsync(scope.ServiceProvider, query, args, missing, filters, request.Grid.Search, request.Roles, request.UserName, request.Culture, ct)
+                   ?? throw new UnauthorizedAccessException();
         return (ComputedSources.Page(rows, request.Grid).Cast<object>().ToList(), rows.Count);
+    }
+}
+
+/// <summary>
+/// SCRUM-1321: the <c>computed-options</c> provider: the choices of a named query, <c>{ "provider": "computed-options", "parameters": { "query", "args", "value", "label" } }</c>, each row a choice
+/// (the column <c>value</c>, default <c>value</c>, and the column <c>label</c>, default the value), as operation-options gave them. The query's permission decides (<see cref="ComputedSources.ReadAsync"/>);
+/// <c>param:</c> arguments come from the request's query (the field's optionsArgs).
+/// </summary>
+public sealed class ComputedOptionsProvider(IServiceScopeFactory scopes, IEnumerable<INamedQuery> queries) : IDataSourceProvider, IAccessGate<DataSourceRequest>
+{
+    public const string ProviderKey = "computed-options";
+    private readonly IReadOnlyDictionary<string, INamedQuery> _queries = ComputedSources.Index(queries);
+
+    public string Key => ProviderKey;
+    public IReadOnlyCollection<string>? AllowedRoles => null;
+
+    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    {
+        var errors = new List<DefinitionFieldError>();
+        if (EntityJson.Str(parameters?["query"]) is not { } name)
+            errors.Add(new("/query", "required", "Def_Err_Required", "query is the name of a registered named query (module.query)."));
+        else if (!_queries.ContainsKey(name))
+            errors.Add(new("/query", "unknown-query", "Def_Err_Unknown", $"'{name}' is not a registered named query."));
+        if (parameters?["args"] is { } args && args is not JsonObject) errors.Add(new("/args", "wrong-type", "Def_Err_Type", "args is an object: name to value."));
+        foreach (var column in new[] { "value", "label" })
+            if (parameters?[column] is { } node && EntityJson.Str(node) is not { Length: > 0 }) errors.Add(new("/" + column, "wrong-type", "Def_Err_Type", $"{column} is the name of a column of the query."));
+        return errors;
+    }
+
+    private static (IReadOnlyDictionary<string, string?> Args, bool Missing, ISet<string> Taken) Bound(DataSourceRequest request)
+        => ComputedSources.Bind(ComputedSources.Args(request.Parameters.GetValueOrDefault("args")), null, request.Query);
+
+    public async Task<bool> MayAsync(DataSourceRequest request, CancellationToken ct)
+    {
+        if (request.Parameters.GetValueOrDefault("query") is not { } name || !_queries.TryGetValue(name, out var query)) return true;
+        using var scope = ActionScope.Open(scopes);
+        return await ComputedSources.MayReadAsync(scope.ServiceProvider, query, Bound(request).Args, request.Roles, ct);
+    }
+
+    public async Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct)
+    {
+        if (request.Parameters.GetValueOrDefault("query") is not { } name || !_queries.TryGetValue(name, out var query)) return [];
+        using var scope = ActionScope.Open(scopes);
+        var (args, missing, _) = Bound(request);
+        var rows = await ComputedSources.ReadAsync(scope.ServiceProvider, query, args, missing, [], null, request.Roles, request.UserName, request.Culture, ct) ?? [];
+        var value = request.Parameters.GetValueOrDefault("value") ?? "value";
+        var label = request.Parameters.GetValueOrDefault("label") ?? value;
+        string Show(IReadOnlyDictionary<string, object?> r, string column) => r.TryGetValue(column, out var v) ? Convert.ToString(v, CultureInfo.InvariantCulture) ?? "" : "";
+        return rows.Select(r => new FieldOption { Value = Show(r, value), Label = TranslatableText.Literal(Show(r, label)) }).ToList();
     }
 }
 

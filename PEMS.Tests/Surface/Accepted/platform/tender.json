@@ -1,1 +1,581 @@
-[]
+[
+  {
+    "pointer": "/addresses/~1a~1tender-approve-negotiation/handler",
+    "old": "operation.invoke",
+    "new": "function.call",
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-approve-negotiation/parameters",
+    "old": {
+      "action": "ApproveNegotiation",
+      "args": {
+        "bidNegotiationId": "field:bidNegotiationId",
+        "ip": "context:ip",
+        "tenderId": "field:tenderId"
+      },
+      "model": "TenderPage"
+    },
+    "new": {
+      "function": "supply.tender-approve-negotiation",
+      "args": {
+        "tenderId": "field:tenderId",
+        "bidNegotiationId": "field:bidNegotiationId",
+        "ip": "context:ip"
+      }
+    },
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-close-bidding/handler",
+    "old": "operation.invoke",
+    "new": "function.call",
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-close-bidding/parameters",
+    "old": {
+      "action": "CloseBidding",
+      "args": {
+        "tenderId": "field:tenderId"
+      },
+      "model": "Tender"
+    },
+    "new": {
+      "function": "supply.tender-close-bidding",
+      "args": {
+        "tenderId": "field:tenderId"
+      }
+    },
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-create/handler",
+    "old": "operation.invoke",
+    "new": "function.call",
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-create/parameters",
+    "old": {
+      "action": "Create",
+      "args": {
+        "commercialRequirements": "field:commercialRequirements",
+        "contractualRequirements": "field:contractualRequirements",
+        "inspectionRequirements": "field:inspectionRequirements",
+        "issueDate": "field:issueDate",
+        "procurementPackageId": "field:procurementPackageId",
+        "requiresVendorQualification": "field:requiresVendorQualification",
+        "responseDeadline": "field:responseDeadline",
+        "technicalRequirements": "field:technicalRequirements",
+        "title": "field:title"
+      },
+      "model": "Tender"
+    },
+    "new": {
+      "function": "supply.tender-create",
+      "args": {
+        "procurementPackageId": "field:procurementPackageId",
+        "title": "field:title",
+        "issueDate": "field:issueDate",
+        "responseDeadline": "field:responseDeadline",
+        "requiresVendorQualification": "field:requiresVendorQualification",
+        "technicalRequirements": "field:technicalRequirements",
+        "commercialRequirements": "field:commercialRequirements",
+        "inspectionRequirements": "field:inspectionRequirements",
+        "contractualRequirements": "field:contractualRequirements"
+      }
+    },
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-create-contract/handler",
+    "old": "operation.invoke",
+    "new": "function.call",
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-create-contract/parameters",
+    "old": {
+      "action": "CreateContract",
+      "args": {
+        "contractNo": "field:contractNo",
+        "endDate": "field:endDate",
+        "ip": "context:ip",
+        "startDate": "field:startDate",
+        "tenderId": "field:tenderId"
+      },
+      "model": "TenderPage"
+    },
+    "new": {
+      "function": "supply.tender-create-contract",
+      "args": {
+        "tenderId": "field:tenderId",
+        "contractNo": "field:contractNo",
+        "startDate": "field:startDate",
+        "endDate": "field:endDate",
+        "ip": "context:ip"
+      }
+    },
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-invite-vendor/handler",
+    "old": "operation.invoke",
+    "new": "function.call",
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-invite-vendor/parameters",
+    "old": {
+      "action": "InviteVendor",
+      "args": {
+        "tenderId": "field:tenderId",
+        "vendorId": "field:vendorId"
+      },
+      "model": "Tender"
+    },
+    "new": {
+      "function": "supply.tender-invite-vendor",
+      "args": {
+        "tenderId": "field:tenderId",
+        "vendorId": "field:vendorId"
+      }
+    },
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-open-for-bidding/handler",
+    "old": "operation.invoke",
+    "new": "function.call",
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-open-for-bidding/parameters",
+    "old": {
+      "action": "OpenForBidding",
+      "args": {
+        "tenderId": "field:tenderId"
+      },
+      "model": "Tender"
+    },
+    "new": {
+      "function": "supply.tender-open-for-bidding",
+      "args": {
+        "tenderId": "field:tenderId"
+      }
+    },
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-raise-clarification/handler",
+    "old": "operation.invoke",
+    "new": "function.call",
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-raise-clarification/parameters",
+    "old": {
+      "action": "RaiseClarification",
+      "args": {
+        "body": "field:body",
+        "procurementPackageId": "field:procurementPackageId",
+        "subject": "field:subject",
+        "tenderId": "field:tenderId",
+        "type": "field:type",
+        "vendorId": "field:vendorId"
+      },
+      "model": "TenderPage"
+    },
+    "new": {
+      "function": "supply.tender-raise-clarification",
+      "args": {
+        "tenderId": "field:tenderId",
+        "procurementPackageId": "field:procurementPackageId",
+        "type": "field:type",
+        "subject": "field:subject",
+        "body": "field:body",
+        "vendorId": "field:vendorId"
+      }
+    },
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-record-evaluation/handler",
+    "old": "operation.invoke",
+    "new": "function.call",
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-record-evaluation/parameters",
+    "old": {
+      "action": "RecordBidEvaluation",
+      "args": {
+        "bidId": "field:bidId",
+        "comment": "field:comment",
+        "decision": "field:decision",
+        "evaluationType": "field:evaluationType",
+        "evaluatorEmployeeId": "context:employeeId"
+      },
+      "model": "Tender"
+    },
+    "new": {
+      "function": "supply.tender-record-evaluation",
+      "args": {
+        "bidId": "field:bidId",
+        "evaluationType": "field:evaluationType",
+        "evaluatorEmployeeId": "context:employeeId",
+        "decision": "field:decision",
+        "comment": "field:comment"
+      }
+    },
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-request-negotiation/handler",
+    "old": "operation.invoke",
+    "new": "function.call",
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-request-negotiation/parameters",
+    "old": {
+      "action": "RequestNegotiation",
+      "args": {
+        "actorEmployeeId": "context:employeeId",
+        "bidId": "field:bidId",
+        "justification": "field:justification",
+        "negotiatedValue": "field:negotiatedValue",
+        "participants": "field:participants"
+      },
+      "model": "Tender"
+    },
+    "new": {
+      "function": "supply.tender-request-negotiation",
+      "args": {
+        "bidId": "field:bidId",
+        "negotiatedValue": "field:negotiatedValue",
+        "participants": "field:participants",
+        "justification": "field:justification",
+        "actorEmployeeId": "context:employeeId"
+      }
+    },
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-respond-clarification/handler",
+    "old": "operation.invoke",
+    "new": "function.call",
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-respond-clarification/parameters",
+    "old": {
+      "action": "RespondClarification",
+      "args": {
+        "communicationId": "field:communicationId",
+        "procurementPackageId": "field:procurementPackageId",
+        "responseText": "field:responseText"
+      },
+      "model": "TenderPage"
+    },
+    "new": {
+      "function": "supply.tender-respond-clarification",
+      "args": {
+        "procurementPackageId": "field:procurementPackageId",
+        "communicationId": "field:communicationId",
+        "responseText": "field:responseText"
+      }
+    },
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-select-winner/handler",
+    "old": "operation.invoke",
+    "new": "function.call",
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-select-winner/parameters",
+    "old": {
+      "action": "SelectWinner",
+      "args": {
+        "bidId": "field:bidId",
+        "ip": "context:ip",
+        "tenderId": "field:tenderId"
+      },
+      "model": "TenderPage"
+    },
+    "new": {
+      "function": "supply.tender-select-winner",
+      "args": {
+        "tenderId": "field:tenderId",
+        "bidId": "field:bidId",
+        "ip": "context:ip"
+      }
+    },
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-send-invitations/handler",
+    "old": "operation.invoke",
+    "new": "function.call",
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-send-invitations/parameters",
+    "old": {
+      "action": "SendInvitations",
+      "args": {
+        "tenderId": "field:tenderId",
+        "userName": "context:userName",
+        "vendorId": "field:vendorIds"
+      },
+      "model": "TenderPage"
+    },
+    "new": {
+      "function": "supply.tender-send-invitations",
+      "args": {
+        "userName": "context:userName",
+        "tenderId": "field:tenderId",
+        "vendorId": "field:vendorIds"
+      }
+    },
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-submit-bid/handler",
+    "old": "operation.invoke",
+    "new": "function.call",
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1a~1tender-submit-bid/parameters",
+    "old": {
+      "action": "SubmitBid",
+      "args": {
+        "commercialSubmissionReference": "field:commercialSubmissionReference",
+        "currency": "field:currency",
+        "originalValue": "field:originalValue",
+        "technicalSubmissionReference": "field:technicalSubmissionReference",
+        "tenderId": "field:tenderId",
+        "vendorId": "field:vendorId"
+      },
+      "model": "Tender"
+    },
+    "new": {
+      "function": "supply.tender-submit-bid",
+      "args": {
+        "tenderId": "field:tenderId",
+        "vendorId": "field:vendorId",
+        "originalValue": "field:originalValue",
+        "currency": "field:currency",
+        "technicalSubmissionReference": "field:technicalSubmissionReference",
+        "commercialSubmissionReference": "field:commercialSubmissionReference"
+      }
+    },
+    "reason": "The area's operation moved to a named function of its module, called by function.call: the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1tender-bids/provider",
+    "old": "operation",
+    "new": "computed",
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1tender-bids/parameters",
+    "old": {
+      "action": "Bids",
+      "args": {
+        "id": "param:id"
+      },
+      "model": "TenderDetails"
+    },
+    "new": {
+      "query": "supply.tender-bids",
+      "args": {
+        "id": "param:id"
+      },
+      "filterable": [
+        "*"
+      ]
+    },
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1tender-clarifications/provider",
+    "old": "operation",
+    "new": "computed",
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1tender-clarifications/parameters",
+    "old": {
+      "action": "Clarifications",
+      "args": {
+        "id": "param:id"
+      },
+      "model": "TenderDetails"
+    },
+    "new": {
+      "query": "supply.tender-clarifications",
+      "args": {
+        "id": "param:id"
+      },
+      "filterable": [
+        "*"
+      ]
+    },
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1tender-head/provider",
+    "old": "operation",
+    "new": "computed",
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1tender-head/parameters",
+    "old": {
+      "action": "Head",
+      "args": {
+        "id": "param:id"
+      },
+      "model": "TenderDetails"
+    },
+    "new": {
+      "query": "supply.tender",
+      "args": {
+        "id": "param:id"
+      },
+      "filterable": [
+        "*"
+      ]
+    },
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1tender-invitation-log/provider",
+    "old": "operation",
+    "new": "computed",
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1tender-invitation-log/parameters",
+    "old": {
+      "action": "InvitationLog",
+      "args": {
+        "id": "param:id"
+      },
+      "model": "TenderDetails"
+    },
+    "new": {
+      "query": "supply.tender-invitation-log",
+      "args": {
+        "id": "param:id"
+      },
+      "filterable": [
+        "*"
+      ]
+    },
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1tender-list/provider",
+    "old": "operation",
+    "new": "computed",
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1d~1tender-list/parameters",
+    "old": {
+      "action": "List",
+      "args": {
+        "procurementPackageId": "param:procurementPackageId"
+      },
+      "model": "TenderPage"
+    },
+    "new": {
+      "query": "supply.tenders",
+      "args": {
+        "procurementPackageId": "param:procurementPackageId?"
+      },
+      "filterable": [
+        "*"
+      ]
+    },
+    "reason": "The area's operation moved to a named query of its module (computed provider): the same permission, arguments, answers and texts.",
+    "jira": "SCRUM-1321",
+    "kind": "change"
+  }
+]

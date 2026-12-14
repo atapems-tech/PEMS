@@ -1055,10 +1055,22 @@
             ],
             "properties": {
               "model": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "action": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "query": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "args": {
                 "type": [
@@ -1070,10 +1082,6 @@
                 }
               }
             },
-            "required": [
-              "model",
-              "action"
-            ],
             "additionalProperties": false
           },
           "submitActions": {

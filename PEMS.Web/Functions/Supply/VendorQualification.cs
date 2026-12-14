@@ -2,16 +2,20 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Supply;
 
-public class VendorQualificationService : IVendorQualificationService
+public class VendorQualification
 {
-    private static IReadOnlyList<string> ValidStatuses => IVendorQualificationService.Statuses;
+    /// <summary>SCRUM-544: the statuses a vendor can have, in the order the form offers them.</summary>
+    public static readonly IReadOnlyList<string> Statuses = new[] { "NotQualified", "Pending", "Qualified", "Suspended", "Expired" };
+
+    private static IReadOnlyList<string> ValidStatuses => Statuses;
 
     private readonly PEMSDbContext _context;
 
-    public VendorQualificationService(PEMSDbContext context)
+    public VendorQualification(PEMSDbContext context)
     {
         _context = context;
     }
@@ -82,3 +86,9 @@ public class VendorQualificationService : IVendorQualificationService
         return s.Length <= max ? s : s[..max];
     }
 }
+
+public sealed record VendorQualificationView(string Status, string? Category, DateTime? EffectiveDate, DateTime? ExpiryDate,
+    string? EvidenceReference, string? Notes, IReadOnlyList<VendorQualificationHistoryRow> History);
+
+public sealed record VendorQualificationHistoryRow(DateTime ChangeDate, string? PreviousStatus, string NewStatus, string? Category,
+    DateTime? EffectiveDate, DateTime? ExpiryDate, string? EvidenceReference, string? Reason, string? ChangedBy);

@@ -48,4 +48,13 @@ public sealed record NamedFunctionResult(bool Ok, string? ReasonEn = null, strin
 
     /// <summary>SCRUM-1304 (E1-B10): done, with <paramref name="employees"/> as the candidates.</summary>
     public static NamedFunctionResult Candidates(IReadOnlyList<int> employees) => new(true) { Actors = employees };
+
+    /// <summary>
+    /// SCRUM-1321: the values a function called by an action (<c>function.call</c>) produced, by name (<c>result</c>: the id of the row it created); the redirect of the action uses them as
+    /// <c>{name}</c>. On a done answer <see cref="ReasonEn"/> and <see cref="ReasonFa"/>, when given, are the message shown to the user.
+    /// </summary>
+    public IReadOnlyDictionary<string, string?>? Returned { get; init; }
+
+    /// <summary>SCRUM-1321: done, with the id of the row the function created as <c>{result}</c>.</summary>
+    public static NamedFunctionResult Created(int id) => new(true) { Returned = new Dictionary<string, string?> { ["result"] = id.ToString(System.Globalization.CultureInfo.InvariantCulture) } };
 }

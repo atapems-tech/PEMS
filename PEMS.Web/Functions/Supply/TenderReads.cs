@@ -4,13 +4,15 @@ using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.Web.Security;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Supply;
 
-/// <summary>SCRUM-817: the reads of the tender details page (formerly TenderController.Details). An unknown tender gives no rows; nothing here changes data.</summary>
-public sealed class TenderDetailsOperations(PEMSDbContext context, ITenderInvitationService invitations, IPermissionService permissions, ICurrentUserService currentUser) : ITenderDetailsOperations
+/// <summary>
+/// SCRUM-817: the reads of the tender details page (formerly TenderController.Details). An unknown tender gives no rows; nothing here changes data. SCRUM-1321 (W1-S): moved unchanged
+/// from TenderDetailsOperations into the home of the supply functions; the named queries of SupplyFunctions.cs read through it.
+/// </summary>
+public sealed class TenderReads(PEMSDbContext context, TenderInvitations invitations, IPermissionService permissions, ICurrentUserService currentUser)
 {
     private static string Text(string? s) => s ?? string.Empty;
-    private static string Id(int v) => v.ToString(CultureInfo.InvariantCulture);
 
     public async Task<List<TenderHeadRow>> HeadAsync(int id)
     {
@@ -22,10 +24,6 @@ public sealed class TenderDetailsOperations(PEMSDbContext context, ITenderInvita
             t.Status == "Draft", t.Status == "Open", t.Status == "Awarded" && t.ContractId == null, mayEdit && invitations.EmailEnabled && t.Status is "Draft" or "Open",
             !invitations.EmailEnabled, mayEdit && t.Status is not ("Draft" or "Open"))];   // SCRUM-940: the baseline invitation hints (email off, status)
     }
-
-    public async Task<List<TenderVendorRow>> VendorsAsync(int id) =>
-        (await context.TenderInvitedVendors.AsNoTracking().Include(x => x.Vendor).Where(x => x.TenderId == id && x.IsActive).ToListAsync())
-            .Select(v => new TenderVendorRow(v.VendorId, id, Text(v.Vendor?.Name), v.QualificationConfirmed)).ToList();
 
     public async Task<List<TenderInvitationRow>> InvitationLogAsync(int id)
     {
@@ -56,16 +54,6 @@ public sealed class TenderDetailsOperations(PEMSDbContext context, ITenderInvita
             .Select(c => new TenderClarificationRow(c.ProcurementCommunicationId, id, c.ProcurementPackageId, c.Type, c.Subject, Text(c.Vendor?.Name), c.Body, c.ActionStatus,
                 string.Join(Environment.NewLine, c.Responses.OrderBy(r => r.ResponseDate).Select(r => $"{r.ResponseDate:yyyy-MM-dd} {r.RespondedByName}: {r.ResponseText}")), c.ActionStatus != "Closed")).ToList();
 
-    public async Task<List<ReportChoiceRow>> InvitedVendorChoicesAsync(int? tenderId = null)
-    {
-        if (tenderId is null) return [];
-        return (await context.TenderInvitedVendors.AsNoTracking().Include(x => x.Vendor).Where(x => x.TenderId == tenderId && x.IsActive).ToListAsync())
-            .Select(v => new ReportChoiceRow(Id(v.VendorId), Text(v.Vendor?.Name))).ToList();
-    }
-
-    public async Task<List<ReportChoiceRow>> VendorChoicesAsync() =>
-        (await context.Vendors.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.VendorId, x.Name }).ToListAsync()).Select(v => new ReportChoiceRow(Id(v.VendorId), v.Name)).ToList();
-
     public async Task<List<TenderPendingNegotiationRow>> PendingNegotiationAsync(int bidId)
     {
         var bid = await context.Bids.AsNoTracking().Include(b => b.Vendor).Include(b => b.Negotiations).FirstOrDefaultAsync(b => b.BidId == bidId);
@@ -73,3 +61,23 @@ public sealed class TenderDetailsOperations(PEMSDbContext context, ITenderInvita
         return pending is null ? [] : [new TenderPendingNegotiationRow(bidId, bidId, pending.BidNegotiationId, Text(bid!.Vendor?.Name), pending.NegotiatedValue)];
     }
 }
+
+/// <summary>The one row of the tender page: the head and what can be done next (the flags drive the row actions).</summary>
+public sealed record TenderHeadRow(int Id, int TenderId, string TenderNumber, string Title, string Package, int ProcurementPackageId, string Status, DateTime? ResponseDeadline, bool RequiresVendorQualification, string AwardedTo, int? ContractId,
+    bool CanOpen, bool CanClose, bool CanCreateContract, bool CanSendInvitations, bool EmailOff = false, bool InviteClosedHint = false)
+{
+    // SCRUM-940 (Typed Baseline): the baseline header invited vendors in Draft or Open, took bids while Open, and linked the contract once created.
+    public bool CanInvite => Status is "Draft" or "Open";
+    public bool CanBid => Status == "Open";
+    public bool HasContract => ContractId.HasValue;
+}
+
+/// <summary>The negotiation waiting for approval on a bid (the approve form is loaded with it).</summary>
+public sealed record TenderPendingNegotiationRow(int Id, int BidId, int BidNegotiationId, string Vendor, decimal? NegotiatedValue);
+
+public sealed record TenderInvitationRow(int Id, string Vendor, string ToAddress, string Status, int Attempts, string QueuedBy, DateTime? QueuedAt, DateTime? SentAt, string LastError, bool CanResend);
+
+public sealed record TenderBidRow(int Id, int TenderId, string Vendor, string BidNumber, string Status, decimal? OriginalValue, decimal? NegotiatedValue, string Currency, string Technical, string Commercial,
+    int? PendingNegotiationId, bool CanEvaluate, bool CanNegotiate, bool CanApproveNegotiation, bool CanSelectWinner);
+
+public sealed record TenderClarificationRow(int Id, int TenderId, int PackageId, string Type, string Subject, string Vendor, string Body, string Status, string Responses, bool CanRespond);

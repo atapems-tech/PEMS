@@ -556,13 +556,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "Qc",
-            "action": "ItpHead",
+            "query": "quality.qc-itp",
             "args": {
               "id": "param:id"
-            }
+            },
+            "filterable": [
+              "*"
+            ]
           }
         }
       },
@@ -578,13 +580,15 @@
         },
         "payload": {
           "kind": "grid",
-          "provider": "operation",
+          "provider": "computed",
           "parameters": {
-            "model": "Qc",
-            "action": "ItpLineItems",
+            "query": "quality.qc-itp-line-items",
             "args": {
               "id": "param:id"
-            }
+            },
+            "filterable": [
+              "*"
+            ]
           }
         }
       }
@@ -602,10 +606,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "Qc",
-            "action": "ItpAddLineItem",
+            "function": "quality.qc-itp-add-line-item",
             "args": {
               "itpId": "field:itpId",
               "activity": "field:activity",
@@ -635,10 +638,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "Qc",
-            "action": "ItpApprove",
+            "function": "quality.qc-itp-approve",
             "args": {
               "id": "field:id"
             }
@@ -662,10 +664,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "Qc",
-            "action": "ItpNotifyHoldPoint",
+            "function": "quality.qc-itp-notify-hold-point",
             "args": {
               "lineItemId": "field:lineItemId"
             }
@@ -690,10 +691,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "operation.invoke",
+          "handler": "function.call",
           "parameters": {
-            "model": "Qc",
-            "action": "ItpPerformInspection",
+            "function": "quality.qc-itp-perform-inspection",
             "args": {
               "lineItemId": "field:lineItemId",
               "result": "field:result",

@@ -2,10 +2,13 @@ using System.Globalization;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Warehouse;
 
-/// <summary>SCRUM-656: what MaterialItemController read, as operations over IMaterialItemService and the lookups of its forms.</summary>
-public sealed class MaterialItemOperations(IMaterialItemService items) : IMaterialItemOperations
+/// <summary>
+/// SCRUM-656: what MaterialItemController read. SCRUM-1321 (W1-S): moved unchanged from MaterialItemOperations into the home of the warehouse functions (over MaterialItemReads,
+/// the old MaterialItemService); the named queries of WarehouseFunctions.cs read through it.
+/// </summary>
+public sealed class MaterialItemPages(MaterialItemReads items)
 {
     private const int ListLimit = 2000;
 
@@ -36,3 +39,17 @@ public sealed class MaterialItemOperations(IMaterialItemService items) : IMateri
         => (await items.GetDetailsAsync(materialItemId))?.SourceImports
             .Select(i => new MaterialSourceImportRow(i.MrsImportBatchId, i.SourceFileName, i.ImportDate, i.RawMrsNo ?? "", i.RawSupplier ?? "", i.RawPoNo ?? "")).ToList() ?? [];
 }
+
+/// <summary>One material of the Material Master list.</summary>
+public sealed record MaterialItemRow(int MaterialItemId, string MaterialCode, string Description, string Category, string Discipline, string Uom, string Manufacturer, string Vendor,
+    bool IsStockItem, bool IsCritical, bool IsActive, decimal TotalOnHand, decimal TotalAvailable, bool IsLowStock);
+
+/// <summary>The head of one material (one row): everything the details page shows.</summary>
+public sealed record MaterialItemDetailRow(int MaterialItemId, string MaterialCode, string MaterialType, string Description, string LongDescription, string Category, string Discipline, string Uom,
+    string Manufacturer, string ManufacturerPartNumber, string Vendor, string Specification, string Model, string Size, string MaterialGrade, bool IsStockItem, bool IsCritical, bool IsActive);
+
+/// <summary>One stock line of a material (per warehouse and location).</summary>
+public sealed record MaterialStockLineRow(int MaterialStockId, string Warehouse, string Location, decimal OnHand, decimal Reserved, decimal Available, decimal? Minimum, decimal? Maximum, decimal? ReorderPoint, string Status);
+
+/// <summary>An import batch that fed the material.</summary>
+public sealed record MaterialSourceImportRow(int MrsImportBatchId, string SourceFile, DateTime ImportDate, string MrsNo, string Supplier, string PoNo);

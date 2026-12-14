@@ -4,6 +4,7 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Procurement;
 
@@ -51,7 +52,7 @@ public class ProcurementDecisionPagesTests
         var vendor = new Vendor { Name = "KMC", IsActive = true };
         db.Vendors.Add(vendor);
         await db.SaveChangesAsync();
-        var service = new VendorQualificationService(db);
+        var service = new VendorQualification(db);
 
         Assert.True((await service.SetQualificationAsync(vendor.VendorId, "Pending", " Mechanical ", null, null, null, "documents received", null)).Success);
         Assert.True((await service.SetQualificationAsync(vendor.VendorId, "Qualified", "Mechanical", new DateTime(2026, 11, 1), new DateTime(2027, 10, 31), "QA-REP-17", "audit passed", null)).Success);
@@ -71,7 +72,7 @@ public class ProcurementDecisionPagesTests
         var vendor = new Vendor { Name = "KMC", IsActive = true };
         db.Vendors.Add(vendor);
         await db.SaveChangesAsync();
-        var service = new VendorQualificationService(db);
+        var service = new VendorQualification(db);
 
         Assert.Equal("Vq_Err_Status", (await service.SetQualificationAsync(vendor.VendorId, "Gold", null, null, null, null, "x", null)).Error);
         Assert.Equal("Vq_Err_Dates", (await service.SetQualificationAsync(vendor.VendorId, "Qualified", null, new DateTime(2026, 11, 2), new DateTime(2026, 11, 1), null, "x", null)).Error);
@@ -79,7 +80,7 @@ public class ProcurementDecisionPagesTests
 
         Assert.Equal("NotQualified", (await service.GetAsync(vendor.VendorId))!.Status);
         Assert.Empty(db.VendorQualificationHistories);
-        Assert.Equal(new[] { "NotQualified", "Pending", "Qualified", "Suspended", "Expired" }, IVendorQualificationService.Statuses);
+        Assert.Equal(new[] { "NotQualified", "Pending", "Qualified", "Suspended", "Expired" }, VendorQualification.Statuses);
     }
 
     // ------------------------------------------------------------ SCRUM-546

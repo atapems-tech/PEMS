@@ -4,6 +4,7 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Authorization;
 
@@ -14,7 +15,7 @@ namespace PEMS.Tests.Authorization;
 /// </summary>
 public class TenderServiceTests
 {
-    private static async Task<(PEMSDbContext Ctx, TenderService Service, int PackageId, int QualifiedVendorId, int UnqualifiedVendorId)> CreateAsync(string dbName)
+    private static async Task<(PEMSDbContext Ctx, TenderLifecycle Service, int PackageId, int QualifiedVendorId, int UnqualifiedVendorId)> CreateAsync(string dbName)
     {
         var ctx = PemsDbContextFactory.CreateInMemory($"TenderSvc_{dbName}");
 
@@ -32,7 +33,7 @@ public class TenderServiceTests
         await ctx.SaveChangesAsync();
 
         var numbering = new FakeNumberingService();
-        var service = new TenderService(ctx, numbering);
+        var service = new TenderLifecycle(ctx, numbering);
 
         return (ctx, service, package.ProcurementPackageId, qualifiedVendor.VendorId, unqualifiedVendor.VendorId);
     }

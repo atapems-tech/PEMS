@@ -4,10 +4,13 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Supply;
 
-/// <summary>SCRUM-736: what ProcurementPackageController showed and did on create, as operations over IProcurementPackageService.</summary>
-public sealed class ProcurementPackageOperations(IProcurementPackageService service, IAccessControlService access, PEMSDbContext context) : IProcurementPackageOperations
+/// <summary>
+/// SCRUM-736: what ProcurementPackageController showed and did on create. SCRUM-1321 (W1-S): moved unchanged from ProcurementPackageOperations into the home of the supply functions
+/// (the package lifecycle is ProcurementPackageLifecycle, the old ProcurementPackageService); the named queries and functions of SupplyFunctions.cs call it.
+/// </summary>
+public sealed class ProcurementPackageReads(ProcurementPackageLifecycle service, IAccessControlService access, PEMSDbContext context)
 {
     private const int ListLimit = 2000;
 
@@ -36,23 +39,11 @@ public sealed class ProcurementPackageOperations(IProcurementPackageService serv
     public async Task<List<ProcurementCommunicationRow>> CommunicationsAsync(int id)
         => (await service.GetDetailAsync(id))?.Communications.Select(c => new ProcurementCommunicationRow(c.ProcurementCommunicationId, c.Type, c.Subject, c.Body, c.VendorName ?? "", c.RaisedByName ?? "", c.RaisedDate, c.ActionStatus, c.ResponseText ?? "", c.RespondedByName ?? "", c.ResponseDate)).ToList() ?? [];
 
-    public async Task<List<ProcurementApprovalRow>> ApprovalsAsync(int id)
-        => (await service.GetDetailAsync(id))?.Approvals.Select(a => new ProcurementApprovalRow(a.ProcurementApprovalId, a.ApproverName, a.Decision, a.Comment ?? "", a.ApprovalDate)).ToList() ?? [];
-
     public async Task<List<ProcurementPackageTenderRow>> TendersAsync(int id)
         => (await context.Tenders.AsNoTracking().Include(x => x.AwardedBid).ThenInclude(x => x!.Vendor).Where(x => x.ProcurementPackageId == id).OrderByDescending(x => x.TenderId).ToListAsync())
             .Select(t => new ProcurementPackageTenderRow(t.TenderId, t.TenderNumber, t.Title, t.Status, t.AwardedBid?.Vendor?.Name ?? "", t.AwardedDate, t.ContractId)).ToList();
 
     private static ReportChoiceRow Choice(int id, string label) => new(id.ToString(CultureInfo.InvariantCulture), label);
-
-    public async Task<List<ReportChoiceRow>> ProjectsAsync()
-        => (await context.Projects.AsNoTracking().Where(x => x.IsActive).Select(x => new { x.ProjectId, x.ProjectName }).ToListAsync()).Select(x => Choice(x.ProjectId, x.ProjectName)).ToList();
-
-    public async Task<List<ReportChoiceRow>> DisciplinesAsync()
-        => (await context.Disciplines.AsNoTracking().Where(x => x.IsActive).Select(x => new { x.DisciplineId, x.Name }).ToListAsync()).Select(x => Choice(x.DisciplineId, x.Name)).ToList();
-
-    public async Task<List<ReportChoiceRow>> VendorsAsync()
-        => (await context.Vendors.AsNoTracking().Where(x => x.IsActive).Select(x => new { x.VendorId, x.Name }).ToListAsync()).Select(x => Choice(x.VendorId, x.Name)).ToList();
 
     public async Task<List<ReportChoiceRow>> UnlinkedMrsAsync()
         => (await context.MaterialRequisitions.AsNoTracking().Where(x => x.ProcurementPackageId == null).Select(x => new { x.MRId, x.MRNumber }).ToListAsync()).Select(x => Choice(x.MRId, x.MRNumber)).ToList();
@@ -68,3 +59,20 @@ public sealed class ProcurementPackageOperations(IProcurementPackageService serv
         return (true, null);
     }
 }
+
+/// <summary>One procurement package of the list (and the head of one package).</summary>
+public sealed record ProcurementPackageRow(int ProcurementPackageId, string PackageNumber, string Project, string Discipline, string Title, string Stage, string Status, int Mrs, int Mrqs, int OpenCommunications, DateTime CreatedDate)
+{
+    // SCRUM-940 (Typed Baseline): the baseline details page changed the stage, linked MRs and added clarifications only while the package was open, and closed it out only from the Closeout stage.
+    public bool IsOpen => Status is not ("Closed" or "Cancelled");
+    public bool CanCloseout => IsOpen && Stage == "Closeout";
+}
+
+/// <summary>SCRUM-940: one stage of the package pipeline for the stepper (Step is done, current or upcoming).</summary>
+public sealed record ProcurementPackageStageRow(string Stage, string Step, string StepLabel);
+
+/// <summary>One clarification or communication of a package.</summary>
+public sealed record ProcurementCommunicationRow(int ProcurementCommunicationId, string Type, string Subject, string Body, string Vendor, string RaisedBy, DateTime RaisedDate, string ActionStatus, string Response, string RespondedBy, DateTime? ResponseDate);
+
+/// <summary>One tender of the package with its award and contract.</summary>
+public sealed record ProcurementPackageTenderRow(int TenderId, string TenderNumber, string Title, string Status, string AwardedVendor, DateTime? AwardedDate, int? ContractId);

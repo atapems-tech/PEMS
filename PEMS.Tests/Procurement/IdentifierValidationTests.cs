@@ -4,6 +4,7 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Procurement;
 
@@ -88,7 +89,7 @@ public class IdentifierValidationTests
     public async Task Package_BlankAndDuplicateNumbers_AreRejected_ValidOneStillCreatesAnOpenPackage()
     {
         var ctx = NewCtx(nameof(Package_BlankAndDuplicateNumbers_AreRejected_ValidOneStillCreatesAnOpenPackage));
-        var service = new ProcurementPackageService(ctx);
+        var service = new ProcurementPackageLifecycle(ctx);
         await service.CreateAsync("PP-1", 1, null, "Pumps", null);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.CreateAsync("   ", 1, null, "x", null));

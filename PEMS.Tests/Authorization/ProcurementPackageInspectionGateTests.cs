@@ -1,6 +1,7 @@
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Authorization;
 
@@ -10,7 +11,7 @@ namespace PEMS.Tests.Authorization;
 /// </summary>
 public class ProcurementPackageInspectionGateTests
 {
-    private static async Task<(PEMS.Persistence.Context.PEMSDbContext Ctx, ProcurementPackageService Service, int PackageId)> CreateAsync(string dbName, bool requiresInspection)
+    private static async Task<(PEMS.Persistence.Context.PEMSDbContext Ctx, ProcurementPackageLifecycle Service, int PackageId)> CreateAsync(string dbName, bool requiresInspection)
     {
         var ctx = PemsDbContextFactory.CreateInMemory($"PkgInspGate_{dbName}");
         var project = new Project { ProjectCode = "P1", ProjectName = "Project One", IsActive = true };
@@ -28,7 +29,7 @@ public class ProcurementPackageInspectionGateTests
         ctx.ProcurementPackages.Add(package);
         await ctx.SaveChangesAsync();
 
-        var service = new ProcurementPackageService(ctx);
+        var service = new ProcurementPackageLifecycle(ctx);
         return (ctx, service, package.ProcurementPackageId);
     }
 

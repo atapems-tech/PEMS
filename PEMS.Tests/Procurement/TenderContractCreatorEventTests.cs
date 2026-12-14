@@ -11,6 +11,7 @@ using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Procurement;
 
@@ -53,7 +54,7 @@ public class TenderContractCreatorEventTests
     private const string CreatorName = "creator.a";
     private const string RetrierName = "retrier.b";
 
-    private sealed record Arrange(string Db, PEMSDbContext Ctx, FailOnNthSave Faults, TenderService Service, int TenderId, int CreatorId, int RetrierId);
+    private sealed record Arrange(string Db, PEMSDbContext Ctx, FailOnNthSave Faults, TenderLifecycle Service, int TenderId, int CreatorId, int RetrierId);
 
     private static async Task<Arrange> AwardedAsync(string name)
     {
@@ -75,7 +76,7 @@ public class TenderContractCreatorEventTests
         ctx.Vendors.Add(vendor);
         await ctx.SaveChangesAsync();
 
-        var service = new TenderService(ctx, new FakeNumberingService());
+        var service = new TenderLifecycle(ctx, new FakeNumberingService());
         var tenderId = await service.CreateAsync(package.ProcurementPackageId, "Pump Tender", null, null, false, null, null, null, null);
         await service.InviteVendorAsync(tenderId, vendor.VendorId);
         await service.OpenForBiddingAsync(tenderId);
@@ -340,8 +341,8 @@ public class TenderContractCreatorEventTests
 
         using var ctx2 = NewContext(a.Db);
         using var ctx3 = NewContext(a.Db);
-        var s2 = new TenderService(ctx2, new FakeNumberingService());
-        var s3 = new TenderService(ctx3, new FakeNumberingService());
+        var s2 = new TenderLifecycle(ctx2, new FakeNumberingService());
+        var s3 = new TenderLifecycle(ctx3, new FakeNumberingService());
         await Task.WhenAll(
             s2.EnsureContractCreatorEventAsync(created.ContractId!.Value),
             s3.EnsureContractCreatorEventAsync(created.ContractId!.Value));

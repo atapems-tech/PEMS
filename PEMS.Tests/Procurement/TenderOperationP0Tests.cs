@@ -10,6 +10,7 @@ using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Services;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Procurement;
 
@@ -22,7 +23,7 @@ public class TenderOperationP0Tests
     private const string TenderOnlyRole = "TENDER_ONLY";
 
     private sealed record Arrange(
-        TenderOperations Operations, PEMSDbContext Ctx, AccessControlService AccessControl, FakeCurrentUserService User, int TenderId, int ActorUserId);
+        TenderApprovals Operations, PEMSDbContext Ctx, AccessControlService AccessControl, FakeCurrentUserService User, int TenderId, int ActorUserId);
 
     private static async Task<int> CreateUserWithRoleAsync(PEMSDbContext ctx, string roleName)
     {
@@ -67,7 +68,7 @@ public class TenderOperationP0Tests
         ctx.Vendors.Add(vendor);
         await ctx.SaveChangesAsync();
 
-        var tenderService = new TenderService(ctx, new FakeNumberingService());
+        var tenderService = new TenderLifecycle(ctx, new FakeNumberingService());
         var tenderId = await tenderService.CreateAsync(package.ProcurementPackageId, "Pump Tender", null, null, false, null, null, null, null);
         await tenderService.InviteVendorAsync(tenderId, vendor.VendorId);
         await tenderService.OpenForBiddingAsync(tenderId);
@@ -76,7 +77,7 @@ public class TenderOperationP0Tests
         await tenderService.RecordBidEvaluationAsync(bid.BidId!.Value, "Technical", 1, "Engineering", "Passed", null);
         await tenderService.RecordBidEvaluationAsync(bid.BidId!.Value, "Commercial", 1, "Finance", "Passed", null);
 
-        var operations = new TenderOperations(ctx, null!, null!, null!, null!, null!, user, tenderService, permissionService, accessControl);
+        var operations = new TenderApprovals(ctx, null!, null!, null!, null!, null!, user, tenderService, permissionService, accessControl);
         return new Arrange(operations, ctx, accessControl, user, tenderId, actorUserId) with { };
     }
 

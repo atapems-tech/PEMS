@@ -6,10 +6,14 @@ using PEMS.Persistence.Seed;
 using PEMS.Web.Security;
 using PEMS.WorkflowPlatform.Interfaces;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Quality;
 
-/// <summary>SCRUM-694, 742: QC (ITP and NCR), the logic moved without change (see <see cref="IQcOperations"/>).</summary>
-public sealed class QcOperations(PEMSDbContext context, IWorkflowRuntime runtime, ICurrentUserService currentUser, IHttpContextAccessor http) : IQcOperations
+/// <summary>
+/// SCRUM-694, 742: QC / QA (ITP and NCR), the logic moved without change: the hub counts and recent records, the ITP and NCR lists and heads, the ITP line items, the KPI report, the choices of
+/// the two create forms (reads); the ITP and NCR creates; the ITP line items, approval, hold point notice and inspection; and the NCR disposition, approval and closing. QCController checked no
+/// module permission (any signed-in user), so the queries and functions of QualityFunctions.cs carry none either. SCRUM-1321 (W1-S): moved from QcOperations into the home of the quality functions.
+/// </summary>
+public sealed class QualityControl(PEMSDbContext context, IWorkflowRuntime runtime, ICurrentUserService currentUser, IHttpContextAccessor http)
 {
     private const string NcrModule = NcrApprovalWorkflowSeeder.Module;
     private const string NcrBusinessObjectType = "NonConformanceReport";
@@ -242,3 +246,12 @@ public sealed class QcOperations(PEMSDbContext context, IWorkflowRuntime runtime
         return (true, null);
     }
 }
+
+public sealed record QcSummaryRow(int OpenNcrCount, int ActiveItpCount);
+public sealed record QcItpRow(int Id, string ItpNumber, string Title, string Discipline, string Equipment, string Status, int Revision, DateTime CreatedDate);
+public sealed record QcItpHeadRow(int Id, string ItpNumber, string Title, string Status, int Revision, string Discipline, string Equipment, string Package, string Contract, string ReferenceCodeStandard, string Description, DateTime? ApprovedDate, int? PackageId = null, int? ContractId = null);
+public sealed record QcLineItemRow(int Id, int SequenceNo, string Activity, string Discipline, string InspectionCategory, string AcceptanceCriteria, string ReferenceCodeStandard, string ResponsibleParty, string Status, DateTime? NotifiedDate);
+public sealed record QcNcrRow(int Id, string NcrNumber, string Discipline, string Equipment, string Severity, string Status, string Disposition, DateTime RaisedDate, DateTime? ClosedDate);
+public sealed record QcNcrHeadRow(int Id, string NcrNumber, string Discipline, string Equipment, string Severity, string Status, string Description, string Disposition, string RootCause, string CorrectiveAction, string PreventiveAction, DateTime RaisedDate, DateTime? DispositionedDate, DateTime? ClosedDate, string LineItem);
+public sealed record QcKpiRow(int Id, int TotalNcr, double ClosedOnTimeRate);
+public sealed record QcKpiGroupRow(string Group, int Total, int Open, int Critical, double AvgDaysToClose);

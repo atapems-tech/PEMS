@@ -3,18 +3,19 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Warehouse;
 
 /// <summary>
 /// طبق سند Inventory بخش ۵-۶: MaterialItem = تعریف متریال (Master)، جدا از موجودی واقعی
 /// (MaterialStock) - این سرویس فقط کاتالوگ را مدیریت می‌کند، موجودی از MaterialStockService می‌آید.
 /// </summary>
-public class MaterialItemService : IMaterialItemService
+public class MaterialItemReads
 {
     private readonly PEMSDbContext _context;
 
-    public MaterialItemService(PEMSDbContext context)
+    public MaterialItemReads(PEMSDbContext context)
     {
         _context = context;
     }

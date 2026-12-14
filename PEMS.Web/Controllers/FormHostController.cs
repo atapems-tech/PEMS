@@ -39,7 +39,22 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         }
         try   // SCRUM-840: a load that refuses the user (a letter he may not see) is a refusal, not a crash
         {
-            if (loaded.Form.Load is { } load && reader is not null)
+            if (loaded.Form.Load is { Query: { } queryName } queryLoad)
+            {
+                // SCRUM-1321: the saved values come from a named query (with its permission), as from a read operation: the first row fills the fields of the same name
+                var given = Request.Query.ToDictionary(q => q.Key, q => (string?)q.Value.ToString(), StringComparer.Ordinal);
+                if (id is not null) given["id"] = id;
+                var named = HttpContext.RequestServices.GetServices<PEMS.Application.Interfaces.INamedQuery>().FirstOrDefault(q => string.Equals(q.Name, queryName, StringComparison.Ordinal));
+                if (named is null) return NotFound();
+                var (queryArgs, queryMissing, _) = ComputedSources.Bind(
+                    (queryLoad.Args ?? new Dictionary<string, string> { ["id"] = "param:id" }).ToDictionary(a => a.Key, a => (string?)a.Value, StringComparer.Ordinal), null, given);
+                var queryRows = await ComputedSources.ReadAsync(HttpContext.RequestServices, named, queryArgs, queryMissing, [], null, loaded.Context.Roles, loaded.Context.UserName,
+                    loaded.Context.Culture, ct);
+                if (queryRows is null) return Forbid();
+                if (queryRows.Count == 0 && id is not null) return NotFound();
+                if (queryRows.Count > 0) foreach (var (name, v) in queryRows[0]) if (values.ContainsKey(name)) values[name] = ShowLoaded(v, loaded.Form.Fields.First(f => f.Name == name).Kind);
+            }
+            else if (loaded.Form.Load is { } load && reader is not null)
             {
                 // SCRUM-818: the saved values come from a read operation (with the rights of the user); the first row fills the fields of the same name
                 var query = Request.Query.ToDictionary(q => q.Key, q => (string?)q.Value.ToString(), StringComparer.Ordinal);
