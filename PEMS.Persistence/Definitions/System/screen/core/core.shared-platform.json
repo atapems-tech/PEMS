@@ -1,0 +1,3574 @@
+{
+  "kind": "screen",
+  "key": "core.shared-platform",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Shared: platform administration",
+    "fa": "مشترک: مدیریت سامانه"
+  },
+  "description": {
+    "en": "Shared definitions of the platform (platform administration), by their old keys.",
+    "fa": "تعریف‌های مشترک سامانه (مدیریت سامانه)، با کلیدهای قدیمی‌شان."
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "shared-platform"
+    },
+    "forms": {
+      "definition-import": {
+        "version": 1,
+        "title": {
+          "en": "Import definitions",
+          "fa": "ورود تعریف‌ها"
+        },
+        "description": {
+          "en": "Upload a definitions package (a change set or a version exported from the workbench)",
+          "fa": "بارگذاری بستهٔ تعریف (خروجی بستهٔ تغییر یا یک نسخه از میزکار)"
+        },
+        "payload": {
+          "id": "definition-import",
+          "title": {
+            "en": "Import definitions (a .zip definitions package, or an older .json package); they become drafts in your open change set",
+            "fa": "ورود تعریف‌ها (بستهٔ تعریف ‎.zip یا بستهٔ قدیمی‌تر ‎.json)؛ پیش‌نویس‌هایی در بستهٔ تغییر باز شما می‌شوند"
+          },
+          "submitLabel": {
+            "en": "Import as drafts",
+            "fa": "ورود به‌صورت پیش‌نویس"
+          },
+          "actionKey": "definition-import",
+          "permission": "Definitions.Create",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "package",
+              "label": {
+                "en": "Package file",
+                "fa": "فایل بسته"
+              },
+              "kind": "file",
+              "required": true
+            }
+          ]
+        }
+      },
+      "definition-save-draft": {
+        "version": 1,
+        "title": {
+          "en": "Save a draft",
+          "fa": "ذخیره پیش‌نویس"
+        },
+        "description": {
+          "en": "Save a draft",
+          "fa": "ذخیره پیش‌نویس"
+        },
+        "payload": {
+          "id": "definition-save-draft",
+          "title": {
+            "en": "Save a draft",
+            "fa": "ذخیره پیش‌نویس"
+          },
+          "submitLabel": {
+            "en": "Save draft",
+            "fa": "ذخیره"
+          },
+          "actionKey": "definition-save-draft",
+          "permission": "Definitions.Edit",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "kind",
+              "label": {
+                "en": "Kind",
+                "fa": "نوع"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Kind is required.",
+                  "fa": "نوع الزامی است."
+                }
+              },
+              "maxLength": 60
+            },
+            {
+              "name": "key",
+              "label": {
+                "en": "Key",
+                "fa": "کلید"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Key is required.",
+                  "fa": "کلید الزامی است."
+                }
+              },
+              "maxLength": 200
+            },
+            {
+              "name": "appKey",
+              "label": {
+                "en": "App",
+                "fa": "برنامه"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "placeholder": {
+                "en": "core",
+                "fa": "core"
+              }
+            },
+            {
+              "name": "payload",
+              "label": {
+                "en": "Payload (JSON)",
+                "fa": "بار (JSON)"
+              },
+              "kind": "textArea",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Payload (JSON) is required.",
+                  "fa": "بار (JSON) الزامی است."
+                }
+              },
+              "maxLength": 1000000,
+              "span": 2,
+              "helpText": {
+                "en": "The JSON payload of the definition, checked by the kind when you save.",
+                "fa": "بار JSON تعریف؛ هنگام ذخیره توسط نوع آن بررسی می‌شود."
+              }
+            },
+            {
+              "name": "changeSummary",
+              "label": {
+                "en": "What changed",
+                "fa": "چه تغییر کرد"
+              },
+              "kind": "text",
+              "maxLength": 500,
+              "span": 2
+            }
+          ]
+        }
+      },
+      "designer-action-guard": {
+        "version": 1,
+        "title": {
+          "en": "Action guard",
+          "fa": "محافظ کنش"
+        },
+        "description": {
+          "en": "Action guard",
+          "fa": "محافظ کنش"
+        },
+        "payload": {
+          "id": "designer-action-guard",
+          "title": {
+            "en": "Action guard",
+            "fa": "محافظ کنش"
+          },
+          "submitLabel": {
+            "en": "Set the guard",
+            "fa": "تنظیم محافظ"
+          },
+          "actionKey": "designer-action-guard",
+          "permission": "Definitions.Edit",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "ref",
+              "label": {
+                "en": "Definition",
+                "fa": "تعریف"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Definition is required.",
+                  "fa": "تعریف الزامی است."
+                }
+              },
+              "maxLength": 300,
+              "placeholder": {
+                "en": "appKey:kind:key, for example core:form:department-create",
+                "fa": "appKey:kind:key, for example core:form:department-create"
+              }
+            },
+            {
+              "name": "resource",
+              "label": {
+                "en": "Resource of the access decision",
+                "fa": "منبع تصمیم دسترسی"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Resource of the access decision is required.",
+                  "fa": "منبع تصمیم دسترسی الزامی است."
+                }
+              },
+              "maxLength": 100,
+              "placeholder": {
+                "en": "Production",
+                "fa": "Production"
+              }
+            },
+            {
+              "name": "action",
+              "label": {
+                "en": "Action of the access decision",
+                "fa": "کنش تصمیم دسترسی"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Action of the access decision is required.",
+                  "fa": "کنش تصمیم دسترسی الزامی است."
+                }
+              },
+              "maxLength": 100,
+              "placeholder": {
+                "en": "Approve",
+                "fa": "Approve"
+              }
+            },
+            {
+              "name": "resourceId",
+              "label": {
+                "en": "Source of the record id",
+                "fa": "منبع شناسه رکورد"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "placeholder": {
+                "en": "field:id",
+                "fa": "field:id"
+              }
+            },
+            {
+              "name": "mode",
+              "label": {
+                "en": "Mode (sod or strict)",
+                "fa": "حالت (sod یا strict)"
+              },
+              "kind": "text",
+              "maxLength": 10
+            }
+          ]
+        }
+      },
+      "designer-edit-form-field": {
+        "version": 1,
+        "title": {
+          "en": "Edit a form field",
+          "fa": "ویرایش فیلد فرم"
+        },
+        "description": {
+          "en": "Set the kind, label, conditions, limits and options of one field; a value that is left empty is not changed, a - removes the setting",
+          "fa": "Set the kind, label, conditions, limits and options of one field; a value that is left empty is not changed, a - removes the setting"
+        },
+        "payload": {
+          "id": "designer-edit-form-field",
+          "title": {
+            "en": "Edit a form field",
+            "fa": "ویرایش فیلد فرم"
+          },
+          "submitLabel": {
+            "en": "Apply to the draft",
+            "fa": "اعمال بر پیش‌نویس"
+          },
+          "actionKey": "designer-edit-form-field",
+          "permission": "Definitions.Edit",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "ref",
+              "label": {
+                "en": "Definition",
+                "fa": "تعریف"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Definition is required.",
+                  "fa": "تعریف الزامی است."
+                }
+              },
+              "maxLength": 300,
+              "placeholder": {
+                "en": "appKey:kind:key, for example core:form:department-create",
+                "fa": "appKey:kind:key, for example core:form:department-create"
+              }
+            },
+            {
+              "name": "name",
+              "label": {
+                "en": "Field name",
+                "fa": "نام فیلد"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Field name is required.",
+                  "fa": "نام فیلد الزامی است."
+                }
+              },
+              "maxLength": 100
+            },
+            {
+              "name": "kind",
+              "label": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "kind": "select",
+              "maxLength": 40,
+              "optionsFrom": "designer-field-kinds",
+              "placeholder": {
+                "en": "(unchanged)",
+                "fa": "(بدون تغییر)"
+              }
+            },
+            {
+              "name": "titleEn",
+              "label": {
+                "en": "Label (English)",
+                "fa": "برچسب (انگلیسی)"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "titleFa",
+              "label": {
+                "en": "Label (Persian)",
+                "fa": "برچسب (فارسی)"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "required",
+              "label": {
+                "en": "Required (true or false)",
+                "fa": "الزامی (true یا false)"
+              },
+              "kind": "text",
+              "maxLength": 5
+            },
+            {
+              "name": "visible",
+              "label": {
+                "en": "Visible when (expression)",
+                "fa": "نمایش در صورت (عبارت)"
+              },
+              "kind": "text",
+              "maxLength": 500,
+              "placeholder": {
+                "en": "values.type == 'x'",
+                "fa": "values.type == 'x'"
+              }
+            },
+            {
+              "name": "requiredWhen",
+              "label": {
+                "en": "Required when (expression)",
+                "fa": "الزامی در صورت (عبارت)"
+              },
+              "kind": "text",
+              "maxLength": 500
+            },
+            {
+              "name": "readOnlyWhen",
+              "label": {
+                "en": "Read-only when (expression)",
+                "fa": "فقط‌خواندنی در صورت (عبارت)"
+              },
+              "kind": "text",
+              "maxLength": 500
+            },
+            {
+              "name": "minLength",
+              "label": {
+                "en": "Minimum length",
+                "fa": "حداقل طول"
+              },
+              "kind": "text",
+              "maxLength": 5
+            },
+            {
+              "name": "maxLength",
+              "label": {
+                "en": "Maximum length",
+                "fa": "حداکثر طول"
+              },
+              "kind": "text",
+              "maxLength": 5
+            },
+            {
+              "name": "pattern",
+              "label": {
+                "en": "Pattern (regular expression)",
+                "fa": "الگو"
+              },
+              "kind": "text",
+              "maxLength": 300
+            },
+            {
+              "name": "span",
+              "label": {
+                "en": "Columns spanned (1 or 2)",
+                "fa": "تعداد ستون"
+              },
+              "kind": "text",
+              "maxLength": 1
+            },
+            {
+              "name": "optionsFrom",
+              "label": {
+                "en": "Options from the data source",
+                "fa": "گزینه‌ها از منبع داده"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "helpEn",
+              "label": {
+                "en": "Help (English)",
+                "fa": "راهنما (انگلیسی)"
+              },
+              "kind": "text",
+              "maxLength": 300
+            },
+            {
+              "name": "helpFa",
+              "label": {
+                "en": "Help (Persian)",
+                "fa": "راهنما (فارسی)"
+              },
+              "kind": "text",
+              "maxLength": 300
+            }
+          ]
+        }
+      },
+      "designer-entity-grid": {
+        "version": 1,
+        "title": {
+          "en": "Entity list data source",
+          "fa": "منبع داده فهرست موجودیت"
+        },
+        "description": {
+          "en": "Typed settings of an entity list data source; preview the rows at /d/{key}?pageSize=5 after publish",
+          "fa": "Typed settings of an entity list data source; preview the rows at /d/{key}?pageSize=5 after publish"
+        },
+        "payload": {
+          "id": "designer-entity-grid",
+          "title": {
+            "en": "Entity list data source",
+            "fa": "منبع داده فهرست موجودیت"
+          },
+          "submitLabel": {
+            "en": "Apply to the draft",
+            "fa": "اعمال بر پیش‌نویس"
+          },
+          "actionKey": "designer-entity-grid",
+          "permission": "Definitions.Edit",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "ref",
+              "label": {
+                "en": "Definition",
+                "fa": "تعریف"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Definition is required.",
+                  "fa": "تعریف الزامی است."
+                }
+              },
+              "maxLength": 300,
+              "placeholder": {
+                "en": "appKey:kind:key, for example core:form:department-create",
+                "fa": "appKey:kind:key, for example core:form:department-create"
+              }
+            },
+            {
+              "name": "entity",
+              "label": {
+                "en": "Entity",
+                "fa": "موجودیت"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Entity is required.",
+                  "fa": "موجودیت الزامی است."
+                }
+              },
+              "maxLength": 100,
+              "placeholder": {
+                "en": "Department",
+                "fa": "Department"
+              }
+            },
+            {
+              "name": "fields",
+              "label": {
+                "en": "Fields shown (comma separated)",
+                "fa": "فیلدهای نمایشی"
+              },
+              "kind": "text",
+              "maxLength": 500,
+              "placeholder": {
+                "en": "Code, Name, IsActive",
+                "fa": "Code, Name, IsActive"
+              }
+            },
+            {
+              "name": "searchFields",
+              "label": {
+                "en": "Fields the search reads",
+                "fa": "فیلدهای جستجو"
+              },
+              "kind": "text",
+              "maxLength": 500
+            },
+            {
+              "name": "sort",
+              "label": {
+                "en": "Default sort (a - before a field sorts down)",
+                "fa": "ترتیب پیش‌فرض"
+              },
+              "kind": "text",
+              "maxLength": 200,
+              "placeholder": {
+                "en": "-CreatedDate",
+                "fa": "-CreatedDate"
+              }
+            },
+            {
+              "name": "whereJson",
+              "label": {
+                "en": "Fixed row scope (JSON property to value)",
+                "fa": "دامنه ثابت ردیف‌ها (JSON)"
+              },
+              "kind": "textArea",
+              "maxLength": 1000,
+              "placeholder": {
+                "en": "{ \"IsActive\": true }",
+                "fa": "{ \"IsActive\": true }"
+              },
+              "span": 2
+            },
+            {
+              "name": "pageSize",
+              "label": {
+                "en": "Most rows (1 to 500)",
+                "fa": "بیشینه ردیف"
+              },
+              "kind": "text",
+              "maxLength": 3
+            }
+          ]
+        }
+      },
+      "designer-form-layout": {
+        "version": 1,
+        "title": {
+          "en": "Form layout",
+          "fa": "چیدمان فرم"
+        },
+        "description": {
+          "en": "Form layout",
+          "fa": "چیدمان فرم"
+        },
+        "payload": {
+          "id": "designer-form-layout",
+          "title": {
+            "en": "Form layout",
+            "fa": "چیدمان فرم"
+          },
+          "submitLabel": {
+            "en": "Apply to the draft",
+            "fa": "اعمال بر پیش‌نویس"
+          },
+          "actionKey": "designer-form-layout",
+          "permission": "Definitions.Edit",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "ref",
+              "label": {
+                "en": "Definition",
+                "fa": "تعریف"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Definition is required.",
+                  "fa": "تعریف الزامی است."
+                }
+              },
+              "maxLength": 300,
+              "placeholder": {
+                "en": "appKey:kind:key, for example core:form:department-create",
+                "fa": "appKey:kind:key, for example core:form:department-create"
+              }
+            },
+            {
+              "name": "columns",
+              "label": {
+                "en": "Columns (1 or 2)",
+                "fa": "ستون‌ها (۱ یا ۲)"
+              },
+              "kind": "text",
+              "maxLength": 1
+            },
+            {
+              "name": "warnOnLeave",
+              "label": {
+                "en": "Warn when leaving with changes (true or false)",
+                "fa": "هشدار هنگام ترک (true یا false)"
+              },
+              "kind": "text",
+              "maxLength": 5
+            },
+            {
+              "name": "submitEn",
+              "label": {
+                "en": "Submit button (English)",
+                "fa": "دکمه ثبت (انگلیسی)"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "submitFa",
+              "label": {
+                "en": "Submit button (Persian)",
+                "fa": "دکمه ثبت (فارسی)"
+              },
+              "kind": "text",
+              "maxLength": 100
+            }
+          ]
+        }
+      },
+      "designer-form-rule": {
+        "version": 1,
+        "title": {
+          "en": "Add a form rule",
+          "fa": "افزودن قاعده فرم"
+        },
+        "description": {
+          "en": "Add a form rule",
+          "fa": "افزودن قاعده فرم"
+        },
+        "payload": {
+          "id": "designer-form-rule",
+          "title": {
+            "en": "Add a form rule",
+            "fa": "افزودن قاعده فرم"
+          },
+          "submitLabel": {
+            "en": "Add the rule",
+            "fa": "افزودن قاعده"
+          },
+          "actionKey": "designer-form-rule",
+          "permission": "Definitions.Edit",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "ref",
+              "label": {
+                "en": "Definition",
+                "fa": "تعریف"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Definition is required.",
+                  "fa": "تعریف الزامی است."
+                }
+              },
+              "maxLength": 300,
+              "placeholder": {
+                "en": "appKey:kind:key, for example core:form:department-create",
+                "fa": "appKey:kind:key, for example core:form:department-create"
+              }
+            },
+            {
+              "name": "expression",
+              "label": {
+                "en": "Rule (an expression that must be true)",
+                "fa": "قاعده (عبارتی که باید درست باشد)"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Rule (an expression that must be true) is required.",
+                  "fa": "قاعده (عبارتی که باید درست باشد) الزامی است."
+                }
+              },
+              "maxLength": 500,
+              "placeholder": {
+                "en": "values.endDate >= values.startDate",
+                "fa": "values.endDate >= values.startDate"
+              },
+              "span": 2
+            },
+            {
+              "name": "field",
+              "label": {
+                "en": "Field that shows the message",
+                "fa": "فیلدی که پیام را نشان می‌دهد"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "messageEn",
+              "label": {
+                "en": "Message (English)",
+                "fa": "پیام (انگلیسی)"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Message (English) is required.",
+                  "fa": "پیام (انگلیسی) الزامی است."
+                }
+              },
+              "maxLength": 300
+            },
+            {
+              "name": "messageFa",
+              "label": {
+                "en": "Message (Persian)",
+                "fa": "پیام (فارسی)"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Message (Persian) is required.",
+                  "fa": "پیام (فارسی) الزامی است."
+                }
+              },
+              "maxLength": 300
+            }
+          ]
+        }
+      },
+      "designer-section-guard": {
+        "version": 1,
+        "title": {
+          "en": "Section guard",
+          "fa": "محافظ بخش"
+        },
+        "description": {
+          "en": "Section guard",
+          "fa": "محافظ بخش"
+        },
+        "payload": {
+          "id": "designer-section-guard",
+          "title": {
+            "en": "Section guard",
+            "fa": "محافظ بخش"
+          },
+          "submitLabel": {
+            "en": "Set the guard",
+            "fa": "تنظیم محافظ"
+          },
+          "actionKey": "designer-section-guard",
+          "permission": "Definitions.Edit",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "ref",
+              "label": {
+                "en": "Definition",
+                "fa": "تعریف"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Definition is required.",
+                  "fa": "تعریف الزامی است."
+                }
+              },
+              "maxLength": 300,
+              "placeholder": {
+                "en": "appKey:kind:key, for example core:form:department-create",
+                "fa": "appKey:kind:key, for example core:form:department-create"
+              }
+            },
+            {
+              "name": "section",
+              "label": {
+                "en": "Section",
+                "fa": "بخش"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Section is required.",
+                  "fa": "بخش الزامی است."
+                }
+              },
+              "maxLength": 100
+            },
+            {
+              "name": "action",
+              "label": {
+                "en": "Action",
+                "fa": "کنش"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Action is required.",
+                  "fa": "کنش الزامی است."
+                }
+              },
+              "maxLength": 100
+            },
+            {
+              "name": "workOrderId",
+              "label": {
+                "en": "Source of the work order id",
+                "fa": "منبع شناسه دستور کار"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "placeholder": {
+                "en": "field:workOrderId",
+                "fa": "field:workOrderId"
+              }
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Source of the reason",
+                "fa": "منبع دلیل"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "recordRef",
+              "label": {
+                "en": "Source of the record reference",
+                "fa": "منبع ارجاع رکورد"
+              },
+              "kind": "text",
+              "maxLength": 100
+            }
+          ]
+        }
+      },
+      "designer-set-scalar": {
+        "version": 1,
+        "title": {
+          "en": "Set a single value",
+          "fa": "تنظیم یک مقدار"
+        },
+        "description": {
+          "en": "Set a single value",
+          "fa": "تنظیم یک مقدار"
+        },
+        "payload": {
+          "id": "designer-set-scalar",
+          "title": {
+            "en": "Set a single value",
+            "fa": "تنظیم یک مقدار"
+          },
+          "submitLabel": {
+            "en": "Set",
+            "fa": "تنظیم"
+          },
+          "actionKey": "designer-set-scalar",
+          "permission": "Definitions.Edit",
+          "columns": 2,
+          "warnOnLeave": true,
+          "load": {
+            "model": "Designer",
+            "action": "Value",
+            "args": {
+              "reference": "param:ref",
+              "pointer": "param:pointer"
+            }
+          },
+          "fields": [
+            {
+              "name": "ref",
+              "label": {
+                "en": "Definition",
+                "fa": "تعریف"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 300
+            },
+            {
+              "name": "pointer",
+              "label": {
+                "en": "Pointer",
+                "fa": "نشانی"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 300
+            },
+            {
+              "name": "back",
+              "label": {
+                "en": "Back to",
+                "fa": "بازگشت به"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 300
+            },
+            {
+              "name": "type",
+              "label": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "text",
+                  "label": {
+                    "en": "Text",
+                    "fa": "متن"
+                  }
+                },
+                {
+                  "value": "number",
+                  "label": {
+                    "en": "Number",
+                    "fa": "عدد"
+                  }
+                },
+                {
+                  "value": "yes-no",
+                  "label": {
+                    "en": "Yes or no",
+                    "fa": "بله یا خیر"
+                  }
+                },
+                {
+                  "value": "empty",
+                  "label": {
+                    "en": "Empty (remove)",
+                    "fa": "خالی (حذف)"
+                  }
+                }
+              ],
+              "messages": {
+                "required": {
+                  "en": "Type is required.",
+                  "fa": "نوع الزامی است."
+                }
+              }
+            },
+            {
+              "name": "text",
+              "label": {
+                "en": "Value",
+                "fa": "مقدار"
+              },
+              "kind": "text",
+              "maxLength": 4000,
+              "placeholder": {
+                "en": "A number uses digits and a dot; yes or no is true or false",
+                "fa": "عدد با رقم و نقطه؛ بله یا خیر با true یا false"
+              }
+            }
+          ]
+        }
+      },
+      "designer-set-text": {
+        "version": 1,
+        "title": {
+          "en": "Set a text in English and Persian",
+          "fa": "تنظیم متن به انگلیسی و فارسی"
+        },
+        "description": {
+          "en": "Set a text in English and Persian",
+          "fa": "تنظیم متن به انگلیسی و فارسی"
+        },
+        "payload": {
+          "id": "designer-set-text",
+          "title": {
+            "en": "Set a text in English and Persian",
+            "fa": "تنظیم متن به انگلیسی و فارسی"
+          },
+          "submitLabel": {
+            "en": "Set",
+            "fa": "تنظیم"
+          },
+          "actionKey": "designer-set-text",
+          "permission": "Definitions.Edit",
+          "columns": 2,
+          "warnOnLeave": true,
+          "load": {
+            "model": "Designer",
+            "action": "Value",
+            "args": {
+              "reference": "param:ref",
+              "pointer": "param:pointer"
+            }
+          },
+          "fields": [
+            {
+              "name": "ref",
+              "label": {
+                "en": "Definition",
+                "fa": "تعریف"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 300
+            },
+            {
+              "name": "pointer",
+              "label": {
+                "en": "Pointer",
+                "fa": "نشانی"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 300
+            },
+            {
+              "name": "back",
+              "label": {
+                "en": "Back to",
+                "fa": "بازگشت به"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 300
+            },
+            {
+              "name": "textEn",
+              "label": {
+                "en": "English",
+                "fa": "انگلیسی"
+              },
+              "kind": "textArea",
+              "required": true,
+              "maxLength": 4000,
+              "messages": {
+                "required": {
+                  "en": "English is required.",
+                  "fa": "متن انگلیسی الزامی است."
+                }
+              }
+            },
+            {
+              "name": "textFa",
+              "label": {
+                "en": "Persian",
+                "fa": "فارسی"
+              },
+              "kind": "textArea",
+              "required": true,
+              "maxLength": 4000,
+              "messages": {
+                "required": {
+                  "en": "Persian is required.",
+                  "fa": "متن فارسی الزامی است."
+                }
+              }
+            }
+          ]
+        }
+      },
+      "help-visual": {
+        "version": 1,
+        "title": {
+          "en": "New help visual (id = article id)",
+          "fa": "تصویر راهنمای جدید"
+        },
+        "description": {
+          "en": "New help visual (id = article id) / Edit a help visual (one form, create and edit modes)",
+          "fa": "تصویر راهنمای جدید / ویرایش تصویر راهنما (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "help-visual",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "visualType",
+              "label": {
+                "en": "Visual type",
+                "fa": "نوع تصویر"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "WorkflowDiagram",
+                  "label": {
+                    "en": "WorkflowDiagram",
+                    "fa": "WorkflowDiagram"
+                  }
+                },
+                {
+                  "value": "ProcessFlowchart",
+                  "label": {
+                    "en": "ProcessFlowchart",
+                    "fa": "ProcessFlowchart"
+                  }
+                },
+                {
+                  "value": "LifecycleDiagram",
+                  "label": {
+                    "en": "LifecycleDiagram",
+                    "fa": "LifecycleDiagram"
+                  }
+                },
+                {
+                  "value": "DecisionTree",
+                  "label": {
+                    "en": "DecisionTree",
+                    "fa": "DecisionTree"
+                  }
+                },
+                {
+                  "value": "StepGuide",
+                  "label": {
+                    "en": "StepGuide",
+                    "fa": "StepGuide"
+                  }
+                },
+                {
+                  "value": "EntityRelationship",
+                  "label": {
+                    "en": "EntityRelationship",
+                    "fa": "EntityRelationship"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "displayOrder",
+              "label": {
+                "en": "Display order",
+                "fa": "ترتیب"
+              },
+              "kind": "number",
+              "min": 0
+            },
+            {
+              "name": "isPublished",
+              "label": {
+                "en": "Published",
+                "fa": "منتشرشده"
+              },
+              "kind": "switch"
+            },
+            {
+              "name": "sourceWorkflowModule",
+              "label": {
+                "en": "Real workflow source (WorkflowDiagram)",
+                "fa": "منبع گردش‌کار"
+              },
+              "kind": "select",
+              "optionsFrom": "help-workflow-sources"
+            },
+            {
+              "name": "manualDefinitionText",
+              "label": {
+                "en": "Manual definition (NODE|id|Label EN|Label FA and EDGE|from|to|Label EN|Label FA|kind, one per line)",
+                "fa": "تعریف دستی"
+              },
+              "kind": "textArea",
+              "maxLength": 8000,
+              "span": 2
+            },
+            {
+              "name": "captionEn",
+              "label": {
+                "en": "Caption (English)",
+                "fa": "عنوان (انگلیسی)"
+              },
+              "required": true,
+              "maxLength": 300
+            },
+            {
+              "name": "captionFa",
+              "label": {
+                "en": "Caption (Persian)",
+                "fa": "عنوان (فارسی)"
+              },
+              "required": true,
+              "maxLength": 300
+            },
+            {
+              "name": "legendEn",
+              "label": {
+                "en": "Legend (English)",
+                "fa": "راهنمای نمودار (انگلیسی)"
+              },
+              "maxLength": 1000
+            },
+            {
+              "name": "legendFa",
+              "label": {
+                "en": "Legend (Persian)",
+                "fa": "راهنمای نمودار (فارسی)"
+              },
+              "maxLength": 1000
+            },
+            {
+              "name": "accessibilityDescriptionEn",
+              "label": {
+                "en": "Accessibility description (English)",
+                "fa": "توصیف دسترسی‌پذیری (انگلیسی)"
+              },
+              "kind": "textArea",
+              "required": true,
+              "maxLength": 1000
+            },
+            {
+              "name": "accessibilityDescriptionFa",
+              "label": {
+                "en": "Accessibility description (Persian)",
+                "fa": "توصیف دسترسی‌پذیری (فارسی)"
+              },
+              "kind": "textArea",
+              "required": true,
+              "maxLength": 1000
+            },
+            {
+              "name": "relatedHelpKey",
+              "label": {
+                "en": "Related help key (optional)",
+                "fa": "کلید راهنمای مرتبط"
+              },
+              "maxLength": 200
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "en": "New help visual (id = article id)",
+                "fa": "تصویر راهنمای جدید"
+              },
+              "submitLabel": {
+                "en": "Create",
+                "fa": "ایجاد"
+              },
+              "actionKey": "help-visual-create"
+            },
+            "edit": {
+              "title": {
+                "en": "Edit a help visual",
+                "fa": "ویرایش تصویر راهنما"
+              },
+              "actionKey": "help-visual-edit"
+            }
+          }
+        }
+      },
+      "migrator-inspect": {
+        "version": 1,
+        "title": {
+          "en": "Migrator center: inspect a package",
+          "fa": "مرکز مهاجرت: بررسی بسته"
+        },
+        "description": {
+          "en": "Migrator center: inspect a package",
+          "fa": "مرکز مهاجرت: بررسی بسته"
+        },
+        "payload": {
+          "id": "migrator-inspect",
+          "title": {
+            "en": "Migrator center: inspect a package",
+            "fa": "مرکز مهاجرت: بررسی بسته"
+          },
+          "submitLabel": {
+            "en": "Inspect",
+            "fa": "بررسی"
+          },
+          "actionKey": "migrator-inspect",
+          "permission": "Definitions.Create",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "file",
+              "label": {
+                "en": "Package (.zip)",
+                "fa": "بسته (‎.zip)"
+              },
+              "kind": "file",
+              "required": true
+            }
+          ]
+        }
+      },
+      "migrator-run": {
+        "version": 1,
+        "title": {
+          "en": "Migrator center: run a package",
+          "fa": "مرکز مهاجرت: اجرای بسته"
+        },
+        "description": {
+          "en": "Run a signed package, or a definitions package, on this installation",
+          "fa": "اجرای بستهٔ امضاشده یا بستهٔ تعریف روی این نصب"
+        },
+        "payload": {
+          "id": "migrator-run",
+          "title": {
+            "en": "Run a package (inspect it first; the run changes the database)",
+            "fa": "اجرای بسته (نخست بررسی کنید؛ اجرا پایگاه داده را تغییر می‌دهد)"
+          },
+          "submitLabel": {
+            "en": "Run",
+            "fa": "اجرا"
+          },
+          "actionKey": "migrator-run",
+          "permission": "Definitions.Create",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "file",
+              "label": {
+                "en": "Package (.zip)",
+                "fa": "بسته (‎.zip)"
+              },
+              "kind": "file",
+              "required": true
+            },
+            {
+              "name": "confirm",
+              "label": {
+                "en": "I confirm that this run changes the database (a backup is taken first when it is configured)",
+                "fa": "تأیید می‌کنم که این اجرا پایگاه داده را تغییر می‌دهد"
+              },
+              "kind": "switch"
+            }
+          ]
+        }
+      },
+      "packager-feed": {
+        "version": 1,
+        "title": {
+          "en": "Vendor: build a feed package",
+          "fa": "فروشنده: ساخت بسته داده"
+        },
+        "description": {
+          "en": "Vendor: build a feed package",
+          "fa": "فروشنده: ساخت بسته داده"
+        },
+        "payload": {
+          "id": "packager-feed",
+          "title": {
+            "en": "Vendor: build a feed package",
+            "fa": "فروشنده: ساخت بسته داده"
+          },
+          "submitLabel": {
+            "en": "Build and download",
+            "fa": "ساخت و دریافت"
+          },
+          "actionKey": "packager-feed",
+          "permission": "Definitions.Create",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "toVersion",
+              "label": {
+                "en": "Product version",
+                "fa": "نسخه محصول"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Product version is required.",
+                  "fa": "نسخه محصول الزامی است."
+                }
+              },
+              "maxLength": 30
+            },
+            {
+              "name": "entity",
+              "label": {
+                "en": "Entity",
+                "fa": "موجودیت"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Entity is required.",
+                  "fa": "موجودیت الزامی است."
+                }
+              },
+              "maxLength": 100
+            },
+            {
+              "name": "mode",
+              "label": {
+                "en": "Mode (append, overwrite or merge)",
+                "fa": "حالت (append، overwrite یا merge)"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Mode (append, overwrite or merge) is required.",
+                  "fa": "حالت (append، overwrite یا merge) الزامی است."
+                }
+              },
+              "maxLength": 20
+            },
+            {
+              "name": "keyFields",
+              "label": {
+                "en": "Key fields (comma separated; default Code, else Name)",
+                "fa": "فیلدهای کلید (با ویرگول؛ پیش‌فرض Code سپس Name)"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "rows",
+              "label": {
+                "en": "Rows (a JSON array of objects, or CSV with the field names in the first line)",
+                "fa": "ردیف‌ها (آرایه JSON از اشیا، یا CSV با نام فیلدها در خط اول)"
+              },
+              "kind": "textArea",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Rows (JSON array of objects) is required.",
+                  "fa": "ردیف‌ها (آرایه JSON) الزامی است."
+                }
+              },
+              "maxLength": 2000000,
+              "span": 2
+            }
+          ]
+        }
+      },
+      "packager-feed-preview": {
+        "version": 1,
+        "title": {
+          "en": "Vendor panel: preview a feed package",
+          "fa": "پنل فروشنده: پیش‌نمایش بسته تغذیه داده"
+        },
+        "description": {
+          "en": "Vendor: build a feed package",
+          "fa": "فروشنده: ساخت بسته داده"
+        },
+        "payload": {
+          "id": "packager-feed-preview",
+          "title": {
+            "en": "Preview what the feed package would contain (nothing is signed)",
+            "fa": "پیش‌نمایش محتوای بسته (چیزی امضا نمی‌شود)"
+          },
+          "submitLabel": {
+            "en": "Preview",
+            "fa": "پیش‌نمایش"
+          },
+          "actionKey": "packager-feed-preview",
+          "permission": "Definitions.Create",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "toVersion",
+              "label": {
+                "en": "Product version",
+                "fa": "نسخه محصول"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Product version is required.",
+                  "fa": "نسخه محصول الزامی است."
+                }
+              },
+              "maxLength": 30
+            },
+            {
+              "name": "entity",
+              "label": {
+                "en": "Entity",
+                "fa": "موجودیت"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Entity is required.",
+                  "fa": "موجودیت الزامی است."
+                }
+              },
+              "maxLength": 100
+            },
+            {
+              "name": "mode",
+              "label": {
+                "en": "Mode (append, overwrite or merge)",
+                "fa": "حالت (append، overwrite یا merge)"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Mode (append, overwrite or merge) is required.",
+                  "fa": "حالت (append، overwrite یا merge) الزامی است."
+                }
+              },
+              "maxLength": 20
+            },
+            {
+              "name": "keyFields",
+              "label": {
+                "en": "Key fields (comma separated; default Code, else Name)",
+                "fa": "فیلدهای کلید (با ویرگول؛ پیش‌فرض Code سپس Name)"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "rows",
+              "label": {
+                "en": "Rows (a JSON array of objects, or CSV with the field names in the first line)",
+                "fa": "ردیف‌ها (آرایه JSON از اشیا، یا CSV با نام فیلدها در خط اول)"
+              },
+              "kind": "textArea",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Rows (JSON array of objects) is required.",
+                  "fa": "ردیف‌ها (آرایه JSON) الزامی است."
+                }
+              },
+              "maxLength": 2000000,
+              "span": 2
+            }
+          ]
+        }
+      },
+      "packager-install": {
+        "version": 1,
+        "title": {
+          "en": "Vendor: build an install package",
+          "fa": "فروشنده: ساخت بسته نصب"
+        },
+        "description": {
+          "en": "Vendor: build an install package",
+          "fa": "فروشنده: ساخت بسته نصب"
+        },
+        "payload": {
+          "id": "packager-install",
+          "title": {
+            "en": "Vendor: build an install package",
+            "fa": "فروشنده: ساخت بسته نصب"
+          },
+          "submitLabel": {
+            "en": "Build and download",
+            "fa": "ساخت و دریافت"
+          },
+          "actionKey": "packager-install",
+          "permission": "Definitions.Create",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "toVersion",
+              "label": {
+                "en": "Product version",
+                "fa": "نسخه محصول"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Product version is required.",
+                  "fa": "نسخه محصول الزامی است."
+                }
+              },
+              "maxLength": 30
+            },
+            {
+              "name": "schemaLevel",
+              "label": {
+                "en": "Schema level (last migration id)",
+                "fa": "سطح شما"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Schema level (last migration id) is required.",
+                  "fa": "سطح شما الزامی است."
+                }
+              },
+              "maxLength": 200
+            },
+            {
+              "name": "definitions",
+              "label": {
+                "en": "Definitions (appKey:kind:key, comma separated)",
+                "fa": "تعریف‌ها (appKey:kind:key)"
+              },
+              "kind": "textArea",
+              "maxLength": 20000,
+              "span": 2
+            }
+          ]
+        }
+      },
+      "packager-update": {
+        "version": 1,
+        "title": {
+          "en": "Vendor: build an update package",
+          "fa": "فروشنده: ساخت بسته به‌روزرسانی"
+        },
+        "description": {
+          "en": "Vendor: build an update package",
+          "fa": "فروشنده: ساخت بسته به‌روزرسانی"
+        },
+        "payload": {
+          "id": "packager-update",
+          "title": {
+            "en": "Vendor: build an update package",
+            "fa": "فروشنده: ساخت بسته به‌روزرسانی"
+          },
+          "submitLabel": {
+            "en": "Build and download",
+            "fa": "ساخت و دریافت"
+          },
+          "actionKey": "packager-update",
+          "permission": "Definitions.Create",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "fromVersion",
+              "label": {
+                "en": "From version",
+                "fa": "از نسخه"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "From version is required.",
+                  "fa": "از نسخه الزامی است."
+                }
+              },
+              "maxLength": 30
+            },
+            {
+              "name": "toVersion",
+              "label": {
+                "en": "To version",
+                "fa": "به نسخه"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "To version is required.",
+                  "fa": "به نسخه الزامی است."
+                }
+              },
+              "maxLength": 30
+            },
+            {
+              "name": "schemaLevel",
+              "label": {
+                "en": "Schema level (last migration id)",
+                "fa": "سطح شما"
+              },
+              "kind": "text",
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Schema level (last migration id) is required.",
+                  "fa": "سطح شما الزامی است."
+                }
+              },
+              "maxLength": 200
+            },
+            {
+              "name": "definitions",
+              "label": {
+                "en": "Definitions (appKey:kind:key, comma separated)",
+                "fa": "تعریف‌ها (appKey:kind:key)"
+              },
+              "kind": "textArea",
+              "maxLength": 20000,
+              "span": 2
+            }
+          ]
+        }
+      },
+      "permission-matrix-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit permissions of a role",
+          "fa": "ویرایش مجوزهای یک نقش"
+        },
+        "description": {
+          "en": "The permission matrix of one role",
+          "fa": "ماتریس مجوز یک نقش"
+        },
+        "payload": {
+          "id": "permission-matrix-edit",
+          "title": {
+            "en": "Permissions of the role",
+            "fa": "مجوزهای نقش"
+          },
+          "actionKey": "permission-matrix-edit",
+          "columns": 1,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "cells",
+              "label": {
+                "en": "Modules and actions",
+                "fa": "ماژول‌ها و کنش‌ها"
+              },
+              "kind": "checkboxMatrix",
+              "optionsFrom": "permission-matrix-modules",
+              "columns": [
+                {
+                  "value": "View",
+                  "label": {
+                    "en": "View",
+                    "fa": "مشاهده"
+                  }
+                },
+                {
+                  "value": "Create",
+                  "label": {
+                    "en": "Create",
+                    "fa": "ایجاد"
+                  }
+                },
+                {
+                  "value": "Edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  }
+                },
+                {
+                  "value": "Delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  }
+                },
+                {
+                  "value": "Approve",
+                  "label": {
+                    "en": "Approve",
+                    "fa": "تأیید"
+                  }
+                },
+                {
+                  "value": "ManualNumber",
+                  "label": {
+                    "en": "Manual number",
+                    "fa": "شماره‌ی دستی"
+                  }
+                },
+                {
+                  "value": "Freeze",
+                  "label": {
+                    "en": "Freeze",
+                    "fa": "فریز"
+                  }
+                },
+                {
+                  "value": "Unfreeze",
+                  "label": {
+                    "en": "Unfreeze",
+                    "fa": "رفع فریز"
+                  }
+                },
+                {
+                  "value": "Hold",
+                  "label": {
+                    "en": "Hold",
+                    "fa": "نگه‌داشت"
+                  }
+                },
+                {
+                  "value": "ReleaseHold",
+                  "label": {
+                    "en": "Release hold",
+                    "fa": "رفع نگه‌داشت"
+                  }
+                }
+              ],
+              "rowToggles": true,
+              "columnToggles": true,
+              "rowFilter": true
+            }
+          ],
+          "submitActions": [
+            {
+              "key": "save-now",
+              "label": {
+                "en": "Save now",
+                "fa": "ذخیره‌ی فوری"
+              },
+              "actionKey": "permission-matrix-edit"
+            }
+          ],
+          "autoSave": {
+            "submit": "save-now",
+            "onChange": true,
+            "saved": {
+              "en": "All changes saved",
+              "fa": "همه‌ی تغییرها ذخیره شد"
+            },
+            "failed": {
+              "en": "Could not save.",
+              "fa": "ذخیره ناموفق بود."
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "authorization-effective-user-grid": {
+        "version": 1,
+        "title": {
+          "en": "Effective permissions of a user",
+          "fa": "مجوزهای مؤثر یک کاربر"
+        },
+        "description": {
+          "en": "Effective permissions of a user rows",
+          "fa": "ردیف‌های مجوزهای مؤثر یک کاربر"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Authorization",
+            "action": "EffectiveForUser",
+            "args": {
+              "userId": "param:userId"
+            }
+          }
+        }
+      },
+      "authorization-simulate-grid": {
+        "version": 1,
+        "title": {
+          "en": "Permission simulator",
+          "fa": "شبیه‌ساز مجوز"
+        },
+        "description": {
+          "en": "Permission simulator rows",
+          "fa": "ردیف‌های شبیه‌ساز مجوز"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Authorization",
+            "action": "Simulate",
+            "args": {
+              "userId": "param:userId",
+              "resourceName": "param:resourceName",
+              "actionName": "param:actionName",
+              "resourceId": "param:resourceId"
+            }
+          }
+        }
+      },
+      "authorization-user-assignments-grid": {
+        "version": 1,
+        "title": {
+          "en": "Role assignments of a user",
+          "fa": "تخصیص‌های نقشی یک کاربر"
+        },
+        "description": {
+          "en": "Role assignments of a user rows",
+          "fa": "ردیف‌های تخصیص‌های نقشی یک کاربر"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Authorization",
+            "action": "AssignmentsOfUser",
+            "args": {
+              "userId": "param:userId"
+            }
+          }
+        }
+      },
+      "change-sets-grid": {
+        "version": 1,
+        "title": {
+          "en": "Change sets",
+          "fa": "بسته‌های تغییر"
+        },
+        "description": {
+          "en": "Change sets",
+          "fa": "بسته‌های تغییر"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "change-sets",
+          "permission": "Definitions.View",
+          "parameters": {}
+        }
+      },
+      "definition-grant-summary-grid": {
+        "version": 1,
+        "title": {
+          "en": "Grants per definition",
+          "fa": "مجوزها به تفکیک تعریف"
+        },
+        "description": {
+          "en": "How many roles are allowed or denied for each definition (reads the database view vw_DefinitionGrantSummary)",
+          "fa": "تعداد نقش‌های مجاز و ممنوع برای هر تعریف (از ویوی پایگاه داده)"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "permission": "Definitions.View",
+          "parameters": {
+            "entity": "DefinitionGrantSummary",
+            "fields": [
+              "GrantKey",
+              "Kind",
+              "DefinitionKey",
+              "AllowCount",
+              "DenyCount",
+              "RoleCount"
+            ],
+            "search": [
+              "DefinitionKey"
+            ],
+            "sort": [
+              "Kind",
+              "DefinitionKey"
+            ]
+          }
+        }
+      },
+      "definition-payload-grid": {
+        "version": 1,
+        "title": {
+          "en": "Parts of a definition",
+          "fa": "اجزای تعریف"
+        },
+        "description": {
+          "en": "Parts of a definition",
+          "fa": "اجزای تعریف"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "definition-payload",
+          "permission": "Definitions.View",
+          "parameters": {}
+        }
+      },
+      "definition-problems-grid": {
+        "version": 1,
+        "title": {
+          "en": "Problems of a definition",
+          "fa": "مشکلات یک تعریف"
+        },
+        "description": {
+          "en": "Every finding of the kind's validator for the draft of a definition, with the JSON pointer where it is",
+          "fa": "همه یافته‌های اعتبارسنج نوع برای پیش‌نویس یک تعریف، با اشاره‌گر JSON محل آن"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "definition-problems",
+          "permission": "Definitions.View",
+          "parameters": {}
+        }
+      },
+      "definitions-grid": {
+        "version": 1,
+        "title": {
+          "en": "Definitions",
+          "fa": "تعریف‌ها"
+        },
+        "description": {
+          "en": "Definitions",
+          "fa": "تعریف‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "definitions",
+          "permission": "Definitions.View",
+          "parameters": {}
+        }
+      },
+      "designer-field-kinds": {
+        "version": 1,
+        "title": {
+          "en": "Field kinds",
+          "fa": "نوع‌های فیلد"
+        },
+        "description": {
+          "en": "The kinds of a form field the designer offers",
+          "fa": "نوع‌های فیلد فرم"
+        },
+        "payload": {
+          "kind": "static",
+          "items": [
+            {
+              "value": "text",
+              "label": {
+                "en": "text",
+                "fa": "text"
+              }
+            },
+            {
+              "value": "textArea",
+              "label": {
+                "en": "textArea",
+                "fa": "textArea"
+              }
+            },
+            {
+              "value": "number",
+              "label": {
+                "en": "number",
+                "fa": "number"
+              }
+            },
+            {
+              "value": "date",
+              "label": {
+                "en": "date",
+                "fa": "date"
+              }
+            },
+            {
+              "value": "select",
+              "label": {
+                "en": "select",
+                "fa": "select"
+              }
+            },
+            {
+              "value": "checkbox",
+              "label": {
+                "en": "checkbox",
+                "fa": "checkbox"
+              }
+            },
+            {
+              "value": "switch",
+              "label": {
+                "en": "switch",
+                "fa": "switch"
+              }
+            },
+            {
+              "value": "file",
+              "label": {
+                "en": "file",
+                "fa": "file"
+              }
+            },
+            {
+              "value": "richText",
+              "label": {
+                "en": "richText",
+                "fa": "richText"
+              }
+            },
+            {
+              "value": "password",
+              "label": {
+                "en": "password",
+                "fa": "password"
+              }
+            },
+            {
+              "value": "money",
+              "label": {
+                "en": "money",
+                "fa": "money"
+              }
+            },
+            {
+              "value": "time",
+              "label": {
+                "en": "time",
+                "fa": "time"
+              }
+            },
+            {
+              "value": "radio",
+              "label": {
+                "en": "radio",
+                "fa": "radio"
+              }
+            }
+          ]
+        }
+      },
+      "designer-model-options": {
+        "version": 1,
+        "title": {
+          "en": "Designer: models",
+          "fa": "طراح: مدل‌ها"
+        },
+        "description": {
+          "en": "Every model as a choice for a lookup (value: its address module.model).",
+          "fa": "همه‌ی مدل‌ها به‌عنوان گزینه‌ی یک ارجاع (مقدار: نشانی ماژول.مدل)."
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "Designer",
+            "action": "ModelOptions",
+            "args": {
+              "culture": "context:culture"
+            },
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "designer-modules": {
+        "version": 1,
+        "title": {
+          "en": "Designer: modules",
+          "fa": "طراح: ماژول‌ها"
+        },
+        "description": {
+          "en": "The modules with their settings (draft first) and how many models, workflows and screens they hold; f.module=eq:slug keeps one.",
+          "fa": "ماژول‌ها با تنظیماتشان (نخست پیش‌نویس) و شمار مدل‌ها، گردش‌کارها و صفحه‌هایشان؛ f.module=eq:slug یکی را نگه می‌دارد."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "permission": "Definitions.View",
+          "parameters": {
+            "model": "Designer",
+            "action": "Modules",
+            "args": {
+              "module": "param:module",
+              "culture": "context:culture"
+            }
+          }
+        }
+      },
+      "designer-slug-items": {
+        "version": 1,
+        "title": {
+          "en": "Designer: items of a slug list",
+          "fa": "طراح: اقلام یک فهرست شناسه‌دار"
+        },
+        "description": {
+          "en": "The fields or choices of a model draft (otherwise the published model) as designer rows: GET /d/designer-slug-items?f.ref=eq:core:model:m.x&f.list=eq:fields (f.item: the field of choices).",
+          "fa": "فیلدها یا گزینه‌های پیش‌نویس یک مدل (وگرنه مدل منتشرشده) به‌صورت ردیف‌های طراح: GET /d/designer-slug-items?f.ref=eq:core:model:m.x&f.list=eq:fields (f.item: فیلدِ گزینه‌ها)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "permission": "Definitions.View",
+          "parameters": {
+            "model": "Designer",
+            "action": "SlugItems",
+            "args": {
+              "reference": "param:ref",
+              "list": "param:list",
+              "item": "param:item"
+            }
+          }
+        }
+      },
+      "dw-disciplines": {
+        "version": 1,
+        "title": {
+          "en": "Discipline workspace disciplines",
+          "fa": "دیسیپلین‌های فضای کاری"
+        },
+        "description": {
+          "en": "Discipline workspace disciplines",
+          "fa": "دیسیپلین‌های فضای کاری"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "Discipline",
+            "fields": [
+              "Name"
+            ],
+            "where": {
+              "IsActive": true
+            },
+            "sort": [
+              "Name"
+            ]
+          }
+        }
+      },
+      "dw-projects": {
+        "version": 1,
+        "title": {
+          "en": "Discipline workspace projects",
+          "fa": "پروژه‌های فضای کاری دیسیپلین"
+        },
+        "description": {
+          "en": "Discipline workspace projects",
+          "fa": "پروژه‌های فضای کاری دیسیپلین"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "Project",
+            "fields": [
+              "ProjectName"
+            ],
+            "where": {
+              "IsActive": true
+            },
+            "sort": [
+              "ProjectName"
+            ]
+          }
+        }
+      },
+      "executive-dashboard-data": {
+        "version": 1,
+        "title": {
+          "en": "Executive dashboard data",
+          "fa": "داده‌ی داشبورد مدیریتی"
+        },
+        "description": {
+          "en": "Executive dashboard data",
+          "fa": "داده‌ی داشبورد مدیریتی"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "ExecutiveDashboard",
+            "action": "Data",
+            "args": {
+              "projectId": "param:projectId"
+            },
+            "disposition": "inline"
+          }
+        }
+      },
+      "grid-views": {
+        "version": 1,
+        "title": {
+          "en": "Saved views of a list",
+          "fa": "نماهای ذخیره‌شده یک فهرست"
+        },
+        "description": {
+          "en": "The views of the signed-in user and of the roles they hold, and the roles they may share a view with",
+          "fa": "نماهای کاربر و نقش‌های او"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "grid-views",
+          "parameters": {}
+        }
+      },
+      "help-article-row": {
+        "version": 1,
+        "title": {
+          "en": "Help article",
+          "fa": "مقاله‌ی راهنما"
+        },
+        "description": {
+          "en": "Help article",
+          "fa": "مقاله‌ی راهنما"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Help",
+            "action": "Article",
+            "args": {
+              "code": "param:code"
+            }
+          }
+        }
+      },
+      "help-categories-opts": {
+        "version": 1,
+        "title": {
+          "en": "Help categories",
+          "fa": "دسته‌های راهنما"
+        },
+        "description": {
+          "en": "Help categories",
+          "fa": "دسته‌های راهنما"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "Help",
+            "action": "Categories",
+            "value": "value",
+            "label": "label",
+            "args": {
+              "culture": "context:culture"
+            }
+          }
+        }
+      },
+      "help-context": {
+        "version": 1,
+        "title": {
+          "en": "Contextual help",
+          "fa": "راهنمای زمینه‌ای"
+        },
+        "description": {
+          "en": "Contextual help",
+          "fa": "راهنمای زمینه‌ای"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "Help",
+            "action": "Context",
+            "args": {
+              "key": "param:key"
+            },
+            "disposition": "inline"
+          }
+        }
+      },
+      "help-workflow-sources": {
+        "version": 1,
+        "title": {
+          "en": "Workflow sources",
+          "fa": "Workflow sources"
+        },
+        "description": {
+          "en": "Workflow sources",
+          "fa": "Workflow sources"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "Help",
+            "action": "WorkflowSourceOptions",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "navigation-visibility-roles": {
+        "version": 1,
+        "title": {
+          "en": "Roles of the navigation visibility",
+          "fa": "نقش‌های نمایش ناوبری"
+        },
+        "description": {
+          "en": "Roles whose navigation can be overridden",
+          "fa": "نقش‌هایی که ناوبری‌شان قابل استثنا است"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "ApplicationRole",
+            "fields": [
+              "Name",
+              "DisplayName",
+              "Domain",
+              "Category"
+            ],
+            "search": [
+              "Name",
+              "DisplayName"
+            ],
+            "sort": [
+              "Name"
+            ]
+          }
+        }
+      },
+      "navigation-visibility-user-rows": {
+        "version": 1,
+        "title": {
+          "en": "Navigation seen by a user",
+          "fa": "ناوبری قابل مشاهده برای یک کاربر"
+        },
+        "description": {
+          "en": "What a user sees",
+          "fa": "آنچه یک کاربر می‌بیند"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "NavigationVisibility",
+            "action": "UserRows",
+            "args": {
+              "userId": "param:userId"
+            }
+          }
+        }
+      },
+      "permission-matrix-modules": {
+        "version": 1,
+        "title": {
+          "en": "Permission matrix modules",
+          "fa": "ماژول‌های ماتریس مجوز"
+        },
+        "description": {
+          "en": "The rows of the permission matrix",
+          "fa": "ردیف‌های ماتریس مجوز"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "PermissionMatrix",
+            "action": "Modules",
+            "value": "module",
+            "label": "module"
+          }
+        }
+      },
+      "report-disciplines": {
+        "version": 1,
+        "title": {
+          "en": "Disciplines",
+          "fa": "دیسیپلین‌ها"
+        },
+        "description": {
+          "en": "Disciplines",
+          "fa": "دیسیپلین‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Report",
+            "action": "Disciplines"
+          }
+        }
+      },
+      "report-projects": {
+        "version": 1,
+        "title": {
+          "en": "Projects",
+          "fa": "پروژه‌ها"
+        },
+        "description": {
+          "en": "Projects",
+          "fa": "پروژه‌ها"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Project",
+            "value": "ProjectId",
+            "label": "ProjectName",
+            "active": "IsActive"
+          }
+        }
+      },
+      "slug-available": {
+        "version": 1,
+        "title": {
+          "en": "Slug available",
+          "fa": "شناسهٔ آزاد"
+        },
+        "description": {
+          "en": "Whether a slug is free among its siblings, and the first free slug (GET /d/slug-available with f.kind, f.module, f.model, f.parent, f.slug, f.name, f.self, f.taken).",
+          "fa": "آیا شناسه در میان هم‌سطح‌هایش آزاد است، و نخستین شناسهٔ آزاد (GET /d/slug-available با f.kind، f.module، f.model، f.parent، f.slug، f.name، f.self، f.taken)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "slug-available",
+          "permission": "Definitions.Edit",
+          "parameters": {}
+        }
+      },
+      "workflow-bindings-rows": {
+        "version": 1,
+        "title": {
+          "en": "Workflow bindings",
+          "fa": "Workflow bindings"
+        },
+        "description": {
+          "en": "Workflow bindings rows",
+          "fa": "Workflow bindings rows"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "WorkflowManagement",
+            "action": "Bindings",
+            "args": {
+              "definitionId": "param:definitionId"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "change-set-export": {
+        "version": 1,
+        "title": {
+          "en": "Export a change set",
+          "fa": "خروجی بستهٔ تغییر"
+        },
+        "description": {
+          "en": "A published set as one definitions package (.zip) for the definition import or the migrator center",
+          "fa": "بستهٔ منتشرشده به‌صورت یک بستهٔ تعریف (‎.zip) برای ورود تعریف‌ها یا مرکز مهاجرت"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "change-set.export",
+          "permission": "Definitions.Approve",
+          "parameters": {}
+        }
+      },
+      "change-set-publish": {
+        "version": 1,
+        "title": {
+          "en": "Publish a change set",
+          "fa": "انتشار بستهٔ تغییر"
+        },
+        "description": {
+          "en": "Publishes every draft of the set and applies its schema in one transaction",
+          "fa": "همهٔ پیش‌نویس‌های بسته را در یک تراکنش منتشر و شِمای آن را اعمال می‌کند"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "change-set.publish",
+          "permission": "Definitions.Approve",
+          "parameters": {}
+        }
+      },
+      "change-set-ready": {
+        "version": 1,
+        "title": {
+          "en": "Send a change set to publish",
+          "fa": "فرستادن بستهٔ تغییر برای انتشار"
+        },
+        "description": {
+          "en": "Checks the set and puts it in the administrators' queue",
+          "fa": "بسته را بررسی می‌کند و در صف مدیران می‌گذارد"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "change-set.ready",
+          "permission": "Definitions.Edit",
+          "parameters": {}
+        }
+      },
+      "change-set-send-back": {
+        "version": 1,
+        "title": {
+          "en": "Send a change set back",
+          "fa": "برگرداندن بستهٔ تغییر"
+        },
+        "description": {
+          "en": "A set that is ready to publish is open again",
+          "fa": "بستهٔ آمادهٔ انتشار دوباره باز می‌شود"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "change-set.send-back",
+          "permission": "Definitions.Edit",
+          "parameters": {}
+        }
+      },
+      "change-set-undo": {
+        "version": 1,
+        "title": {
+          "en": "Undo a change set",
+          "fa": "برگرداندن انتشار بستهٔ تغییر"
+        },
+        "description": {
+          "en": "Publishes the previous versions again; added columns stay and new fields are retired",
+          "fa": "نسخه‌های پیشین را دوباره منتشر می‌کند؛ ستون‌های افزوده می‌مانند و فیلدهای تازه بازنشسته می‌شوند"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "change-set.undo",
+          "permission": "Definitions.Approve",
+          "parameters": {}
+        }
+      },
+      "definition-editor-publish": {
+        "version": 1,
+        "title": {
+          "en": "Publish the draft (editor)",
+          "fa": "انتشار پیش‌نویس (ویرایشگر)"
+        },
+        "description": {
+          "en": "Publish the draft (editor)",
+          "fa": "انتشار پیش‌نویس (ویرایشگر)"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The draft was published.",
+            "fa": "پیش‌نویس منتشر شد."
+          },
+          "redirect": "/p/definition-editor?ref={id}&pointer=%2F",
+          "parameters": {
+            "model": "Definition",
+            "action": "Publish",
+            "args": {
+              "reference": "field:id",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "definition-editor-validate": {
+        "version": 1,
+        "title": {
+          "en": "Validate the draft (editor)",
+          "fa": "اعتبارسنجی پیش‌نویس (ویرایشگر)"
+        },
+        "description": {
+          "en": "Validate the draft (editor)",
+          "fa": "اعتبارسنجی پیش‌نویس (ویرایشگر)"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The draft is valid.",
+            "fa": "پیش‌نویس معتبر است."
+          },
+          "redirect": "/p/definition-editor?ref={id}&pointer=%2F",
+          "parameters": {
+            "model": "Definition",
+            "action": "Validate",
+            "args": {
+              "reference": "field:id",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "definition-import": {
+        "version": 1,
+        "title": {
+          "en": "Import definitions from a package",
+          "fa": "ورود تعریف‌ها از بسته"
+        },
+        "description": {
+          "en": "Creates drafts from a package file in your open change set; nothing is published",
+          "fa": "از فایل بسته در بستهٔ تغییر باز شما پیش‌نویس می‌سازد؛ چیزی منتشر نمی‌شود"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "definition.import",
+          "permission": "Definitions.Create",
+          "parameters": {},
+          "success": {
+            "en": "The package was imported as drafts.",
+            "fa": "بسته به‌صورت پیش‌نویس وارد شد."
+          },
+          "redirect": "/p/definition-workbench"
+        }
+      },
+      "definition-rollback": {
+        "version": 1,
+        "title": {
+          "en": "Roll back to a version",
+          "fa": "بازگشت به نسخه"
+        },
+        "description": {
+          "en": "Roll back to a version",
+          "fa": "بازگشت به نسخه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The definition was rolled back.",
+            "fa": "تعریف به نسخه قبلی برگشت."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Definition",
+            "action": "Rollback",
+            "args": {
+              "reference": "field:id",
+              "toVersion": "field:toVersion",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "definition-save-draft": {
+        "version": 1,
+        "title": {
+          "en": "Save draft",
+          "fa": "ذخیره پیش‌نویس"
+        },
+        "description": {
+          "en": "Save draft",
+          "fa": "ذخیره پیش‌نویس"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The draft was saved.",
+            "fa": "پیش‌نویس ذخیره شد."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Definition",
+            "action": "SaveDraft",
+            "args": {
+              "kind": "field:kind",
+              "key": "field:key",
+              "appKey": "field:appKey",
+              "payloadJson": "field:payload",
+              "changeSummary": "field:changeSummary",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-action-guard": {
+        "version": 1,
+        "title": {
+          "en": "Action guard",
+          "fa": "محافظ کنش"
+        },
+        "description": {
+          "en": "Action guard",
+          "fa": "محافظ کنش"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The guard was set in the draft.",
+            "fa": "محافظ در پیش‌نویس تنظیم شد."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Designer",
+            "action": "SetActionGuard",
+            "args": {
+              "reference": "field:ref",
+              "resource": "field:resource",
+              "action": "field:action",
+              "resourceId": "field:resourceId",
+              "mode": "field:mode",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-edit-form-field": {
+        "version": 1,
+        "title": {
+          "en": "Edit a form field",
+          "fa": "ویرایش فیلد فرم"
+        },
+        "description": {
+          "en": "Edit a form field",
+          "fa": "ویرایش فیلد فرم"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The field was changed in the draft.",
+            "fa": "فیلد در پیش‌نویس تغییر کرد."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Designer",
+            "action": "EditFormField",
+            "args": {
+              "reference": "field:ref",
+              "name": "field:name",
+              "titleEn": "field:titleEn",
+              "titleFa": "field:titleFa",
+              "kind": "field:kind",
+              "required": "field:required",
+              "visible": "field:visible",
+              "requiredWhen": "field:requiredWhen",
+              "readOnlyWhen": "field:readOnlyWhen",
+              "minLength": "field:minLength",
+              "maxLength": "field:maxLength",
+              "pattern": "field:pattern",
+              "span": "field:span",
+              "optionsFrom": "field:optionsFrom",
+              "helpEn": "field:helpEn",
+              "helpFa": "field:helpFa",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-entity-grid": {
+        "version": 1,
+        "title": {
+          "en": "Entity list data source",
+          "fa": "منبع داده فهرست موجودیت"
+        },
+        "description": {
+          "en": "Entity list data source",
+          "fa": "منبع داده فهرست موجودیت"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The data source was changed in the draft.",
+            "fa": "منبع داده در پیش‌نویس تغییر کرد."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Designer",
+            "action": "SetEntityGrid",
+            "args": {
+              "reference": "field:ref",
+              "entity": "field:entity",
+              "fields": "field:fields",
+              "searchFields": "field:searchFields",
+              "sort": "field:sort",
+              "whereJson": "field:whereJson",
+              "pageSize": "field:pageSize",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-form-layout": {
+        "version": 1,
+        "title": {
+          "en": "Form layout",
+          "fa": "چیدمان فرم"
+        },
+        "description": {
+          "en": "Form layout",
+          "fa": "چیدمان فرم"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The layout was changed in the draft.",
+            "fa": "چیدمان در پیش‌نویس تغییر کرد."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Designer",
+            "action": "SetFormLayout",
+            "args": {
+              "reference": "field:ref",
+              "columns": "field:columns",
+              "warnOnLeave": "field:warnOnLeave",
+              "submitEn": "field:submitEn",
+              "submitFa": "field:submitFa",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-form-rule": {
+        "version": 1,
+        "title": {
+          "en": "Add a form rule",
+          "fa": "افزودن قاعده فرم"
+        },
+        "description": {
+          "en": "Add a form rule",
+          "fa": "افزودن قاعده فرم"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The rule was added to the draft.",
+            "fa": "قاعده به پیش‌نویس افزوده شد."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Designer",
+            "action": "AddFormRule",
+            "args": {
+              "reference": "field:ref",
+              "expression": "field:expression",
+              "field": "field:field",
+              "messageEn": "field:messageEn",
+              "messageFa": "field:messageFa",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-move-down": {
+        "version": 1,
+        "title": {
+          "en": "Move down",
+          "fa": "انتقال به پایین"
+        },
+        "description": {
+          "en": "Move down",
+          "fa": "انتقال به پایین"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The part moved down in the draft.",
+            "fa": "بخش در پیش‌نویس پایین رفت."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Designer",
+            "action": "MoveRow",
+            "args": {
+              "rowId": "field:id",
+              "direction": "literal:down",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-move-up": {
+        "version": 1,
+        "title": {
+          "en": "Move up",
+          "fa": "انتقال به بالا"
+        },
+        "description": {
+          "en": "Move up",
+          "fa": "انتقال به بالا"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The part moved up in the draft.",
+            "fa": "بخش در پیش‌نویس بالا رفت."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Designer",
+            "action": "MoveRow",
+            "args": {
+              "rowId": "field:id",
+              "direction": "literal:up",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-remove-row": {
+        "version": 1,
+        "title": {
+          "en": "Remove a part",
+          "fa": "حذف بخش"
+        },
+        "description": {
+          "en": "Remove a part",
+          "fa": "حذف بخش"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The part was removed from the draft.",
+            "fa": "بخش از پیش‌نویس حذف شد."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Designer",
+            "action": "RemoveRow",
+            "args": {
+              "rowId": "field:id",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-retire-row": {
+        "version": 1,
+        "title": {
+          "en": "Retire or restore an item",
+          "fa": "بازنشسته کردن یا بازگرداندن یک مورد"
+        },
+        "description": {
+          "en": "Retire a published item of a designer list (it stays in the table), or bring a retired one back",
+          "fa": "بازنشسته کردن مورد منتشرشده‌ی یک فهرست طراح (در جدول می‌ماند)، یا بازگرداندن مورد بازنشسته"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The item was retired or restored in the draft.",
+            "fa": "مورد در پیش‌نویس بازنشسته یا بازگردانده شد."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Designer",
+            "action": "RetireRow",
+            "args": {
+              "rowId": "field:id",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-section-guard": {
+        "version": 1,
+        "title": {
+          "en": "Section guard",
+          "fa": "محافظ بخش"
+        },
+        "description": {
+          "en": "Section guard",
+          "fa": "محافظ بخش"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The section guard was set in the draft.",
+            "fa": "محافظ بخش در پیش‌نویس تنظیم شد."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Designer",
+            "action": "SetSectionGuard",
+            "args": {
+              "reference": "field:ref",
+              "section": "field:section",
+              "action": "field:action",
+              "workOrderId": "field:workOrderId",
+              "reason": "field:reason",
+              "recordRef": "field:recordRef",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-set-scalar": {
+        "version": 1,
+        "title": {
+          "en": "Set a single value",
+          "fa": "تنظیم یک مقدار"
+        },
+        "description": {
+          "en": "Set a single value",
+          "fa": "تنظیم یک مقدار"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The value was set in the draft.",
+            "fa": "مقدار در پیش‌نویس تنظیم شد."
+          },
+          "redirect": "/p/definition-editor?ref={ref}&pointer={back}",
+          "parameters": {
+            "model": "Designer",
+            "action": "SetScalar",
+            "args": {
+              "reference": "field:ref",
+              "pointer": "field:pointer",
+              "value": "field:text",
+              "type": "field:type",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-set-text": {
+        "version": 1,
+        "title": {
+          "en": "Set a text in English and Persian",
+          "fa": "تنظیم متن به انگلیسی و فارسی"
+        },
+        "description": {
+          "en": "Set a text in English and Persian",
+          "fa": "تنظیم متن به انگلیسی و فارسی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The text was set in the draft.",
+            "fa": "متن در پیش‌نویس تنظیم شد."
+          },
+          "redirect": "/p/definition-editor?ref={ref}&pointer={back}",
+          "parameters": {
+            "model": "Designer",
+            "action": "SetText",
+            "args": {
+              "reference": "field:ref",
+              "pointer": "field:pointer",
+              "textEn": "field:textEn",
+              "textFa": "field:textFa",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "grid-view-delete": {
+        "version": 1,
+        "title": {
+          "en": "Delete a saved view",
+          "fa": "حذف نمای ذخیره‌شده"
+        },
+        "description": {
+          "en": "Deletes the user's own view or a view of a role the user holds",
+          "fa": "نمای خود کاربر یا نقشی که دارد را حذف می‌کند"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "grid.view.delete",
+          "parameters": {}
+        }
+      },
+      "grid-view-save": {
+        "version": 1,
+        "title": {
+          "en": "Save a view of a list",
+          "fa": "ذخیره نمای یک فهرست"
+        },
+        "description": {
+          "en": "Saves the view for the user or for a role the user holds",
+          "fa": "نما را برای کاربر یا نقشی که دارد ذخیره می‌کند"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "grid.view.save",
+          "parameters": {}
+        }
+      },
+      "help-visual-create": {
+        "version": 1,
+        "title": {
+          "en": "Create a help visual",
+          "fa": "ایجاد تصویر راهنما"
+        },
+        "description": {
+          "en": "Create a help visual",
+          "fa": "ایجاد تصویر راهنما"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Help",
+            "action": "SaveVisual",
+            "args": {
+              "visualId": "literal:0",
+              "dto": {
+                "VisualType": "field:visualType",
+                "DisplayOrder": "field:displayOrder",
+                "IsPublished": "field:isPublished",
+                "SourceWorkflowModule": "field:sourceWorkflowModule",
+                "ManualDefinitionText": "field:manualDefinitionText",
+                "CaptionEn": "field:captionEn",
+                "CaptionFa": "field:captionFa",
+                "LegendEn": "field:legendEn",
+                "LegendFa": "field:legendFa",
+                "AccessibilityDescriptionEn": "field:accessibilityDescriptionEn",
+                "AccessibilityDescriptionFa": "field:accessibilityDescriptionFa",
+                "RelatedHelpKey": "field:relatedHelpKey",
+                "HelpArticleId": "field:id"
+              }
+            }
+          },
+          "success": {
+            "en": "Visual content created.",
+            "fa": "محتوای تصویری ایجاد شد."
+          },
+          "redirect": "/p/help-admin"
+        }
+      },
+      "help-visual-edit": {
+        "version": 1,
+        "title": {
+          "en": "Save a help visual",
+          "fa": "ذخیره‌ی تصویر راهنما"
+        },
+        "description": {
+          "en": "Save a help visual",
+          "fa": "ذخیره‌ی تصویر راهنما"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Help",
+            "action": "SaveVisual",
+            "args": {
+              "visualId": "field:id",
+              "dto": {
+                "VisualType": "field:visualType",
+                "DisplayOrder": "field:displayOrder",
+                "IsPublished": "field:isPublished",
+                "SourceWorkflowModule": "field:sourceWorkflowModule",
+                "ManualDefinitionText": "field:manualDefinitionText",
+                "CaptionEn": "field:captionEn",
+                "CaptionFa": "field:captionFa",
+                "LegendEn": "field:legendEn",
+                "LegendFa": "field:legendFa",
+                "AccessibilityDescriptionEn": "field:accessibilityDescriptionEn",
+                "AccessibilityDescriptionFa": "field:accessibilityDescriptionFa",
+                "RelatedHelpKey": "field:relatedHelpKey",
+                "HelpArticleId": "literal:0"
+              }
+            },
+            "load": {
+              "operation": {
+                "model": "Help",
+                "action": "VisualOf",
+                "args": {
+                  "visualId": "param:id"
+                }
+              }
+            }
+          },
+          "success": {
+            "en": "Visual content updated.",
+            "fa": "محتوای تصویری به‌روز شد."
+          },
+          "redirect": "/p/help-admin"
+        }
+      },
+      "migrator-inspect": {
+        "version": 1,
+        "title": {
+          "en": "Inspect a migration package",
+          "fa": "بررسی بسته مهاجرت"
+        },
+        "description": {
+          "en": "Verifies the signature (a definitions package may be unsigned) and the checksums, and shows what the migrator would do",
+          "fa": "امضا (بستهٔ تعریف می‌تواند بی‌امضا باشد) و چکیده‌ها را بررسی و کار مهاجرت‌گر را نشان می‌دهد"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The package was read.",
+            "fa": "بسته خوانده شد."
+          },
+          "redirect": "/f/migrator-inspect",
+          "parameters": {
+            "model": "Migrator",
+            "action": "Inspect",
+            "args": {
+              "package": "file:file",
+              "actor": "context:userName"
+            },
+            "upload": {
+              "profile": "migrationPackage",
+              "maxFileMb": 100
+            }
+          }
+        }
+      },
+      "migrator-run": {
+        "version": 1,
+        "title": {
+          "en": "Run a package",
+          "fa": "اجرای بسته"
+        },
+        "description": {
+          "en": "Runs an install, update, feed or definitions package after the confirmation; its definitions become drafts in your open change set",
+          "fa": "بستهٔ نصب، به‌روزرسانی، تغذیهٔ داده یا تعریف را پس از تأیید اجرا می‌کند؛ تعریف‌های آن پیش‌نویس‌هایی در بستهٔ تغییر باز شما می‌شوند"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The package was run.",
+            "fa": "بسته اجرا شد."
+          },
+          "redirect": "/p/migrator-history",
+          "parameters": {
+            "model": "Migrator",
+            "action": "Run",
+            "args": {
+              "package": "file:file",
+              "confirm": "field:confirm",
+              "actor": "context:userName"
+            },
+            "upload": {
+              "profile": "migrationPackage",
+              "maxFileMb": 100
+            }
+          }
+        }
+      },
+      "packager-feed": {
+        "version": 1,
+        "title": {
+          "en": "Build a feed package",
+          "fa": "ساخت بسته داده"
+        },
+        "description": {
+          "en": "Build a feed package",
+          "fa": "ساخت بسته داده"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Packager",
+            "action": "BuildFeed",
+            "args": {
+              "toVersion": "field:toVersion",
+              "entity": "field:entity",
+              "mode": "field:mode",
+              "rowsJson": "field:rows",
+              "keyFields": "field:keyFields"
+            }
+          }
+        }
+      },
+      "packager-feed-preview": {
+        "version": 1,
+        "title": {
+          "en": "Preview a feed package",
+          "fa": "پیش‌نمایش بسته تغذیه داده"
+        },
+        "description": {
+          "en": "What the feed package would contain, before it is signed and downloaded",
+          "fa": "محتوای بسته پیش از امضا و دریافت"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Packager",
+            "action": "PreviewFeed",
+            "args": {
+              "toVersion": "field:toVersion",
+              "entity": "field:entity",
+              "mode": "field:mode",
+              "rowsJson": "field:rows",
+              "keyFields": "field:keyFields"
+            }
+          },
+          "success": {
+            "en": "The preview was made.",
+            "fa": "پیش‌نمایش ساخته شد."
+          }
+        }
+      },
+      "packager-install": {
+        "version": 1,
+        "title": {
+          "en": "Build an install package",
+          "fa": "ساخت بسته نصب"
+        },
+        "description": {
+          "en": "Build an install package",
+          "fa": "ساخت بسته نصب"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Packager",
+            "action": "BuildInstall",
+            "args": {
+              "toVersion": "field:toVersion",
+              "schemaLevel": "field:schemaLevel",
+              "definitionRefs": "field:definitions"
+            }
+          }
+        }
+      },
+      "packager-update": {
+        "version": 1,
+        "title": {
+          "en": "Build an update package",
+          "fa": "ساخت بسته به‌روزرسانی"
+        },
+        "description": {
+          "en": "Build an update package",
+          "fa": "ساخت بسته به‌روزرسانی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Packager",
+            "action": "BuildUpdate",
+            "args": {
+              "fromVersion": "field:fromVersion",
+              "toVersion": "field:toVersion",
+              "schemaLevel": "field:schemaLevel",
+              "definitionRefs": "field:definitions"
+            }
+          }
+        }
+      },
+      "permission-matrix-edit": {
+        "version": 1,
+        "title": {
+          "en": "Save permissions of a role",
+          "fa": "ذخیره‌ی مجوزهای یک نقش"
+        },
+        "description": {
+          "en": "Save all cells of one role",
+          "fa": "ذخیره‌ی همه‌ی خانه‌های یک نقش"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "PermissionMatrix",
+            "action": "SetRole",
+            "args": {
+              "roleName": "field:id",
+              "cells": "field:cells"
+            },
+            "load": {
+              "operation": {
+                "model": "PermissionMatrix",
+                "action": "CellsOfRole",
+                "args": {
+                  "roleName": "param:id"
+                }
+              }
+            }
+          },
+          "success": {
+            "en": "Permissions saved.",
+            "fa": "مجوزها ذخیره شد."
+          },
+          "redirect": "/p/permission-matrix"
+        }
+      },
+      "saved-filter-delete": {
+        "version": 1,
+        "title": {
+          "en": "Delete a saved filter",
+          "fa": "حذف فیلتر ذخیره‌شده"
+        },
+        "description": {
+          "en": "Delete a saved filter",
+          "fa": "حذف فیلتر ذخیره‌شده"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "SavedFilter",
+            "action": "Delete",
+            "args": {
+              "savedFilterId": "field:id",
+              "applicationUserId": "context:userId"
+            }
+          },
+          "success": {
+            "en": "Filter deleted.",
+            "fa": "فیلتر حذف شد."
+          },
+          "redirect": "/DocumentRegister",
+          "redirectBack": true
+        }
+      },
+      "saved-filter-save": {
+        "version": 1,
+        "title": {
+          "en": "Save the current filter",
+          "fa": "ذخیره‌ی فیلتر جاری"
+        },
+        "description": {
+          "en": "Save the current filter",
+          "fa": "ذخیره‌ی فیلتر جاری"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "SavedFilter",
+            "action": "Save",
+            "args": {
+              "applicationUserId": "context:userId",
+              "pageKey": "field:pageKey",
+              "name": "field:name",
+              "queryString": "field:queryString",
+              "isDefault": "field:isDefault"
+            }
+          },
+          "success": {
+            "en": "Filter saved.",
+            "fa": "فیلتر ذخیره شد."
+          },
+          "redirect": "/DocumentRegister",
+          "redirectBack": true
+        }
+      }
+    }
+  }
+}

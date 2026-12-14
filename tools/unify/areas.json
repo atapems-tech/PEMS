@@ -1,0 +1,151 @@
+{
+  "$comment": "SCRUM-1316: the areas of the module core. A form, data source or action that rule 4 puts in the module core because no module names it goes to the screen of its area instead, by its key prefix (the key itself, or the prefix followed by - or .). The area screens have no head; the module core keeps its permissions, routes and seed. See docs/guidelines/14-four-kinds-structure.md section 7.",
+  "areas": {
+    "screen/core.shared-letters": {
+      "title": {
+        "en": "Shared: letters",
+        "fa": "مشترک: نامه‌ها"
+      },
+      "prefixes": [
+        "letter"
+      ]
+    },
+    "screen/core.shared-maintenance": {
+      "title": {
+        "en": "Shared: maintenance and reliability",
+        "fa": "مشترک: نگهداری، تعمیرات و قابلیت اطمینان"
+      },
+      "prefixes": [
+        "asset",
+        "classification",
+        "criticality",
+        "equipment",
+        "failure",
+        "finding",
+        "functional",
+        "inspection",
+        "instrument",
+        "job",
+        "maintenance",
+        "mechanical",
+        "rel",
+        "relationship",
+        "spare",
+        "strategy",
+        "work"
+      ]
+    },
+    "screen/core.shared-part-catalogue": {
+      "title": {
+        "en": "Shared: part catalogue",
+        "fa": "مشترک: کاتالوگ قطعه"
+      },
+      "prefixes": [
+        "pc"
+      ]
+    },
+    "screen/core.shared-supply": {
+      "title": {
+        "en": "Shared: materials, warehouses and procurement",
+        "fa": "مشترک: کالا، انبار و تدارکات"
+      },
+      "prefixes": [
+        "barcode",
+        "irn",
+        "material",
+        "mdb",
+        "mrs",
+        "po",
+        "tender",
+        "uoms",
+        "vendor",
+        "warehouses"
+      ]
+    },
+    "screen/core.shared-engineering": {
+      "title": {
+        "en": "Shared: engineering documents",
+        "fa": "مشترک: مدارک مهندسی"
+      },
+      "prefixes": [
+        "document",
+        "eng",
+        "mdr",
+        "numbering",
+        "ocr",
+        "tq",
+        "vdr"
+      ]
+    },
+    "screen/core.shared-quality": {
+      "title": {
+        "en": "Shared: quality control",
+        "fa": "مشترک: کنترل کیفیت"
+      },
+      "prefixes": [
+        "qc"
+      ]
+    },
+    "screen/core.shared-production": {
+      "title": {
+        "en": "Shared: production",
+        "fa": "مشترک: تولید"
+      },
+      "prefixes": [
+        "production"
+      ]
+    },
+    "screen/core.shared-people": {
+      "title": {
+        "en": "Shared: people and organization",
+        "fa": "مشترک: کارکنان و سازمان"
+      },
+      "prefixes": [
+        "employee",
+        "organization",
+        "skills",
+        "team",
+        "users"
+      ]
+    },
+    "screen/core.shared-tasks": {
+      "title": {
+        "en": "Shared: tasks, cartable and messages",
+        "fa": "مشترک: کارها، کارتابل و پیام‌ها"
+      },
+      "prefixes": [
+        "cartable",
+        "chat",
+        "meeting",
+        "notification",
+        "task",
+        "tm"
+      ]
+    },
+    "screen/core.shared-platform": {
+      "title": {
+        "en": "Shared: platform administration",
+        "fa": "مشترک: مدیریت سامانه"
+      },
+      "prefixes": [
+        "authorization",
+        "change",
+        "definition",
+        "definitions",
+        "designer",
+        "dw",
+        "executive",
+        "grid",
+        "help",
+        "migrator",
+        "navigation",
+        "packager",
+        "permission",
+        "report",
+        "saved",
+        "slug",
+        "workflow"
+      ]
+    }
+  }
+}

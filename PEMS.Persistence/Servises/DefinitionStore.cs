@@ -141,6 +141,24 @@ public sealed class DefinitionStore : IDefinitionStore
         return DefinitionSectionIndex.Build(rows);
     }
 
+    /// <summary>
+    /// SCRUM-1316: every published definition of <paramref name="kinds"/> (old kinds; every appKey) as the engines are served them: the ones the stored containers give (<paramref name="index"/>),
+    /// then the published rows of their own that no container holds; a container is never one of them. The workbench tools (translations, counts, the editor's examples) and the impact
+    /// check enumerate definitions through this, so an old row archived into its container is still seen, by its old kind and key.
+    /// </summary>
+    public static async Task<IReadOnlyList<PublishedDefinition>> PublishedOfKindsAsync(PEMSDbContext db, DefinitionSectionIndex index, IReadOnlyCollection<string> kinds, CancellationToken ct = default)
+    {
+        var wanted = kinds.Distinct(StringComparer.Ordinal).ToList();
+        var held = index.All.Select(h => h.Definition).Where(d => wanted.Contains(d.Kind)).ToList();
+        var heldIds = held.Select(d => (d.AppKey, d.Kind, d.Key)).ToHashSet();
+        var rows = await db.Definitions.AsNoTracking()
+            .Where(d => wanted.Contains(d.Kind) && d.PublishedVersionId != null)
+            .Select(d => new PublishedDefinition(d.Kind, d.Key, d.AppKey, d.PublishedVersion!.VersionNumber, d.PublishedVersion.PayloadJson, d.PublishedVersion.ContentHash, d.TitleJson))
+            .ToListAsync(ct);
+        return held.Concat(rows.Where(r => !heldIds.Contains((r.AppKey, r.Kind, r.Key)) && !DefinitionSections.IsStoredContainer(r.Kind, r.PayloadJson)))
+            .OrderBy(d => d.Kind, StringComparer.Ordinal).ThenBy(d => d.AppKey, StringComparer.Ordinal).ThenBy(d => d.Key, StringComparer.Ordinal).ToList();
+    }
+
     /// <summary>Called by the writer after a publish: the next read sees the new stamp immediately.</summary>
     public void Evict(string kind)
     {

@@ -222,8 +222,15 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         if (errors.Count > 0) return DefinitionOutcome<DefinitionDetail>.Invalid(errors);
         var (fold, foldProblem) = await FoldAsync(def, draft.PayloadJson, ct);   // SCRUM-1315
         if (foldProblem != null) return DefinitionOutcome<DefinitionDetail>.Invalid(new[] { foldProblem });
+        var (sectioned, headProblem) = IntoContainer(def, draft.PayloadJson);   // SCRUM-1316
+        if (headProblem != null) return DefinitionOutcome<DefinitionDetail>.Invalid(new[] { headProblem });
 
         Touch(draft, expectedDraftRevision);
+        if (sectioned != null)
+        {
+            draft.PayloadJson = sectioned;
+            draft.ContentHash = Hash(sectioned);
+        }
         MarkValidated(draft, actor);
         await ReplaceReferencesAsync(draft, def.Kind, ct);
         await PublishVersionAsync(def, draft, actor, ct);
@@ -244,10 +251,12 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         if (errors.Count > 0) return DefinitionOutcome<DefinitionDetail>.Invalid(errors);
         var (fold, foldProblem) = await FoldAsync(def, target.PayloadJson, ct);   // SCRUM-1315
         if (foldProblem != null) return DefinitionOutcome<DefinitionDetail>.Invalid(new[] { foldProblem });
+        var (restored, headProblem) = IntoContainer(def, target.PayloadJson);   // SCRUM-1316
+        if (headProblem != null) return DefinitionOutcome<DefinitionDetail>.Invalid(new[] { headProblem });
 
         Touch(def, expectedEnvelopeRevision);
         var now = DateTime.UtcNow;
-        var copy = NewVersion(def.Versions.Max(v => v.VersionNumber) + 1, target.PayloadJson, changeSummary ?? $"Rollback to version {target.VersionNumber}", now, actor, target.DefinitionVersionId);
+        var copy = NewVersion(def.Versions.Max(v => v.VersionNumber) + 1, restored ?? target.PayloadJson, changeSummary ?? $"Rollback to version {target.VersionNumber}", now, actor, target.DefinitionVersionId);
         copy.Definition = def;
         copy.PayloadSchemaVersion = target.PayloadSchemaVersion;
         _db.DefinitionVersions.Add(copy);
@@ -465,6 +474,7 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         var problems = new List<string>();
         var touchedKinds = new HashSet<string>(StringComparer.Ordinal);
         var merged = 0;
+        var keptMembers = new List<string>();   // SCRUM-1316
 
         // SCRUM-515 preflight: an update that cannot keep the customer's application fields and data stops before it changes anything, with every conflict listed at once
         var conflicts = await OwnershipPreflightAsync(items, ct);
@@ -504,21 +514,40 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
             if (def.Origin != DefinitionOrigin.System) { customerOwned++; continue; }
 
             var shipped = def.Versions.FirstOrDefault(v => v.DefinitionVersionId == def.ShippedVersionId);
-            if (shipped?.ContentHash == hash) { unchanged++; continue; }
+            if (shipped?.ContentHash == hash)
+            {
+                // SCRUM-1316: a same-key row customized before the move still publishes its flat version beside the shipped container: its flat document goes into the container's head,
+                // so the container's members are served from it (and not from their archived old rows)
+                if (def.IsCustomized && def.PublishedVersion is { } flat && !DefinitionSections.IsStoredContainer(def.Kind, flat.PayloadJson)
+                    && MembersOf(def, null, canonical!) is { Kept.Count: > 0 } repair && await PublishMembersAsync(def, repair, actor, now, ct))
+                {
+                    keptMembers.AddRange(repair.Kept.Select(m => $"{item.Kind} {item.Key}: {m}"));
+                    touchedKinds.Add(item.Kind);
+                }
+                unchanged++;
+                continue;
+            }
 
+            // SCRUM-1316: a container is customized per member: the product upgrades every member the customer did not change and keeps the ones they did
+            var members = def.IsCustomized ? MembersOf(def, shipped, canonical!) : null;
             var next = NewVersion(def.Versions.Max(v => v.VersionNumber) + 1, canonical!, "Shipped with the product (upgrade)", now, actor, shipped?.DefinitionVersionId);
             next.Definition = def;
             _db.DefinitionVersions.Add(next);
             await _db.SaveChangesAsync(ct);
             await ReplaceReferencesAsync(next, item.Kind, ct);
             MarkValidated(next, actor);
-            if (def.IsCustomized)
+            if (def.IsCustomized && members is not { Kept.Count: 0 })
             {
                 next.Status = DefinitionStatus.Retired;                // the customer's published version stays; the new shipped one is kept beside it
                 next.RetiredAtUtc = now;
                 def.ShippedVersionId = next.DefinitionVersionId;
                 Touch(def, def.Revision);
                 await _db.SaveChangesAsync(ct);
+                if (members is not null && await PublishMembersAsync(def, members, actor, now, ct))
+                {
+                    keptMembers.AddRange(members.Kept.Select(m => $"{item.Kind} {item.Key}: {m}"));
+                    touchedKinds.Add(item.Kind);
+                }
                 if (item.Kind == "form" && def.PublishedVersion is { } current && await MergePlatformFieldsAsync(def, current, canonical!, actor, now, ct)) { merged++; touchedKinds.Add(item.Kind); }
                 kept++;
                 continue;
@@ -533,7 +562,40 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
             upgraded++;
         }
         foreach (var kind in touchedKinds) _store.Evict(kind);
-        return new DefinitionShipResult(created, upgraded, unchanged, kept, customerOwned, problems, merged);
+        return new DefinitionShipResult(created, upgraded, unchanged, kept, customerOwned, problems, merged, keptMembers);
+    }
+
+    /// <summary>
+    /// SCRUM-1316: the product upgrade of a customized container row, member by member (<see cref="DefinitionMembers.Upgrade"/>): <paramref name="shippedBefore"/> is the version shipped
+    /// before (null: none of the container's shape), <paramref name="shippedNow"/> the new one. Null for a row that is not a container kind or whose versions are not JSON objects.
+    /// </summary>
+    private static MemberUpgrade? MembersOf(Definition def, DefinitionVersion? shippedBefore, string shippedNow)
+    {
+        if (!DefinitionSections.IsContainerKind(def.Kind) || def.PublishedVersion is not { } current) return null;
+        try
+        {
+            if (JsonNode.Parse(current.PayloadJson) is not JsonObject published || JsonNode.Parse(shippedNow) is not JsonObject now) return null;
+            var before = shippedBefore is null ? null : JsonNode.Parse(shippedBefore.PayloadJson) as JsonObject;
+            return DefinitionMembers.Upgrade(def.Kind, def.Key, before, published, now);
+        }
+        catch (JsonException) { return null; }
+    }
+
+    /// <summary>SCRUM-1316: publishes the upgraded container with the customer's members kept; false when it is not valid or nothing changed (the customer's version then stays as it is).</summary>
+    private async Task<bool> PublishMembersAsync(Definition def, MemberUpgrade members, string actor, DateTime now, CancellationToken ct)
+    {
+        if (def.PublishedVersion is not { } current) return false;
+        var canonical = Canonicalize(members.PayloadJson, out var error);
+        if (error != null || Check(def.Kind, canonical!).Count > 0 || Hash(canonical!) == current.ContentHash) return false;
+        var version = NewVersion(def.Versions.Max(v => v.VersionNumber) + 1, canonical!, "Product update: kept as customized: " + string.Join(", ", members.Kept), now, actor, current.DefinitionVersionId);
+        version.Definition = def;
+        _db.DefinitionVersions.Add(version);
+        await _db.SaveChangesAsync(ct);
+        await ReplaceReferencesAsync(version, def.Kind, ct);
+        MarkValidated(version, actor);
+        await PublishVersionAsync(def, version, actor, ct);
+        await _db.SaveChangesAsync(ct);
+        return true;
     }
 
     // ------------------------------------------------------------------ helpers
@@ -634,6 +696,26 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         MarkValidated(next, actor);
         await ReplaceReferencesAsync(next, container.Kind, ct);
         await PublishVersionAsync(container, next, actor, ct);
+    }
+
+    /// <summary>
+    /// SCRUM-1316: a same-key row (a model, screen or module that is its own container) gets a payload of the old flat shape (a rollback to a version of before the move, a flat draft):
+    /// the flat document goes into the head of the row's container (its published version, else its shipped one; <see cref="DefinitionSections.Replace"/>), so the container's members
+    /// stay served from it and never fall back to their archived old rows. (null, null) when the row is not such a row or the payload is already sectioned.
+    /// </summary>
+    private (string? Canonical, DefinitionFieldError? Problem) IntoContainer(Definition def, string payloadJson)
+    {
+        if (!DefinitionSections.IsContainerKind(def.Kind) || DefinitionSections.IsStoredContainer(def.Kind, payloadJson)) return (null, null);
+        var basis = new[] { def.PublishedVersion, def.Versions.FirstOrDefault(v => v.DefinitionVersionId == def.ShippedVersionId) }
+            .FirstOrDefault(v => v != null && DefinitionSections.IsStoredContainer(def.Kind, v.PayloadJson));
+        if (basis is null || JsonNode.Parse(basis.PayloadJson) is not JsonObject container) return (null, null);
+        if (DefinitionSections.Head(def.Kind, def.Key, container) is not { } head || head.Kind != def.Kind || head.Key != def.Key) return (null, null);
+        if (JsonNode.Parse(payloadJson) is not JsonObject flat) return (null, Err("", "type", "Def_Err_Type", "The payload must be a JSON object."));
+        if (DefinitionSections.Replace(def.Kind, container, head, flat) is { } problem) return (null, Err("", "container", "Def_Err_Type", problem));
+        var canonical = Canonicalize(container.ToJsonString(), out var error);
+        if (error != null) return (null, error);
+        var invalid = Check(def.Kind, canonical!);
+        return invalid.Count > 0 ? (null, invalid[0]) : (canonical, null);
     }
 
     /// <summary>The old kinds a container may hold (members and heads): their rows are archived once a stored container holds them (SCRUM-1315).</summary>

@@ -1,0 +1,5442 @@
+{
+  "kind": "screen",
+  "key": "core.shared-maintenance",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Shared: maintenance and reliability",
+    "fa": "مشترک: نگهداری، تعمیرات و قابلیت اطمینان"
+  },
+  "description": {
+    "en": "Shared definitions of the platform (maintenance and reliability), by their old keys.",
+    "fa": "تعریف‌های مشترک سامانه (نگهداری، تعمیرات و قابلیت اطمینان)، با کلیدهای قدیمی‌شان."
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "shared-maintenance"
+    },
+    "forms": {
+      "asset": {
+        "version": 1,
+        "title": {
+          "en": "New asset",
+          "fa": "دارایی جدید"
+        },
+        "description": {
+          "en": "New asset / Edit asset (one form, create and edit modes)",
+          "fa": "دارایی جدید / ویرایش دارایی (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "asset",
+          "openIn": "dialog",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "equipmentId",
+              "label": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "equipment-options"
+            },
+            {
+              "name": "assetNumber",
+              "label": {
+                "en": "Asset number",
+                "fa": "شماره دارایی"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Active",
+                  "label": {
+                    "en": "Active",
+                    "fa": "Active"
+                  }
+                },
+                {
+                  "value": "Standby",
+                  "label": {
+                    "en": "Standby",
+                    "fa": "Standby"
+                  }
+                },
+                {
+                  "value": "Retired",
+                  "label": {
+                    "en": "Retired",
+                    "fa": "Retired"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "functionalLocationId",
+              "label": {
+                "en": "Functional location",
+                "fa": "محل عملکردی"
+              },
+              "kind": "select",
+              "optionsFrom": "asset-location-options"
+            },
+            {
+              "name": "maintenanceClass",
+              "label": {
+                "en": "Maintenance class",
+                "fa": "کلاس نگهداری"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "functionalLocation",
+              "label": {
+                "en": "Functional location (raw text, legacy)",
+                "fa": "محل عملکردی (متن خام)"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "commissioningDate",
+              "label": {
+                "en": "Commissioning date",
+                "fa": "تاریخ راه‌اندازی"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 2000
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "en": "New asset",
+                "fa": "دارایی جدید"
+              },
+              "submitLabel": {
+                "en": "Create",
+                "fa": "ایجاد"
+              },
+              "actionKey": "asset-create"
+            },
+            "edit": {
+              "title": {
+                "en": "Edit asset",
+                "fa": "ویرایش دارایی"
+              },
+              "actionKey": "asset-edit",
+              "fields": {
+                "equipmentId": null
+              }
+            }
+          }
+        }
+      },
+      "criticality-assessment-create": {
+        "version": 1,
+        "title": {
+          "en": "New criticality assessment",
+          "fa": "ارزیابی بحرانی‌بودن جدید"
+        },
+        "description": {
+          "en": "New criticality assessment",
+          "fa": "ارزیابی بحرانی‌بودن جدید"
+        },
+        "payload": {
+          "id": "criticality-assessment-create",
+          "title": {
+            "en": "New criticality assessment",
+            "fa": "ارزیابی بحرانی‌بودن جدید"
+          },
+          "submitLabel": {
+            "en": "Create draft",
+            "fa": "ایجاد پیش‌نویس"
+          },
+          "actionKey": "criticality-assessment-create",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "equipmentId",
+              "label": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "equipment-options"
+            },
+            {
+              "name": "rationale",
+              "label": {
+                "en": "Rationale (optional)",
+                "fa": "توجیه (اختیاری)"
+              },
+              "kind": "textArea",
+              "maxLength": 2000
+            }
+          ]
+        }
+      },
+      "equipment": {
+        "version": 1,
+        "title": {
+          "en": "New equipment",
+          "fa": "تجهیز جدید"
+        },
+        "description": {
+          "en": "New equipment / Edit equipment (one form, create and edit modes)",
+          "fa": "تجهیز جدید / ویرایش تجهیز (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "equipment",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "equipmentId",
+              "label": {
+                "en": "Equipment ID",
+                "fa": "شناسه تجهیز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "tagNumber",
+              "label": {
+                "en": "Tag number",
+                "fa": "شماره تگ"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "name",
+              "kind": "text",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "equipmentType",
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Active",
+                  "label": {
+                    "en": "Active",
+                    "fa": "فعال"
+                  }
+                },
+                {
+                  "value": "Inactive",
+                  "label": {
+                    "en": "Inactive",
+                    "fa": "غیرفعال"
+                  }
+                },
+                {
+                  "value": "Decommissioned",
+                  "label": {
+                    "en": "Decommissioned",
+                    "fa": "از رده خارج"
+                  }
+                },
+                {
+                  "value": "UnderMaintenance",
+                  "label": {
+                    "en": "Under Maintenance",
+                    "fa": "در حال تعمیر"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "projectId",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "equipment-project-options"
+            },
+            {
+              "name": "disciplineId",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "equipment-discipline-options"
+            },
+            {
+              "name": "manufacturer",
+              "label": {
+                "en": "Manufacturer",
+                "fa": "سازنده"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "model",
+              "label": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "serialNumber",
+              "label": {
+                "en": "Serial number",
+                "fa": "شماره سریال"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "area",
+              "label": {
+                "en": "Area / Unit",
+                "fa": "ناحیه / واحد"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "pidNumber",
+              "label": {
+                "en": "P&ID number",
+                "fa": "شماره P&ID"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "functionalLocationId",
+              "label": {
+                "en": "Functional location",
+                "fa": "محل عملکردی"
+              },
+              "kind": "select",
+              "optionsFrom": "asset-location-options"
+            },
+            {
+              "name": "parentEquipmentId",
+              "label": {
+                "en": "Parent equipment",
+                "fa": "تجهیز والد"
+              },
+              "kind": "select",
+              "optionsFrom": "equipment-options"
+            },
+            {
+              "name": "installationDate",
+              "label": {
+                "en": "Installation date",
+                "fa": "تاریخ نصب"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 2000
+            }
+          ],
+          "modes": {
+            "create": {
+              "openIn": "dialog",
+              "title": {
+                "en": "New equipment",
+                "fa": "تجهیز جدید"
+              },
+              "actionKey": "equipment-create",
+              "fields": {
+                "equipmentId": null,
+                "tagNumber": {},
+                "name": {
+                  "label": {
+                    "en": "Name",
+                    "fa": "نام"
+                  }
+                },
+                "equipmentType": {
+                  "label": {
+                    "en": "Type",
+                    "fa": "نوع"
+                  }
+                },
+                "status": null,
+                "projectId": {},
+                "disciplineId": {},
+                "area": null,
+                "pidNumber": null,
+                "functionalLocationId": null,
+                "parentEquipmentId": null,
+                "installationDate": null
+              }
+            },
+            "edit": {
+              "title": {
+                "en": "Edit equipment",
+                "fa": "ویرایش تجهیز"
+              },
+              "submitLabel": {
+                "en": "Save changes",
+                "fa": "ذخیره تغییرات"
+              },
+              "actionKey": "equipment-edit",
+              "load": {
+                "model": "EquipmentPage",
+                "action": "GetForEdit",
+                "args": {
+                  "id": "param:id"
+                }
+              },
+              "fields": {
+                "tagNumber": {
+                  "messages": {
+                    "required": {
+                      "en": "Tag number is required.",
+                      "fa": "شماره تگ الزامی است."
+                    }
+                  }
+                },
+                "name": {
+                  "label": {
+                    "en": "Name",
+                    "fa": "نام تجهیز"
+                  },
+                  "messages": {
+                    "required": {
+                      "en": "Name is required.",
+                      "fa": "نام تجهیز الزامی است."
+                    }
+                  }
+                },
+                "equipmentType": {
+                  "label": {
+                    "en": "Equipment type",
+                    "fa": "نوع تجهیز"
+                  },
+                  "messages": {
+                    "required": {
+                      "en": "Equipment type is required.",
+                      "fa": "نوع تجهیز الزامی است."
+                    }
+                  }
+                },
+                "projectId": {
+                  "messages": {
+                    "required": {
+                      "en": "Project is required.",
+                      "fa": "پروژه الزامی است."
+                    }
+                  }
+                },
+                "disciplineId": {
+                  "messages": {
+                    "required": {
+                      "en": "Discipline is required.",
+                      "fa": "دیسیپلین الزامی است."
+                    }
+                  }
+                },
+                "serialNumber": null,
+                "description": {
+                  "span": 2
+                }
+              }
+            }
+          }
+        }
+      },
+      "finding-create-from-inspection": {
+        "version": 1,
+        "title": {
+          "en": "Raise a finding from an inspection",
+          "fa": "ثبت یافته از بازرسی"
+        },
+        "description": {
+          "en": "Raise a finding from an inspection",
+          "fa": "ثبت یافته از بازرسی"
+        },
+        "payload": {
+          "id": "finding-create-from-inspection",
+          "title": {
+            "en": "Raise a finding from an inspection",
+            "fa": "ثبت یافته از بازرسی"
+          },
+          "submitLabel": {
+            "en": "Record",
+            "fa": "ثبت"
+          },
+          "actionKey": "finding-create-from-inspection",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "inspectionRecordId",
+              "label": {
+                "en": "Inspection record id",
+                "fa": "شناسه‌ی بازرسی"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "equipmentId",
+              "label": {
+                "en": "Equipment id",
+                "fa": "شناسه‌ی تجهیز"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیح"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 2000
+            },
+            {
+              "name": "recommendedAction",
+              "label": {
+                "en": "Recommended action",
+                "fa": "اقدام پیشنهادی"
+              },
+              "kind": "text",
+              "maxLength": 2000
+            },
+            {
+              "name": "failureModeId",
+              "label": {
+                "en": "Failure mode",
+                "fa": "حالت خرابی"
+              },
+              "kind": "select",
+              "optionsFrom": "finding-failure-modes"
+            },
+            {
+              "name": "failureCauseId",
+              "label": {
+                "en": "Failure cause",
+                "fa": "علت خرابی"
+              },
+              "kind": "select",
+              "optionsFrom": "finding-failure-causes"
+            }
+          ]
+        }
+      },
+      "instrument-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit instrument",
+          "fa": "ویرایش ابزار"
+        },
+        "description": {
+          "en": "Edit instrument",
+          "fa": "ویرایش ابزار"
+        },
+        "payload": {
+          "id": "instrument-edit",
+          "title": {
+            "en": "Edit instrument",
+            "fa": "ویرایش ابزار"
+          },
+          "actionKey": "instrument-edit",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "instrumentType",
+              "label": {
+                "en": "Instrument type",
+                "fa": "نوع ابزار"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "loopNumber",
+              "label": {
+                "en": "Loop number",
+                "fa": "شماره حلقه"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "system",
+              "label": {
+                "en": "System",
+                "fa": "سیستم"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "signalClass",
+              "label": {
+                "en": "Signal class",
+                "fa": "کلاس سیگنال"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "currentStatus",
+              "label": {
+                "en": "Current status",
+                "fa": "وضعیت فعلی"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "InService",
+                  "label": {
+                    "en": "In service",
+                    "fa": "در سرویس"
+                  }
+                },
+                {
+                  "value": "OutOfService",
+                  "label": {
+                    "en": "Out of service",
+                    "fa": "خارج از سرویس"
+                  }
+                },
+                {
+                  "value": "UnderCalibration",
+                  "label": {
+                    "en": "Under calibration",
+                    "fa": "در حال کالیبراسیون"
+                  }
+                },
+                {
+                  "value": "UnderMaintenance",
+                  "label": {
+                    "en": "Under maintenance",
+                    "fa": "در حال تعمیر"
+                  }
+                },
+                {
+                  "value": "Decommissioned",
+                  "label": {
+                    "en": "Decommissioned",
+                    "fa": "از رده خارج"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "unit",
+              "label": {
+                "en": "Unit",
+                "fa": "واحد"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "signalType",
+              "label": {
+                "en": "Signal type",
+                "fa": "نوع سیگنال"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "rangeMin",
+              "label": {
+                "en": "Range min",
+                "fa": "حداقل محدوده"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "rangeMax",
+              "label": {
+                "en": "Range max",
+                "fa": "حداکثر محدوده"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "processVariable",
+              "label": {
+                "en": "Process variable",
+                "fa": "متغیر فرآیند"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "accuracy",
+              "label": {
+                "en": "Accuracy",
+                "fa": "دقت"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "outputSignal",
+              "label": {
+                "en": "Output signal",
+                "fa": "سیگنال خروجی"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "powerSupply",
+              "label": {
+                "en": "Power supply",
+                "fa": "تغذیه"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "communication",
+              "label": {
+                "en": "Communication",
+                "fa": "ارتباط"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "ipRating",
+              "label": {
+                "en": "IP rating",
+                "fa": "درجه IP"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "processConnection",
+              "label": {
+                "en": "Process connection",
+                "fa": "اتصال فرآیند"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "electricalConnection",
+              "label": {
+                "en": "Electrical connection",
+                "fa": "اتصال الکتریکی"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "hazardousArea",
+              "label": {
+                "en": "Hazardous area",
+                "fa": "منطقه خطرناک"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "exProtection",
+              "label": {
+                "en": "Ex protection",
+                "fa": "حفاظت Ex"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "zone",
+              "label": {
+                "en": "Zone",
+                "fa": "زون"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "gasGroup",
+              "label": {
+                "en": "Gas group",
+                "fa": "گروه گاز"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "tempClass",
+              "label": {
+                "en": "Temperature class",
+                "fa": "کلاس دما"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "failAction",
+              "label": {
+                "en": "Fail action",
+                "fa": "اقدام خرابی"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "sil",
+              "label": {
+                "en": "SIL",
+                "fa": "SIL"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "junctionBox",
+              "label": {
+                "en": "Junction box",
+                "fa": "جانکشن باکس"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "marshallingCabinet",
+              "label": {
+                "en": "Marshalling cabinet",
+                "fa": "کابینت مارشالینگ"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "cableNumber",
+              "label": {
+                "en": "Cable number",
+                "fa": "شماره کابل"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "barrierRelay",
+              "label": {
+                "en": "Barrier / relay",
+                "fa": "بریر / رله"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "ioCardChannel",
+              "label": {
+                "en": "IO card channel",
+                "fa": "کانال کارت IO"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "systemCabinet",
+              "label": {
+                "en": "System cabinet",
+                "fa": "کابینت سیستم"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "alarmSetpoint",
+              "label": {
+                "en": "Alarm setpoint",
+                "fa": "نقطه آلارم"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "tripSetpoint",
+              "label": {
+                "en": "Trip setpoint",
+                "fa": "نقطه تریپ"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "calibrationInterval",
+              "label": {
+                "en": "Calibration interval (days)",
+                "fa": "فاصله کالیبراسیون (روز)"
+              },
+              "kind": "number"
+            }
+          ],
+          "sections": [
+            {
+              "key": "general",
+              "title": {
+                "en": "General",
+                "fa": "عمومی"
+              },
+              "fields": [
+                "instrumentType",
+                "loopNumber",
+                "system",
+                "signalClass",
+                "currentStatus"
+              ]
+            },
+            {
+              "key": "process",
+              "title": {
+                "en": "Process / signal",
+                "fa": "فرآیند / سیگنال"
+              },
+              "fields": [
+                "processVariable",
+                "accuracy",
+                "rangeMin",
+                "rangeMax",
+                "unit",
+                "signalType",
+                "outputSignal",
+                "powerSupply",
+                "communication",
+                "ipRating",
+                "processConnection",
+                "electricalConnection",
+                "alarmSetpoint",
+                "tripSetpoint"
+              ]
+            },
+            {
+              "key": "hazardous",
+              "title": {
+                "en": "Hazardous area / safety",
+                "fa": "منطقه خطرناک / ایمنی"
+              },
+              "fields": [
+                "hazardousArea",
+                "exProtection",
+                "zone",
+                "gasGroup",
+                "tempClass",
+                "failAction",
+                "sil"
+              ]
+            },
+            {
+              "key": "wiring",
+              "title": {
+                "en": "Wiring / location",
+                "fa": "سیم‌کشی / محل"
+              },
+              "fields": [
+                "junctionBox",
+                "marshallingCabinet",
+                "cableNumber",
+                "barrierRelay",
+                "ioCardChannel",
+                "systemCabinet"
+              ]
+            },
+            {
+              "key": "calibration",
+              "title": {
+                "en": "Calibration",
+                "fa": "کالیبراسیون"
+              },
+              "fields": [
+                "calibrationInterval"
+              ]
+            }
+          ]
+        }
+      },
+      "instrument-import": {
+        "version": 1,
+        "title": {
+          "en": "Import instruments",
+          "fa": "ایمپورت ابزار دقیق"
+        },
+        "description": {
+          "en": "Import instruments",
+          "fa": "ایمپورت ابزار دقیق"
+        },
+        "payload": {
+          "id": "instrument-import",
+          "title": {
+            "en": "Import instruments (xlsx: tag, type, loop, system, ..., calibration interval)",
+            "fa": "ایمپورت ابزار دقیق (xlsx: تگ، نوع، حلقه، سیستم، ...، بازه کالیبراسیون)"
+          },
+          "openIn": "dialog",
+          "submitLabel": {
+            "en": "Import",
+            "fa": "ایمپورت"
+          },
+          "actionKey": "instrument-import",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "file",
+              "label": {
+                "en": "Spreadsheet",
+                "fa": "صفحه‌گسترده"
+              },
+              "kind": "file",
+              "required": true
+            }
+          ]
+        }
+      },
+      "job-plan": {
+        "version": 1,
+        "title": {
+          "en": "New job plan",
+          "fa": "طرح کار جدید"
+        },
+        "description": {
+          "en": "New job plan / Edit the job plan (one form, create and edit modes)",
+          "fa": "طرح کار جدید / ویرایش طرح کار (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "job-plan",
+          "openIn": "dialog",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "jobPlanId",
+              "label": {
+                "en": "Job plan id",
+                "fa": "شناسه‌ی طرح کار"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "title",
+              "label": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "scope",
+              "label": {
+                "en": "Scope",
+                "fa": "محدوده"
+              },
+              "kind": "text",
+              "maxLength": 2000
+            },
+            {
+              "name": "estimatedDurationHours",
+              "label": {
+                "en": "Estimated hours",
+                "fa": "ساعت تخمینی"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "safetyRequirements",
+              "label": {
+                "en": "Safety requirements",
+                "fa": "الزامات ایمنی"
+              },
+              "kind": "text",
+              "maxLength": 2000
+            },
+            {
+              "name": "equipmentClassId",
+              "label": {
+                "en": "Equipment class",
+                "fa": "کلاس تجهیز"
+              },
+              "kind": "select",
+              "optionsFrom": "job-plan-equipment-classes"
+            },
+            {
+              "name": "permitRequired",
+              "label": {
+                "en": "Permit required",
+                "fa": "نیازمند مجوز کار"
+              },
+              "kind": "checkbox"
+            },
+            {
+              "name": "lotoRequired",
+              "label": {
+                "en": "LOTO required",
+                "fa": "نیازمند LOTO"
+              },
+              "kind": "checkbox"
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "en": "New job plan",
+                "fa": "طرح کار جدید"
+              },
+              "submitLabel": {
+                "en": "Create",
+                "fa": "ایجاد"
+              },
+              "actionKey": "job-plan-create",
+              "fields": {
+                "jobPlanId": null
+              }
+            },
+            "edit": {
+              "title": {
+                "en": "Edit the job plan",
+                "fa": "ویرایش طرح کار"
+              },
+              "actionKey": "job-plan-edit",
+              "load": {
+                "model": "JobPlan",
+                "action": "One",
+                "args": {
+                  "jobPlanId": "param:jobPlanId"
+                }
+              }
+            }
+          }
+        }
+      },
+      "maintenance-plan-create": {
+        "version": 1,
+        "title": {
+          "en": "New maintenance plan",
+          "fa": "برنامه‌ی نگهداری جدید"
+        },
+        "description": {
+          "en": "Create a maintenance plan from a strategy assignment",
+          "fa": "ایجاد برنامه‌ی نگهداری از یک تخصیص استراتژی"
+        },
+        "payload": {
+          "id": "maintenance-plan-create",
+          "title": {
+            "en": "New maintenance plan",
+            "fa": "برنامه‌ی نگهداری جدید"
+          },
+          "submitLabel": {
+            "en": "Create plan",
+            "fa": "ایجاد برنامه"
+          },
+          "actionKey": "maintenance-plan-create",
+          "columns": 2,
+          "warnOnLeave": true,
+          "permission": "MaintenancePlan.Create",
+          "load": {
+            "model": "MaintenancePlanPage",
+            "action": "FormOf",
+            "args": {
+              "id": "param:id"
+            }
+          },
+          "fields": [
+            {
+              "name": "tag",
+              "label": {
+                "en": "Tag",
+                "fa": "تگ"
+              },
+              "kind": "text",
+              "readOnly": true
+            },
+            {
+              "name": "strategy",
+              "label": {
+                "en": "Strategy",
+                "fa": "استراتژی"
+              },
+              "kind": "text",
+              "readOnly": true
+            },
+            {
+              "name": "failureMode",
+              "label": {
+                "en": "Failure mode",
+                "fa": "حالت خرابی"
+              },
+              "kind": "text",
+              "readOnly": true
+            },
+            {
+              "name": "title",
+              "label": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "kind": "text",
+              "required": true,
+              "minLength": 5,
+              "maxLength": 200,
+              "messages": {
+                "required": {
+                  "en": "The title is required.",
+                  "fa": "عنوان الزامی است."
+                }
+              }
+            },
+            {
+              "name": "triggerType",
+              "label": {
+                "en": "Trigger type",
+                "fa": "نوع محرک"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Calendar",
+                  "label": {
+                    "en": "Calendar",
+                    "fa": "Calendar"
+                  }
+                },
+                {
+                  "value": "Meter",
+                  "label": {
+                    "en": "Meter",
+                    "fa": "Meter"
+                  }
+                },
+                {
+                  "value": "Both",
+                  "label": {
+                    "en": "Both",
+                    "fa": "Both"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "intervalDays",
+              "label": {
+                "en": "Interval (days)",
+                "fa": "بازه (روز)"
+              },
+              "kind": "number",
+              "min": 1,
+              "visible": "values.triggerType in ['Calendar', 'Both']"
+            },
+            {
+              "name": "suggestedInterval",
+              "label": {
+                "en": "Suggested interval for the criticality",
+                "fa": "بازه‌ی پیشنهادی بر اساس بحرانیت"
+              },
+              "kind": "text",
+              "readOnly": true
+            },
+            {
+              "name": "nextDueDate",
+              "label": {
+                "en": "Next due date",
+                "fa": "سررسید بعدی"
+              },
+              "kind": "date",
+              "visible": "values.triggerType in ['Calendar', 'Both']"
+            },
+            {
+              "name": "allowPastDueDate",
+              "label": {
+                "en": "Allow a due date in the past",
+                "fa": "اجازه‌ی سررسید گذشته"
+              },
+              "kind": "switch",
+              "visible": "values.triggerType in ['Calendar', 'Both']"
+            },
+            {
+              "name": "meterType",
+              "label": {
+                "en": "Meter type",
+                "fa": "نوع کنتور"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "RunningHours",
+                  "label": {
+                    "en": "RunningHours",
+                    "fa": "RunningHours"
+                  }
+                },
+                {
+                  "value": "Cycles",
+                  "label": {
+                    "en": "Cycles",
+                    "fa": "Cycles"
+                  }
+                },
+                {
+                  "value": "ProductionUnits",
+                  "label": {
+                    "en": "ProductionUnits",
+                    "fa": "ProductionUnits"
+                  }
+                }
+              ],
+              "visible": "values.triggerType in ['Meter', 'Both']"
+            },
+            {
+              "name": "meterInterval",
+              "label": {
+                "en": "Meter interval",
+                "fa": "بازه‌ی کنتور"
+              },
+              "kind": "number",
+              "min": 0.01,
+              "visible": "values.triggerType in ['Meter', 'Both']"
+            },
+            {
+              "name": "scheduleMode",
+              "label": {
+                "en": "Schedule mode",
+                "fa": "حالت زمان‌بندی"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Fixed",
+                  "label": {
+                    "en": "Fixed",
+                    "fa": "ثابت"
+                  }
+                },
+                {
+                  "value": "Floating",
+                  "label": {
+                    "en": "Floating",
+                    "fa": "شناور"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "jobPlanId",
+              "label": {
+                "en": "Job plan",
+                "fa": "طرح کار"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "maintenance-plan-job-plans",
+              "messages": {
+                "required": {
+                  "en": "The job plan is required.",
+                  "fa": "طرح کار الزامی است."
+                }
+              }
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 2000
+            }
+          ]
+        }
+      },
+      "mechanical-equipment": {
+        "version": 1,
+        "title": {
+          "en": "New mechanical equipment",
+          "fa": "تجهیز مکانیکی جدید"
+        },
+        "description": {
+          "en": "New mechanical equipment / Edit mechanical equipment (one form, create and edit modes)",
+          "fa": "تجهیز مکانیکی جدید / ویرایش تجهیز مکانیکی (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "mechanical-equipment",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "equipmentId",
+              "label": {
+                "en": "Equipment record (optional)",
+                "fa": "رکورد تجهیز (اختیاری)"
+              },
+              "kind": "select",
+              "optionsFrom": "equipment-options"
+            },
+            {
+              "name": "tagNumber",
+              "label": {
+                "en": "Tag number",
+                "fa": "شماره تگ"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "equipmentType",
+              "label": {
+                "en": "Equipment type",
+                "fa": "نوع تجهیز"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "manufacturer",
+              "label": {
+                "en": "Manufacturer",
+                "fa": "سازنده"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "model",
+              "label": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "material",
+              "label": {
+                "en": "Material",
+                "fa": "جنس"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "designPressure",
+              "label": {
+                "en": "Design pressure",
+                "fa": "فشار طراحی"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "designTemperature",
+              "label": {
+                "en": "Design temperature",
+                "fa": "دمای طراحی"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "operatingPressure",
+              "label": {
+                "en": "Operating pressure",
+                "fa": "فشار عملیاتی"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "operatingTemperature",
+              "label": {
+                "en": "Operating temperature",
+                "fa": "دمای عملیاتی"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 2000
+            }
+          ],
+          "modes": {
+            "create": {
+              "openIn": "dialog",
+              "title": {
+                "en": "New mechanical equipment",
+                "fa": "تجهیز مکانیکی جدید"
+              },
+              "submitLabel": {
+                "en": "Create",
+                "fa": "ایجاد"
+              },
+              "actionKey": "mechanical-equipment-create",
+              "fields": {
+                "material": null,
+                "designPressure": null,
+                "designTemperature": null,
+                "operatingPressure": null,
+                "operatingTemperature": null
+              }
+            },
+            "edit": {
+              "title": {
+                "en": "Edit mechanical equipment",
+                "fa": "ویرایش تجهیز مکانیکی"
+              },
+              "actionKey": "mechanical-equipment-edit",
+              "fields": {
+                "equipmentId": null,
+                "tagNumber": null
+              }
+            }
+          }
+        }
+      },
+      "spare-parts": {
+        "version": 1,
+        "title": {
+          "en": "Create spare part",
+          "fa": "ایجاد قطعه‌ی یدکی"
+        },
+        "description": {
+          "en": "Create spare part / Edit spare part (one form, create and edit modes)",
+          "fa": "ایجاد قطعه‌ی یدکی / ویرایش قطعه‌ی یدکی (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "spare-parts",
+          "openIn": "dialog",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "partNumber",
+              "label": {
+                "en": "Part number",
+                "fa": "شماره‌ی قطعه"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Part number is required.",
+                  "fa": "شماره‌ی قطعه الزامی است."
+                }
+              }
+            },
+            {
+              "name": "partName",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "kind": "text",
+              "maxLength": 200,
+              "required": true,
+              "messages": {
+                "required": {
+                  "en": "Name is required.",
+                  "fa": "نام الزامی است."
+                }
+              }
+            },
+            {
+              "name": "manufacturer",
+              "label": {
+                "en": "Manufacturer",
+                "fa": "سازنده"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "model",
+              "label": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "unit",
+              "label": {
+                "en": "Unit",
+                "fa": "واحد"
+              },
+              "kind": "text",
+              "maxLength": 30
+            },
+            {
+              "name": "storageLocation",
+              "label": {
+                "en": "Storage location",
+                "fa": "محل نگهداری"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "quantityOnHand",
+              "label": {
+                "en": "Quantity on hand",
+                "fa": "موجودی"
+              },
+              "kind": "number",
+              "min": 0
+            },
+            {
+              "name": "minStockLevel",
+              "label": {
+                "en": "Minimum stock level",
+                "fa": "حداقل موجودی"
+              },
+              "kind": "number",
+              "min": 0
+            },
+            {
+              "name": "reorderPoint",
+              "label": {
+                "en": "Reorder point",
+                "fa": "نقطه‌ی سفارش مجدد"
+              },
+              "kind": "number",
+              "min": 0
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 1000,
+              "span": 2
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "en": "New spare part",
+                "fa": "قطعه‌ی یدکی جدید"
+              },
+              "submitLabel": {
+                "en": "Create",
+                "fa": "ایجاد"
+              },
+              "actionKey": "spare-parts-create",
+              "pageTitle": {
+                "en": "Create spare part",
+                "fa": "ایجاد قطعه‌ی یدکی"
+              }
+            },
+            "edit": {
+              "title": {
+                "en": "Edit spare part",
+                "fa": "ویرایش قطعه‌ی یدکی"
+              },
+              "actionKey": "spare-parts-edit"
+            }
+          }
+        }
+      },
+      "strategy": {
+        "version": 1,
+        "title": {
+          "en": "New maintenance strategy",
+          "fa": "استراتژی نگهداری جدید"
+        },
+        "description": {
+          "en": "New maintenance strategy / Maintenance strategy (one form, create and edit modes)",
+          "fa": "استراتژی نگهداری جدید / استراتژی نگهداری (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "strategy",
+          "actionKey": "strategy-save",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Strategy",
+                "fa": "استراتژی"
+              },
+              "kind": "number",
+              "hidden": true
+            },
+            {
+              "name": "rowVersion",
+              "label": {
+                "en": "Version",
+                "fa": "نسخه"
+              },
+              "kind": "text",
+              "hidden": true
+            },
+            {
+              "name": "equipmentClassId",
+              "label": {
+                "en": "Equipment class",
+                "fa": "کلاس تجهیز"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "strategy-bulk-classes"
+            },
+            {
+              "name": "title",
+              "label": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "failureModeId",
+              "label": {
+                "en": "Failure mode",
+                "fa": "حالت خرابی"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "strategy-form-modes-opts",
+              "dependsOn": "equipmentClassId",
+              "dependsSource": "strategy-form-modes",
+              "dependsArg": "classId"
+            },
+            {
+              "name": "failureCauseId",
+              "label": {
+                "en": "Failure cause",
+                "fa": "علت خرابی"
+              },
+              "kind": "select",
+              "optionsFrom": "strategy-form-causes-opts",
+              "dependsOn": "failureModeId",
+              "dependsSource": "strategy-form-causes",
+              "dependsArg": "modeId"
+            },
+            {
+              "name": "functionalFailure",
+              "label": {
+                "en": "Functional failure",
+                "fa": "خرابی عملکردی"
+              },
+              "kind": "text",
+              "maxLength": 500
+            },
+            {
+              "name": "failureEffect",
+              "label": {
+                "en": "Failure effect",
+                "fa": "اثر خرابی"
+              },
+              "kind": "text",
+              "maxLength": 500
+            },
+            {
+              "name": "consequenceCategory",
+              "label": {
+                "en": "Consequence",
+                "fa": "پیامد"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Hidden",
+                  "label": {
+                    "en": "Hidden",
+                    "fa": "Hidden"
+                  }
+                },
+                {
+                  "value": "Safety",
+                  "label": {
+                    "en": "Safety",
+                    "fa": "Safety"
+                  }
+                },
+                {
+                  "value": "Environmental",
+                  "label": {
+                    "en": "Environmental",
+                    "fa": "Environmental"
+                  }
+                },
+                {
+                  "value": "Operational",
+                  "label": {
+                    "en": "Operational",
+                    "fa": "Operational"
+                  }
+                },
+                {
+                  "value": "NonOperational",
+                  "label": {
+                    "en": "NonOperational",
+                    "fa": "NonOperational"
+                  }
+                }
+              ],
+              "default": "Operational"
+            },
+            {
+              "name": "isHiddenFailure",
+              "label": {
+                "en": "Hidden failure",
+                "fa": "خرابی پنهان"
+              },
+              "kind": "checkbox"
+            },
+            {
+              "name": "strategyType",
+              "label": {
+                "en": "Strategy type",
+                "fa": "نوع استراتژی"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Preventive",
+                  "label": {
+                    "en": "Preventive",
+                    "fa": "Preventive"
+                  }
+                },
+                {
+                  "value": "Predictive",
+                  "label": {
+                    "en": "Predictive",
+                    "fa": "Predictive"
+                  }
+                },
+                {
+                  "value": "CBM",
+                  "label": {
+                    "en": "CBM",
+                    "fa": "CBM"
+                  }
+                },
+                {
+                  "value": "Corrective",
+                  "label": {
+                    "en": "Corrective",
+                    "fa": "Corrective"
+                  }
+                },
+                {
+                  "value": "RunToFailure",
+                  "label": {
+                    "en": "RunToFailure",
+                    "fa": "RunToFailure"
+                  }
+                },
+                {
+                  "value": "FailureFinding",
+                  "label": {
+                    "en": "FailureFinding",
+                    "fa": "FailureFinding"
+                  }
+                },
+                {
+                  "value": "Redesign",
+                  "label": {
+                    "en": "Redesign",
+                    "fa": "Redesign"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "source",
+              "label": {
+                "en": "Source",
+                "fa": "منبع"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "OEM",
+                  "label": {
+                    "en": "OEM",
+                    "fa": "OEM"
+                  }
+                },
+                {
+                  "value": "RcmStudy",
+                  "label": {
+                    "en": "RcmStudy",
+                    "fa": "RcmStudy"
+                  }
+                },
+                {
+                  "value": "History",
+                  "label": {
+                    "en": "History",
+                    "fa": "History"
+                  }
+                },
+                {
+                  "value": "Standard",
+                  "label": {
+                    "en": "Standard",
+                    "fa": "Standard"
+                  }
+                },
+                {
+                  "value": "Regulation",
+                  "label": {
+                    "en": "Regulation",
+                    "fa": "Regulation"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "taskType",
+              "label": {
+                "en": "Task type",
+                "fa": "نوع وظیفه"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Inspection",
+                  "label": {
+                    "en": "Inspection",
+                    "fa": "Inspection"
+                  }
+                },
+                {
+                  "value": "Lubrication",
+                  "label": {
+                    "en": "Lubrication",
+                    "fa": "Lubrication"
+                  }
+                },
+                {
+                  "value": "Calibration",
+                  "label": {
+                    "en": "Calibration",
+                    "fa": "Calibration"
+                  }
+                },
+                {
+                  "value": "FunctionTest",
+                  "label": {
+                    "en": "FunctionTest",
+                    "fa": "FunctionTest"
+                  }
+                },
+                {
+                  "value": "Restoration",
+                  "label": {
+                    "en": "Restoration",
+                    "fa": "Restoration"
+                  }
+                },
+                {
+                  "value": "Replacement",
+                  "label": {
+                    "en": "Replacement",
+                    "fa": "Replacement"
+                  }
+                },
+                {
+                  "value": "ConditionMonitoring",
+                  "label": {
+                    "en": "ConditionMonitoring",
+                    "fa": "ConditionMonitoring"
+                  }
+                },
+                {
+                  "value": "Overhaul",
+                  "label": {
+                    "en": "Overhaul",
+                    "fa": "Overhaul"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "ownerDisciplineId",
+              "label": {
+                "en": "Owner discipline",
+                "fa": "دیسیپلین مسئول"
+              },
+              "kind": "select",
+              "optionsFrom": "letter-compose-disciplines-opts"
+            },
+            {
+              "name": "frequency",
+              "label": {
+                "en": "Frequency",
+                "fa": "دوره"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Daily",
+                  "label": {
+                    "en": "Daily",
+                    "fa": "Daily"
+                  }
+                },
+                {
+                  "value": "Weekly",
+                  "label": {
+                    "en": "Weekly",
+                    "fa": "Weekly"
+                  }
+                },
+                {
+                  "value": "Monthly",
+                  "label": {
+                    "en": "Monthly",
+                    "fa": "Monthly"
+                  }
+                },
+                {
+                  "value": "Quarterly",
+                  "label": {
+                    "en": "Quarterly",
+                    "fa": "Quarterly"
+                  }
+                },
+                {
+                  "value": "SemiAnnual",
+                  "label": {
+                    "en": "SemiAnnual",
+                    "fa": "SemiAnnual"
+                  }
+                },
+                {
+                  "value": "Yearly",
+                  "label": {
+                    "en": "Yearly",
+                    "fa": "Yearly"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "defaultIntervalDays",
+              "label": {
+                "en": "Default interval (days)",
+                "fa": "فاصله پیش‌فرض (روز)"
+              },
+              "kind": "number",
+              "min": 1
+            },
+            {
+              "name": "recommendedTriggerType",
+              "label": {
+                "en": "Recommended trigger",
+                "fa": "محرک پیشنهادی"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Calendar",
+                  "label": {
+                    "en": "Calendar",
+                    "fa": "Calendar"
+                  }
+                },
+                {
+                  "value": "Meter",
+                  "label": {
+                    "en": "Meter",
+                    "fa": "Meter"
+                  }
+                },
+                {
+                  "value": "Both",
+                  "label": {
+                    "en": "Both",
+                    "fa": "Both"
+                  }
+                }
+              ],
+              "default": "Calendar"
+            },
+            {
+              "name": "requiredSkills",
+              "label": {
+                "en": "Required skills",
+                "fa": "مهارت‌های لازم"
+              },
+              "kind": "text",
+              "maxLength": 500
+            },
+            {
+              "name": "estimatedDurationHours",
+              "label": {
+                "en": "Estimated hours",
+                "fa": "ساعت تخمینی"
+              },
+              "kind": "number",
+              "step": "0.25",
+              "min": 0
+            },
+            {
+              "name": "reviewDate",
+              "label": {
+                "en": "Review date",
+                "fa": "تاریخ بازبینی"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "cbmParameter",
+              "label": {
+                "en": "Condition parameter",
+                "fa": "پارامتر وضعیت"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "thresholdUnit",
+              "label": {
+                "en": "Unit",
+                "fa": "واحد"
+              },
+              "kind": "text",
+              "maxLength": 30
+            },
+            {
+              "name": "alarmThreshold",
+              "label": {
+                "en": "Alarm threshold",
+                "fa": "آستانه هشدار"
+              },
+              "kind": "number",
+              "step": "any"
+            },
+            {
+              "name": "tripThreshold",
+              "label": {
+                "en": "Trip threshold",
+                "fa": "آستانه توقف"
+              },
+              "kind": "number",
+              "step": "any"
+            },
+            {
+              "name": "pfIntervalDays",
+              "label": {
+                "en": "P-F interval (days)",
+                "fa": "فاصله P-F (روز)"
+              },
+              "kind": "number",
+              "min": 1
+            },
+            {
+              "name": "inspectionIntervalDays",
+              "label": {
+                "en": "Inspection interval (days)",
+                "fa": "فاصله بازرسی (روز)"
+              },
+              "kind": "number",
+              "min": 1
+            },
+            {
+              "name": "startDate",
+              "label": {
+                "en": "Start date",
+                "fa": "تاریخ شروع"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "justification",
+              "label": {
+                "en": "Justification (at least 20 characters)",
+                "fa": "توجیه (دست‌کم ۲۰ نویسه)"
+              },
+              "kind": "textArea",
+              "required": true,
+              "minLength": 20,
+              "span": 2
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "kind": "textArea",
+              "span": 2
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "en": "New maintenance strategy",
+                "fa": "استراتژی نگهداری جدید"
+              },
+              "submitLabel": {
+                "en": "Create",
+                "fa": "ایجاد"
+              },
+              "fields": {
+                "id": {
+                  "default": "0"
+                },
+                "rowVersion": null
+              }
+            },
+            "edit": {
+              "title": {
+                "en": "Maintenance strategy",
+                "fa": "استراتژی نگهداری"
+              },
+              "load": {
+                "model": "StrategyForm",
+                "action": "One",
+                "args": {
+                  "id": "param:id"
+                }
+              },
+              "sections": [
+                {
+                  "key": "strategy",
+                  "title": {
+                    "en": "Edit strategy",
+                    "fa": "ویرایش استراتژی"
+                  },
+                  "description": {
+                    "en": "Select the equipment class, then the failure mode from the controlled ISO 14224 catalogue. Run-to-failure and corrective strategies are not permitted for safety, environmental or hidden-failure consequences.",
+                    "fa": "کلاس تجهیز را انتخاب کنید و سپس حالت خرابی را از کاتالوگ کنترل‌شده‌ی ISO 14224 برگزینید. برای پیامدهای ایمنی، زیست‌محیطی یا خرابی پنهان، استراتژی اجرا تا خرابی و اصلاحی مجاز نیست."
+                  },
+                  "fields": [
+                    "equipmentClassId",
+                    "title",
+                    "failureModeId",
+                    "failureCauseId",
+                    "functionalFailure",
+                    "failureEffect",
+                    "consequenceCategory",
+                    "isHiddenFailure",
+                    "strategyType",
+                    "source",
+                    "taskType",
+                    "ownerDisciplineId",
+                    "frequency",
+                    "defaultIntervalDays",
+                    "recommendedTriggerType",
+                    "requiredSkills",
+                    "estimatedDurationHours",
+                    "reviewDate",
+                    "startDate",
+                    "justification",
+                    "description"
+                  ]
+                },
+                {
+                  "key": "cbm",
+                  "title": {
+                    "en": "Condition monitoring / P-F parameters",
+                    "fa": "پارامترهای پایش وضعیت / فاصله‌ی P-F"
+                  },
+                  "fields": [
+                    "cbmParameter",
+                    "thresholdUnit",
+                    "alarmThreshold",
+                    "tripThreshold",
+                    "pfIntervalDays",
+                    "inspectionIntervalDays"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "strategy-assign": {
+        "version": 1,
+        "title": {
+          "en": "Assign the strategy to the selected equipment",
+          "fa": "تخصیص استراتژی به تجهیزات انتخاب‌شده"
+        },
+        "description": {
+          "en": "Assign the strategy to the selected equipment",
+          "fa": "تخصیص استراتژی به تجهیزات انتخاب‌شده"
+        },
+        "payload": {
+          "id": "strategy-assign",
+          "title": {
+            "en": "Assign the strategy to the selected equipment",
+            "fa": "تخصیص استراتژی به تجهیزات انتخاب‌شده"
+          },
+          "submitLabel": {
+            "en": "Assign the strategy to the selected equipment",
+            "fa": "تخصیص استراتژی به تجهیزات انتخاب‌شده"
+          },
+          "actionKey": "strategy-assign",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "strategyId",
+              "label": {
+                "en": "Strategy",
+                "fa": "استراتژی"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "strategy-strategies-opts"
+            },
+            {
+              "name": "ids",
+              "label": {
+                "en": "Equipment",
+                "fa": "تجهیزات"
+              },
+              "kind": "text",
+              "required": true,
+              "hidden": true
+            }
+          ]
+        }
+      },
+      "work-order-advance": {
+        "version": 1,
+        "title": {
+          "en": "Advance the work order",
+          "fa": "پیشروی دستورکار"
+        },
+        "description": {
+          "en": "Advance the work order",
+          "fa": "پیشروی دستورکار"
+        },
+        "payload": {
+          "id": "work-order-advance",
+          "title": {
+            "en": "Advance the work order",
+            "fa": "پیشروی دستورکار"
+          },
+          "submitLabel": {
+            "en": "Advance the work order",
+            "fa": "پیشروی دستورکار"
+          },
+          "actionKey": "work-order-advance",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Work order id",
+                "fa": "شناسه دستورکار"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason (optional)",
+                "fa": "دلیل (اختیاری)"
+              },
+              "kind": "text",
+              "maxLength": 500
+            }
+          ]
+        }
+      },
+      "work-order-advance-assign": {
+        "version": 1,
+        "title": {
+          "en": "Advance to Assigned",
+          "fa": "پیشروی به تخصیص‌یافته"
+        },
+        "description": {
+          "en": "Advance to Assigned",
+          "fa": "پیشروی به تخصیص‌یافته"
+        },
+        "payload": {
+          "id": "work-order-advance-assign",
+          "title": {
+            "en": "Advance to Assigned",
+            "fa": "پیشروی به تخصیص‌یافته"
+          },
+          "submitLabel": {
+            "en": "Advance to Assigned",
+            "fa": "پیشروی به تخصیص‌یافته"
+          },
+          "actionKey": "work-order-advance",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Work order id",
+                "fa": "شناسه دستورکار"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "assignedTeamId",
+              "label": {
+                "en": "Team",
+                "fa": "گروه کاری"
+              },
+              "kind": "select",
+              "optionsFrom": "work-order-team-options-opts",
+              "optionsArgs": {
+                "id": "id"
+              },
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason (optional)",
+                "fa": "دلیل (اختیاری)"
+              },
+              "kind": "text",
+              "maxLength": 500
+            }
+          ]
+        }
+      },
+      "work-order-advance-complete": {
+        "version": 1,
+        "title": {
+          "en": "Completion information",
+          "fa": "ثبت اطلاعات تکمیل"
+        },
+        "description": {
+          "en": "Completion information",
+          "fa": "ثبت اطلاعات تکمیل"
+        },
+        "payload": {
+          "id": "work-order-advance-complete",
+          "title": {
+            "en": "Completion information",
+            "fa": "ثبت اطلاعات تکمیل"
+          },
+          "submitLabel": {
+            "en": "Completion information",
+            "fa": "ثبت اطلاعات تکمیل"
+          },
+          "actionKey": "work-order-advance",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Work order id",
+                "fa": "شناسه دستورکار"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "contractorName",
+              "label": {
+                "en": "Contractor",
+                "fa": "نام پیمانکار"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "contractorCost",
+              "label": {
+                "en": "Contractor cost",
+                "fa": "هزینه پیمانکار"
+              },
+              "kind": "number",
+              "step": "0.01"
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason (optional)",
+                "fa": "دلیل (اختیاری)"
+              },
+              "kind": "text",
+              "maxLength": 500
+            }
+          ]
+        }
+      },
+      "work-order-advance-complete-failure": {
+        "version": 1,
+        "title": {
+          "en": "Completion information",
+          "fa": "ثبت اطلاعات تکمیل"
+        },
+        "description": {
+          "en": "Completion information",
+          "fa": "ثبت اطلاعات تکمیل"
+        },
+        "payload": {
+          "id": "work-order-advance-complete-failure",
+          "title": {
+            "en": "Completion information",
+            "fa": "ثبت اطلاعات تکمیل"
+          },
+          "submitLabel": {
+            "en": "Completion information",
+            "fa": "ثبت اطلاعات تکمیل"
+          },
+          "actionKey": "work-order-advance",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Work order id",
+                "fa": "شناسه دستورکار"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "failureModeCode",
+              "label": {
+                "en": "Failure mode",
+                "fa": "حالت خرابی"
+              },
+              "kind": "select",
+              "optionsFrom": "work-order-failure-mode-options-opts",
+              "optionsArgs": {
+                "id": "id"
+              }
+            },
+            {
+              "name": "failureCauseCode",
+              "label": {
+                "en": "Failure cause",
+                "fa": "علت خرابی"
+              },
+              "kind": "select",
+              "optionsFrom": "work-order-failure-cause-options-opts",
+              "optionsArgs": {
+                "id": "id"
+              }
+            },
+            {
+              "name": "failureEffect",
+              "label": {
+                "en": "Failure effect",
+                "fa": "اثر خرابی"
+              },
+              "kind": "text",
+              "maxLength": 500
+            },
+            {
+              "name": "rootCause",
+              "label": {
+                "en": "Root cause",
+                "fa": "ریشه‌ی مشکل"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            },
+            {
+              "name": "correctiveAction",
+              "label": {
+                "en": "Corrective action",
+                "fa": "اقدام اصلاحی"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            },
+            {
+              "name": "downtimeHours",
+              "label": {
+                "en": "Actual downtime (hours)",
+                "fa": "Downtime واقعی (ساعت)"
+              },
+              "kind": "number",
+              "step": "0.1"
+            },
+            {
+              "name": "contractorName",
+              "label": {
+                "en": "Contractor",
+                "fa": "نام پیمانکار"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "contractorCost",
+              "label": {
+                "en": "Contractor cost",
+                "fa": "هزینه پیمانکار"
+              },
+              "kind": "number",
+              "step": "0.01"
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason (optional)",
+                "fa": "دلیل (اختیاری)"
+              },
+              "kind": "text",
+              "maxLength": 500
+            }
+          ]
+        }
+      },
+      "work-order-create": {
+        "version": 1,
+        "title": {
+          "en": "New work order",
+          "fa": "دستورکار جدید"
+        },
+        "description": {
+          "en": "New work order",
+          "fa": "دستورکار جدید"
+        },
+        "payload": {
+          "id": "work-order-create",
+          "title": {
+            "en": "New work order",
+            "fa": "دستورکار جدید"
+          },
+          "submitLabel": {
+            "en": "Create the work order",
+            "fa": "ایجاد دستورکار"
+          },
+          "actionKey": "work-order-create",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "equipmentId",
+              "label": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "kind": "select",
+              "span": 2,
+              "required": true,
+              "searchSource": "Equipment"
+            },
+            {
+              "name": "workOrderType",
+              "label": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "kind": "select",
+              "default": "Corrective",
+              "options": [
+                {
+                  "value": "Preventive",
+                  "label": {
+                    "en": "Preventive",
+                    "fa": "پیشگیرانه"
+                  }
+                },
+                {
+                  "value": "Corrective",
+                  "label": {
+                    "en": "Corrective",
+                    "fa": "اصلاحی"
+                  }
+                },
+                {
+                  "value": "Emergency",
+                  "label": {
+                    "en": "Emergency",
+                    "fa": "اضطراری"
+                  }
+                },
+                {
+                  "value": "Predictive",
+                  "label": {
+                    "en": "Predictive",
+                    "fa": "پیش‌بینانه"
+                  }
+                }
+              ],
+              "required": true
+            },
+            {
+              "name": "priority",
+              "label": {
+                "en": "Priority",
+                "fa": "اولویت"
+              },
+              "kind": "select",
+              "default": "Medium",
+              "options": [
+                {
+                  "value": "Low",
+                  "label": {
+                    "en": "Low",
+                    "fa": "کم"
+                  }
+                },
+                {
+                  "value": "Medium",
+                  "label": {
+                    "en": "Medium",
+                    "fa": "متوسط"
+                  }
+                },
+                {
+                  "value": "High",
+                  "label": {
+                    "en": "High",
+                    "fa": "زیاد"
+                  }
+                },
+                {
+                  "value": "Critical",
+                  "label": {
+                    "en": "Critical",
+                    "fa": "بحرانی"
+                  }
+                }
+              ],
+              "required": true
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "kind": "textarea",
+              "maxLength": 4000,
+              "span": 2,
+              "required": true
+            }
+          ]
+        }
+      },
+      "work-order-wf": {
+        "version": 1,
+        "title": {
+          "en": "Run the workflow action",
+          "fa": "اجرای اقدام گردش‌کار"
+        },
+        "description": {
+          "en": "Run the workflow action",
+          "fa": "اجرای اقدام گردش‌کار"
+        },
+        "payload": {
+          "id": "work-order-wf",
+          "title": {
+            "en": "Run the workflow action",
+            "fa": "اجرای اقدام گردش‌کار"
+          },
+          "submitLabel": {
+            "en": "Run the workflow action",
+            "fa": "اجرای اقدام گردش‌کار"
+          },
+          "actionKey": "work-order-workflow-action",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Work order id",
+                "fa": "شناسه دستورکار"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "actionType",
+              "label": {
+                "en": "Action",
+                "fa": "اقدام"
+              },
+              "kind": "text"
+            },
+            {
+              "name": "comment",
+              "label": {
+                "en": "Comment",
+                "fa": "توضیح"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            }
+          ]
+        }
+      },
+      "work-order-wf-completion": {
+        "version": 1,
+        "title": {
+          "en": "Run the workflow action",
+          "fa": "اجرای اقدام گردش‌کار"
+        },
+        "description": {
+          "en": "Run the workflow action",
+          "fa": "اجرای اقدام گردش‌کار"
+        },
+        "payload": {
+          "id": "work-order-wf-completion",
+          "title": {
+            "en": "Run the workflow action",
+            "fa": "اجرای اقدام گردش‌کار"
+          },
+          "submitLabel": {
+            "en": "Run the workflow action",
+            "fa": "اجرای اقدام گردش‌کار"
+          },
+          "actionKey": "work-order-workflow-action",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Work order id",
+                "fa": "شناسه دستورکار"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "actionType",
+              "label": {
+                "en": "Action",
+                "fa": "اقدام"
+              },
+              "kind": "text"
+            },
+            {
+              "name": "comment",
+              "label": {
+                "en": "Comment",
+                "fa": "توضیح"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            },
+            {
+              "name": "contractorName",
+              "label": {
+                "en": "Contractor",
+                "fa": "پیمانکار"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "contractorCost",
+              "label": {
+                "en": "Contractor cost",
+                "fa": "هزینه پیمانکار"
+              },
+              "kind": "number",
+              "step": "0.01"
+            }
+          ]
+        }
+      },
+      "work-order-wf-completion-failure": {
+        "version": 1,
+        "title": {
+          "en": "Run the workflow action",
+          "fa": "اجرای اقدام گردش‌کار"
+        },
+        "description": {
+          "en": "Run the workflow action",
+          "fa": "اجرای اقدام گردش‌کار"
+        },
+        "payload": {
+          "id": "work-order-wf-completion-failure",
+          "title": {
+            "en": "Run the workflow action",
+            "fa": "اجرای اقدام گردش‌کار"
+          },
+          "submitLabel": {
+            "en": "Run the workflow action",
+            "fa": "اجرای اقدام گردش‌کار"
+          },
+          "actionKey": "work-order-workflow-action",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Work order id",
+                "fa": "شناسه دستورکار"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "actionType",
+              "label": {
+                "en": "Action",
+                "fa": "اقدام"
+              },
+              "kind": "text"
+            },
+            {
+              "name": "comment",
+              "label": {
+                "en": "Comment",
+                "fa": "توضیح"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            },
+            {
+              "name": "failureModeCode",
+              "label": {
+                "en": "Failure mode",
+                "fa": "حالت خرابی"
+              },
+              "kind": "select",
+              "optionsFrom": "work-order-failure-mode-options-opts",
+              "optionsArgs": {
+                "id": "id"
+              }
+            },
+            {
+              "name": "failureCauseCode",
+              "label": {
+                "en": "Failure cause",
+                "fa": "علت خرابی"
+              },
+              "kind": "select",
+              "optionsFrom": "work-order-failure-cause-options-opts",
+              "optionsArgs": {
+                "id": "id"
+              }
+            },
+            {
+              "name": "rootCause",
+              "label": {
+                "en": "Root cause",
+                "fa": "ریشه‌ی مشکل"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            },
+            {
+              "name": "downtimeHours",
+              "label": {
+                "en": "Downtime hours",
+                "fa": "ساعت توقف"
+              },
+              "kind": "number",
+              "step": "0.1"
+            },
+            {
+              "name": "failureEffect",
+              "label": {
+                "en": "Failure effect",
+                "fa": "اثر خرابی"
+              },
+              "kind": "text",
+              "maxLength": 500
+            },
+            {
+              "name": "correctiveAction",
+              "label": {
+                "en": "Corrective action",
+                "fa": "اقدام اصلاحی"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            },
+            {
+              "name": "contractorName",
+              "label": {
+                "en": "Contractor",
+                "fa": "پیمانکار"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "contractorCost",
+              "label": {
+                "en": "Contractor cost",
+                "fa": "هزینه پیمانکار"
+              },
+              "kind": "number",
+              "step": "0.01"
+            }
+          ]
+        }
+      },
+      "work-order-wf-reason": {
+        "version": 1,
+        "title": {
+          "en": "Run the workflow action",
+          "fa": "اجرای اقدام گردش‌کار"
+        },
+        "description": {
+          "en": "Run the workflow action",
+          "fa": "اجرای اقدام گردش‌کار"
+        },
+        "payload": {
+          "id": "work-order-wf-reason",
+          "title": {
+            "en": "Run the workflow action",
+            "fa": "اجرای اقدام گردش‌کار"
+          },
+          "submitLabel": {
+            "en": "Run the workflow action",
+            "fa": "اجرای اقدام گردش‌کار"
+          },
+          "actionKey": "work-order-workflow-action",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Work order id",
+                "fa": "شناسه دستورکار"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "actionType",
+              "label": {
+                "en": "Action",
+                "fa": "اقدام"
+              },
+              "kind": "text"
+            },
+            {
+              "name": "comment",
+              "label": {
+                "en": "Comment (required for Reject / Cancel / Hold / Return)",
+                "fa": "توضیح (برای رد، لغو، توقف و بازگشت الزامی است)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 1000
+            }
+          ]
+        }
+      },
+      "work-order-wf-reason-completion": {
+        "version": 1,
+        "title": {
+          "en": "Run the workflow action",
+          "fa": "اجرای اقدام گردش‌کار"
+        },
+        "description": {
+          "en": "Run the workflow action",
+          "fa": "اجرای اقدام گردش‌کار"
+        },
+        "payload": {
+          "id": "work-order-wf-reason-completion",
+          "title": {
+            "en": "Run the workflow action",
+            "fa": "اجرای اقدام گردش‌کار"
+          },
+          "submitLabel": {
+            "en": "Run the workflow action",
+            "fa": "اجرای اقدام گردش‌کار"
+          },
+          "actionKey": "work-order-workflow-action",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Work order id",
+                "fa": "شناسه دستورکار"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "actionType",
+              "label": {
+                "en": "Action",
+                "fa": "اقدام"
+              },
+              "kind": "text"
+            },
+            {
+              "name": "comment",
+              "label": {
+                "en": "Comment (required for Reject / Cancel / Hold / Return)",
+                "fa": "توضیح (برای رد، لغو، توقف و بازگشت الزامی است)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 1000
+            },
+            {
+              "name": "contractorName",
+              "label": {
+                "en": "Contractor",
+                "fa": "پیمانکار"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "contractorCost",
+              "label": {
+                "en": "Contractor cost",
+                "fa": "هزینه پیمانکار"
+              },
+              "kind": "number",
+              "step": "0.01"
+            }
+          ]
+        }
+      },
+      "work-order-wf-reason-completion-failure": {
+        "version": 1,
+        "title": {
+          "en": "Run the workflow action",
+          "fa": "اجرای اقدام گردش‌کار"
+        },
+        "description": {
+          "en": "Run the workflow action",
+          "fa": "اجرای اقدام گردش‌کار"
+        },
+        "payload": {
+          "id": "work-order-wf-reason-completion-failure",
+          "title": {
+            "en": "Run the workflow action",
+            "fa": "اجرای اقدام گردش‌کار"
+          },
+          "submitLabel": {
+            "en": "Run the workflow action",
+            "fa": "اجرای اقدام گردش‌کار"
+          },
+          "actionKey": "work-order-workflow-action",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Work order id",
+                "fa": "شناسه دستورکار"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "actionType",
+              "label": {
+                "en": "Action",
+                "fa": "اقدام"
+              },
+              "kind": "text"
+            },
+            {
+              "name": "comment",
+              "label": {
+                "en": "Comment (required for Reject / Cancel / Hold / Return)",
+                "fa": "توضیح (برای رد، لغو، توقف و بازگشت الزامی است)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 1000
+            },
+            {
+              "name": "failureModeCode",
+              "label": {
+                "en": "Failure mode",
+                "fa": "حالت خرابی"
+              },
+              "kind": "select",
+              "optionsFrom": "work-order-failure-mode-options-opts",
+              "optionsArgs": {
+                "id": "id"
+              }
+            },
+            {
+              "name": "failureCauseCode",
+              "label": {
+                "en": "Failure cause",
+                "fa": "علت خرابی"
+              },
+              "kind": "select",
+              "optionsFrom": "work-order-failure-cause-options-opts",
+              "optionsArgs": {
+                "id": "id"
+              }
+            },
+            {
+              "name": "rootCause",
+              "label": {
+                "en": "Root cause",
+                "fa": "ریشه‌ی مشکل"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            },
+            {
+              "name": "downtimeHours",
+              "label": {
+                "en": "Downtime hours",
+                "fa": "ساعت توقف"
+              },
+              "kind": "number",
+              "step": "0.1"
+            },
+            {
+              "name": "failureEffect",
+              "label": {
+                "en": "Failure effect",
+                "fa": "اثر خرابی"
+              },
+              "kind": "text",
+              "maxLength": 500
+            },
+            {
+              "name": "correctiveAction",
+              "label": {
+                "en": "Corrective action",
+                "fa": "اقدام اصلاحی"
+              },
+              "kind": "text",
+              "maxLength": 1000
+            },
+            {
+              "name": "contractorName",
+              "label": {
+                "en": "Contractor",
+                "fa": "پیمانکار"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "contractorCost",
+              "label": {
+                "en": "Contractor cost",
+                "fa": "هزینه پیمانکار"
+              },
+              "kind": "number",
+              "step": "0.01"
+            }
+          ]
+        }
+      },
+      "work-request-advance": {
+        "version": 1,
+        "title": {
+          "en": "Next status (legacy)",
+          "fa": "وضعیت بعدی (قدیمی)"
+        },
+        "description": {
+          "en": "Next status (legacy)",
+          "fa": "وضعیت بعدی (قدیمی)"
+        },
+        "payload": {
+          "id": "work-request-advance",
+          "title": {
+            "en": "Next status (legacy)",
+            "fa": "وضعیت بعدی (قدیمی)"
+          },
+          "submitLabel": {
+            "en": "Confirm",
+            "fa": "تأیید"
+          },
+          "actionKey": "work-request-advance",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Request id",
+                "fa": "شناسه‌ی درخواست"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "reason",
+              "label": {
+                "en": "Reason",
+                "fa": "دلیل"
+              },
+              "kind": "text",
+              "maxLength": 500
+            }
+          ]
+        }
+      },
+      "work-request-create": {
+        "version": 1,
+        "title": {
+          "en": "New work request",
+          "fa": "درخواست کار جدید"
+        },
+        "description": {
+          "en": "New work request",
+          "fa": "درخواست کار جدید"
+        },
+        "payload": {
+          "id": "work-request-create",
+          "title": {
+            "en": "New work request",
+            "fa": "درخواست کار جدید"
+          },
+          "submitLabel": {
+            "en": "Create",
+            "fa": "ایجاد"
+          },
+          "actionKey": "work-request-create",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "title",
+              "label": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 300
+            },
+            {
+              "name": "priority",
+              "label": {
+                "en": "Priority",
+                "fa": "اولویت"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Low",
+                  "label": {
+                    "en": "Low",
+                    "fa": "کم"
+                  }
+                },
+                {
+                  "value": "Medium",
+                  "label": {
+                    "en": "Medium",
+                    "fa": "متوسط"
+                  }
+                },
+                {
+                  "value": "High",
+                  "label": {
+                    "en": "High",
+                    "fa": "زیاد"
+                  }
+                },
+                {
+                  "value": "Urgent",
+                  "label": {
+                    "en": "Urgent",
+                    "fa": "فوری"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "kind": "text",
+              "maxLength": 4000
+            },
+            {
+              "name": "equipmentId",
+              "label": {
+                "en": "Equipment id",
+                "fa": "شناسه‌ی تجهیز"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "assetId",
+              "label": {
+                "en": "Asset id",
+                "fa": "شناسه‌ی دارایی"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "functionalLocationId",
+              "label": {
+                "en": "Functional location",
+                "fa": "مکان عملکردی"
+              },
+              "kind": "select",
+              "optionsFrom": "work-request-locations"
+            },
+            {
+              "name": "reportedCondition",
+              "label": {
+                "en": "Reported condition",
+                "fa": "وضعیت گزارش‌شده"
+              },
+              "kind": "text",
+              "maxLength": 2000
+            },
+            {
+              "name": "suggestedDisciplineId",
+              "label": {
+                "en": "Suggested discipline",
+                "fa": "دیسیپلین پیشنهادی"
+              },
+              "kind": "select",
+              "optionsFrom": "work-request-disciplines"
+            },
+            {
+              "name": "isHseRelated",
+              "label": {
+                "en": "HSE related",
+                "fa": "مرتبط با HSE"
+              },
+              "kind": "checkbox"
+            },
+            {
+              "name": "isEmergency",
+              "label": {
+                "en": "Emergency",
+                "fa": "اضطراری"
+              },
+              "kind": "checkbox"
+            },
+            {
+              "name": "riskLikelihood",
+              "label": {
+                "en": "Risk likelihood",
+                "fa": "احتمال ریسک"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "riskSeverity",
+              "label": {
+                "en": "Risk severity",
+                "fa": "شدت ریسک"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "failureModeId",
+              "label": {
+                "en": "Failure mode",
+                "fa": "حالت خرابی"
+              },
+              "kind": "select",
+              "optionsFrom": "work-request-failure-modes"
+            },
+            {
+              "name": "failureEffect",
+              "label": {
+                "en": "Failure effect",
+                "fa": "اثر خرابی"
+              },
+              "kind": "text",
+              "maxLength": 2000
+            },
+            {
+              "name": "reportedDowntimeHours",
+              "label": {
+                "en": "Reported downtime hours",
+                "fa": "ساعت توقف"
+              },
+              "kind": "number"
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "asset-location-options": {
+        "version": 1,
+        "title": {
+          "en": "Functional location choices",
+          "fa": "گزینه‌های محل عملکردی"
+        },
+        "description": {
+          "en": "Functional location choices",
+          "fa": "گزینه‌های محل عملکردی"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "Asset",
+            "action": "LocationOptions",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "equipment-discipline-options": {
+        "version": 1,
+        "title": {
+          "en": "Equipment DisciplineOptions",
+          "fa": "تجهیز DisciplineOptions"
+        },
+        "description": {
+          "en": "Equipment DisciplineOptions",
+          "fa": "تجهیز DisciplineOptions"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "EquipmentPage",
+            "action": "DisciplineOptions",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "equipment-options": {
+        "version": 1,
+        "title": {
+          "en": "Equipment options",
+          "fa": "گزینه‌های تجهیز"
+        },
+        "description": {
+          "en": "Equipment options",
+          "fa": "گزینه‌های تجهیز"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Equipment",
+            "value": "EquipmentId",
+            "label": "TagNumber"
+          }
+        }
+      },
+      "equipment-project-options": {
+        "version": 1,
+        "title": {
+          "en": "Equipment ProjectOptions",
+          "fa": "تجهیز ProjectOptions"
+        },
+        "description": {
+          "en": "Equipment ProjectOptions",
+          "fa": "تجهیز ProjectOptions"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "EquipmentPage",
+            "action": "ProjectOptions",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "functional-location-tree-nodes": {
+        "version": 1,
+        "title": {
+          "en": "Functional location tree nodes",
+          "fa": "گره‌های درخت محل عملکردی"
+        },
+        "description": {
+          "en": "Functional location tree nodes",
+          "fa": "گره‌های درخت محل عملکردی"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "FunctionalLocation",
+            "action": "TreeNodes",
+            "args": {
+              "parentId": "param:parentId",
+              "q": "param:q",
+              "page": "param:page"
+            },
+            "disposition": "inline"
+          }
+        }
+      },
+      "job-plan-equipment-classes": {
+        "version": 1,
+        "title": {
+          "en": "Equipment classes",
+          "fa": "کلاس‌های تجهیز"
+        },
+        "description": {
+          "en": "Equipment classes",
+          "fa": "کلاس‌های تجهیز"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "EquipmentClass",
+            "value": "EquipmentClassId",
+            "label": "{Code} {Name}",
+            "active": "IsActive",
+            "orderBy": "Name"
+          }
+        }
+      },
+      "job-plan-skills": {
+        "version": 1,
+        "title": {
+          "en": "Skills",
+          "fa": "مهارت‌ها"
+        },
+        "description": {
+          "en": "Skills",
+          "fa": "مهارت‌ها"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Skill",
+            "value": "SkillId",
+            "label": "Name",
+            "active": "IsActive"
+          }
+        }
+      },
+      "maintenance-plan-job-plans": {
+        "version": 1,
+        "title": {
+          "en": "Job plans",
+          "fa": "طرح‌های کار"
+        },
+        "description": {
+          "en": "Active job plans",
+          "fa": "طرح‌های کار فعال"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "JobPlan",
+            "value": "JobPlanId",
+            "label": "{JobPlanNumber} - {Title}",
+            "active": "IsActive",
+            "orderBy": "JobPlanNumber"
+          }
+        }
+      },
+      "rel-bad-actors": {
+        "version": 1,
+        "title": {
+          "en": "rel bad actors",
+          "fa": "rel bad actors"
+        },
+        "description": {
+          "en": "rel bad actors",
+          "fa": "rel bad actors"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "BadActors",
+            "args": {
+              "from": "param:from",
+              "to": "param:to",
+              "top": "param:top"
+            }
+          }
+        }
+      },
+      "rel-class-reliability": {
+        "version": 1,
+        "title": {
+          "en": "rel class reliability",
+          "fa": "rel class reliability"
+        },
+        "description": {
+          "en": "rel class reliability",
+          "fa": "rel class reliability"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "ClassReliability"
+          }
+        }
+      },
+      "rel-condition-foundation": {
+        "version": 1,
+        "title": {
+          "en": "rel condition foundation",
+          "fa": "rel condition foundation"
+        },
+        "description": {
+          "en": "rel condition foundation",
+          "fa": "rel condition foundation"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "ConditionFoundation"
+          }
+        }
+      },
+      "rel-criticality-maintenance-matrix": {
+        "version": 1,
+        "title": {
+          "en": "rel criticality maintenance matrix",
+          "fa": "rel criticality maintenance matrix"
+        },
+        "description": {
+          "en": "rel criticality maintenance matrix",
+          "fa": "rel criticality maintenance matrix"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "CriticalityMaintenanceMatrix"
+          }
+        }
+      },
+      "rel-criticality-matrix": {
+        "version": 1,
+        "title": {
+          "en": "rel criticality matrix",
+          "fa": "rel criticality matrix"
+        },
+        "description": {
+          "en": "rel criticality matrix",
+          "fa": "rel criticality matrix"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "CriticalityMatrix"
+          }
+        }
+      },
+      "rel-data-quality": {
+        "version": 1,
+        "title": {
+          "en": "rel data quality",
+          "fa": "rel data quality"
+        },
+        "description": {
+          "en": "rel data quality",
+          "fa": "rel data quality"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "DataQuality"
+          }
+        }
+      },
+      "rel-emergency-work": {
+        "version": 1,
+        "title": {
+          "en": "rel emergency work",
+          "fa": "rel emergency work"
+        },
+        "description": {
+          "en": "rel emergency work",
+          "fa": "rel emergency work"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "EmergencyWork",
+            "args": {
+              "from": "param:from",
+              "to": "param:to"
+            }
+          }
+        }
+      },
+      "rel-equipment": {
+        "version": 1,
+        "title": {
+          "en": "rel equipment",
+          "fa": "rel equipment"
+        },
+        "description": {
+          "en": "rel equipment",
+          "fa": "rel equipment"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "Equipment",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "rel-failure-mode-pareto": {
+        "version": 1,
+        "title": {
+          "en": "rel failure mode pareto",
+          "fa": "rel failure mode pareto"
+        },
+        "description": {
+          "en": "rel failure mode pareto",
+          "fa": "rel failure mode pareto"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "FailureModePareto",
+            "args": {
+              "from": "param:from",
+              "to": "param:to",
+              "top": "param:top"
+            }
+          }
+        }
+      },
+      "rel-fleet": {
+        "version": 1,
+        "title": {
+          "en": "rel fleet",
+          "fa": "rel fleet"
+        },
+        "description": {
+          "en": "rel fleet",
+          "fa": "rel fleet"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "Fleet"
+          }
+        }
+      },
+      "rel-maintenance-types": {
+        "version": 1,
+        "title": {
+          "en": "rel maintenance types",
+          "fa": "rel maintenance types"
+        },
+        "description": {
+          "en": "rel maintenance types",
+          "fa": "rel maintenance types"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "MaintenanceTypes",
+            "args": {
+              "from": "param:from",
+              "to": "param:to"
+            }
+          }
+        }
+      },
+      "rel-pm-compliance": {
+        "version": 1,
+        "title": {
+          "en": "rel pm compliance",
+          "fa": "rel pm compliance"
+        },
+        "description": {
+          "en": "rel pm compliance",
+          "fa": "rel pm compliance"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "PmCompliance",
+            "args": {
+              "from": "param:from",
+              "to": "param:to",
+              "equipmentClassId": "param:equipmentClassId"
+            }
+          }
+        }
+      },
+      "rel-predictive-readiness": {
+        "version": 1,
+        "title": {
+          "en": "rel predictive readiness",
+          "fa": "rel predictive readiness"
+        },
+        "description": {
+          "en": "rel predictive readiness",
+          "fa": "rel predictive readiness"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "PredictiveReadiness"
+          }
+        }
+      },
+      "rel-repeat-failures": {
+        "version": 1,
+        "title": {
+          "en": "rel repeat failures",
+          "fa": "rel repeat failures"
+        },
+        "description": {
+          "en": "rel repeat failures",
+          "fa": "rel repeat failures"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "RepeatFailures",
+            "args": {
+              "from": "param:from",
+              "to": "param:to"
+            }
+          }
+        }
+      },
+      "relationship-gap-report": {
+        "version": 1,
+        "title": {
+          "en": "relationship gap report",
+          "fa": "گزارش شکاف روابط"
+        },
+        "description": {
+          "en": "relationship gap report",
+          "fa": "گزارش شکاف روابط"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "RelationshipPage",
+            "action": "GapReport",
+            "args": {
+              "projectId": "param:projectId"
+            }
+          }
+        }
+      },
+      "strategy-bulk-classes": {
+        "version": 1,
+        "title": {
+          "en": "Equipment classes",
+          "fa": "کلاس‌های تجهیز"
+        },
+        "description": {
+          "en": "Equipment classes",
+          "fa": "کلاس‌های تجهیز"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "EquipmentClass",
+            "value": "EquipmentClassId",
+            "label": "{Name} ({Code})",
+            "active": "IsActive",
+            "orderBy": "Name"
+          }
+        }
+      },
+      "strategy-failure-modes": {
+        "version": 1,
+        "title": {
+          "en": "Failure-mode picker",
+          "fa": "انتخاب حالت خرابی"
+        },
+        "description": {
+          "en": "Failure-mode picker",
+          "fa": "انتخاب حالت خرابی"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "StrategyPage",
+            "action": "FailureModes",
+            "args": {
+              "classId": "param:classId",
+              "q": "param:q"
+            },
+            "disposition": "inline"
+          }
+        }
+      },
+      "strategy-form-causes": {
+        "version": 1,
+        "title": {
+          "en": "Failure causes of the mode",
+          "fa": "علت‌های خرابی حالت"
+        },
+        "description": {
+          "en": "Failure causes of the mode",
+          "fa": "علت‌های خرابی حالت"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "StrategyForm",
+            "action": "Causes",
+            "args": {
+              "modeId": "param:modeId"
+            }
+          }
+        }
+      },
+      "strategy-form-causes-opts": {
+        "version": 1,
+        "title": {
+          "en": "Failure causes",
+          "fa": "علت‌های خرابی"
+        },
+        "description": {
+          "en": "Failure causes",
+          "fa": "علت‌های خرابی"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "StrategyForm",
+            "action": "Causes",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "strategy-form-modes": {
+        "version": 1,
+        "title": {
+          "en": "Failure modes of the class",
+          "fa": "حالت‌های خرابی کلاس"
+        },
+        "description": {
+          "en": "Failure modes of the class",
+          "fa": "حالت‌های خرابی کلاس"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "StrategyForm",
+            "action": "Modes",
+            "args": {
+              "classId": "param:classId"
+            }
+          }
+        }
+      },
+      "strategy-form-modes-opts": {
+        "version": 1,
+        "title": {
+          "en": "Failure modes",
+          "fa": "حالت‌های خرابی"
+        },
+        "description": {
+          "en": "Failure modes",
+          "fa": "حالت‌های خرابی"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "StrategyForm",
+            "action": "Modes",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "strategy-strategies-opts": {
+        "version": 1,
+        "title": {
+          "en": "Usable strategies",
+          "fa": "استراتژی‌های قابل استفاده"
+        },
+        "description": {
+          "en": "Usable strategies",
+          "fa": "استراتژی‌های قابل استفاده"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "StrategyForm",
+            "action": "Strategies",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "strategy-uncovered-csv": {
+        "version": 1,
+        "title": {
+          "en": "Critical equipment without a strategy (CSV)",
+          "fa": "تجهیزات بحرانی بدون استراتژی (CSV)"
+        },
+        "description": {
+          "en": "Critical equipment without a strategy (CSV)",
+          "fa": "تجهیزات بحرانی بدون استراتژی (CSV)"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "StrategyPage",
+            "action": "UncoveredCsv",
+            "disposition": "attachment"
+          }
+        }
+      },
+      "work-order-counts": {
+        "version": 1,
+        "title": {
+          "en": "Work order counters",
+          "fa": "شمارنده‌های دستورکار"
+        },
+        "description": {
+          "en": "Work order counters",
+          "fa": "شمارنده‌های دستورکار"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "WorkOrderPage",
+            "action": "Counts"
+          }
+        }
+      },
+      "work-order-failure-cause-options-opts": {
+        "version": 1,
+        "title": {
+          "en": "Failure causes",
+          "fa": "علت‌های خرابی"
+        },
+        "description": {
+          "en": "Failure causes",
+          "fa": "علت‌های خرابی"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "FailureCause",
+            "value": "Code",
+            "label": "{Code} - {Name}",
+            "active": "IsActive",
+            "orderBy": [
+              "DisplayOrder",
+              "Name"
+            ]
+          }
+        }
+      },
+      "work-order-failure-mode-options-opts": {
+        "version": 1,
+        "title": {
+          "en": "Failure modes of the equipment class",
+          "fa": "حالت‌های خرابی کلاس تجهیز"
+        },
+        "description": {
+          "en": "Failure modes of the equipment class",
+          "fa": "حالت‌های خرابی کلاس تجهیز"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "WorkOrderDetail",
+            "action": "FailureModeOptions",
+            "value": "value",
+            "label": "label",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "work-request-disciplines": {
+        "version": 1,
+        "title": {
+          "en": "Disciplines",
+          "fa": "دیسیپلین‌ها"
+        },
+        "description": {
+          "en": "Disciplines",
+          "fa": "دیسیپلین‌ها"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "WorkRequestPage",
+            "action": "DisciplineChoices",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "work-request-failure-modes": {
+        "version": 1,
+        "title": {
+          "en": "Failure modes (ISO 14224)",
+          "fa": "حالت‌های خرابی (ISO 14224)"
+        },
+        "description": {
+          "en": "Failure modes (ISO 14224)",
+          "fa": "حالت‌های خرابی (ISO 14224)"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "WorkRequestPage",
+            "action": "FailureModeChoices",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "work-request-locations": {
+        "version": 1,
+        "title": {
+          "en": "Functional locations",
+          "fa": "مکان‌های عملکردی"
+        },
+        "description": {
+          "en": "Functional locations",
+          "fa": "مکان‌های عملکردی"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "WorkRequestPage",
+            "action": "LocationChoices",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      }
+    },
+    "actions": {
+      "asset-create": {
+        "version": 1,
+        "title": {
+          "en": "Create asset",
+          "fa": "ایجاد دارایی"
+        },
+        "description": {
+          "en": "Create asset",
+          "fa": "ایجاد دارایی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "Asset",
+            "map": {
+              "assetNumber": "AssetNumber",
+              "status": "Status",
+              "functionalLocationId": "FunctionalLocationId",
+              "maintenanceClass": "MaintenanceClass",
+              "functionalLocation": "FunctionalLocation",
+              "commissioningDate": "CommissioningDate",
+              "description": "Description",
+              "equipmentId": "EquipmentId"
+            },
+            "required": [
+              "EquipmentId",
+              "AssetNumber"
+            ],
+            "defaults": {
+              "IsActive": true
+            },
+            "unique": [
+              {
+                "fields": [
+                  "EquipmentId"
+                ],
+                "where": {
+                  "IsActive": true
+                },
+                "message": {
+                  "en": "This equipment already has an asset.",
+                  "fa": "این تجهیز از قبل یک Asset دارد."
+                }
+              },
+              {
+                "fields": [
+                  "AssetNumber"
+                ],
+                "where": {
+                  "IsActive": true
+                },
+                "message": {
+                  "en": "This asset number is already used.",
+                  "fa": "این شماره Asset قبلاً استفاده شده است."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Asset created.",
+            "fa": "دارایی ایجاد شد."
+          },
+          "redirect": "/p/assets"
+        }
+      },
+      "asset-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit asset",
+          "fa": "ویرایش دارایی"
+        },
+        "description": {
+          "en": "Edit asset",
+          "fa": "ویرایش دارایی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "Asset",
+            "map": {
+              "assetNumber": "AssetNumber",
+              "status": "Status",
+              "functionalLocationId": "FunctionalLocationId",
+              "maintenanceClass": "MaintenanceClass",
+              "functionalLocation": "FunctionalLocation",
+              "commissioningDate": "CommissioningDate",
+              "description": "Description"
+            },
+            "required": [
+              "AssetNumber"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "AssetNumber"
+                ],
+                "where": {
+                  "IsActive": true
+                },
+                "message": {
+                  "en": "This asset number is already used.",
+                  "fa": "این شماره Asset قبلاً استفاده شده است."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Asset updated.",
+            "fa": "دارایی به‌روز شد."
+          },
+          "redirect": "/p/assets"
+        }
+      },
+      "classification-accept": {
+        "version": 1,
+        "title": {
+          "en": "Accept classification",
+          "fa": "تأیید طبقه‌بندی"
+        },
+        "description": {
+          "en": "Accept classification",
+          "fa": "تأیید طبقه‌بندی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "EquipmentClassification",
+            "action": "Accept",
+            "args": {
+              "id": "field:id",
+              "comment": "field:comment"
+            }
+          },
+          "success": {
+            "en": "طبقه‌بندی تایید و اعمال شد.",
+            "fa": "طبقه‌بندی تایید و اعمال شد."
+          },
+          "redirect": "/p/classification-review-queue",
+          "redirectBack": true
+        }
+      },
+      "criticality-assessment-create": {
+        "version": 1,
+        "title": {
+          "en": "Create criticality assessment draft",
+          "fa": "ایجاد پیش‌نویس ارزیابی"
+        },
+        "description": {
+          "en": "Create criticality assessment draft",
+          "fa": "ایجاد پیش‌نویس ارزیابی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "CriticalityAssessment",
+            "action": "CreateDraft",
+            "args": {
+              "equipmentId": "field:equipmentId",
+              "rationale": "field:rationale"
+            }
+          },
+          "success": {
+            "en": "The draft was created; open it from the queue.",
+            "fa": "پیش‌نویس ساخته شد؛ آن را از صف باز کنید."
+          },
+          "redirect": "/p/criticality-assessment-details?id={result}"
+        }
+      },
+      "equipment-create": {
+        "version": 1,
+        "title": {
+          "en": "Create equipment",
+          "fa": "ایجاد تجهیز"
+        },
+        "description": {
+          "en": "Create equipment",
+          "fa": "ایجاد تجهیز"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "Equipment",
+            "map": {
+              "tagNumber": "TagNumber",
+              "name": "Name",
+              "equipmentType": "EquipmentType",
+              "projectId": "ProjectId",
+              "disciplineId": "DisciplineId",
+              "manufacturer": "Manufacturer",
+              "model": "Model",
+              "serialNumber": "SerialNumber",
+              "description": "Description"
+            },
+            "required": [
+              "TagNumber",
+              "Name",
+              "EquipmentType",
+              "ProjectId",
+              "DisciplineId"
+            ],
+            "defaults": {
+              "IsActive": true,
+              "CreatedDate": "$now",
+              "Status": "Active"
+            },
+            "unique": []
+          },
+          "success": {
+            "en": "Equipment created.",
+            "fa": "تجهیز ایجاد شد."
+          },
+          "redirect": "/p/equipments"
+        }
+      },
+      "equipment-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit equipment details",
+          "fa": "ویرایش جزئیات تجهیز"
+        },
+        "description": {
+          "en": "Updates all details of an equipment record.",
+          "fa": "به‌روزرسانی کامل مشخصات تجهیز."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Equipment",
+            "action": "UpdateDetails",
+            "args": {
+              "equipmentId": "field:equipmentId",
+              "tagNumber": "field:tagNumber",
+              "name": "field:name",
+              "equipmentType": "field:equipmentType",
+              "projectId": "field:projectId",
+              "disciplineId": "field:disciplineId",
+              "manufacturer": "field:manufacturer",
+              "model": "field:model",
+              "status": "field:status",
+              "area": "field:area",
+              "pidNumber": "field:pidNumber",
+              "functionalLocationId": "field:functionalLocationId",
+              "parentEquipmentId": "field:parentEquipmentId",
+              "installationDate": "field:installationDate",
+              "description": "field:description"
+            }
+          },
+          "success": {
+            "en": "Equipment details updated.",
+            "fa": "مشخصات تجهیز به‌روزرسانی شد."
+          },
+          "redirect": "/p/equipment-passport?id={equipmentId}"
+        }
+      },
+      "failure-mode-toggle": {
+        "version": 1,
+        "title": {
+          "en": "Deactivate failure mode",
+          "fa": "غیرفعال‌سازی حالت خرابی"
+        },
+        "description": {
+          "en": "Deactivate failure mode",
+          "fa": "غیرفعال‌سازی حالت خرابی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "FailureMode",
+            "map": {
+              "active": "IsActive"
+            },
+            "required": [
+              "IsActive"
+            ]
+          },
+          "success": {
+            "en": "Catalogue saved.",
+            "fa": "کاتالوگ ذخیره شد."
+          },
+          "redirect": "/p/failure-mode-catalog",
+          "redirectBack": false
+        }
+      },
+      "finding-create-from-inspection": {
+        "version": 1,
+        "title": {
+          "en": "Raise a finding from an inspection",
+          "fa": "ثبت یافته از بازرسی"
+        },
+        "description": {
+          "en": "Raise a finding from an inspection",
+          "fa": "ثبت یافته از بازرسی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "Finding",
+            "map": {
+              "inspectionRecordId": "InspectionRecordId",
+              "description": "Description",
+              "recommendedAction": "RecommendedAction",
+              "failureModeId": "FailureModeId",
+              "failureCauseId": "FailureCauseId"
+            },
+            "required": [
+              "InspectionRecordId",
+              "Description"
+            ],
+            "transform": {
+              "EquipmentId": [
+                {
+                  "kind": "copyFrom",
+                  "entity": "InspectionRecord",
+                  "key": "inspectionRecordId",
+                  "property": "EquipmentId"
+                }
+              ],
+              "ObservedAt": [
+                {
+                  "kind": "copyFrom",
+                  "entity": "InspectionRecord",
+                  "key": "inspectionRecordId",
+                  "property": "InspectionDate"
+                }
+              ],
+              "Condition": [
+                {
+                  "kind": "copyFrom",
+                  "entity": "InspectionRecord",
+                  "key": "inspectionRecordId",
+                  "property": "Condition"
+                },
+                {
+                  "kind": "copyFrom",
+                  "entity": "InspectionRecord",
+                  "key": "inspectionRecordId",
+                  "property": "Result",
+                  "whenBlank": true
+                },
+                {
+                  "kind": "default",
+                  "value": "Unknown"
+                }
+              ]
+            },
+            "defaults": {
+              "Status": "Open",
+              "IsActive": true,
+              "CreatedDate": "$now"
+            }
+          },
+          "success": {
+            "en": "The finding was recorded.",
+            "fa": "یافته ثبت شد."
+          },
+          "redirect": "/p/findings?f.equipmentId={equipmentId}"
+        }
+      },
+      "inspection-raise-work-request": {
+        "version": 1,
+        "title": {
+          "en": "Raise a work request",
+          "fa": "ایجاد درخواست کار"
+        },
+        "description": {
+          "en": "Raise a work request",
+          "fa": "ایجاد درخواست کار"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Inspection",
+            "action": "RaiseWorkRequest",
+            "args": {
+              "employeeId": "context:employeeId",
+              "inspectionRecordId": "field:inspectionRecordId"
+            }
+          },
+          "success": {
+            "en": "The work request was created.",
+            "fa": "Work Request ساخته شد."
+          },
+          "redirect": "/p/equipments"
+        }
+      },
+      "instrument-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit instrument",
+          "fa": "ویرایش ابزار"
+        },
+        "description": {
+          "en": "Edit instrument",
+          "fa": "ویرایش ابزار"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "Instrument",
+            "map": {
+              "instrumentType": "InstrumentType",
+              "rangeMin": "RangeMin",
+              "rangeMax": "RangeMax",
+              "alarmSetpoint": "AlarmSetpoint",
+              "tripSetpoint": "TripSetpoint",
+              "calibrationInterval": "CalibrationInterval",
+              "loopNumber": "LoopNumber",
+              "system": "System",
+              "signalClass": "SignalClass",
+              "unit": "Unit",
+              "signalType": "SignalType",
+              "processVariable": "ProcessVariable",
+              "accuracy": "Accuracy",
+              "outputSignal": "OutputSignal",
+              "powerSupply": "PowerSupply",
+              "communication": "Communication",
+              "ipRating": "IPRating",
+              "processConnection": "ProcessConnection",
+              "electricalConnection": "ElectricalConnection",
+              "hazardousArea": "HazardousArea",
+              "exProtection": "ExProtection",
+              "zone": "Zone",
+              "gasGroup": "GasGroup",
+              "tempClass": "TempClass",
+              "failAction": "FailAction",
+              "sil": "SIL",
+              "junctionBox": "JunctionBox",
+              "marshallingCabinet": "MarshallingCabinet",
+              "cableNumber": "CableNumber",
+              "barrierRelay": "BarrierRelay",
+              "ioCardChannel": "IOCardChannel",
+              "systemCabinet": "SystemCabinet",
+              "currentStatus": "CurrentStatus"
+            },
+            "required": [
+              "InstrumentType"
+            ],
+            "unique": []
+          },
+          "success": {
+            "en": "Instrument updated.",
+            "fa": "ابزار به‌روزرسانی شد."
+          },
+          "redirect": "/p/instrument-passport?id={id}"
+        }
+      },
+      "instrument-import": {
+        "version": 1,
+        "title": {
+          "en": "Import instruments",
+          "fa": "ایمپورت ابزار دقیق"
+        },
+        "description": {
+          "en": "Import instruments",
+          "fa": "ایمپورت ابزار دقیق"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "ImportCenter",
+            "action": "ImportInstruments",
+            "args": {
+              "file": "file:file",
+              "userRoles": "context:roles"
+            },
+            "upload": {
+              "profile": "spreadsheet",
+              "maxFileMb": 20
+            }
+          },
+          "success": {
+            "en": "Import finished.",
+            "fa": "ایمپورت تمام شد."
+          },
+          "redirect": "/p/import-center"
+        }
+      },
+      "job-plan-create": {
+        "version": 1,
+        "title": {
+          "en": "New job plan",
+          "fa": "طرح کار جدید"
+        },
+        "description": {
+          "en": "New job plan",
+          "fa": "طرح کار جدید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "JobPlan",
+            "action": "Create",
+            "args": {
+              "title": "field:title",
+              "scope": "field:scope",
+              "estimatedDurationHours": "field:estimatedDurationHours",
+              "safetyRequirements": "field:safetyRequirements",
+              "equipmentClassId": "field:equipmentClassId",
+              "permitRequired": "field:permitRequired",
+              "lotoRequired": "field:lotoRequired",
+              "currentUserName": "context:userName"
+            }
+          },
+          "success": {
+            "en": "The job plan was created.",
+            "fa": "Job Plan ساخته شد."
+          },
+          "redirect": "/p/job-plans"
+        }
+      },
+      "job-plan-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit the job plan",
+          "fa": "ویرایش طرح کار"
+        },
+        "description": {
+          "en": "Edit the job plan",
+          "fa": "ویرایش طرح کار"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "JobPlan",
+            "action": "Update",
+            "args": {
+              "title": "field:title",
+              "scope": "field:scope",
+              "estimatedDurationHours": "field:estimatedDurationHours",
+              "safetyRequirements": "field:safetyRequirements",
+              "equipmentClassId": "field:equipmentClassId",
+              "permitRequired": "field:permitRequired",
+              "lotoRequired": "field:lotoRequired",
+              "jobPlanId": "field:jobPlanId",
+              "currentUserName": "context:userName"
+            }
+          },
+          "success": {
+            "en": "The job plan was updated.",
+            "fa": "Job Plan ویرایش شد."
+          },
+          "redirect": "/JobPlan/Details/{jobPlanId}"
+        }
+      },
+      "maintenance-plan-create": {
+        "version": 1,
+        "title": {
+          "en": "Create a maintenance plan",
+          "fa": "ایجاد برنامه‌ی نگهداری"
+        },
+        "description": {
+          "en": "Create a maintenance plan from an assignment",
+          "fa": "ایجاد برنامه‌ی نگهداری از یک تخصیص"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MaintenancePlanPage",
+            "action": "Create",
+            "args": {
+              "input": {
+                "MaintenanceStrategyAssignmentId": "field:id"
+              },
+              "userRoles": "context:roles",
+              "employeeId": "context:employeeId",
+              "userName": "context:userName"
+            }
+          },
+          "success": {
+            "en": "Maintenance plan created.",
+            "fa": "برنامه‌ی نگهداری ایجاد شد."
+          },
+          "redirect": "/p/maintenance-plans"
+        }
+      },
+      "mechanical-equipment-create": {
+        "version": 1,
+        "title": {
+          "en": "Create mechanical equipment",
+          "fa": "ایجاد تجهیز مکانیکی"
+        },
+        "description": {
+          "en": "Create mechanical equipment",
+          "fa": "ایجاد تجهیز مکانیکی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "MechanicalEquipment",
+            "map": {
+              "equipmentId": "EquipmentId",
+              "tagNumber": "TagNumber",
+              "equipmentType": "EquipmentType",
+              "manufacturer": "Manufacturer",
+              "model": "Model",
+              "description": "Description"
+            },
+            "required": [
+              "TagNumber",
+              "EquipmentType"
+            ],
+            "defaults": {
+              "IsActive": true,
+              "CreatedDate": "$now"
+            },
+            "unique": [
+              {
+                "fields": [
+                  "EquipmentId"
+                ],
+                "message": {
+                  "en": "This equipment already has a mechanical equipment profile.",
+                  "fa": "این تجهیز از قبل یک پروفایل Mechanical Equipment دارد."
+                },
+                "ignoreEmpty": true
+              }
+            ]
+          },
+          "success": {
+            "en": "Mechanical equipment created.",
+            "fa": "Mechanical Equipment ساخته شد."
+          },
+          "redirect": "/p/mechanical-equipments"
+        }
+      },
+      "mechanical-equipment-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit mechanical equipment",
+          "fa": "ویرایش تجهیز مکانیکی"
+        },
+        "description": {
+          "en": "Edit mechanical equipment",
+          "fa": "ویرایش تجهیز مکانیکی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "MechanicalEquipment",
+            "map": {
+              "equipmentType": "EquipmentType",
+              "manufacturer": "Manufacturer",
+              "model": "Model",
+              "material": "Material",
+              "designPressure": "DesignPressure",
+              "designTemperature": "DesignTemperature",
+              "operatingPressure": "OperatingPressure",
+              "operatingTemperature": "OperatingTemperature",
+              "description": "Description"
+            },
+            "required": [
+              "EquipmentType"
+            ],
+            "unique": []
+          },
+          "success": {
+            "en": "Mechanical equipment updated.",
+            "fa": "Mechanical Equipment به‌روزرسانی شد."
+          },
+          "redirect": "/p/mechanical-equipment-passport?id={id}"
+        }
+      },
+      "relationship-confirm-link": {
+        "version": 1,
+        "title": {
+          "en": "Confirm suggested link",
+          "fa": "تأیید اتصال پیشنهادی"
+        },
+        "description": {
+          "en": "Confirm suggested link",
+          "fa": "تأیید اتصال پیشنهادی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Relationship",
+            "action": "ConfirmSuggestedLink",
+            "args": {
+              "equipmentId": "field:equipmentId",
+              "targetType": "field:targetType",
+              "targetId": "field:targetId",
+              "force": "field:force"
+            }
+          },
+          "success": {
+            "en": "اتصال تایید و برقرار شد.",
+            "fa": "اتصال تایید و برقرار شد."
+          },
+          "redirect": "/Relationship/Index",
+          "redirectBack": true
+        }
+      },
+      "spare-parts-create": {
+        "version": 1,
+        "title": {
+          "en": "Create spare part",
+          "fa": "ایجاد قطعه‌ی یدکی"
+        },
+        "description": {
+          "en": "Create spare part",
+          "fa": "ایجاد قطعه‌ی یدکی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "SparePart",
+            "map": {
+              "partNumber": "PartNumber",
+              "partName": "PartName",
+              "manufacturer": "Manufacturer",
+              "model": "Model",
+              "unit": "Unit",
+              "storageLocation": "StorageLocation",
+              "quantityOnHand": "QuantityOnHand",
+              "minStockLevel": "MinStockLevel",
+              "reorderPoint": "ReorderPoint",
+              "description": "Description"
+            },
+            "required": [
+              "PartNumber",
+              "PartName"
+            ],
+            "defaults": {
+              "IsActive": true,
+              "CreatedDate": "$now"
+            },
+            "unique": []
+          },
+          "success": {
+            "en": "Spare part created.",
+            "fa": "قطعه‌ی یدکی ایجاد شد."
+          },
+          "redirect": "/p/spare-parts"
+        }
+      },
+      "spare-parts-delete": {
+        "version": 1,
+        "title": {
+          "en": "Deactivate",
+          "fa": "غیرفعال کردن"
+        },
+        "description": {
+          "en": "Deactivate",
+          "fa": "غیرفعال کردن"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.delete",
+          "parameters": {
+            "entity": "SparePart",
+            "deny": [],
+            "deactivate": "IsActive"
+          },
+          "success": {
+            "en": "Spare part deactivated.",
+            "fa": "قطعه‌ی یدکی غیرفعال شد."
+          },
+          "redirect": "/p/spare-parts"
+        }
+      },
+      "spare-parts-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit spare part",
+          "fa": "ویرایش قطعه‌ی یدکی"
+        },
+        "description": {
+          "en": "Edit spare part",
+          "fa": "ویرایش قطعه‌ی یدکی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "SparePart",
+            "map": {
+              "partNumber": "PartNumber",
+              "partName": "PartName",
+              "manufacturer": "Manufacturer",
+              "model": "Model",
+              "unit": "Unit",
+              "storageLocation": "StorageLocation",
+              "quantityOnHand": "QuantityOnHand",
+              "minStockLevel": "MinStockLevel",
+              "reorderPoint": "ReorderPoint",
+              "description": "Description"
+            },
+            "required": [
+              "PartNumber",
+              "PartName"
+            ],
+            "unique": []
+          },
+          "success": {
+            "en": "Spare part saved.",
+            "fa": "قطعه‌ی یدکی ذخیره شد."
+          },
+          "redirect": "/p/spare-parts"
+        }
+      },
+      "strategy-assign": {
+        "version": 1,
+        "title": {
+          "en": "Assign the strategy",
+          "fa": "تخصیص استراتژی"
+        },
+        "description": {
+          "en": "Assign the strategy",
+          "fa": "تخصیص استراتژی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "StrategyForm",
+            "action": "Assign",
+            "args": {
+              "strategyId": "field:strategyId",
+              "equipmentIds": "field:ids",
+              "culture": "context:culture"
+            }
+          },
+          "success": {
+            "en": "Assigned.",
+            "fa": "تخصیص انجام شد."
+          },
+          "redirect": "/p/strategy-details?id={strategyId}"
+        }
+      },
+      "strategy-override-decide": {
+        "version": 1,
+        "title": {
+          "en": "Decide an override",
+          "fa": "تصمیم درباره‌ی Override"
+        },
+        "description": {
+          "en": "Decide an override",
+          "fa": "تصمیم درباره‌ی Override"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MaintenanceStrategy",
+            "action": "DecideOverride",
+            "args": {
+              "assignmentId": "field:assignmentId",
+              "approve": "field:approve",
+              "comment": "field:comment"
+            }
+          },
+          "success": {
+            "en": "The override decision was recorded.",
+            "fa": "تصمیم درباره‌ی Override ثبت شد."
+          },
+          "redirect": "/p/strategy-details?id={strategyId}"
+        }
+      },
+      "strategy-review": {
+        "version": 1,
+        "title": {
+          "en": "Approve or reject the strategy",
+          "fa": "تأیید یا رد استراتژی"
+        },
+        "description": {
+          "en": "Approve or reject the strategy",
+          "fa": "تأیید یا رد استراتژی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MaintenanceStrategy",
+            "action": "Review",
+            "args": {
+              "id": "field:id",
+              "approve": "field:approve",
+              "comment": "field:comment"
+            }
+          },
+          "success": {
+            "en": "The review was recorded.",
+            "fa": "نتیجه‌ی بازبینی ثبت شد."
+          },
+          "redirect": "/p/strategy-details?id={id}"
+        }
+      },
+      "strategy-save": {
+        "version": 1,
+        "title": {
+          "en": "Save the strategy",
+          "fa": "ذخیره استراتژی"
+        },
+        "description": {
+          "en": "Save the strategy",
+          "fa": "ذخیره استراتژی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "StrategyForm",
+            "action": "Save",
+            "args": {
+              "id": "field:id",
+              "rowVersion": "field:rowVersion",
+              "equipmentClassId": "field:equipmentClassId",
+              "title": "field:title",
+              "failureModeId": "field:failureModeId",
+              "failureCauseId": "field:failureCauseId",
+              "functionalFailure": "field:functionalFailure",
+              "failureEffect": "field:failureEffect",
+              "consequenceCategory": "field:consequenceCategory",
+              "isHiddenFailure": "field:isHiddenFailure",
+              "strategyType": "field:strategyType",
+              "source": "field:source",
+              "taskType": "field:taskType",
+              "ownerDisciplineId": "field:ownerDisciplineId",
+              "frequency": "field:frequency",
+              "defaultIntervalDays": "field:defaultIntervalDays",
+              "recommendedTriggerType": "field:recommendedTriggerType",
+              "requiredSkills": "field:requiredSkills",
+              "estimatedDurationHours": "field:estimatedDurationHours",
+              "reviewDate": "field:reviewDate",
+              "cbmParameter": "field:cbmParameter",
+              "thresholdUnit": "field:thresholdUnit",
+              "alarmThreshold": "field:alarmThreshold",
+              "tripThreshold": "field:tripThreshold",
+              "pfIntervalDays": "field:pfIntervalDays",
+              "inspectionIntervalDays": "field:inspectionIntervalDays",
+              "startDate": "field:startDate",
+              "justification": "field:justification",
+              "description": "field:description"
+            }
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          },
+          "redirect": "/p/strategy-details?id={result}"
+        }
+      },
+      "work-order-advance": {
+        "version": 1,
+        "title": {
+          "en": "The work order was advanced.",
+          "fa": "دستورکار پیش رفت."
+        },
+        "description": {
+          "en": "The work order was advanced.",
+          "fa": "دستورکار پیش رفت."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "WorkOrderDetail",
+            "action": "LegacyAdvance",
+            "args": {
+              "id": "field:id",
+              "assignedTeamId": "field:assignedTeamId",
+              "failureModeCode": "field:failureModeCode",
+              "failureCauseCode": "field:failureCauseCode",
+              "rootCause": "field:rootCause",
+              "downtimeHours": "field:downtimeHours",
+              "reason": "field:reason",
+              "failureEffect": "field:failureEffect",
+              "correctiveAction": "field:correctiveAction",
+              "contractorCost": "field:contractorCost",
+              "contractorName": "field:contractorName"
+            }
+          },
+          "success": {
+            "en": "The work order was advanced.",
+            "fa": "دستورکار پیش رفت."
+          },
+          "redirect": "/WorkOrder/Details/{id}"
+        }
+      },
+      "work-order-create": {
+        "version": 1,
+        "title": {
+          "en": "Create the work order",
+          "fa": "ایجاد دستورکار"
+        },
+        "description": {
+          "en": "Create the work order",
+          "fa": "ایجاد دستورکار"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "WorkOrderPage",
+            "action": "Create",
+            "args": {
+              "equipmentId": "field:equipmentId",
+              "workOrderType": "field:workOrderType",
+              "priority": "field:priority",
+              "description": "field:description"
+            }
+          },
+          "success": {
+            "en": "The work order was created.",
+            "fa": "دستورکار ایجاد شد."
+          },
+          "redirect": "/WorkOrder/Details/{result}"
+        }
+      },
+      "work-order-set-schedule": {
+        "version": 1,
+        "title": {
+          "en": "Set work order schedule",
+          "fa": "ثبت زمان‌بندی Work Order"
+        },
+        "description": {
+          "en": "Set work order schedule",
+          "fa": "ثبت زمان‌بندی Work Order"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "WorkOrder",
+            "action": "Schedule",
+            "sectionGuard": {
+              "section": "Schedule",
+              "action": "Edit",
+              "workOrderId": "field:id",
+              "audit": "PlannedStart={plannedStart:O}; PlannedFinish={plannedFinish:O}"
+            },
+            "args": {
+              "workOrderId": "field:id",
+              "plannedStart": "field:plannedStart",
+              "plannedFinish": "field:plannedFinish"
+            }
+          },
+          "success": {
+            "en": "Schedule saved.",
+            "fa": "زمان‌بندی ثبت شد."
+          },
+          "redirect": "/WorkOrder/Details/{id}"
+        }
+      },
+      "work-order-workflow-action": {
+        "version": 1,
+        "title": {
+          "en": "Workflow action on a work order",
+          "fa": "اقدام گردش‌کار روی Work Order"
+        },
+        "description": {
+          "en": "Workflow action on a work order",
+          "fa": "اقدام گردش‌کار روی Work Order"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "WorkOrder",
+            "action": "WorkflowAction",
+            "args": {
+              "workOrderId": "field:id",
+              "actionType": "field:actionType",
+              "comment": "field:comment",
+              "completion": {}
+            }
+          },
+          "success": {
+            "en": "The action was completed.",
+            "fa": "اقدام با موفقیت انجام شد."
+          },
+          "redirect": "/WorkOrder/Details/{id}"
+        }
+      },
+      "work-request-create": {
+        "version": 1,
+        "title": {
+          "en": "New work request",
+          "fa": "درخواست کار جدید"
+        },
+        "description": {
+          "en": "New work request",
+          "fa": "درخواست کار جدید"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "WorkRequestPage",
+            "action": "Create",
+            "args": {
+              "title": "field:title",
+              "priority": "field:priority",
+              "description": "field:description",
+              "equipmentId": "field:equipmentId",
+              "assetId": "field:assetId",
+              "functionalLocationId": "field:functionalLocationId",
+              "reportedCondition": "field:reportedCondition",
+              "suggestedDisciplineId": "field:suggestedDisciplineId",
+              "isHseRelated": "field:isHseRelated",
+              "isEmergency": "field:isEmergency",
+              "riskLikelihood": "field:riskLikelihood",
+              "riskSeverity": "field:riskSeverity",
+              "failureModeId": "field:failureModeId",
+              "failureEffect": "field:failureEffect",
+              "reportedDowntimeHours": "field:reportedDowntimeHours",
+              "employeeId": "context:employeeId"
+            }
+          },
+          "success": {
+            "en": "The work request was created.",
+            "fa": "Work Request ساخته شد."
+          },
+          "redirect": "/p/work-requests"
+        }
+      }
+    }
+  }
+}

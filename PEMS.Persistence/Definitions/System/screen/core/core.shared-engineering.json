@@ -1,0 +1,842 @@
+{
+  "kind": "screen",
+  "key": "core.shared-engineering",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Shared: engineering documents",
+    "fa": "مشترک: مدارک مهندسی"
+  },
+  "description": {
+    "en": "Shared definitions of the platform (engineering documents), by their old keys.",
+    "fa": "تعریف‌های مشترک سامانه (مدارک مهندسی)، با کلیدهای قدیمی‌شان."
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "shared-engineering"
+    },
+    "forms": {
+      "document-upload": {
+        "version": 1,
+        "title": {
+          "en": "Upload to the AI intake queue",
+          "fa": "بارگذاری در صف ورودی هوشمند"
+        },
+        "description": {
+          "en": "Upload to the AI intake queue",
+          "fa": "بارگذاری در صف ورودی هوشمند"
+        },
+        "payload": {
+          "id": "document-upload",
+          "title": {
+            "en": "Upload to the AI intake queue",
+            "fa": "بارگذاری در صف ورودی هوشمند"
+          },
+          "submitLabel": {
+            "en": "Upload to the AI intake queue",
+            "fa": "بارگذاری در صف ورودی هوشمند"
+          },
+          "actionKey": "document-upload",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "projectId",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "report-projects"
+            },
+            {
+              "name": "files",
+              "label": {
+                "en": "Files",
+                "fa": "فایل‌ها"
+              },
+              "kind": "file",
+              "required": true,
+              "multiple": true,
+              "accept": ".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.bmp,.tif,.tiff",
+              "helpText": {
+                "en": "Supported: PDF, Word (.docx), Excel (.xlsx), images/scans (OCR). Every file enters the AI intake queue first; the AI classifies it and routes it or leaves it for your review.",
+                "fa": "قالب‌های پشتیبانی‌شده: PDF، Word (.docx)، Excel (.xlsx)، تصویر/اسکن (OCR). هر فایل ابتدا وارد صف ورودی هوشمند می‌شود؛ هوش مصنوعی آن را طبقه‌بندی و مسیریابی می‌کند یا برای بازبینی شما نگه می‌دارد."
+              },
+              "span": 2
+            }
+          ]
+        }
+      },
+      "eng-doc-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit the document",
+          "fa": "ویرایش مدرک"
+        },
+        "description": {
+          "en": "Edit the document",
+          "fa": "ویرایش مدرک"
+        },
+        "payload": {
+          "id": "eng-doc-edit",
+          "title": {
+            "en": "Edit the document",
+            "fa": "ویرایش مدرک"
+          },
+          "submitLabel": {
+            "en": "Save changes",
+            "fa": "ذخیره تغییرات"
+          },
+          "actionKey": "eng-doc-edit",
+          "columns": 2,
+          "load": {
+            "model": "EngDocForm",
+            "action": "One",
+            "args": {
+              "id": "param:id"
+            }
+          },
+          "cancelUrl": "/p/eng-docs",
+          "cancelLabel": {
+            "en": "Cancel",
+            "fa": "انصراف"
+          },
+          "sections": [
+            {
+              "key": "basic",
+              "title": {
+                "en": "Basic Information",
+                "fa": "اطلاعات پایه"
+              },
+              "columns": 2,
+              "presentation": "card",
+              "fields": [
+                "documentNo",
+                "title",
+                "description",
+                "documentType",
+                "projectId",
+                "disciplineId",
+                "area"
+              ]
+            },
+            {
+              "key": "engineering",
+              "title": {
+                "en": "Engineering Information",
+                "fa": "اطلاعات مهندسی"
+              },
+              "columns": 2,
+              "presentation": "card",
+              "fields": [
+                "issuePurpose",
+                "preparedBy",
+                "checkedBy",
+                "approvedBy"
+              ]
+            },
+            {
+              "key": "traceability",
+              "title": {
+                "en": "Traceability",
+                "fa": "ردیابی"
+              },
+              "columns": 2,
+              "presentation": "card",
+              "fields": [
+                "equipmentId",
+                "contractId",
+                "relatedMRId"
+              ]
+            }
+          ],
+          "fields": [
+            {
+              "name": "id",
+              "label": {
+                "en": "Document",
+                "fa": "مدرک"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            },
+            {
+              "name": "documentNo",
+              "label": {
+                "en": "Document no.",
+                "fa": "شماره مدرک"
+              },
+              "kind": "text",
+              "required": true
+            },
+            {
+              "name": "documentType",
+              "label": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "kind": "text",
+              "required": true
+            },
+            {
+              "name": "title",
+              "label": {
+                "en": "Title",
+                "fa": "عنوان"
+              },
+              "kind": "text",
+              "required": true,
+              "span": 2
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "kind": "textArea",
+              "span": 2
+            },
+            {
+              "name": "projectId",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "eng-doc-form-projects-opts"
+            },
+            {
+              "name": "disciplineId",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "eng-doc-form-disciplines-opts"
+            },
+            {
+              "name": "area",
+              "label": {
+                "en": "Area",
+                "fa": "ناحیه"
+              },
+              "kind": "text"
+            },
+            {
+              "name": "issuePurpose",
+              "label": {
+                "en": "Issue purpose",
+                "fa": "هدف صدور"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "IFA",
+                  "label": {
+                    "en": "IFA - Issued for Approval",
+                    "fa": "IFA - صدور برای تأیید"
+                  }
+                },
+                {
+                  "value": "IFR",
+                  "label": {
+                    "en": "IFR - Issue for Review and Comments",
+                    "fa": "IFR - صدور برای بازبینی و نظر"
+                  }
+                },
+                {
+                  "value": "IFI",
+                  "label": {
+                    "en": "IFI - Issue for Information",
+                    "fa": "IFI - صدور برای اطلاع"
+                  }
+                },
+                {
+                  "value": "FI",
+                  "label": {
+                    "en": "FI - Final Issue (without comments)",
+                    "fa": "FI - صدور نهایی (بدون نظر)"
+                  }
+                },
+                {
+                  "value": "For Approval",
+                  "label": {
+                    "en": "For Approval (legacy)",
+                    "fa": "برای تأیید (قدیمی)"
+                  }
+                },
+                {
+                  "value": "For Construction",
+                  "label": {
+                    "en": "For Construction (legacy)",
+                    "fa": "برای ساخت (قدیمی)"
+                  }
+                },
+                {
+                  "value": "For Information",
+                  "label": {
+                    "en": "For Information (legacy)",
+                    "fa": "برای اطلاع (قدیمی)"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "preparedBy",
+              "label": {
+                "en": "Prepared by",
+                "fa": "تهیه‌کننده"
+              },
+              "kind": "text"
+            },
+            {
+              "name": "checkedBy",
+              "label": {
+                "en": "Checked by",
+                "fa": "بررسی‌کننده"
+              },
+              "kind": "text"
+            },
+            {
+              "name": "approvedBy",
+              "label": {
+                "en": "Approved by",
+                "fa": "تأییدکننده"
+              },
+              "kind": "text"
+            },
+            {
+              "name": "equipmentId",
+              "label": {
+                "en": "Related equipment",
+                "fa": "تجهیز مرتبط"
+              },
+              "kind": "select",
+              "searchSource": "Equipment"
+            },
+            {
+              "name": "contractId",
+              "label": {
+                "en": "Related contract",
+                "fa": "قرارداد مرتبط"
+              },
+              "kind": "select",
+              "optionsFrom": "eng-doc-form-contracts-opts"
+            },
+            {
+              "name": "relatedMRId",
+              "label": {
+                "en": "Related material requisition",
+                "fa": "درخواست خرید مرتبط"
+              },
+              "kind": "select",
+              "optionsFrom": "eng-doc-form-mrs-opts"
+            }
+          ]
+        }
+      },
+      "numbering-vdr-official": {
+        "version": 1,
+        "title": {
+          "en": "Official number of a VDR item",
+          "fa": "شماره‌ی رسمی مدرک VDR"
+        },
+        "description": {
+          "en": "Official number of a VDR item",
+          "fa": "شماره‌ی رسمی مدرک VDR"
+        },
+        "payload": {
+          "id": "numbering-vdr-official",
+          "title": {
+            "en": "Official number of a VDR item",
+            "fa": "شماره‌ی رسمی مدرک VDR"
+          },
+          "submitLabel": {
+            "en": "Generate",
+            "fa": "تولید شماره"
+          },
+          "actionKey": "numbering-vdr-official",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "vendorCode",
+              "label": {
+                "en": "Vendor code (e.g. FSK)",
+                "fa": "کد فروشنده"
+              },
+              "maxLength": 20
+            },
+            {
+              "name": "plantCode",
+              "label": {
+                "en": "Plant code (e.g. J)",
+                "fa": "کد واحد"
+              },
+              "maxLength": 20
+            },
+            {
+              "name": "unitCode",
+              "label": {
+                "en": "Unit code (e.g. 85)",
+                "fa": "کد یونیت"
+              },
+              "maxLength": 20
+            },
+            {
+              "name": "materialCode",
+              "label": {
+                "en": "Material code",
+                "fa": "کد مواد"
+              },
+              "maxLength": 20
+            }
+          ]
+        }
+      },
+      "numbering-vdr-vendor": {
+        "version": 1,
+        "title": {
+          "en": "Vendor-format number of a VDR item",
+          "fa": "شماره‌ی فرمت Vendor مدرک VDR"
+        },
+        "description": {
+          "en": "Vendor-format number of a VDR item",
+          "fa": "شماره‌ی فرمت Vendor مدرک VDR"
+        },
+        "payload": {
+          "id": "numbering-vdr-vendor",
+          "title": {
+            "en": "Vendor-format number of a VDR item",
+            "fa": "شماره‌ی فرمت Vendor مدرک VDR"
+          },
+          "submitLabel": {
+            "en": "Generate",
+            "fa": "تولید شماره"
+          },
+          "actionKey": "numbering-vdr-vendor",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "jobNumber",
+              "label": {
+                "en": "Job number (e.g. 3863)",
+                "fa": "شماره‌ی کار"
+              },
+              "maxLength": 20
+            },
+            {
+              "name": "unitCode",
+              "label": {
+                "en": "Unit code (e.g. 85)",
+                "fa": "کد یونیت"
+              },
+              "maxLength": 20
+            },
+            {
+              "name": "typologyCode",
+              "label": {
+                "en": "Typology code",
+                "fa": "کد تایپولوژی"
+              },
+              "maxLength": 20
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "document-open": {
+        "version": 1,
+        "title": {
+          "en": "Open a document on its own page",
+          "fa": "باز کردن مدرک در صفحه‌ی خودش"
+        },
+        "description": {
+          "en": "Open a document on its own page",
+          "fa": "باز کردن مدرک در صفحه‌ی خودش"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "Shell",
+            "action": "OpenDocument",
+            "args": {
+              "id": "param:id"
+            },
+            "disposition": "inline"
+          }
+        }
+      },
+      "document-register-export": {
+        "version": 1,
+        "title": {
+          "en": "Document register export",
+          "fa": "خروجی ثبت مدارک"
+        },
+        "description": {
+          "en": "Document register export",
+          "fa": "خروجی ثبت مدارک"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "DocumentPage",
+            "action": "RegisterExport",
+            "disposition": "attachment",
+            "args": {
+              "project": "param:project",
+              "disciplines": "param:disciplines",
+              "status": "param:status",
+              "q": "param:q"
+            }
+          }
+        }
+      },
+      "document-register-export-selected": {
+        "version": 1,
+        "title": {
+          "en": "Document register export of the selected rows",
+          "fa": "خروجی ردیف‌های انتخاب‌شده"
+        },
+        "description": {
+          "en": "Document register export of the selected rows",
+          "fa": "خروجی ردیف‌های انتخاب‌شده"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "DocumentPage",
+            "action": "RegisterExportSelected",
+            "disposition": "attachment",
+            "args": {
+              "ids": "param:ids"
+            }
+          }
+        }
+      },
+      "eng-doc-form-mrs-opts": {
+        "version": 1,
+        "title": {
+          "en": "Material requisitions",
+          "fa": "درخواست‌های خرید مواد"
+        },
+        "description": {
+          "en": "Material requisitions",
+          "fa": "درخواست‌های خرید مواد"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "EngDocForm",
+            "action": "MaterialRequisitions",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "eng-docs-export": {
+        "version": 1,
+        "title": {
+          "en": "Engineering documents export",
+          "fa": "خروجی مدارک مهندسی"
+        },
+        "description": {
+          "en": "Engineering documents export",
+          "fa": "خروجی مدارک مهندسی"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "DocumentPage",
+            "action": "EngDocsExport",
+            "disposition": "attachment",
+            "args": {
+              "search": "param:search",
+              "projectId": "param:projectId",
+              "disciplineId": "param:disciplineId",
+              "status": "param:status",
+              "area": "param:area",
+              "minRevisionCount": "param:minRevisionCount"
+            }
+          }
+        }
+      },
+      "tq-projects-filter": {
+        "version": 1,
+        "title": {
+          "en": "Projects",
+          "fa": "پروژه‌ها"
+        },
+        "description": {
+          "en": "Projects",
+          "fa": "پروژه‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "Project",
+            "fields": [
+              "ProjectName"
+            ],
+            "where": {
+              "IsActive": true
+            }
+          }
+        }
+      },
+      "vdr-export": {
+        "version": 1,
+        "title": {
+          "en": "Vendor documents export",
+          "fa": "خروجی مدارک فروشندگان"
+        },
+        "description": {
+          "en": "Vendor documents export",
+          "fa": "خروجی مدارک فروشندگان"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "DocumentPage",
+            "action": "VdrExport",
+            "disposition": "attachment",
+            "args": {
+              "projectId": "param:projectId",
+              "vendorId": "param:vendorId",
+              "status": "param:status",
+              "search": "param:search"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "document-upload": {
+        "version": 1,
+        "title": {
+          "en": "Upload documents into the AI intake queue",
+          "fa": "بارگذاری مدارک در صف ورودی هوشمند"
+        },
+        "description": {
+          "en": "Upload documents into the AI intake queue",
+          "fa": "بارگذاری مدارک در صف ورودی هوشمند"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "DocumentUpload",
+            "action": "Upload",
+            "args": {
+              "projectId": "field:projectId",
+              "files": "file:files",
+              "employeeId": "context:employeeId",
+              "userRoles": "context:roles"
+            },
+            "upload": {
+              "profile": "attachment",
+              "maxFileMb": 50
+            }
+          },
+          "success": {
+            "en": "Uploaded.",
+            "fa": "بارگذاری شد."
+          },
+          "redirect": "/p/intake"
+        }
+      },
+      "eng-doc-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit the document",
+          "fa": "ویرایش مدرک"
+        },
+        "description": {
+          "en": "Edit the document",
+          "fa": "ویرایش مدرک"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "EngDocForm",
+            "action": "Edit",
+            "args": {
+              "id": "field:id",
+              "documentNo": "field:documentNo",
+              "documentType": "field:documentType",
+              "title": "field:title",
+              "description": "field:description",
+              "projectId": "field:projectId",
+              "disciplineId": "field:disciplineId",
+              "area": "field:area",
+              "issuePurpose": "field:issuePurpose",
+              "preparedBy": "field:preparedBy",
+              "checkedBy": "field:checkedBy",
+              "approvedBy": "field:approvedBy",
+              "equipmentId": "field:equipmentId",
+              "contractId": "field:contractId",
+              "relatedMRId": "field:relatedMRId"
+            }
+          },
+          "success": {
+            "en": "Document updated successfully",
+            "fa": "مدرک با موفقیت به‌روزرسانی شد."
+          },
+          "redirect": "/p/eng-doc-details?id={id}"
+        }
+      },
+      "mdr-import-toggle-row": {
+        "version": 1,
+        "title": {
+          "en": "Include or exclude an MDR import row",
+          "fa": "شامل یا حذف ردیف واردات MDR"
+        },
+        "description": {
+          "en": "Include or exclude an MDR import row",
+          "fa": "شامل یا حذف ردیف واردات MDR"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MdrImport",
+            "action": "ToggleRow",
+            "args": {
+              "rowId": "field:rowId",
+              "include": "field:include"
+            }
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/MDRImport/Review?batchId={batchId}"
+        }
+      },
+      "numbering-vdr-official": {
+        "version": 1,
+        "title": {
+          "en": "Generate the official number",
+          "fa": "تولید شماره‌ی رسمی"
+        },
+        "description": {
+          "en": "Generate the official number",
+          "fa": "تولید شماره‌ی رسمی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Numbering",
+            "action": "GenerateContractorNumber",
+            "args": {
+              "vdrItemId": "field:id",
+              "vendorCode": "field:vendorCode",
+              "plantCode": "field:plantCode",
+              "unitCode": "field:unitCode",
+              "materialCode": "field:materialCode"
+            }
+          },
+          "redirect": "/p/numbering-vdr"
+        }
+      },
+      "numbering-vdr-vendor": {
+        "version": 1,
+        "title": {
+          "en": "Generate the vendor-format number",
+          "fa": "تولید شماره‌ی فرمت Vendor"
+        },
+        "description": {
+          "en": "Generate the vendor-format number",
+          "fa": "تولید شماره‌ی فرمت Vendor"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Numbering",
+            "action": "GenerateVendorNumber",
+            "args": {
+              "vdrItemId": "field:id",
+              "jobNumber": "field:jobNumber",
+              "unitCode": "field:unitCode",
+              "typologyCode": "field:typologyCode"
+            }
+          },
+          "redirect": "/p/numbering-vdr"
+        }
+      },
+      "ocr-retry": {
+        "version": 1,
+        "title": {
+          "en": "Analyse again",
+          "fa": "تحلیل مجدد"
+        },
+        "description": {
+          "en": "Analyse again",
+          "fa": "تحلیل مجدد"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "OcrPage",
+            "action": "Retry",
+            "args": {
+              "id": "field:id"
+            }
+          },
+          "success": {
+            "en": "Re-analysis started in the background.",
+            "fa": "تحلیل مجدد در پس‌زمینه شروع شد."
+          },
+          "redirect": "/p/ocr-processing"
+        }
+      },
+      "vdr-import-toggle-row": {
+        "version": 1,
+        "title": {
+          "en": "Include or exclude a VDR import row",
+          "fa": "شامل یا حذف ردیف واردات VDR"
+        },
+        "description": {
+          "en": "Include or exclude a VDR import row",
+          "fa": "شامل یا حذف ردیف واردات VDR"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "VdrImport",
+            "action": "ToggleRow",
+            "args": {
+              "rowId": "field:rowId",
+              "include": "field:include"
+            }
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/VDRImport/Review?batchId={batchId}"
+        }
+      }
+    }
+  }
+}

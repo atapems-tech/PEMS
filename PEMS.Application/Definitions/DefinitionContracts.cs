@@ -142,7 +142,8 @@ public sealed record DefinitionFileProblem(string File, string Pointer, string M
 public sealed record ShippedDefinition(string Kind, string Key, string AppKey, string TitleJson, string? DescriptionJson, string PayloadJson);
 
 /// <summary>What shipping did: new definitions, upgraded ones, ones already current, ones a customer changed (kept as they are), keys a customer created themselves (never touched), and what could not be shipped.</summary>
-public sealed record DefinitionShipResult(int Created, int Upgraded, int Unchanged, int KeptCustomized, int CustomerOwned, IReadOnlyList<string> Problems, int PlatformFieldsMerged = 0)
+/// <param name="KeptMembers">SCRUM-1316: the members of customized containers that stayed the customer's while the rest of the container was upgraded ("container kind key: old kind key").</param>
+public sealed record DefinitionShipResult(int Created, int Upgraded, int Unchanged, int KeptCustomized, int CustomerOwned, IReadOnlyList<string> Problems, int PlatformFieldsMerged = 0, IReadOnlyList<string>? KeptMembers = null)
 {
     public bool Ok => Problems.Count == 0;
 }

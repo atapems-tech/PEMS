@@ -1,0 +1,2138 @@
+{
+  "kind": "screen",
+  "key": "core.shared-letters",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Shared: letters",
+    "fa": "مشترک: نامه‌ها"
+  },
+  "description": {
+    "en": "Shared definitions of the platform (letters), by their old keys.",
+    "fa": "تعریف‌های مشترک سامانه (نامه‌ها)، با کلیدهای قدیمی‌شان."
+  },
+  "payload": {
+    "screen": {
+      "module": "core",
+      "slug": "shared-letters"
+    },
+    "forms": {
+      "letter-compose": {
+        "version": 1,
+        "title": {
+          "en": "Compose a letter",
+          "fa": "نگارش نامه"
+        },
+        "description": {
+          "en": "Compose, reply to or refer a letter: save the draft or submit it (the composer form)",
+          "fa": "نگارش، پاسخ یا ارجاع نامه: ذخیره‌ی پیش‌نویس یا ارسال"
+        },
+        "payload": {
+          "id": "letter-compose",
+          "title": {
+            "en": "Compose a letter",
+            "fa": "نگارش نامه"
+          },
+          "submitLabel": {
+            "en": "Submit",
+            "fa": "ارسال"
+          },
+          "actionKey": "letter-compose-submit",
+          "submitActions": [
+            {
+              "key": "draft",
+              "label": {
+                "en": "Save the draft",
+                "fa": "ذخیره‌ی پیش‌نویس"
+              },
+              "actionKey": "letter-compose-save"
+            },
+            {
+              "key": "preview",
+              "label": {
+                "en": "Preview",
+                "fa": "پیش‌نمایش"
+              },
+              "actionKey": "letter-compose-preview"
+            }
+          ],
+          "columns": 2,
+          "variant": "card",
+          "warnOnLeave": true,
+          "stickyActions": true,
+          "cancelUrl": "/p/letters?folder=Drafts",
+          "cancelLabel": {
+            "en": "Cancel",
+            "fa": "انصراف"
+          },
+          "layout": {
+            "breakpoint": "lg",
+            "gap": 3,
+            "regions": [
+              {
+                "key": "main",
+                "span": 8
+              },
+              {
+                "key": "aside",
+                "span": 4
+              }
+            ]
+          },
+          "sections": [
+            {
+              "key": "sender",
+              "title": {
+                "en": "Sender",
+                "fa": "فرستنده"
+              },
+              "region": "main",
+              "columns": 2,
+              "presentation": "summary",
+              "fields": [
+                "senderName",
+                "senderTitle",
+                "senderDepartment"
+              ]
+            },
+            {
+              "key": "recipients",
+              "title": {
+                "en": "Recipients",
+                "fa": "گیرندگان"
+              },
+              "region": "main",
+              "columns": 1,
+              "presentation": "card",
+              "fields": [
+                "toEmployeeIds",
+                "ccEmployeeIds",
+                "externalReceiver",
+                "correspondentPartyId",
+                "attachments"
+              ]
+            },
+            {
+              "key": "recipients-extra",
+              "title": {
+                "en": "Bcc & bulk recipients",
+                "fa": "رونوشت پنهان و افزودن گروهی"
+              },
+              "region": "main",
+              "columns": 1,
+              "presentation": "disclosure",
+              "fields": [
+                "bccEmployeeIds",
+                "contactGroupId",
+                "recipientList"
+              ]
+            },
+            {
+              "key": "message",
+              "title": {
+                "en": "Message",
+                "fa": "متن نامه"
+              },
+              "region": "main",
+              "columns": 1,
+              "presentation": "card",
+              "fields": [
+                "parentReference",
+                "subject",
+                "body"
+              ]
+            },
+            {
+              "key": "thread-history",
+              "title": {
+                "en": "Previous messages",
+                "fa": "گردش پیام‌های قبلی"
+              },
+              "region": "main",
+              "columns": 1,
+              "presentation": "disclosure",
+              "fields": [
+                "parentThread"
+              ]
+            },
+            {
+              "key": "details",
+              "title": {
+                "en": "Letter details",
+                "fa": "مشخصات نامه"
+              },
+              "region": "aside",
+              "columns": 2,
+              "presentation": "card",
+              "fields": [
+                "templateId",
+                "letterNumber",
+                "status",
+                "letterType",
+                "category",
+                "priority",
+                "confidentialityLevel",
+                "letterDate",
+                "referenceNumber",
+                "relatedDepartmentId",
+                "senderDepartmentId",
+                "projectId",
+                "disciplineId",
+                "relatedDocumentId",
+                "relatedMRId",
+                "contractId",
+                "manualNumber"
+              ]
+            },
+            {
+              "key": "response",
+              "title": {
+                "en": "Response",
+                "fa": "پاسخ"
+              },
+              "region": "aside",
+              "columns": 1,
+              "presentation": "card",
+              "fields": [
+                "responseRequired",
+                "responseDueDate"
+              ]
+            },
+            {
+              "key": "approval",
+              "title": {
+                "en": "Approval",
+                "fa": "تایید"
+              },
+              "region": "aside",
+              "columns": 1,
+              "presentation": "card",
+              "fields": [
+                "approvalRequired",
+                "approverUserIds"
+              ]
+            }
+          ],
+          "permission": "Correspondence.Create",
+          "load": {
+            "model": "LetterCompose",
+            "action": "Record",
+            "args": {
+              "id": "param:id",
+              "letterType": "param:letterType",
+              "templateId": "param:templateId",
+              "replyTo": "param:replyTo",
+              "referTo": "param:referTo"
+            }
+          },
+          "fields": [
+            {
+              "name": "letterId",
+              "label": {
+                "en": "Letter",
+                "fa": "نامه"
+              },
+              "kind": "number",
+              "hidden": true
+            },
+            {
+              "name": "rowVersion",
+              "label": {
+                "en": "Version",
+                "fa": "نسخه"
+              },
+              "kind": "text",
+              "hidden": true
+            },
+            {
+              "name": "parentLetterId",
+              "label": {
+                "en": "Parent letter",
+                "fa": "نامه‌ی اصلی"
+              },
+              "kind": "number",
+              "hidden": true
+            },
+            {
+              "name": "isReferral",
+              "label": {
+                "en": "Referral",
+                "fa": "ارجاع"
+              },
+              "kind": "text",
+              "hidden": true
+            },
+            {
+              "name": "autoSave",
+              "label": {
+                "en": "Saved automatically",
+                "fa": "ذخیره‌ی خودکار"
+              },
+              "kind": "text",
+              "hidden": true
+            },
+            {
+              "name": "canManualNumber",
+              "label": {
+                "en": "May set the number",
+                "fa": "مجاز به شماره‌ی دستی"
+              },
+              "kind": "text",
+              "hidden": true
+            },
+            {
+              "name": "letterNumber",
+              "label": {
+                "en": "Number",
+                "fa": "شماره"
+              },
+              "kind": "text",
+              "readOnly": true,
+              "visible": "isEmpty(values.letterNumber) == false"
+            },
+            {
+              "name": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "kind": "text",
+              "readOnly": true,
+              "visible": "isEmpty(values.status) == false"
+            },
+            {
+              "name": "senderName",
+              "label": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "kind": "text",
+              "readOnly": true,
+              "span": 2
+            },
+            {
+              "name": "senderTitle",
+              "label": {
+                "en": "Position",
+                "fa": "سمت"
+              },
+              "kind": "text",
+              "readOnly": true
+            },
+            {
+              "name": "senderDepartment",
+              "label": {
+                "en": "Department",
+                "fa": "واحد سازمانی"
+              },
+              "kind": "text",
+              "readOnly": true
+            },
+            {
+              "name": "senderEmail",
+              "label": {
+                "en": "E-mail",
+                "fa": "ایمیل"
+              },
+              "kind": "text",
+              "readOnly": true,
+              "hidden": true
+            },
+            {
+              "name": "senderPhone",
+              "label": {
+                "en": "Phone",
+                "fa": "تلفن"
+              },
+              "kind": "text",
+              "readOnly": true,
+              "hidden": true
+            },
+            {
+              "name": "letterType",
+              "label": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "kind": "select",
+              "span": 2,
+              "required": true,
+              "default": "Internal",
+              "options": [
+                {
+                  "value": "Internal",
+                  "label": {
+                    "en": "Internal",
+                    "fa": "داخلی"
+                  }
+                },
+                {
+                  "value": "Outgoing",
+                  "label": {
+                    "en": "Outgoing",
+                    "fa": "صادره"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "category",
+              "label": {
+                "en": "Category",
+                "fa": "دسته‌بندی"
+              },
+              "kind": "select",
+              "span": 2,
+              "visible": "values.isReferral != 'true'",
+              "options": [
+                {
+                  "value": "",
+                  "label": {
+                    "en": "Choose a category",
+                    "fa": "یک دسته انتخاب کنید"
+                  }
+                },
+                {
+                  "value": "Information",
+                  "label": {
+                    "en": "Information",
+                    "fa": "اطلاع‌رسانی"
+                  }
+                },
+                {
+                  "value": "Request",
+                  "label": {
+                    "en": "Request",
+                    "fa": "درخواست"
+                  }
+                },
+                {
+                  "value": "Instruction",
+                  "label": {
+                    "en": "Instruction",
+                    "fa": "دستور"
+                  }
+                },
+                {
+                  "value": "Approval",
+                  "label": {
+                    "en": "Approval",
+                    "fa": "تایید"
+                  }
+                },
+                {
+                  "value": "Recommendation",
+                  "label": {
+                    "en": "Recommendation",
+                    "fa": "پیشنهاد"
+                  }
+                },
+                {
+                  "value": "Notice",
+                  "label": {
+                    "en": "Notice",
+                    "fa": "ابلاغیه"
+                  }
+                },
+                {
+                  "value": "StatusReport",
+                  "label": {
+                    "en": "Status report",
+                    "fa": "گزارش وضعیت"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "templateId",
+              "label": {
+                "en": "Start from a template",
+                "fa": "شروع از روی یک قالب"
+              },
+              "kind": "select",
+              "optionsFrom": "letter-compose-templates-opts",
+              "reload": true,
+              "visible": "isEmpty(values.letterId) && values.isReferral != 'true'",
+              "span": 2,
+              "helpText": {
+                "en": "Choose before typing: the template fills the letter.",
+                "fa": "پیش از نوشتن انتخاب کنید: قالب نامه را پر می‌کند."
+              }
+            },
+            {
+              "name": "parentReference",
+              "label": {
+                "en": "In answer to",
+                "fa": "در پاسخ به"
+              },
+              "kind": "text",
+              "readOnly": true,
+              "span": 2,
+              "visible": "isEmpty(values.parentReference) == false",
+              "helpText": {
+                "en": "The letter this reply or referral answers; it opens from its own page.",
+                "fa": "نامه‌ای که این پاسخ یا ارجاع به آن است؛ از صفحه‌ی خودش باز می‌شود."
+              }
+            },
+            {
+              "name": "toEmployeeIds",
+              "label": {
+                "en": "To",
+                "fa": "گیرندگان (به)"
+              },
+              "kind": "multiSelect",
+              "searchSource": "Employee",
+              "span": 2,
+              "optionsFrom": "letter-compose-employees-opts"
+            },
+            {
+              "name": "ccEmployeeIds",
+              "label": {
+                "en": "Cc",
+                "fa": "رونوشت"
+              },
+              "kind": "multiSelect",
+              "searchSource": "Employee",
+              "span": 2,
+              "optionsFrom": "letter-compose-employees-opts"
+            },
+            {
+              "name": "bccEmployeeIds",
+              "label": {
+                "en": "Bcc",
+                "fa": "رونوشت پنهان"
+              },
+              "kind": "multiSelect",
+              "searchSource": "Employee",
+              "span": 2,
+              "optionsFrom": "letter-compose-employees-opts"
+            },
+            {
+              "name": "contactGroupId",
+              "label": {
+                "en": "Add a contact group to To",
+                "fa": "افزودن گروه مخاطبین به گیرندگان"
+              },
+              "kind": "select",
+              "span": 2,
+              "optionsFrom": "letter-compose-groups-opts",
+              "helpText": {
+                "en": "Its members are added to To when the letter is saved.",
+                "fa": "اعضای گروه هنگام ذخیره به گیرندگان اضافه می‌شوند."
+              }
+            },
+            {
+              "name": "recipientList",
+              "label": {
+                "en": "Import a recipient list",
+                "fa": "وارد کردن فهرست گیرندگان"
+              },
+              "kind": "file",
+              "span": 2,
+              "accept": ".csv,.txt",
+              "helpText": {
+                "en": "A CSV or text file with one name, e-mail or personnel code a line; the people are added to To when the letter is saved.",
+                "fa": "فایل CSV یا متنی، در هر خط یک نام، ایمیل یا کد پرسنلی؛ افراد هنگام ذخیره به گیرندگان اضافه می‌شوند."
+              }
+            },
+            {
+              "name": "externalReceiver",
+              "label": {
+                "en": "External receiver",
+                "fa": "گیرنده‌ی بیرونی"
+              },
+              "kind": "text",
+              "maxLength": 250,
+              "visible": "values.letterType == 'Outgoing'",
+              "requiredWhen": "values.letterType == 'Outgoing'"
+            },
+            {
+              "name": "correspondentPartyId",
+              "label": {
+                "en": "Correspondent",
+                "fa": "طرف مکاتبه"
+              },
+              "kind": "select",
+              "optionsFrom": "letter-compose-parties-opts",
+              "visible": "values.letterType == 'Outgoing'",
+              "helpText": {
+                "en": "Choose a registered party to keep its correspondence together.",
+                "fa": "یک طرف مکاتبه‌ی ثبت‌شده انتخاب کنید تا مکاتبات آن یک‌جا بماند."
+              }
+            },
+            {
+              "name": "subject",
+              "label": {
+                "en": "Subject",
+                "fa": "موضوع"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 500,
+              "span": 2,
+              "readOnlyWhen": "values.isReferral == 'true'",
+              "helpText": {
+                "en": "A referral keeps the subject of the original letter.",
+                "fa": "ارجاع موضوع نامه‌ی اصلی را نگه می‌دارد."
+              }
+            },
+            {
+              "name": "body",
+              "label": {
+                "en": "Body",
+                "fa": "متن نامه"
+              },
+              "kind": "richText",
+              "span": 2,
+              "uploadUrl": "/a/letter-editor-image",
+              "helpText": {
+                "en": "For a referral, write the instruction to the recipients here.",
+                "fa": "در ارجاع، دستور ارجاع را برای گیرندگان این‌جا بنویسید."
+              }
+            },
+            {
+              "name": "priority",
+              "label": {
+                "en": "Priority",
+                "fa": "اولویت"
+              },
+              "kind": "select",
+              "required": true,
+              "default": "Normal",
+              "options": [
+                {
+                  "value": "Low",
+                  "label": {
+                    "en": "Low",
+                    "fa": "کم"
+                  }
+                },
+                {
+                  "value": "Normal",
+                  "label": {
+                    "en": "Normal",
+                    "fa": "عادی"
+                  }
+                },
+                {
+                  "value": "High",
+                  "label": {
+                    "en": "High",
+                    "fa": "زیاد"
+                  }
+                },
+                {
+                  "value": "Urgent",
+                  "label": {
+                    "en": "Urgent",
+                    "fa": "فوری"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "confidentialityLevel",
+              "label": {
+                "en": "Confidentiality",
+                "fa": "سطح محرمانگی"
+              },
+              "kind": "select",
+              "required": true,
+              "default": "Internal",
+              "options": [
+                {
+                  "value": "Public",
+                  "label": {
+                    "en": "Public",
+                    "fa": "عمومی"
+                  }
+                },
+                {
+                  "value": "Internal",
+                  "label": {
+                    "en": "Internal",
+                    "fa": "داخلی"
+                  }
+                },
+                {
+                  "value": "Confidential",
+                  "label": {
+                    "en": "Confidential",
+                    "fa": "محرمانه"
+                  }
+                },
+                {
+                  "value": "Restricted",
+                  "label": {
+                    "en": "Restricted",
+                    "fa": "محدود"
+                  }
+                },
+                {
+                  "value": "HighlyConfidential",
+                  "label": {
+                    "en": "Highly confidential",
+                    "fa": "بسیار محرمانه"
+                  }
+                }
+              ],
+              "helpText": {
+                "en": "A reply cannot be less confidential than the original letter.",
+                "fa": "سطح محرمانگی پاسخ نمی‌تواند کمتر از نامه‌ی اصلی باشد."
+              }
+            },
+            {
+              "name": "letterDate",
+              "label": {
+                "en": "Letter date",
+                "fa": "تاریخ نامه"
+              },
+              "kind": "date",
+              "span": 2
+            },
+            {
+              "name": "referenceNumber",
+              "label": {
+                "en": "Reference number",
+                "fa": "شماره‌ی ارجاع"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "span": 2,
+              "helpText": {
+                "en": "The number of the counterparty letter, if any.",
+                "fa": "شماره‌ی نامه‌ی طرف مقابل، در صورت وجود."
+              }
+            },
+            {
+              "name": "relatedDepartmentId",
+              "label": {
+                "en": "Related department",
+                "fa": "واحد مرتبط"
+              },
+              "kind": "select",
+              "optionsFrom": "letter-departments-opts",
+              "span": 2
+            },
+            {
+              "name": "senderDepartmentId",
+              "label": {
+                "en": "Sender department",
+                "fa": "واحد فرستنده"
+              },
+              "kind": "select",
+              "optionsFrom": "letter-departments-opts",
+              "span": 2
+            },
+            {
+              "name": "projectId",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "kind": "select",
+              "optionsFrom": "letter-compose-projects-opts",
+              "span": 2
+            },
+            {
+              "name": "disciplineId",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "kind": "select",
+              "optionsFrom": "letter-compose-disciplines-opts",
+              "span": 2
+            },
+            {
+              "name": "relatedDocumentId",
+              "label": {
+                "en": "Related engineering document",
+                "fa": "مدرک مهندسی مرتبط"
+              },
+              "kind": "select",
+              "optionsFrom": "letter-compose-documents-opts",
+              "span": 2
+            },
+            {
+              "name": "relatedMRId",
+              "label": {
+                "en": "Related MR",
+                "fa": "MR مرتبط"
+              },
+              "kind": "select",
+              "optionsFrom": "letter-compose-requisitions-opts",
+              "span": 2
+            },
+            {
+              "name": "contractId",
+              "label": {
+                "en": "Related contract / PO",
+                "fa": "قرارداد / PO مرتبط"
+              },
+              "kind": "select",
+              "optionsFrom": "letter-compose-contracts-opts",
+              "span": 2
+            },
+            {
+              "name": "manualNumber",
+              "label": {
+                "en": "Manual number",
+                "fa": "شماره‌ی دستی"
+              },
+              "kind": "text",
+              "maxLength": 100,
+              "span": 2,
+              "visible": "values.canManualNumber == 'true'",
+              "helpText": {
+                "en": "Leave empty to number the letter automatically.",
+                "fa": "برای شماره‌گذاری خودکار خالی بگذارید."
+              }
+            },
+            {
+              "name": "responseRequired",
+              "label": {
+                "en": "A response is required",
+                "fa": "پاسخ لازم است"
+              },
+              "kind": "switch",
+              "helpText": {
+                "en": "For a referral this is the deadline of the referral.",
+                "fa": "در ارجاع، این مهلت ارجاع است."
+              }
+            },
+            {
+              "name": "responseDueDate",
+              "label": {
+                "en": "Response due date",
+                "fa": "مهلت پاسخ"
+              },
+              "kind": "date",
+              "visible": "values.responseRequired == 'true'"
+            },
+            {
+              "name": "approvalRequired",
+              "label": {
+                "en": "Approval is required",
+                "fa": "تایید لازم است"
+              },
+              "kind": "switch",
+              "visible": "values.isReferral != 'true'",
+              "helpText": {
+                "en": "An outgoing letter always goes through approval.",
+                "fa": "نامه‌ی صادره همیشه تایید می‌شود."
+              }
+            },
+            {
+              "name": "approverUserIds",
+              "label": {
+                "en": "Approval chain",
+                "fa": "زنجیره‌ی تایید"
+              },
+              "kind": "multiSelect",
+              "optionsFrom": "letter-compose-approvers-opts",
+              "span": 2,
+              "visible": "values.isReferral != 'true' && (values.approvalRequired == 'true' || values.letterType == 'Outgoing')",
+              "ordered": true,
+              "helpText": {
+                "en": "The approvers sign in the order they are chosen; remove and choose again to change the order.",
+                "fa": "تاییدکنندگان به ترتیب انتخاب امضا می‌کنند؛ برای تغییر ترتیب حذف و دوباره انتخاب کنید."
+              }
+            },
+            {
+              "name": "parentThread",
+              "label": {
+                "en": "Previous messages",
+                "fa": "گردش پیام‌های قبلی"
+              },
+              "kind": "richText",
+              "readOnly": true,
+              "span": 2,
+              "visible": "isEmpty(values.parentThread) == false"
+            },
+            {
+              "name": "attachments",
+              "label": {
+                "en": "Attachments",
+                "fa": "پیوست‌ها"
+              },
+              "kind": "file",
+              "multiple": true,
+              "span": 2,
+              "accept": ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.gif,.webp,.zip,.dwg,.dxf",
+              "upload": {
+                "maxMb": 25
+              },
+              "helpText": {
+                "en": "Up to 25 MB a file. The files are kept with the draft; the files already attached are on the letter page, where the author can remove them.",
+                "fa": "حداکثر ۲۵ مگابایت برای هر فایل. فایل‌ها با پیش‌نویس ذخیره می‌شوند؛ پیوست‌های قبلی در صفحه‌ی نامه است و نویسنده می‌تواند آن‌ها را حذف کند."
+              }
+            }
+          ],
+          "submitConfirm": {
+            "en": "Submit this letter? It is sent, or sent for approval when approval is required. Check the recipients first, above all people outside the organisation.",
+            "fa": "این نامه ارسال شود؟ نامه ارسال می‌شود، یا اگر تایید لازم باشد برای تایید فرستاده می‌شود. پیش از آن گیرندگان، به‌ویژه گیرندگان بیرون از سازمان، را بررسی کنید."
+          },
+          "links": [
+            {
+              "label": {
+                "en": "View the original",
+                "fa": "مشاهده‌ی نامه‌ی اصلی"
+              },
+              "href": "/p/letter-details?id={parentLetterId}"
+            },
+            {
+              "label": {
+                "en": "Switch to a referral",
+                "fa": "تبدیل به ارجاع"
+              },
+              "href": "/f/letter-compose?referTo={parentLetterId}",
+              "visible": "values.isReferral != 'true' && isEmpty(values.letterId) && values.letterType == 'Internal'"
+            },
+            {
+              "label": {
+                "en": "Switch to a reply",
+                "fa": "تبدیل به پاسخ"
+              },
+              "href": "/f/letter-compose?replyTo={parentLetterId}",
+              "visible": "values.isReferral == 'true' && isEmpty(values.letterId)"
+            }
+          ],
+          "autoSave": {
+            "submit": "draft",
+            "seconds": 30,
+            "flag": "autoSave",
+            "saved": {
+              "en": "Draft saved at {0}",
+              "fa": "پیش‌نویس در {0} ذخیره شد"
+            },
+            "failed": {
+              "en": "The draft could not be saved automatically; save it yourself.",
+              "fa": "پیش‌نویس به‌طور خودکار ذخیره نشد؛ خودتان ذخیره کنید."
+            }
+          }
+        }
+      },
+      "letter-refer": {
+        "version": 1,
+        "title": {
+          "en": "Refer the letter",
+          "fa": "ارجاع نامه"
+        },
+        "description": {
+          "en": "Refer the letter",
+          "fa": "ارجاع نامه"
+        },
+        "payload": {
+          "id": "letter-refer",
+          "openIn": "dialog",
+          "title": {
+            "en": "Refer the letter",
+            "fa": "ارجاع نامه"
+          },
+          "submitLabel": {
+            "en": "Refer the letter",
+            "fa": "ارجاع نامه"
+          },
+          "actionKey": "letter-refer",
+          "columns": 2,
+          "fields": [
+            {
+              "name": "letterId",
+              "label": {
+                "en": "Letter",
+                "fa": "نامه"
+              },
+              "kind": "number",
+              "required": true,
+              "hidden": true
+            },
+            {
+              "name": "referredToEmployeeId",
+              "label": {
+                "en": "To (employee)",
+                "fa": "به (کارمند)"
+              },
+              "kind": "select",
+              "searchSource": "Employee"
+            },
+            {
+              "name": "referredToDepartmentId",
+              "label": {
+                "en": "Or to a department",
+                "fa": "یا به واحد"
+              },
+              "kind": "select",
+              "optionsFrom": "letter-departments-opts"
+            },
+            {
+              "name": "instructions",
+              "label": {
+                "en": "Instructions",
+                "fa": "دستورالعمل"
+              },
+              "kind": "textArea",
+              "span": 2
+            },
+            {
+              "name": "dueDate",
+              "label": {
+                "en": "Due date",
+                "fa": "سررسید"
+              },
+              "kind": "date"
+            }
+          ]
+        }
+      },
+      "letter-template": {
+        "version": 1,
+        "title": {
+          "en": "New letter template",
+          "fa": "قالب نامه‌ی جدید"
+        },
+        "description": {
+          "en": "New letter template / Letter template (one form, create and edit modes)",
+          "fa": "قالب نامه‌ی جدید / قالب نامه (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "letter-template",
+          "title": {
+            "en": "Letter template",
+            "fa": "قالب نامه"
+          },
+          "columns": 2,
+          "variant": "card",
+          "permission": "Correspondence.Approve",
+          "fields": [
+            {
+              "name": "name",
+              "label": {
+                "en": "Template name",
+                "fa": "نام قالب"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 150
+            },
+            {
+              "name": "letterType",
+              "label": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "",
+                  "label": {
+                    "en": "All types",
+                    "fa": "همه‌ی انواع"
+                  }
+                },
+                {
+                  "value": "Incoming",
+                  "label": {
+                    "en": "Incoming",
+                    "fa": "وارده"
+                  }
+                },
+                {
+                  "value": "Outgoing",
+                  "label": {
+                    "en": "Outgoing",
+                    "fa": "صادره"
+                  }
+                },
+                {
+                  "value": "Internal",
+                  "label": {
+                    "en": "Internal",
+                    "fa": "داخلی"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "subject",
+              "label": {
+                "en": "Subject",
+                "fa": "موضوع"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 300,
+              "span": 2
+            },
+            {
+              "name": "body",
+              "label": {
+                "en": "Body",
+                "fa": "متن"
+              },
+              "kind": "richText",
+              "span": 2,
+              "uploadUrl": "/a/letter-editor-image",
+              "helpText": {
+                "en": "Placeholders you can use. Type a token such as {{Date}} in the subject or body; it is replaced when the template is applied. Unknown tokens are rejected when you save. {{Date}} today's date; {{UserName}} your full name; {{LetterType}} Incoming, Outgoing or Internal; {{SenderName}} your full name; {{SenderTitle}} your job title; {{SenderDepartment}} your department. Only filled on the Reply screen (left as typed when creating a new letter): {{ParentNumber}} number of the letter being answered; {{ParentSubject}} subject of the letter being answered; {{ParentDate}} date of the letter being answered; {{Counterparty}} the other party of that letter; {{ParentProject}} project of that letter.",
+                "fa": "نشانه‌های قابل استفاده. نشانه‌ای مانند {{Date}} را در موضوع یا متن بنویسید؛ هنگام اعمال قالب جایگزین می‌شود. نشانه‌ی ناشناخته هنگام ذخیره رد می‌شود. {{Date}} تاریخ امروز؛ {{UserName}} نام کامل شما؛ {{LetterType}} نوع نامه (Incoming/Outgoing/Internal)؛ {{SenderName}} نام کامل شما؛ {{SenderTitle}} سمت شما؛ {{SenderDepartment}} واحد سازمانی شما. فقط در صفحه‌ی پاسخ مقدار می‌گیرند (در ایجاد نامه‌ی جدید همان‌طور که تایپ شده می‌مانند): {{ParentNumber}} شماره‌ی نامه‌ای که به آن پاسخ می‌دهید؛ {{ParentSubject}} موضوع نامه‌ای که به آن پاسخ می‌دهید؛ {{ParentDate}} تاریخ نامه‌ای که به آن پاسخ می‌دهید؛ {{Counterparty}} طرف مقابل آن نامه؛ {{ParentProject}} پروژه‌ی آن نامه."
+              }
+            },
+            {
+              "name": "priority",
+              "label": {
+                "en": "Priority",
+                "fa": "اولویت"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Normal",
+                  "label": {
+                    "en": "Normal",
+                    "fa": "عادی"
+                  }
+                },
+                {
+                  "value": "Low",
+                  "label": {
+                    "en": "Low",
+                    "fa": "کم"
+                  }
+                },
+                {
+                  "value": "High",
+                  "label": {
+                    "en": "High",
+                    "fa": "زیاد"
+                  }
+                },
+                {
+                  "value": "Urgent",
+                  "label": {
+                    "en": "Urgent",
+                    "fa": "فوری"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "confidentialityLevel",
+              "label": {
+                "en": "Confidentiality",
+                "fa": "محرمانگی"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Internal",
+                  "label": {
+                    "en": "Internal",
+                    "fa": "داخلی"
+                  }
+                },
+                {
+                  "value": "Public",
+                  "label": {
+                    "en": "Public",
+                    "fa": "عمومی"
+                  }
+                },
+                {
+                  "value": "Confidential",
+                  "label": {
+                    "en": "Confidential",
+                    "fa": "محرمانه"
+                  }
+                },
+                {
+                  "value": "Restricted",
+                  "label": {
+                    "en": "Restricted",
+                    "fa": "خیلی محرمانه"
+                  }
+                },
+                {
+                  "value": "HighlyConfidential",
+                  "label": {
+                    "en": "Highly confidential",
+                    "fa": "سری"
+                  }
+                }
+              ]
+            }
+          ],
+          "modes": {
+            "create": {
+              "actionKey": "letter-template-create",
+              "pageTitle": {
+                "en": "New letter template",
+                "fa": "قالب نامه‌ی جدید"
+              }
+            },
+            "edit": {
+              "actionKey": "letter-template-save"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "letter-compliance-csv": {
+        "version": 1,
+        "title": {
+          "en": "Letter compliance CSV",
+          "fa": "CSV انطباق نامه"
+        },
+        "description": {
+          "en": "Letter compliance CSV",
+          "fa": "CSV انطباق نامه"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "LetterCompose",
+            "action": "ComplianceCsv",
+            "args": {
+              "id": "param:id"
+            },
+            "disposition": "attachment"
+          }
+        }
+      },
+      "letter-compose-approvers-opts": {
+        "version": 1,
+        "title": {
+          "en": "Approvers (letter compose)",
+          "fa": "تاییدکنندگان (نگارش نامه)"
+        },
+        "description": {
+          "en": "Approvers (letter compose)",
+          "fa": "تاییدکنندگان (نگارش نامه)"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "LetterCompose",
+            "action": "Approvers",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "letter-compose-contracts-opts": {
+        "version": 1,
+        "title": {
+          "en": "Contracts (letter)",
+          "fa": "قراردادها (نامه)"
+        },
+        "description": {
+          "en": "Contracts (letter)",
+          "fa": "قراردادها (نامه)"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Contract",
+            "value": "ContractId",
+            "label": "ContractNo",
+            "orderBy": "-ContractId",
+            "limit": 200
+          }
+        }
+      },
+      "letter-compose-disciplines-opts": {
+        "version": 1,
+        "title": {
+          "en": "Disciplines (letter compose)",
+          "fa": "دیسیپلین‌ها (نگارش نامه)"
+        },
+        "description": {
+          "en": "Disciplines (letter compose)",
+          "fa": "دیسیپلین‌ها (نگارش نامه)"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Discipline",
+            "value": "DisciplineId",
+            "label": "Name",
+            "active": "IsActive",
+            "orderBy": "Name"
+          }
+        }
+      },
+      "letter-compose-employees-opts": {
+        "version": 1,
+        "title": {
+          "en": "Employees (letter compose)",
+          "fa": "کارکنان (نگارش نامه)"
+        },
+        "description": {
+          "en": "Employees (letter compose)",
+          "fa": "کارکنان (نگارش نامه)"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Employee",
+            "value": "EmployeeId",
+            "label": "{FirstName} {LastName}",
+            "active": "IsActive",
+            "orderBy": [
+              "LastName",
+              "FirstName"
+            ],
+            "limit": 3000
+          }
+        }
+      },
+      "letter-compose-groups-opts": {
+        "version": 1,
+        "title": {
+          "en": "Contact groups (letter compose)",
+          "fa": "گروه‌های مخاطبین (نگارش نامه)"
+        },
+        "description": {
+          "en": "Contact groups (letter compose)",
+          "fa": "گروه‌های مخاطبین (نگارش نامه)"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "LetterContactGroup",
+            "value": "LetterContactGroupId",
+            "label": "Name",
+            "active": "IsActive",
+            "orderBy": [
+              "OwnerUserId",
+              "Name"
+            ]
+          }
+        }
+      },
+      "letter-compose-projects-opts": {
+        "version": 1,
+        "title": {
+          "en": "Projects (letter compose)",
+          "fa": "پروژه‌ها (نگارش نامه)"
+        },
+        "description": {
+          "en": "Projects (letter compose)",
+          "fa": "پروژه‌ها (نگارش نامه)"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Project",
+            "value": "ProjectId",
+            "label": "ProjectName",
+            "active": "IsActive",
+            "orderBy": "ProjectName"
+          }
+        }
+      },
+      "letter-employee-picker": {
+        "version": 1,
+        "title": {
+          "en": "Letter employee picker",
+          "fa": "انتخاب‌گر کارکنان نامه"
+        },
+        "description": {
+          "en": "Letter employee picker",
+          "fa": "انتخاب‌گر کارکنان نامه"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "Letter",
+            "action": "EmployeePicker",
+            "disposition": "inline"
+          }
+        }
+      },
+      "letter-export": {
+        "version": 1,
+        "title": {
+          "en": "Correspondence export",
+          "fa": "خروجی مکاتبات"
+        },
+        "description": {
+          "en": "Correspondence export",
+          "fa": "خروجی مکاتبات"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "LetterPage",
+            "action": "Export",
+            "disposition": "attachment",
+            "args": {
+              "letterType": "param:letterType",
+              "letterNumber": "param:letterNumber",
+              "subject": "param:subject",
+              "sender": "param:sender",
+              "receiver": "param:receiver",
+              "projectId": "param:projectId",
+              "disciplineId": "param:disciplineId",
+              "status": "param:status",
+              "fromDate": "param:fromDate",
+              "toDate": "param:toDate",
+              "starred": "param:starred",
+              "priority": "param:priority",
+              "hasAttachments": "param:hasAttachments",
+              "hasReferrals": "param:hasReferrals",
+              "overdueReferral": "param:overdueReferral",
+              "overdueResponse": "param:overdueResponse",
+              "unread": "param:unread",
+              "q": "param:q",
+              "folder": "param:folder",
+              "tagId": "param:tagId",
+              "confidentiality": "param:confidentiality",
+              "format": "param:format"
+            }
+          }
+        }
+      },
+      "letter-pdf": {
+        "version": 1,
+        "title": {
+          "en": "Letter PDF",
+          "fa": "PDF نامه"
+        },
+        "description": {
+          "en": "PDF layout of a letter (the PDF engine)",
+          "fa": "قالب PDF نامه (موتور PDF)"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "pdf",
+          "parameters": {
+            "datasets": {
+              "letter": {
+                "model": "LetterPdf",
+                "action": "Record",
+                "args": {
+                  "id": "param:id"
+                }
+              }
+            },
+            "layout": {
+              "page": {
+                "size": "A4",
+                "margin": 2,
+                "fontSize": 11
+              },
+              "direction": "auto",
+              "header": [
+                {
+                  "type": "row",
+                  "items": [
+                    {
+                      "width": 3,
+                      "blocks": [
+                        {
+                          "type": "heading",
+                          "text": "{{letter.companyName}}",
+                          "size": 16
+                        },
+                        {
+                          "type": "text",
+                          "text": "{{letter.address}}",
+                          "size": 9
+                        },
+                        {
+                          "type": "text",
+                          "text": "{{letter.contact}}",
+                          "size": 9
+                        }
+                      ]
+                    },
+                    {
+                      "fixedWidth": 190,
+                      "align": "end",
+                      "blocks": [
+                        {
+                          "type": "text",
+                          "text": {
+                            "en": "No: {{letter.number}}",
+                            "fa": "شماره: {{letter.number}}"
+                          },
+                          "bold": true
+                        },
+                        {
+                          "type": "text",
+                          "text": {
+                            "en": "Date: {{letter.date}}",
+                            "fa": "تاریخ: {{letter.date}}"
+                          }
+                        },
+                        {
+                          "type": "text",
+                          "text": {
+                            "en": "Ref: {{letter.reference}}",
+                            "fa": "ارجاع: {{letter.reference}}"
+                          },
+                          "showWhen": "letter.reference"
+                        },
+                        {
+                          "type": "text",
+                          "text": {
+                            "en": "Category: {{letter.category}}",
+                            "fa": "دسته: {{letter.category}}"
+                          },
+                          "showWhen": "letter.category"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "line",
+                  "thickness": 1.5,
+                  "paddingTop": 6
+                }
+              ],
+              "body": [
+                {
+                  "type": "keyValue",
+                  "labelWidth": 1,
+                  "valueWidth": 7,
+                  "rows": [
+                    {
+                      "label": {
+                        "en": "From:",
+                        "fa": "از:"
+                      },
+                      "value": "{{letter.from}}"
+                    },
+                    {
+                      "label": {
+                        "en": "To:",
+                        "fa": "به:"
+                      },
+                      "value": "{{letter.to}}"
+                    },
+                    {
+                      "label": {
+                        "en": "Cc:",
+                        "fa": "رونوشت:"
+                      },
+                      "value": "{{letter.cc}}"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "text": {
+                    "en": "Subject: {{letter.subject}}",
+                    "fa": "موضوع: {{letter.subject}}"
+                  },
+                  "bold": true,
+                  "size": 12,
+                  "paddingTop": 8,
+                  "paddingBottom": 8
+                },
+                {
+                  "type": "html",
+                  "text": "{{letter.body}}",
+                  "paddingTop": 4
+                },
+                {
+                  "type": "spacer",
+                  "height": 28
+                },
+                {
+                  "type": "text",
+                  "text": "{{letter.senderName}}",
+                  "bold": true
+                },
+                {
+                  "type": "text",
+                  "text": "{{letter.senderTitle}}"
+                },
+                {
+                  "type": "text",
+                  "text": "{{letter.senderDepartment}}"
+                },
+                {
+                  "type": "text",
+                  "text": {
+                    "en": "Signed: {{letter.signed}}",
+                    "fa": "امضا: {{letter.signed}}"
+                  },
+                  "size": 9,
+                  "paddingTop": 4,
+                  "showWhen": "letter.signed"
+                }
+              ],
+              "footer": [
+                {
+                  "type": "row",
+                  "items": [
+                    {
+                      "width": 1,
+                      "blocks": [
+                        {
+                          "type": "text",
+                          "text": {
+                            "en": "Confidentiality: {{letter.confidentiality}}  |  Priority: {{letter.priority}}",
+                            "fa": "محرمانگی: {{letter.confidentiality}}  |  اولویت: {{letter.priority}}"
+                          },
+                          "size": 8
+                        }
+                      ]
+                    },
+                    {
+                      "width": 1,
+                      "align": "end",
+                      "blocks": [
+                        {
+                          "type": "text",
+                          "text": "{{letter.printed}}",
+                          "size": 8
+                        },
+                        {
+                          "type": "pageNumber",
+                          "size": 8
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "fileName": "{{letter.number}}",
+            "disposition": "attachment"
+          }
+        }
+      },
+      "letter-thread-members": {
+        "version": 1,
+        "title": {
+          "en": "Letter thread members",
+          "fa": "اعضای رشته‌ی نامه"
+        },
+        "description": {
+          "en": "Letter thread members",
+          "fa": "اعضای رشته‌ی نامه"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "Letter",
+            "action": "ThreadMembers",
+            "args": {
+              "id": "param:id"
+            },
+            "disposition": "inline"
+          }
+        }
+      }
+    },
+    "actions": {
+      "letter-compose-preview": {
+        "version": 1,
+        "title": {
+          "en": "Preview the letter",
+          "fa": "پیش‌نمایش نامه"
+        },
+        "description": {
+          "en": "Save the draft and open its PDF preview",
+          "fa": "ذخیره پیش‌نویس و نمایش پیش‌نمایش PDF"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "LetterCompose",
+            "action": "Save",
+            "args": {
+              "letterId": "field:letterId",
+              "rowVersion": "field:rowVersion",
+              "parentLetterId": "field:parentLetterId",
+              "isReferral": "field:isReferral",
+              "letterType": "field:letterType",
+              "category": "field:category",
+              "subject": "field:subject",
+              "body": "field:body",
+              "priority": "field:priority",
+              "confidentialityLevel": "field:confidentialityLevel",
+              "letterDate": "field:letterDate",
+              "referenceNumber": "field:referenceNumber",
+              "projectId": "field:projectId",
+              "disciplineId": "field:disciplineId",
+              "relatedDepartmentId": "field:relatedDepartmentId",
+              "senderDepartmentId": "field:senderDepartmentId",
+              "toEmployeeIds": "field:toEmployeeIds",
+              "ccEmployeeIds": "field:ccEmployeeIds",
+              "bccEmployeeIds": "field:bccEmployeeIds",
+              "externalReceiver": "field:externalReceiver",
+              "correspondentPartyId": "field:correspondentPartyId",
+              "responseRequired": "field:responseRequired",
+              "responseDueDate": "field:responseDueDate",
+              "approvalRequired": "field:approvalRequired",
+              "approverUserIds": "field:approverUserIds",
+              "manualNumber": "field:manualNumber",
+              "attachments": "file:attachments",
+              "contactGroupId": "field:contactGroupId",
+              "recipientList": "file:recipientList"
+            },
+            "upload": {
+              "profile": "attachment",
+              "maxFileMb": 25
+            }
+          },
+          "success": {
+            "en": "The preview is ready.",
+            "fa": "پیش‌نمایش آماده است."
+          },
+          "redirect": "/x/letter-pdf?id={result}"
+        }
+      },
+      "letter-compose-save": {
+        "version": 1,
+        "title": {
+          "en": "Save the letter draft",
+          "fa": "ذخیره‌ی پیش‌نویس نامه"
+        },
+        "description": {
+          "en": "Save the letter draft",
+          "fa": "ذخیره‌ی پیش‌نویس نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "LetterCompose",
+            "action": "Save",
+            "args": {
+              "letterId": "field:letterId",
+              "rowVersion": "field:rowVersion",
+              "parentLetterId": "field:parentLetterId",
+              "isReferral": "field:isReferral",
+              "letterType": "field:letterType",
+              "category": "field:category",
+              "subject": "field:subject",
+              "body": "field:body",
+              "priority": "field:priority",
+              "confidentialityLevel": "field:confidentialityLevel",
+              "letterDate": "field:letterDate",
+              "referenceNumber": "field:referenceNumber",
+              "projectId": "field:projectId",
+              "disciplineId": "field:disciplineId",
+              "relatedDepartmentId": "field:relatedDepartmentId",
+              "senderDepartmentId": "field:senderDepartmentId",
+              "toEmployeeIds": "field:toEmployeeIds",
+              "ccEmployeeIds": "field:ccEmployeeIds",
+              "bccEmployeeIds": "field:bccEmployeeIds",
+              "externalReceiver": "field:externalReceiver",
+              "correspondentPartyId": "field:correspondentPartyId",
+              "responseRequired": "field:responseRequired",
+              "responseDueDate": "field:responseDueDate",
+              "approvalRequired": "field:approvalRequired",
+              "approverUserIds": "field:approverUserIds",
+              "manualNumber": "field:manualNumber",
+              "attachments": "file:attachments",
+              "contactGroupId": "field:contactGroupId",
+              "recipientList": "file:recipientList",
+              "autoSave": "field:autoSave",
+              "relatedDocumentId": "field:relatedDocumentId",
+              "relatedMRId": "field:relatedMRId",
+              "contractId": "field:contractId"
+            },
+            "upload": {
+              "profile": "attachment",
+              "maxFileMb": 25
+            }
+          },
+          "success": {
+            "en": "The draft was saved.",
+            "fa": "پیش‌نویس ذخیره شد."
+          },
+          "redirect": "/f/letter-compose/{result}"
+        }
+      },
+      "letter-compose-submit": {
+        "version": 1,
+        "title": {
+          "en": "Submit the letter",
+          "fa": "ارسال نامه"
+        },
+        "description": {
+          "en": "Submit the letter",
+          "fa": "ارسال نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "LetterCompose",
+            "action": "Submit",
+            "args": {
+              "letterId": "field:letterId",
+              "rowVersion": "field:rowVersion",
+              "parentLetterId": "field:parentLetterId",
+              "isReferral": "field:isReferral",
+              "letterType": "field:letterType",
+              "category": "field:category",
+              "subject": "field:subject",
+              "body": "field:body",
+              "priority": "field:priority",
+              "confidentialityLevel": "field:confidentialityLevel",
+              "letterDate": "field:letterDate",
+              "referenceNumber": "field:referenceNumber",
+              "projectId": "field:projectId",
+              "disciplineId": "field:disciplineId",
+              "relatedDepartmentId": "field:relatedDepartmentId",
+              "senderDepartmentId": "field:senderDepartmentId",
+              "toEmployeeIds": "field:toEmployeeIds",
+              "ccEmployeeIds": "field:ccEmployeeIds",
+              "bccEmployeeIds": "field:bccEmployeeIds",
+              "externalReceiver": "field:externalReceiver",
+              "correspondentPartyId": "field:correspondentPartyId",
+              "responseRequired": "field:responseRequired",
+              "responseDueDate": "field:responseDueDate",
+              "approvalRequired": "field:approvalRequired",
+              "approverUserIds": "field:approverUserIds",
+              "manualNumber": "field:manualNumber",
+              "attachments": "file:attachments",
+              "contactGroupId": "field:contactGroupId",
+              "recipientList": "file:recipientList",
+              "relatedDocumentId": "field:relatedDocumentId",
+              "relatedMRId": "field:relatedMRId",
+              "contractId": "field:contractId"
+            },
+            "upload": {
+              "profile": "attachment",
+              "maxFileMb": 25
+            }
+          },
+          "success": {
+            "en": "The letter was submitted.",
+            "fa": "نامه ارسال شد."
+          },
+          "redirect": "/p/letter-details?id={result}"
+        }
+      },
+      "letter-empty-trash": {
+        "version": 1,
+        "title": {
+          "en": "Empty the trash",
+          "fa": "خالی کردن سطل زباله"
+        },
+        "description": {
+          "en": "Empty the trash",
+          "fa": "خالی کردن سطل زباله"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Letter",
+            "action": "EmptyTrash",
+            "args": {}
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/Letter?folder=trash"
+        }
+      },
+      "letter-refer": {
+        "version": 1,
+        "title": {
+          "en": "Refer the letter",
+          "fa": "ارجاع نامه"
+        },
+        "description": {
+          "en": "Refer the letter",
+          "fa": "ارجاع نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Letter",
+            "action": "Refer",
+            "args": {
+              "letterId": "field:letterId",
+              "referredToEmployeeId": "field:referredToEmployeeId",
+              "referredToDepartmentId": "field:referredToDepartmentId",
+              "instructions": "field:instructions",
+              "dueDate": "field:dueDate"
+            }
+          },
+          "success": {
+            "en": "Letter referred.",
+            "fa": "نامه ارجاع شد."
+          },
+          "redirect": "/p/letter-details?id={letterId}"
+        }
+      },
+      "letter-resubmit": {
+        "version": 1,
+        "title": {
+          "en": "Revise and resubmit the letter",
+          "fa": "اصلاح و ارسال مجدد نامه"
+        },
+        "description": {
+          "en": "Revise and resubmit the letter",
+          "fa": "اصلاح و ارسال مجدد نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Letter",
+            "action": "Resubmit",
+            "args": {
+              "letterId": "field:letterId",
+              "subject": "field:subject",
+              "body": "field:body",
+              "rowVersion": "field:rowVersion"
+            }
+          },
+          "success": {
+            "en": "Letter revised and resubmitted for review.",
+            "fa": "نامه اصلاح و دوباره برای بازبینی ارسال شد."
+          },
+          "redirect": "/p/letter-details?id={letterId}"
+        }
+      },
+      "letter-save-draft": {
+        "version": 1,
+        "title": {
+          "en": "Save the draft",
+          "fa": "ذخیره‌ی پیش‌نویس"
+        },
+        "description": {
+          "en": "Save the draft",
+          "fa": "ذخیره‌ی پیش‌نویس"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Letter",
+            "action": "SaveDraft",
+            "args": {
+              "letterId": "field:letterId",
+              "subject": "field:subject",
+              "body": "field:body",
+              "rowVersion": "field:rowVersion"
+            }
+          },
+          "success": {
+            "en": "Draft saved.",
+            "fa": "پیش‌نویس ذخیره شد."
+          },
+          "redirect": "/p/letter-details?id={letterId}"
+        }
+      },
+      "letter-template-create": {
+        "version": 1,
+        "title": {
+          "en": "Create a letter template",
+          "fa": "ایجاد قالب نامه"
+        },
+        "description": {
+          "en": "Create a letter template",
+          "fa": "ایجاد قالب نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "LetterTemplate",
+            "map": {
+              "name": "Name",
+              "letterType": "LetterType",
+              "subject": "Subject",
+              "body": "Body",
+              "priority": "Priority",
+              "confidentialityLevel": "ConfidentialityLevel"
+            },
+            "required": [
+              "Name",
+              "Subject",
+              "Priority",
+              "ConfidentialityLevel"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "Name",
+                  "LetterType"
+                ],
+                "message": {
+                  "en": "A template with this name already exists for this letter type.",
+                  "fa": "قالبی با همین نام برای همین نوع نامه از قبل وجود دارد."
+                }
+              }
+            ],
+            "deny": [
+              {
+                "when": "not (values.letterType == null or values.letterType == '' or values.letterType in ['Incoming', 'Outgoing', 'Internal'])",
+                "message": {
+                  "en": "The letter type of the template is not valid.",
+                  "fa": "نوع نامه‌ی قالب نامعتبر است."
+                }
+              },
+              {
+                "when": "not (values.priority in ['Low', 'Normal', 'High', 'Urgent'])",
+                "message": {
+                  "en": "The priority of the template is not valid.",
+                  "fa": "اولویت قالب نامعتبر است."
+                }
+              },
+              {
+                "when": "not (values.confidentialityLevel in ['Public', 'Internal', 'Confidential', 'Restricted', 'HighlyConfidential'])",
+                "message": {
+                  "en": "The confidentiality level of the template is not valid.",
+                  "fa": "سطح محرمانگی قالب نامعتبر است."
+                }
+              }
+            ],
+            "validate": {
+              "model": "LetterTemplatePage",
+              "action": "CheckTokens",
+              "args": {
+                "subject": "field:subject",
+                "body": "field:body",
+                "culture": "context:culture"
+              }
+            }
+          },
+          "success": {
+            "en": "Template saved.",
+            "fa": "قالب ذخیره شد."
+          },
+          "redirect": "/p/letter-templates"
+        }
+      },
+      "letter-template-save": {
+        "version": 1,
+        "title": {
+          "en": "Save the letter template",
+          "fa": "ذخیره‌ی قالب نامه"
+        },
+        "description": {
+          "en": "Save the letter template",
+          "fa": "ذخیره‌ی قالب نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "LetterTemplate",
+            "map": {
+              "name": "Name",
+              "letterType": "LetterType",
+              "subject": "Subject",
+              "body": "Body",
+              "priority": "Priority",
+              "confidentialityLevel": "ConfidentialityLevel"
+            },
+            "required": [
+              "Name",
+              "Subject",
+              "Priority",
+              "ConfidentialityLevel"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "Name",
+                  "LetterType"
+                ],
+                "message": {
+                  "en": "A template with this name already exists for this letter type.",
+                  "fa": "قالبی با همین نام برای همین نوع نامه از قبل وجود دارد."
+                }
+              }
+            ],
+            "deny": [
+              {
+                "when": "not (values.letterType == null or values.letterType == '' or values.letterType in ['Incoming', 'Outgoing', 'Internal'])",
+                "message": {
+                  "en": "The letter type of the template is not valid.",
+                  "fa": "نوع نامه‌ی قالب نامعتبر است."
+                }
+              },
+              {
+                "when": "not (values.priority in ['Low', 'Normal', 'High', 'Urgent'])",
+                "message": {
+                  "en": "The priority of the template is not valid.",
+                  "fa": "اولویت قالب نامعتبر است."
+                }
+              },
+              {
+                "when": "not (values.confidentialityLevel in ['Public', 'Internal', 'Confidential', 'Restricted', 'HighlyConfidential'])",
+                "message": {
+                  "en": "The confidentiality level of the template is not valid.",
+                  "fa": "سطح محرمانگی قالب نامعتبر است."
+                }
+              }
+            ],
+            "validate": {
+              "model": "LetterTemplatePage",
+              "action": "CheckTokens",
+              "args": {
+                "subject": "field:subject",
+                "body": "field:body",
+                "culture": "context:culture"
+              }
+            }
+          },
+          "success": {
+            "en": "Template saved.",
+            "fa": "قالب ذخیره شد."
+          },
+          "redirect": "/p/letter-templates"
+        }
+      },
+      "letter-toggle-star": {
+        "version": 1,
+        "title": {
+          "en": "Star or unstar a letter",
+          "fa": "ستاره‌دار کردن نامه"
+        },
+        "description": {
+          "en": "Star or unstar a letter",
+          "fa": "ستاره‌دار کردن نامه"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Letter",
+            "action": "ToggleStar",
+            "args": {
+              "letterId": "field:letterId"
+            }
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/p/letters",
+          "redirectBack": true
+        }
+      }
+    }
+  }
+}

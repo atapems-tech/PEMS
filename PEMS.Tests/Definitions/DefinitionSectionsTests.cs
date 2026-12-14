@@ -471,6 +471,82 @@ public sealed class DefinitionSectionsTests : IDisposable
         edited["nonsense"] = 1;
         Assert.NotNull(DefinitionSections.Replace(kind, payload, DefinitionSections.Head(kind, key, payload)!, edited));
     }
+
+    // ---- SCRUM-1316: customization per member ----
+
+    private static JsonObject Pages(params (string Key, string Payload)[] pages)
+    {
+        var entries = new JsonObject();
+        foreach (var (key, payload) in pages) entries[key] = Entry(payload);
+        return new JsonObject { ["pages"] = entries };
+    }
+
+    [Fact]
+    public void SCRUM_1316_an_upgrade_keeps_only_the_members_the_customer_changed_and_takes_the_product_for_the_rest()
+    {
+        var before = Pages(("a", """{"v":1}"""), ("b", """{"v":1}"""));
+        var published = Pages(("a", """{"v":"mine"}"""), ("b", """{"v":1}"""));
+        var now = Pages(("a", """{"v":2}"""), ("b", """{"v":2}"""), ("c", """{"v":2}"""));
+
+        var up = DefinitionMembers.Upgrade("screen", "m.s", before, published, now)!;
+        var pages = O(up.PayloadJson)["pages"]!;
+        Same("""{"v":"mine"}""", pages["a"]!["payload"]!.ToJsonString());   // the customer's
+        Same("""{"v":2}""", pages["b"]!["payload"]!.ToJsonString());        // not changed by the customer: upgraded
+        Same("""{"v":2}""", pages["c"]!["payload"]!.ToJsonString());        // new in the product: added
+        Assert.Equal(new[] { "page a" }, up.Kept);
+    }
+
+    [Fact]
+    public void SCRUM_1316_a_customized_head_and_a_removed_member_stay_and_a_change_the_product_now_ships_is_not_kept()
+    {
+        var (kind, key, before) = SpecSections.Pack("model", "m.x", O("""{"titleField":"name","fields":[{"name":"name"}]}"""));
+        foreach (var (name, value) in Pages(("p", """{"v":1}"""), ("q", """{"v":1}"""), ("r", """{"v":1}"""))) before[name] = value!.DeepClone();
+        var published = (JsonObject)before.DeepClone();
+        Assert.Null(DefinitionSections.Edit(kind, key, published, "model", key, head => { head["titleField"] = "code"; return null; }));
+        ((JsonObject)published["pages"]!).Remove("q");
+        published["pages"]!["r"]!["payload"] = O("""{"v":2}""");
+        var now = (JsonObject)before.DeepClone();
+        now["fields"] = JsonNode.Parse("""[{"name":"name"},{"name":"extra"}]""");
+        foreach (var page in new[] { "p", "q", "r" }) now["pages"]![page]!["payload"] = O("""{"v":2}""");
+
+        var up = DefinitionMembers.Upgrade(kind, key, before, published, now)!;
+        var result = O(up.PayloadJson);
+        Same("""{"titleField":"code","fields":[{"name":"name"}]}""", DefinitionSections.Head(kind, key, result)!.PayloadJson);   // the customer's head, whole
+        Same("""{"v":2}""", result["pages"]!["p"]!["payload"]!.ToJsonString());
+        Assert.Null(result["pages"]!["q"]);                                                               // removed by the customer: stays removed
+        Same("""{"v":2}""", result["pages"]!["r"]!["payload"]!.ToJsonString());
+        Assert.Equal(new[] { "model m.x", "page q" }, up.Kept.OrderBy(k => k, StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void SCRUM_1316_a_flat_same_key_row_goes_into_the_head_of_its_container_and_an_unchanged_one_takes_the_container()
+    {
+        var flatShipped = O("""{"titleField":"name","fields":[{"name":"name"}]}""");
+        var (kind, key, now) = SpecSections.Pack("model", "m.x", O("""{"titleField":"name","fields":[{"name":"name"},{"name":"extra"}]}"""));
+        foreach (var (name, value) in Pages(("p", """{"v":2}"""))) now[name] = value!.DeepClone();
+
+        var customized = DefinitionMembers.Upgrade(kind, key, flatShipped, O("""{"titleField":"code","fields":[{"name":"name"}]}"""), now)!;
+        var result = O(customized.PayloadJson);
+        Same("""{"titleField":"code","fields":[{"name":"name"}]}""", DefinitionSections.Head(kind, key, result)!.PayloadJson);
+        Same("""{"v":2}""", result["pages"]!["p"]!["payload"]!.ToJsonString());   // the members come from the container
+        Assert.Equal(new[] { "model m.x" }, customized.Kept);
+
+        var unchanged = DefinitionMembers.Upgrade(kind, key, flatShipped, (JsonObject)flatShipped.DeepClone(), now)!;
+        Same(now.ToJsonString(), unchanged.PayloadJson);
+        Assert.Empty(unchanged.Kept);
+    }
+
+    [Fact]
+    public void SCRUM_1316_no_shipped_container_is_over_70_percent_of_the_store_limit()
+    {
+        // the store refuses a container file over DefinitionLimits.MaxPayloadBytes; 70% leaves room for later members (tools/unify/convert.py --check says the same)
+        var limit = new DefinitionLimits().MaxPayloadBytes * 7L / 10;
+        var files = DefinitionSections.ContainerKinds.Select(k => Path.Combine(ShippedDefinitions.Folder, k)).Where(Directory.Exists)
+            .SelectMany(d => Directory.EnumerateFiles(d, "*.json", SearchOption.AllDirectories)).ToList();
+        Assert.NotEmpty(files);
+        var over = files.Where(f => new FileInfo(f).Length > limit).Select(f => $"{Path.GetFileName(f)}: {new FileInfo(f).Length} bytes").ToList();
+        Assert.True(over.Count == 0, $"over {limit} bytes, move members to another container: {string.Join(", ", over)}");
+    }
 }
 
 /// <summary>

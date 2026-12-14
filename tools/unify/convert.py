@@ -30,9 +30,11 @@ DEFS = "PEMS.Persistence/Definitions/System"
 HERE = Path(__file__).resolve().parent
 SOURCE_REF_FILE = HERE / "source-ref.txt"
 PLACEMENTS_FILE = HERE / "placements.json"
+AREAS_FILE = HERE / "areas.json"
 EXCEPTIONS_FILE = HERE / "exceptions.md"
 MENUS_FILE = "PEMS.Application/Definitions/ModuleMenus.Data.cs"
 MAX_BYTES = 1_048_576   # the store refuses a larger file (DefinitionLimits.MaxPayloadBytes, FileDefinitionStore; tools/module-guard)
+MAX_SHARE = 0.70        # SCRUM-1316: a container over 70% of the limit is a problem (room for later members; the light test ContainerSizeTests says the same)
 
 OLD_KINDS = ["module", "record-type", "model", "workflow", "screen", "page", "form", "data-source", "action",
              "permission-set", "help-article", "route", "reference-data"]
@@ -249,10 +251,12 @@ def kebab(name: str) -> str:
 
 
 class Converter:
-    def __init__(self, docs: dict[tuple[str, str], dict], menus: dict[str, dict] | None = None, placements: dict | None = None):
+    def __init__(self, docs: dict[tuple[str, str], dict], menus: dict[str, dict] | None = None, placements: dict | None = None,
+                 areas: dict | None = None):
         self.docs = docs
         self.menus = menus or {}
         self.placements = placements or {}
+        self.areas = areas or {}   # SCRUM-1316: "screen/core.<slug>" -> {"title", "prefixes"} (tools/unify/areas.json)
         self.modules = sorted({k for (kind, k) in docs if kind == "module"}, key=len, reverse=True)
         self.containers: dict[tuple[str, str], dict] = {}   # (new kind, key) -> {"module", "head": (kind, key) | None, "members": {section: [old key]}}
         self.owner: dict[tuple[str, str], tuple[str, str]] = {}   # old (kind, key) -> container (kind, key)
@@ -289,6 +293,14 @@ class Converter:
         if m and key != m:
             return m, key[len(m) + 1:]
         return "core", key
+
+    def area_of(self, key: str) -> tuple[str, str] | None:
+        """SCRUM-1316: the area screen of the module core whose prefix the key starts with (the key itself, or the prefix and - or .)."""
+        for spec, area in sorted(self.areas.items()):
+            if any(key == p or key.startswith(p + "-") or key.startswith(p + ".") for p in area["prefixes"]):
+                kind, key2 = spec.split("/", 1)
+                return (kind, key2)
+        return None
 
     def new_container(self, kind: str, module: str, slug: str, head: tuple[str, str] | None) -> tuple[str, str]:
         key = module if kind == "module" else f"{module}.{slug}"
@@ -469,6 +481,23 @@ class Converter:
                 continue
             self.place(old, self.ensure_module(module), "4")
 
+        # SCRUM-1316: the areas of the module core: a form, data source or action rule 4 put in the module core goes to the screen of its area
+        # (tools/unify/areas.json), so the module core stays far below the store limit; a key no area names stays in the module core
+        core = ("module", "core")
+        for old in sorted(k for k, c in self.owner.items() if c == core and self.rule.get(k) == "4" and k[0] in ("form", "data-source", "action")):
+            area = self.area_of(old[1])
+            if area is None:
+                continue
+            if area not in self.containers:
+                if area[0] != "screen" or not area[1].startswith("core."):
+                    raise ConvertError(f"areas.json: {area[0]}/{area[1]} is not a screen of the module core")
+                self.new_container("screen", "core", area[1].split(".", 1)[1], None)
+                self.containers[area]["area"] = self.areas[f"{area[0]}/{area[1]}"]
+            elif "area" not in self.containers[area]:
+                raise ConvertError(f"areas.json: {area[0]}/{area[1]} is taken by another container")
+            self.containers[core]["members"][KIND_MEMBER[old[0]]].remove(old[1])
+            self.place(old, area, "area")
+
         missing = [k for k in docs if k not in self.owner]
         if missing and not self.exceptions:
             raise ConvertError(f"not placed: {missing[:5]}")
@@ -543,6 +572,12 @@ class Converter:
                 hdoc = self.docs[head]
                 sections = self.head_sections(key, c["module"], head[0], head[1], hdoc)
                 env = {k: v for k, v in hdoc.items() if k not in ("kind", "key", "payload")}
+            elif "area" in c:   # SCRUM-1316: an area screen of the module core (no head: it only holds shared members)
+                sections = {"screen": {"module": c["module"], "slug": key.split(".", 1)[1]}}
+                title = c["area"]["title"]
+                env = {"appKey": "core", "version": 1, "title": title,
+                       "description": {"en": f"Shared definitions of the platform ({title['en'].split(': ', 1)[-1]}), by their old keys.",
+                                       "fa": f"تعریف‌های مشترک سامانه ({title['fa'].split(': ', 1)[-1]})، با کلیدهای قدیمی‌شان."}}
             else:   # a module with no module file of its own (the appKey core)
                 sections = {"module": {"slug": key}}
                 env = {"appKey": "core", "version": 1, "title": CORE_TITLE, "description": CORE_DESCRIPTION}
@@ -554,6 +589,8 @@ class Converter:
                 if key in self.menus:
                     sections["menu"] = self.menus[key]
             for section, keys in c["members"].items():
+                if not keys:
+                    continue
                 if section in sections:
                     raise ConvertError(f"{kind} {key}: the section '{section}' is filled twice")
                 group = {}
@@ -577,8 +614,8 @@ class Converter:
         return out
 
 
-def convert(docs, menus=None, placements=None) -> Converter:
-    conv = Converter(docs, menus, placements)
+def convert(docs, menus=None, placements=None, areas=None) -> Converter:
+    conv = Converter(docs, menus, placements, areas)
     conv.run()
     return conv
 
@@ -658,6 +695,13 @@ def write_exceptions(conv: Converter, placements: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def oversize(files: dict[str, bytes]) -> list[str]:
+    """SCRUM-1316: the containers over MAX_SHARE of the store limit (the size guard)."""
+    limit = int(MAX_BYTES * MAX_SHARE)
+    return [f"{path}: {len(data)} bytes, over {int(MAX_SHARE * 100)}% of the store limit ({limit} of {MAX_BYTES}); move members to another container"
+            for path, data in files.items() if len(data) > limit]
+
+
 def load_inputs(source_ref: str | None) -> tuple[dict, dict]:
     files = read_ref(source_ref) if source_ref else read_tree(ROOT)
     menus_text = git("show", f"{source_ref}:{MENUS_FILE}") if source_ref else (ROOT / MENUS_FILE).read_text(encoding="utf-8")
@@ -673,9 +717,10 @@ def main(argv=None) -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     ref = a.source_ref or (SOURCE_REF_FILE.read_text(encoding="utf-8").strip() if a.check and SOURCE_REF_FILE.exists() else None)
     placements = json.loads(PLACEMENTS_FILE.read_text(encoding="utf-8")) if PLACEMENTS_FILE.exists() else {}
+    areas = json.loads(AREAS_FILE.read_text(encoding="utf-8")).get("areas", {}) if AREAS_FILE.exists() else {}
     try:
         docs, menus = load_inputs(ref)
-        conv = convert(docs, menus, placements)
+        conv = convert(docs, menus, placements, areas)
         containers = conv.build()
     except ConvertError as ex:
         print(f"convert: {ex}", file=sys.stderr)
@@ -697,7 +742,10 @@ def main(argv=None) -> int:
         on_disk = {p.relative_to(base).as_posix() for k in NEW_KINDS for p in (base / k).rglob("*.json")}
         for path in sorted(on_disk - set(containers)):
             problems.append(f"{path}: on disk, not made by the converter")
+        problems += oversize({p: (base / p).read_bytes() for p in sorted(on_disk)})
     else:
+        problems += oversize({p: dump(doc).encode("utf-8") for p, doc in sorted(containers.items())})
+    if not a.check:
         for path, doc in containers.items():
             f = base / path
             f.parent.mkdir(parents=True, exist_ok=True)
