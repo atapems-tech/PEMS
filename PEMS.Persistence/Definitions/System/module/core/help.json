@@ -1,0 +1,397 @@
+{
+  "kind": "module",
+  "key": "help",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Help",
+    "fa": "راهنما"
+  },
+  "description": {
+    "en": "The definitions of help, moved from the shared definitions of the platform by their old keys.",
+    "fa": "تعریف‌های راهنما، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
+  },
+  "payload": {
+    "module": {
+      "slug": "help"
+    },
+    "forms": {
+      "help-visual": {
+        "version": 1,
+        "title": {
+          "en": "New help visual (id = article id)",
+          "fa": "تصویر راهنمای جدید"
+        },
+        "description": {
+          "en": "New help visual (id = article id) / Edit a help visual (one form, create and edit modes)",
+          "fa": "تصویر راهنمای جدید / ویرایش تصویر راهنما (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "help-visual",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "visualType",
+              "label": {
+                "en": "Visual type",
+                "fa": "نوع تصویر"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "WorkflowDiagram",
+                  "label": {
+                    "en": "WorkflowDiagram",
+                    "fa": "WorkflowDiagram"
+                  }
+                },
+                {
+                  "value": "ProcessFlowchart",
+                  "label": {
+                    "en": "ProcessFlowchart",
+                    "fa": "ProcessFlowchart"
+                  }
+                },
+                {
+                  "value": "LifecycleDiagram",
+                  "label": {
+                    "en": "LifecycleDiagram",
+                    "fa": "LifecycleDiagram"
+                  }
+                },
+                {
+                  "value": "DecisionTree",
+                  "label": {
+                    "en": "DecisionTree",
+                    "fa": "DecisionTree"
+                  }
+                },
+                {
+                  "value": "StepGuide",
+                  "label": {
+                    "en": "StepGuide",
+                    "fa": "StepGuide"
+                  }
+                },
+                {
+                  "value": "EntityRelationship",
+                  "label": {
+                    "en": "EntityRelationship",
+                    "fa": "EntityRelationship"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "displayOrder",
+              "label": {
+                "en": "Display order",
+                "fa": "ترتیب"
+              },
+              "kind": "number",
+              "min": 0
+            },
+            {
+              "name": "isPublished",
+              "label": {
+                "en": "Published",
+                "fa": "منتشرشده"
+              },
+              "kind": "switch"
+            },
+            {
+              "name": "sourceWorkflowModule",
+              "label": {
+                "en": "Real workflow source (WorkflowDiagram)",
+                "fa": "منبع گردش‌کار"
+              },
+              "kind": "select",
+              "optionsFrom": "help-workflow-sources"
+            },
+            {
+              "name": "manualDefinitionText",
+              "label": {
+                "en": "Manual definition (NODE|id|Label EN|Label FA and EDGE|from|to|Label EN|Label FA|kind, one per line)",
+                "fa": "تعریف دستی"
+              },
+              "kind": "textArea",
+              "maxLength": 8000,
+              "span": 2
+            },
+            {
+              "name": "captionEn",
+              "label": {
+                "en": "Caption (English)",
+                "fa": "عنوان (انگلیسی)"
+              },
+              "required": true,
+              "maxLength": 300
+            },
+            {
+              "name": "captionFa",
+              "label": {
+                "en": "Caption (Persian)",
+                "fa": "عنوان (فارسی)"
+              },
+              "required": true,
+              "maxLength": 300
+            },
+            {
+              "name": "legendEn",
+              "label": {
+                "en": "Legend (English)",
+                "fa": "راهنمای نمودار (انگلیسی)"
+              },
+              "maxLength": 1000
+            },
+            {
+              "name": "legendFa",
+              "label": {
+                "en": "Legend (Persian)",
+                "fa": "راهنمای نمودار (فارسی)"
+              },
+              "maxLength": 1000
+            },
+            {
+              "name": "accessibilityDescriptionEn",
+              "label": {
+                "en": "Accessibility description (English)",
+                "fa": "توصیف دسترسی‌پذیری (انگلیسی)"
+              },
+              "kind": "textArea",
+              "required": true,
+              "maxLength": 1000
+            },
+            {
+              "name": "accessibilityDescriptionFa",
+              "label": {
+                "en": "Accessibility description (Persian)",
+                "fa": "توصیف دسترسی‌پذیری (فارسی)"
+              },
+              "kind": "textArea",
+              "required": true,
+              "maxLength": 1000
+            },
+            {
+              "name": "relatedHelpKey",
+              "label": {
+                "en": "Related help key (optional)",
+                "fa": "کلید راهنمای مرتبط"
+              },
+              "maxLength": 200
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "en": "New help visual (id = article id)",
+                "fa": "تصویر راهنمای جدید"
+              },
+              "submitLabel": {
+                "en": "Create",
+                "fa": "ایجاد"
+              },
+              "actionKey": "help-visual-create"
+            },
+            "edit": {
+              "title": {
+                "en": "Edit a help visual",
+                "fa": "ویرایش تصویر راهنما"
+              },
+              "actionKey": "help-visual-edit"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "help-article-row": {
+        "version": 1,
+        "title": {
+          "en": "Help article",
+          "fa": "مقاله‌ی راهنما"
+        },
+        "description": {
+          "en": "Help article",
+          "fa": "مقاله‌ی راهنما"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Help",
+            "action": "Article",
+            "args": {
+              "code": "param:code"
+            }
+          }
+        }
+      },
+      "help-categories-opts": {
+        "version": 1,
+        "title": {
+          "en": "Help categories",
+          "fa": "دسته‌های راهنما"
+        },
+        "description": {
+          "en": "Help categories",
+          "fa": "دسته‌های راهنما"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "Help",
+            "action": "Categories",
+            "value": "value",
+            "label": "label",
+            "args": {
+              "culture": "context:culture"
+            }
+          }
+        }
+      },
+      "help-context": {
+        "version": 1,
+        "title": {
+          "en": "Contextual help",
+          "fa": "راهنمای زمینه‌ای"
+        },
+        "description": {
+          "en": "Contextual help",
+          "fa": "راهنمای زمینه‌ای"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "Help",
+            "action": "Context",
+            "args": {
+              "key": "param:key"
+            },
+            "disposition": "inline"
+          }
+        }
+      },
+      "help-workflow-sources": {
+        "version": 1,
+        "title": {
+          "en": "Workflow sources",
+          "fa": "Workflow sources"
+        },
+        "description": {
+          "en": "Workflow sources",
+          "fa": "Workflow sources"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "Help",
+            "action": "WorkflowSourceOptions",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      }
+    },
+    "actions": {
+      "help-visual-create": {
+        "version": 1,
+        "title": {
+          "en": "Create a help visual",
+          "fa": "ایجاد تصویر راهنما"
+        },
+        "description": {
+          "en": "Create a help visual",
+          "fa": "ایجاد تصویر راهنما"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Help",
+            "action": "SaveVisual",
+            "args": {
+              "visualId": "literal:0",
+              "dto": {
+                "VisualType": "field:visualType",
+                "DisplayOrder": "field:displayOrder",
+                "IsPublished": "field:isPublished",
+                "SourceWorkflowModule": "field:sourceWorkflowModule",
+                "ManualDefinitionText": "field:manualDefinitionText",
+                "CaptionEn": "field:captionEn",
+                "CaptionFa": "field:captionFa",
+                "LegendEn": "field:legendEn",
+                "LegendFa": "field:legendFa",
+                "AccessibilityDescriptionEn": "field:accessibilityDescriptionEn",
+                "AccessibilityDescriptionFa": "field:accessibilityDescriptionFa",
+                "RelatedHelpKey": "field:relatedHelpKey",
+                "HelpArticleId": "field:id"
+              }
+            }
+          },
+          "success": {
+            "en": "Visual content created.",
+            "fa": "محتوای تصویری ایجاد شد."
+          },
+          "redirect": "/p/help-admin"
+        }
+      },
+      "help-visual-edit": {
+        "version": 1,
+        "title": {
+          "en": "Save a help visual",
+          "fa": "ذخیره‌ی تصویر راهنما"
+        },
+        "description": {
+          "en": "Save a help visual",
+          "fa": "ذخیره‌ی تصویر راهنما"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Help",
+            "action": "SaveVisual",
+            "args": {
+              "visualId": "field:id",
+              "dto": {
+                "VisualType": "field:visualType",
+                "DisplayOrder": "field:displayOrder",
+                "IsPublished": "field:isPublished",
+                "SourceWorkflowModule": "field:sourceWorkflowModule",
+                "ManualDefinitionText": "field:manualDefinitionText",
+                "CaptionEn": "field:captionEn",
+                "CaptionFa": "field:captionFa",
+                "LegendEn": "field:legendEn",
+                "LegendFa": "field:legendFa",
+                "AccessibilityDescriptionEn": "field:accessibilityDescriptionEn",
+                "AccessibilityDescriptionFa": "field:accessibilityDescriptionFa",
+                "RelatedHelpKey": "field:relatedHelpKey",
+                "HelpArticleId": "literal:0"
+              }
+            },
+            "load": {
+              "operation": {
+                "model": "Help",
+                "action": "VisualOf",
+                "args": {
+                  "visualId": "param:id"
+                }
+              }
+            }
+          },
+          "success": {
+            "en": "Visual content updated.",
+            "fa": "محتوای تصویری به‌روز شد."
+          },
+          "redirect": "/p/help-admin"
+        }
+      }
+    }
+  }
+}

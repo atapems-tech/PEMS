@@ -1,0 +1,665 @@
+{
+  "kind": "module",
+  "key": "reliability",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Reliability",
+    "fa": "قابلیت اطمینان"
+  },
+  "description": {
+    "en": "The definitions of reliability, moved from the shared definitions of the platform by their old keys.",
+    "fa": "تعریف‌های قابلیت اطمینان، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
+  },
+  "payload": {
+    "module": {
+      "slug": "reliability"
+    },
+    "forms": {
+      "criticality-assessment-create": {
+        "version": 1,
+        "title": {
+          "en": "New criticality assessment",
+          "fa": "ارزیابی بحرانی‌بودن جدید"
+        },
+        "description": {
+          "en": "New criticality assessment",
+          "fa": "ارزیابی بحرانی‌بودن جدید"
+        },
+        "payload": {
+          "id": "criticality-assessment-create",
+          "title": {
+            "en": "New criticality assessment",
+            "fa": "ارزیابی بحرانی‌بودن جدید"
+          },
+          "submitLabel": {
+            "en": "Create draft",
+            "fa": "ایجاد پیش‌نویس"
+          },
+          "actionKey": "criticality-assessment-create",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "equipmentId",
+              "label": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "equipment-options"
+            },
+            {
+              "name": "rationale",
+              "label": {
+                "en": "Rationale (optional)",
+                "fa": "توجیه (اختیاری)"
+              },
+              "kind": "textArea",
+              "maxLength": 2000
+            }
+          ]
+        }
+      },
+      "finding-create-from-inspection": {
+        "version": 1,
+        "title": {
+          "en": "Raise a finding from an inspection",
+          "fa": "ثبت یافته از بازرسی"
+        },
+        "description": {
+          "en": "Raise a finding from an inspection",
+          "fa": "ثبت یافته از بازرسی"
+        },
+        "payload": {
+          "id": "finding-create-from-inspection",
+          "title": {
+            "en": "Raise a finding from an inspection",
+            "fa": "ثبت یافته از بازرسی"
+          },
+          "submitLabel": {
+            "en": "Record",
+            "fa": "ثبت"
+          },
+          "actionKey": "finding-create-from-inspection",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "inspectionRecordId",
+              "label": {
+                "en": "Inspection record id",
+                "fa": "شناسه‌ی بازرسی"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "equipmentId",
+              "label": {
+                "en": "Equipment id",
+                "fa": "شناسه‌ی تجهیز"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیح"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 2000
+            },
+            {
+              "name": "recommendedAction",
+              "label": {
+                "en": "Recommended action",
+                "fa": "اقدام پیشنهادی"
+              },
+              "kind": "text",
+              "maxLength": 2000
+            },
+            {
+              "name": "failureModeId",
+              "label": {
+                "en": "Failure mode",
+                "fa": "حالت خرابی"
+              },
+              "kind": "select",
+              "optionsFrom": "finding-failure-modes"
+            },
+            {
+              "name": "failureCauseId",
+              "label": {
+                "en": "Failure cause",
+                "fa": "علت خرابی"
+              },
+              "kind": "select",
+              "optionsFrom": "finding-failure-causes"
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "rel-bad-actors": {
+        "version": 1,
+        "title": {
+          "en": "rel bad actors",
+          "fa": "rel bad actors"
+        },
+        "description": {
+          "en": "rel bad actors",
+          "fa": "rel bad actors"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "BadActors",
+            "args": {
+              "from": "param:from",
+              "to": "param:to",
+              "top": "param:top"
+            }
+          }
+        }
+      },
+      "rel-class-reliability": {
+        "version": 1,
+        "title": {
+          "en": "rel class reliability",
+          "fa": "rel class reliability"
+        },
+        "description": {
+          "en": "rel class reliability",
+          "fa": "rel class reliability"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "ClassReliability"
+          }
+        }
+      },
+      "rel-condition-foundation": {
+        "version": 1,
+        "title": {
+          "en": "rel condition foundation",
+          "fa": "rel condition foundation"
+        },
+        "description": {
+          "en": "rel condition foundation",
+          "fa": "rel condition foundation"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "ConditionFoundation"
+          }
+        }
+      },
+      "rel-criticality-maintenance-matrix": {
+        "version": 1,
+        "title": {
+          "en": "rel criticality maintenance matrix",
+          "fa": "rel criticality maintenance matrix"
+        },
+        "description": {
+          "en": "rel criticality maintenance matrix",
+          "fa": "rel criticality maintenance matrix"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "CriticalityMaintenanceMatrix"
+          }
+        }
+      },
+      "rel-criticality-matrix": {
+        "version": 1,
+        "title": {
+          "en": "rel criticality matrix",
+          "fa": "rel criticality matrix"
+        },
+        "description": {
+          "en": "rel criticality matrix",
+          "fa": "rel criticality matrix"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "CriticalityMatrix"
+          }
+        }
+      },
+      "rel-data-quality": {
+        "version": 1,
+        "title": {
+          "en": "rel data quality",
+          "fa": "rel data quality"
+        },
+        "description": {
+          "en": "rel data quality",
+          "fa": "rel data quality"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "DataQuality"
+          }
+        }
+      },
+      "rel-emergency-work": {
+        "version": 1,
+        "title": {
+          "en": "rel emergency work",
+          "fa": "rel emergency work"
+        },
+        "description": {
+          "en": "rel emergency work",
+          "fa": "rel emergency work"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "EmergencyWork",
+            "args": {
+              "from": "param:from",
+              "to": "param:to"
+            }
+          }
+        }
+      },
+      "rel-equipment": {
+        "version": 1,
+        "title": {
+          "en": "rel equipment",
+          "fa": "rel equipment"
+        },
+        "description": {
+          "en": "rel equipment",
+          "fa": "rel equipment"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "Equipment",
+            "args": {
+              "id": "param:id"
+            }
+          }
+        }
+      },
+      "rel-failure-mode-pareto": {
+        "version": 1,
+        "title": {
+          "en": "rel failure mode pareto",
+          "fa": "rel failure mode pareto"
+        },
+        "description": {
+          "en": "rel failure mode pareto",
+          "fa": "rel failure mode pareto"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "FailureModePareto",
+            "args": {
+              "from": "param:from",
+              "to": "param:to",
+              "top": "param:top"
+            }
+          }
+        }
+      },
+      "rel-fleet": {
+        "version": 1,
+        "title": {
+          "en": "rel fleet",
+          "fa": "rel fleet"
+        },
+        "description": {
+          "en": "rel fleet",
+          "fa": "rel fleet"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "Fleet"
+          }
+        }
+      },
+      "rel-maintenance-types": {
+        "version": 1,
+        "title": {
+          "en": "rel maintenance types",
+          "fa": "rel maintenance types"
+        },
+        "description": {
+          "en": "rel maintenance types",
+          "fa": "rel maintenance types"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "MaintenanceTypes",
+            "args": {
+              "from": "param:from",
+              "to": "param:to"
+            }
+          }
+        }
+      },
+      "rel-pm-compliance": {
+        "version": 1,
+        "title": {
+          "en": "rel pm compliance",
+          "fa": "rel pm compliance"
+        },
+        "description": {
+          "en": "rel pm compliance",
+          "fa": "rel pm compliance"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "PmCompliance",
+            "args": {
+              "from": "param:from",
+              "to": "param:to",
+              "equipmentClassId": "param:equipmentClassId"
+            }
+          }
+        }
+      },
+      "rel-predictive-readiness": {
+        "version": 1,
+        "title": {
+          "en": "rel predictive readiness",
+          "fa": "rel predictive readiness"
+        },
+        "description": {
+          "en": "rel predictive readiness",
+          "fa": "rel predictive readiness"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "PredictiveReadiness"
+          }
+        }
+      },
+      "rel-repeat-failures": {
+        "version": 1,
+        "title": {
+          "en": "rel repeat failures",
+          "fa": "rel repeat failures"
+        },
+        "description": {
+          "en": "rel repeat failures",
+          "fa": "rel repeat failures"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "ReliabilityPage",
+            "action": "RepeatFailures",
+            "args": {
+              "from": "param:from",
+              "to": "param:to"
+            }
+          }
+        }
+      },
+      "relationship-gap-report": {
+        "version": 1,
+        "title": {
+          "en": "relationship gap report",
+          "fa": "گزارش شکاف روابط"
+        },
+        "description": {
+          "en": "relationship gap report",
+          "fa": "گزارش شکاف روابط"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "RelationshipPage",
+            "action": "GapReport",
+            "args": {
+              "projectId": "param:projectId"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "criticality-assessment-create": {
+        "version": 1,
+        "title": {
+          "en": "Create criticality assessment draft",
+          "fa": "ایجاد پیش‌نویس ارزیابی"
+        },
+        "description": {
+          "en": "Create criticality assessment draft",
+          "fa": "ایجاد پیش‌نویس ارزیابی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "CriticalityAssessment",
+            "action": "CreateDraft",
+            "args": {
+              "equipmentId": "field:equipmentId",
+              "rationale": "field:rationale"
+            }
+          },
+          "success": {
+            "en": "The draft was created; open it from the queue.",
+            "fa": "پیش‌نویس ساخته شد؛ آن را از صف باز کنید."
+          },
+          "redirect": "/p/criticality-assessment-details?id={result}"
+        }
+      },
+      "finding-create-from-inspection": {
+        "version": 1,
+        "title": {
+          "en": "Raise a finding from an inspection",
+          "fa": "ثبت یافته از بازرسی"
+        },
+        "description": {
+          "en": "Raise a finding from an inspection",
+          "fa": "ثبت یافته از بازرسی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "Finding",
+            "map": {
+              "inspectionRecordId": "InspectionRecordId",
+              "description": "Description",
+              "recommendedAction": "RecommendedAction",
+              "failureModeId": "FailureModeId",
+              "failureCauseId": "FailureCauseId"
+            },
+            "required": [
+              "InspectionRecordId",
+              "Description"
+            ],
+            "transform": {
+              "EquipmentId": [
+                {
+                  "kind": "copyFrom",
+                  "entity": "InspectionRecord",
+                  "key": "inspectionRecordId",
+                  "property": "EquipmentId"
+                }
+              ],
+              "ObservedAt": [
+                {
+                  "kind": "copyFrom",
+                  "entity": "InspectionRecord",
+                  "key": "inspectionRecordId",
+                  "property": "InspectionDate"
+                }
+              ],
+              "Condition": [
+                {
+                  "kind": "copyFrom",
+                  "entity": "InspectionRecord",
+                  "key": "inspectionRecordId",
+                  "property": "Condition"
+                },
+                {
+                  "kind": "copyFrom",
+                  "entity": "InspectionRecord",
+                  "key": "inspectionRecordId",
+                  "property": "Result",
+                  "whenBlank": true
+                },
+                {
+                  "kind": "default",
+                  "value": "Unknown"
+                }
+              ]
+            },
+            "defaults": {
+              "Status": "Open",
+              "IsActive": true,
+              "CreatedDate": "$now"
+            }
+          },
+          "success": {
+            "en": "The finding was recorded.",
+            "fa": "یافته ثبت شد."
+          },
+          "redirect": "/p/findings?f.equipmentId={equipmentId}"
+        }
+      },
+      "inspection-raise-work-request": {
+        "version": 1,
+        "title": {
+          "en": "Raise a work request",
+          "fa": "ایجاد درخواست کار"
+        },
+        "description": {
+          "en": "Raise a work request",
+          "fa": "ایجاد درخواست کار"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Inspection",
+            "action": "RaiseWorkRequest",
+            "args": {
+              "employeeId": "context:employeeId",
+              "inspectionRecordId": "field:inspectionRecordId"
+            }
+          },
+          "success": {
+            "en": "The work request was created.",
+            "fa": "Work Request ساخته شد."
+          },
+          "redirect": "/p/equipments"
+        }
+      },
+      "meeting-add-attendee": {
+        "version": 1,
+        "title": {
+          "en": "Add meeting attendee",
+          "fa": "افزودن شرکت‌کننده"
+        },
+        "description": {
+          "en": "Add meeting attendee",
+          "fa": "افزودن شرکت‌کننده"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "MeetingAttendee",
+            "map": {
+              "meetingId": "MeetingId",
+              "employeeId": "EmployeeId",
+              "externalName": "ExternalName"
+            },
+            "required": [
+              "MeetingId"
+            ],
+            "defaults": {
+              "IsRequired": true
+            }
+          },
+          "success": {
+            "en": "The attendee was added.",
+            "fa": "شرکت‌کننده افزوده شد."
+          },
+          "redirect": "/Meeting/Details/{meetingId}"
+        }
+      },
+      "relationship-confirm-link": {
+        "version": 1,
+        "title": {
+          "en": "Confirm suggested link",
+          "fa": "تأیید اتصال پیشنهادی"
+        },
+        "description": {
+          "en": "Confirm suggested link",
+          "fa": "تأیید اتصال پیشنهادی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Relationship",
+            "action": "ConfirmSuggestedLink",
+            "args": {
+              "equipmentId": "field:equipmentId",
+              "targetType": "field:targetType",
+              "targetId": "field:targetId",
+              "force": "field:force"
+            }
+          },
+          "success": {
+            "en": "اتصال تایید و برقرار شد.",
+            "fa": "اتصال تایید و برقرار شد."
+          },
+          "redirect": "/Relationship/Index",
+          "redirectBack": true
+        }
+      }
+    }
+  }
+}

@@ -1,64 +1,21 @@
 {
-  "kind": "screen",
-  "key": "core.shared-tasks",
+  "kind": "module",
+  "key": "tasks",
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "Shared: tasks, cartable and messages",
-    "fa": "مشترک: کارها، کارتابل و پیام‌ها"
+    "en": "Tasks",
+    "fa": "کارها"
   },
   "description": {
-    "en": "Shared definitions of the platform (tasks, cartable and messages), by their old keys.",
-    "fa": "تعریف‌های مشترک سامانه (کارها، کارتابل و پیام‌ها)، با کلیدهای قدیمی‌شان."
+    "en": "The definitions of tasks, moved from the shared definitions of the platform by their old keys.",
+    "fa": "تعریف‌های کارها، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
   },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "shared-tasks"
+    "module": {
+      "slug": "tasks"
     },
     "forms": {
-      "chat-ask": {
-        "version": 1,
-        "title": {
-          "en": "Ask the assistant",
-          "fa": "پرسش از دستیار"
-        },
-        "description": {
-          "en": "Ask a question about the system data",
-          "fa": "پرسش درباره داده‌های سیستم"
-        },
-        "payload": {
-          "id": "chat-ask",
-          "title": {
-            "en": "Ask a question about the system...",
-            "fa": "درباره سیستم بپرسید..."
-          },
-          "submitLabel": {
-            "en": "Ask",
-            "fa": "بپرس"
-          },
-          "actionKey": "chat-ask",
-          "columns": 1,
-          "fields": [
-            {
-              "name": "message",
-              "label": {
-                "en": "Question",
-                "fa": "پرسش"
-              },
-              "kind": "textArea",
-              "maxLength": 2000,
-              "required": true,
-              "messages": {
-                "required": {
-                  "en": "Type a question.",
-                  "fa": "یک پرسش بنویسید."
-                }
-              }
-            }
-          ]
-        }
-      },
       "task-update-status": {
         "version": 1,
         "title": {
@@ -437,137 +394,6 @@
       }
     },
     "sources": {
-      "cartable-tag-list": {
-        "version": 1,
-        "title": {
-          "en": "Correspondence tags",
-          "fa": "برچسب‌های مکاتبات"
-        },
-        "description": {
-          "en": "The tag tree of the signed-in user with letter counts (SCRUM-845)",
-          "fa": "درخت برچسب‌های کاربر با تعداد نامه‌ها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "Cartable",
-            "action": "Tags"
-          }
-        }
-      },
-      "cartable-tag-options": {
-        "version": 1,
-        "title": {
-          "en": "Parent tag options",
-          "fa": "گزینه‌های برچسب والد"
-        },
-        "description": {
-          "en": "Tags the user can see, as options for a parent tag (SCRUM-845)",
-          "fa": "برچسب‌های قابل‌دیدن، به‌عنوان گزینه‌ی برچسب والد"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-options",
-          "parameters": {
-            "model": "Cartable",
-            "action": "Tags",
-            "value": "tagId",
-            "label": "name"
-          }
-        }
-      },
-      "chat-history-grid": {
-        "version": 1,
-        "title": {
-          "en": "Chat history",
-          "fa": "تاریخچه گفتگو"
-        },
-        "description": {
-          "en": "Chat history",
-          "fa": "تاریخچه گفتگو"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "operation",
-          "parameters": {
-            "model": "ChatAssistant",
-            "action": "History",
-            "args": {
-              "userName": "context:userName"
-            }
-          }
-        }
-      },
-      "notification-dropdown": {
-        "version": 1,
-        "title": {
-          "en": "Notifications of the bell",
-          "fa": "اعلان‌های زنگ"
-        },
-        "description": {
-          "en": "The newest notifications of the signed-in user",
-          "fa": "جدیدترین اعلان‌های کاربر واردشده"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "Notification",
-            "action": "Recent",
-            "args": {
-              "userName": "context:userName"
-            },
-            "disposition": "inline"
-          }
-        }
-      },
-      "notification-open": {
-        "version": 1,
-        "title": {
-          "en": "Open a notification",
-          "fa": "باز کردن اعلان"
-        },
-        "description": {
-          "en": "Open a notification",
-          "fa": "باز کردن اعلان"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "Shell",
-            "action": "OpenNotification",
-            "args": {
-              "id": "param:id"
-            },
-            "disposition": "inline"
-          }
-        }
-      },
-      "notification-unread-count": {
-        "version": 1,
-        "title": {
-          "en": "Unread notifications count",
-          "fa": "تعداد اعلان‌های خوانده‌نشده"
-        },
-        "description": {
-          "en": "Unread notifications count",
-          "fa": "تعداد اعلان‌های خوانده‌نشده"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "Notification",
-            "action": "UnreadCount",
-            "args": {
-              "userName": "context:userName"
-            },
-            "disposition": "inline"
-          }
-        }
-      },
       "tm-assignee-key-options-opts": {
         "version": 1,
         "title": {
@@ -759,141 +585,6 @@
       }
     },
     "actions": {
-      "cartable-rule-toggle": {
-        "version": 1,
-        "title": {
-          "en": "Switch a routing rule",
-          "fa": "فعال یا غیرفعال کردن قانون مسیریابی"
-        },
-        "description": {
-          "en": "Switch a routing rule",
-          "fa": "فعال یا غیرفعال کردن قانون مسیریابی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "entity.toggle",
-          "parameters": {
-            "entity": "LetterRoutingRule",
-            "property": "IsActive",
-            "deny": [
-              {
-                "when": "values.active in ['true', 'True'] and row.IsActive == true",
-                "message": {
-                  "en": "The rule is already on.",
-                  "fa": "قانون از قبل فعال است."
-                }
-              },
-              {
-                "when": "values.active in ['false', 'False'] and row.IsActive == false",
-                "message": {
-                  "en": "The rule is already off.",
-                  "fa": "قانون از قبل غیرفعال است."
-                }
-              },
-              {
-                "when": "not (values.active in ['true', 'True', 'false', 'False'])",
-                "message": {
-                  "en": "Say whether the rule is to be on or off.",
-                  "fa": "روشن یا خاموش بودن قانون را مشخص کنید."
-                }
-              }
-            ]
-          },
-          "success": {
-            "en": "Saved.",
-            "fa": "ذخیره شد."
-          }
-        }
-      },
-      "chat-ask": {
-        "version": 1,
-        "title": {
-          "en": "Ask the assistant",
-          "fa": "پرسش از دستیار"
-        },
-        "description": {
-          "en": "Ask the assistant",
-          "fa": "پرسش از دستیار"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "ChatAssistant",
-            "action": "Ask",
-            "args": {
-              "userName": "context:userName",
-              "message": "field:message"
-            }
-          },
-          "success": {
-            "en": "Answered.",
-            "fa": "پاسخ داده شد."
-          },
-          "redirect": "/p/chat-assistant"
-        }
-      },
-      "chat-clear": {
-        "version": 1,
-        "title": {
-          "en": "Clear the chat",
-          "fa": "پاک کردن گفتگو"
-        },
-        "description": {
-          "en": "Clear the chat",
-          "fa": "پاک کردن گفتگو"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "ChatAssistant",
-            "action": "Clear",
-            "args": {
-              "userName": "context:userName"
-            }
-          },
-          "success": {
-            "en": "The chat was cleared.",
-            "fa": "گفتگو پاک شد."
-          },
-          "redirect": "/p/chat-assistant"
-        }
-      },
-      "meeting-add-attendee": {
-        "version": 1,
-        "title": {
-          "en": "Add meeting attendee",
-          "fa": "افزودن شرکت‌کننده"
-        },
-        "description": {
-          "en": "Add meeting attendee",
-          "fa": "افزودن شرکت‌کننده"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "entity.create",
-          "parameters": {
-            "entity": "MeetingAttendee",
-            "map": {
-              "meetingId": "MeetingId",
-              "employeeId": "EmployeeId",
-              "externalName": "ExternalName"
-            },
-            "required": [
-              "MeetingId"
-            ],
-            "defaults": {
-              "IsRequired": true
-            }
-          },
-          "success": {
-            "en": "The attendee was added.",
-            "fa": "شرکت‌کننده افزوده شد."
-          },
-          "redirect": "/Meeting/Details/{meetingId}"
-        }
-      },
       "task-update-status": {
         "version": 1,
         "title": {

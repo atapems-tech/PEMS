@@ -1,20 +1,19 @@
 {
-  "kind": "screen",
-  "key": "core.shared-letters",
+  "kind": "module",
+  "key": "correspondence",
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "Shared: letters",
-    "fa": "مشترک: نامه‌ها"
+    "en": "Correspondence",
+    "fa": "مکاتبات"
   },
   "description": {
-    "en": "Shared definitions of the platform (letters), by their old keys.",
-    "fa": "تعریف‌های مشترک سامانه (نامه‌ها)، با کلیدهای قدیمی‌شان."
+    "en": "The definitions of correspondence, moved from the shared definitions of the platform by their old keys.",
+    "fa": "تعریف‌های مکاتبات، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
   },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "shared-letters"
+    "module": {
+      "slug": "correspondence"
     },
     "forms": {
       "letter-compose": {
@@ -1180,6 +1179,46 @@
       }
     },
     "sources": {
+      "cartable-tag-list": {
+        "version": 1,
+        "title": {
+          "en": "Correspondence tags",
+          "fa": "برچسب‌های مکاتبات"
+        },
+        "description": {
+          "en": "The tag tree of the signed-in user with letter counts (SCRUM-845)",
+          "fa": "درخت برچسب‌های کاربر با تعداد نامه‌ها"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "parameters": {
+            "model": "Cartable",
+            "action": "Tags"
+          }
+        }
+      },
+      "cartable-tag-options": {
+        "version": 1,
+        "title": {
+          "en": "Parent tag options",
+          "fa": "گزینه‌های برچسب والد"
+        },
+        "description": {
+          "en": "Tags the user can see, as options for a parent tag (SCRUM-845)",
+          "fa": "برچسب‌های قابل‌دیدن، به‌عنوان گزینه‌ی برچسب والد"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "Cartable",
+            "action": "Tags",
+            "value": "tagId",
+            "label": "name"
+          }
+        }
+      },
       "letter-compliance-csv": {
         "version": 1,
         "title": {
@@ -1643,6 +1682,52 @@
       }
     },
     "actions": {
+      "cartable-rule-toggle": {
+        "version": 1,
+        "title": {
+          "en": "Switch a routing rule",
+          "fa": "فعال یا غیرفعال کردن قانون مسیریابی"
+        },
+        "description": {
+          "en": "Switch a routing rule",
+          "fa": "فعال یا غیرفعال کردن قانون مسیریابی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.toggle",
+          "parameters": {
+            "entity": "LetterRoutingRule",
+            "property": "IsActive",
+            "deny": [
+              {
+                "when": "values.active in ['true', 'True'] and row.IsActive == true",
+                "message": {
+                  "en": "The rule is already on.",
+                  "fa": "قانون از قبل فعال است."
+                }
+              },
+              {
+                "when": "values.active in ['false', 'False'] and row.IsActive == false",
+                "message": {
+                  "en": "The rule is already off.",
+                  "fa": "قانون از قبل غیرفعال است."
+                }
+              },
+              {
+                "when": "not (values.active in ['true', 'True', 'false', 'False'])",
+                "message": {
+                  "en": "Say whether the rule is to be on or off.",
+                  "fa": "روشن یا خاموش بودن قانون را مشخص کنید."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Saved.",
+            "fa": "ذخیره شد."
+          }
+        }
+      },
       "letter-compose-preview": {
         "version": 1,
         "title": {

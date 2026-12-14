@@ -1,20 +1,19 @@
 {
-  "kind": "screen",
-  "key": "core.shared-quality",
+  "kind": "module",
+  "key": "quality",
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "Shared: quality control",
-    "fa": "مشترک: کنترل کیفیت"
+    "en": "Quality control",
+    "fa": "کنترل کیفیت"
   },
   "description": {
-    "en": "Shared definitions of the platform (quality control), by their old keys.",
-    "fa": "تعریف‌های مشترک سامانه (کنترل کیفیت)، با کلیدهای قدیمی‌شان."
+    "en": "The definitions of quality control, moved from the shared definitions of the platform by their old keys.",
+    "fa": "تعریف‌های کنترل کیفیت، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
   },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "shared-quality"
+    "module": {
+      "slug": "quality"
     },
     "forms": {
       "qc-itp-create": {

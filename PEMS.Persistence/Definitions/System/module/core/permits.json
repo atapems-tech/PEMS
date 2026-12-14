@@ -1,0 +1,19 @@
+{
+  "kind": "module",
+  "key": "permits",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Permits to work",
+    "fa": "مجوزهای کار"
+  },
+  "description": {
+    "en": "The definitions of permits to work, moved from the shared definitions of the platform by their old keys.",
+    "fa": "تعریف‌های مجوزهای کار، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
+  },
+  "payload": {
+    "module": {
+      "slug": "permits"
+    }
+  }
+}

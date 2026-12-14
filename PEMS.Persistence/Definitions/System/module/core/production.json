@@ -1,20 +1,19 @@
 {
-  "kind": "screen",
-  "key": "core.shared-production",
+  "kind": "module",
+  "key": "production",
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "Shared: production",
-    "fa": "مشترک: تولید"
+    "en": "Production",
+    "fa": "تولید"
   },
   "description": {
-    "en": "Shared definitions of the platform (production), by their old keys.",
-    "fa": "تعریف‌های مشترک سامانه (تولید)، با کلیدهای قدیمی‌شان."
+    "en": "The definitions of production, moved from the shared definitions of the platform by their old keys.",
+    "fa": "تعریف‌های تولید، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
   },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "shared-production"
+    "module": {
+      "slug": "production"
     },
     "forms": {
       "production-order-create": {

@@ -1,0 +1,1594 @@
+{
+  "kind": "module",
+  "key": "assets",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Assets",
+    "fa": "دارایی‌ها"
+  },
+  "description": {
+    "en": "The definitions of assets, moved from the shared definitions of the platform by their old keys.",
+    "fa": "تعریف‌های دارایی‌ها، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
+  },
+  "payload": {
+    "module": {
+      "slug": "assets"
+    },
+    "forms": {
+      "asset": {
+        "version": 1,
+        "title": {
+          "en": "New asset",
+          "fa": "دارایی جدید"
+        },
+        "description": {
+          "en": "New asset / Edit asset (one form, create and edit modes)",
+          "fa": "دارایی جدید / ویرایش دارایی (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "asset",
+          "openIn": "dialog",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "equipmentId",
+              "label": {
+                "en": "Equipment",
+                "fa": "تجهیز"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "equipment-options"
+            },
+            {
+              "name": "assetNumber",
+              "label": {
+                "en": "Asset number",
+                "fa": "شماره دارایی"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "kind": "select",
+              "required": true,
+              "options": [
+                {
+                  "value": "Active",
+                  "label": {
+                    "en": "Active",
+                    "fa": "Active"
+                  }
+                },
+                {
+                  "value": "Standby",
+                  "label": {
+                    "en": "Standby",
+                    "fa": "Standby"
+                  }
+                },
+                {
+                  "value": "Retired",
+                  "label": {
+                    "en": "Retired",
+                    "fa": "Retired"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "functionalLocationId",
+              "label": {
+                "en": "Functional location",
+                "fa": "محل عملکردی"
+              },
+              "kind": "select",
+              "optionsFrom": "asset-location-options"
+            },
+            {
+              "name": "maintenanceClass",
+              "label": {
+                "en": "Maintenance class",
+                "fa": "کلاس نگهداری"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "functionalLocation",
+              "label": {
+                "en": "Functional location (raw text, legacy)",
+                "fa": "محل عملکردی (متن خام)"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "commissioningDate",
+              "label": {
+                "en": "Commissioning date",
+                "fa": "تاریخ راه‌اندازی"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 2000
+            }
+          ],
+          "modes": {
+            "create": {
+              "title": {
+                "en": "New asset",
+                "fa": "دارایی جدید"
+              },
+              "submitLabel": {
+                "en": "Create",
+                "fa": "ایجاد"
+              },
+              "actionKey": "asset-create"
+            },
+            "edit": {
+              "title": {
+                "en": "Edit asset",
+                "fa": "ویرایش دارایی"
+              },
+              "actionKey": "asset-edit",
+              "fields": {
+                "equipmentId": null
+              }
+            }
+          }
+        }
+      },
+      "equipment": {
+        "version": 1,
+        "title": {
+          "en": "New equipment",
+          "fa": "تجهیز جدید"
+        },
+        "description": {
+          "en": "New equipment / Edit equipment (one form, create and edit modes)",
+          "fa": "تجهیز جدید / ویرایش تجهیز (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "equipment",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "equipmentId",
+              "label": {
+                "en": "Equipment ID",
+                "fa": "شناسه تجهیز"
+              },
+              "kind": "number",
+              "required": true
+            },
+            {
+              "name": "tagNumber",
+              "label": {
+                "en": "Tag number",
+                "fa": "شماره تگ"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "name",
+              "kind": "text",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "equipmentType",
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "status",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "Active",
+                  "label": {
+                    "en": "Active",
+                    "fa": "فعال"
+                  }
+                },
+                {
+                  "value": "Inactive",
+                  "label": {
+                    "en": "Inactive",
+                    "fa": "غیرفعال"
+                  }
+                },
+                {
+                  "value": "Decommissioned",
+                  "label": {
+                    "en": "Decommissioned",
+                    "fa": "از رده خارج"
+                  }
+                },
+                {
+                  "value": "UnderMaintenance",
+                  "label": {
+                    "en": "Under Maintenance",
+                    "fa": "در حال تعمیر"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "projectId",
+              "label": {
+                "en": "Project",
+                "fa": "پروژه"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "equipment-project-options"
+            },
+            {
+              "name": "disciplineId",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "equipment-discipline-options"
+            },
+            {
+              "name": "manufacturer",
+              "label": {
+                "en": "Manufacturer",
+                "fa": "سازنده"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "model",
+              "label": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "serialNumber",
+              "label": {
+                "en": "Serial number",
+                "fa": "شماره سریال"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "area",
+              "label": {
+                "en": "Area / Unit",
+                "fa": "ناحیه / واحد"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "pidNumber",
+              "label": {
+                "en": "P&ID number",
+                "fa": "شماره P&ID"
+              },
+              "kind": "text",
+              "maxLength": 100
+            },
+            {
+              "name": "functionalLocationId",
+              "label": {
+                "en": "Functional location",
+                "fa": "محل عملکردی"
+              },
+              "kind": "select",
+              "optionsFrom": "asset-location-options"
+            },
+            {
+              "name": "parentEquipmentId",
+              "label": {
+                "en": "Parent equipment",
+                "fa": "تجهیز والد"
+              },
+              "kind": "select",
+              "optionsFrom": "equipment-options"
+            },
+            {
+              "name": "installationDate",
+              "label": {
+                "en": "Installation date",
+                "fa": "تاریخ نصب"
+              },
+              "kind": "date"
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 2000
+            }
+          ],
+          "modes": {
+            "create": {
+              "openIn": "dialog",
+              "title": {
+                "en": "New equipment",
+                "fa": "تجهیز جدید"
+              },
+              "actionKey": "equipment-create",
+              "fields": {
+                "equipmentId": null,
+                "tagNumber": {},
+                "name": {
+                  "label": {
+                    "en": "Name",
+                    "fa": "نام"
+                  }
+                },
+                "equipmentType": {
+                  "label": {
+                    "en": "Type",
+                    "fa": "نوع"
+                  }
+                },
+                "status": null,
+                "projectId": {},
+                "disciplineId": {},
+                "area": null,
+                "pidNumber": null,
+                "functionalLocationId": null,
+                "parentEquipmentId": null,
+                "installationDate": null
+              }
+            },
+            "edit": {
+              "title": {
+                "en": "Edit equipment",
+                "fa": "ویرایش تجهیز"
+              },
+              "submitLabel": {
+                "en": "Save changes",
+                "fa": "ذخیره تغییرات"
+              },
+              "actionKey": "equipment-edit",
+              "load": {
+                "model": "EquipmentPage",
+                "action": "GetForEdit",
+                "args": {
+                  "id": "param:id"
+                }
+              },
+              "fields": {
+                "tagNumber": {
+                  "messages": {
+                    "required": {
+                      "en": "Tag number is required.",
+                      "fa": "شماره تگ الزامی است."
+                    }
+                  }
+                },
+                "name": {
+                  "label": {
+                    "en": "Name",
+                    "fa": "نام تجهیز"
+                  },
+                  "messages": {
+                    "required": {
+                      "en": "Name is required.",
+                      "fa": "نام تجهیز الزامی است."
+                    }
+                  }
+                },
+                "equipmentType": {
+                  "label": {
+                    "en": "Equipment type",
+                    "fa": "نوع تجهیز"
+                  },
+                  "messages": {
+                    "required": {
+                      "en": "Equipment type is required.",
+                      "fa": "نوع تجهیز الزامی است."
+                    }
+                  }
+                },
+                "projectId": {
+                  "messages": {
+                    "required": {
+                      "en": "Project is required.",
+                      "fa": "پروژه الزامی است."
+                    }
+                  }
+                },
+                "disciplineId": {
+                  "messages": {
+                    "required": {
+                      "en": "Discipline is required.",
+                      "fa": "دیسیپلین الزامی است."
+                    }
+                  }
+                },
+                "serialNumber": null,
+                "description": {
+                  "span": 2
+                }
+              }
+            }
+          }
+        }
+      },
+      "instrument-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit instrument",
+          "fa": "ویرایش ابزار"
+        },
+        "description": {
+          "en": "Edit instrument",
+          "fa": "ویرایش ابزار"
+        },
+        "payload": {
+          "id": "instrument-edit",
+          "title": {
+            "en": "Edit instrument",
+            "fa": "ویرایش ابزار"
+          },
+          "actionKey": "instrument-edit",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "instrumentType",
+              "label": {
+                "en": "Instrument type",
+                "fa": "نوع ابزار"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "loopNumber",
+              "label": {
+                "en": "Loop number",
+                "fa": "شماره حلقه"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "system",
+              "label": {
+                "en": "System",
+                "fa": "سیستم"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "signalClass",
+              "label": {
+                "en": "Signal class",
+                "fa": "کلاس سیگنال"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "currentStatus",
+              "label": {
+                "en": "Current status",
+                "fa": "وضعیت فعلی"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "InService",
+                  "label": {
+                    "en": "In service",
+                    "fa": "در سرویس"
+                  }
+                },
+                {
+                  "value": "OutOfService",
+                  "label": {
+                    "en": "Out of service",
+                    "fa": "خارج از سرویس"
+                  }
+                },
+                {
+                  "value": "UnderCalibration",
+                  "label": {
+                    "en": "Under calibration",
+                    "fa": "در حال کالیبراسیون"
+                  }
+                },
+                {
+                  "value": "UnderMaintenance",
+                  "label": {
+                    "en": "Under maintenance",
+                    "fa": "در حال تعمیر"
+                  }
+                },
+                {
+                  "value": "Decommissioned",
+                  "label": {
+                    "en": "Decommissioned",
+                    "fa": "از رده خارج"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "unit",
+              "label": {
+                "en": "Unit",
+                "fa": "واحد"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "signalType",
+              "label": {
+                "en": "Signal type",
+                "fa": "نوع سیگنال"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "rangeMin",
+              "label": {
+                "en": "Range min",
+                "fa": "حداقل محدوده"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "rangeMax",
+              "label": {
+                "en": "Range max",
+                "fa": "حداکثر محدوده"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "processVariable",
+              "label": {
+                "en": "Process variable",
+                "fa": "متغیر فرآیند"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "accuracy",
+              "label": {
+                "en": "Accuracy",
+                "fa": "دقت"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "outputSignal",
+              "label": {
+                "en": "Output signal",
+                "fa": "سیگنال خروجی"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "powerSupply",
+              "label": {
+                "en": "Power supply",
+                "fa": "تغذیه"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "communication",
+              "label": {
+                "en": "Communication",
+                "fa": "ارتباط"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "ipRating",
+              "label": {
+                "en": "IP rating",
+                "fa": "درجه IP"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "processConnection",
+              "label": {
+                "en": "Process connection",
+                "fa": "اتصال فرآیند"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "electricalConnection",
+              "label": {
+                "en": "Electrical connection",
+                "fa": "اتصال الکتریکی"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "hazardousArea",
+              "label": {
+                "en": "Hazardous area",
+                "fa": "منطقه خطرناک"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "exProtection",
+              "label": {
+                "en": "Ex protection",
+                "fa": "حفاظت Ex"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "zone",
+              "label": {
+                "en": "Zone",
+                "fa": "زون"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "gasGroup",
+              "label": {
+                "en": "Gas group",
+                "fa": "گروه گاز"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "tempClass",
+              "label": {
+                "en": "Temperature class",
+                "fa": "کلاس دما"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "failAction",
+              "label": {
+                "en": "Fail action",
+                "fa": "اقدام خرابی"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "sil",
+              "label": {
+                "en": "SIL",
+                "fa": "SIL"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "junctionBox",
+              "label": {
+                "en": "Junction box",
+                "fa": "جانکشن باکس"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "marshallingCabinet",
+              "label": {
+                "en": "Marshalling cabinet",
+                "fa": "کابینت مارشالینگ"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "cableNumber",
+              "label": {
+                "en": "Cable number",
+                "fa": "شماره کابل"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "barrierRelay",
+              "label": {
+                "en": "Barrier / relay",
+                "fa": "بریر / رله"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "ioCardChannel",
+              "label": {
+                "en": "IO card channel",
+                "fa": "کانال کارت IO"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "systemCabinet",
+              "label": {
+                "en": "System cabinet",
+                "fa": "کابینت سیستم"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "alarmSetpoint",
+              "label": {
+                "en": "Alarm setpoint",
+                "fa": "نقطه آلارم"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "tripSetpoint",
+              "label": {
+                "en": "Trip setpoint",
+                "fa": "نقطه تریپ"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "calibrationInterval",
+              "label": {
+                "en": "Calibration interval (days)",
+                "fa": "فاصله کالیبراسیون (روز)"
+              },
+              "kind": "number"
+            }
+          ],
+          "sections": [
+            {
+              "key": "general",
+              "title": {
+                "en": "General",
+                "fa": "عمومی"
+              },
+              "fields": [
+                "instrumentType",
+                "loopNumber",
+                "system",
+                "signalClass",
+                "currentStatus"
+              ]
+            },
+            {
+              "key": "process",
+              "title": {
+                "en": "Process / signal",
+                "fa": "فرآیند / سیگنال"
+              },
+              "fields": [
+                "processVariable",
+                "accuracy",
+                "rangeMin",
+                "rangeMax",
+                "unit",
+                "signalType",
+                "outputSignal",
+                "powerSupply",
+                "communication",
+                "ipRating",
+                "processConnection",
+                "electricalConnection",
+                "alarmSetpoint",
+                "tripSetpoint"
+              ]
+            },
+            {
+              "key": "hazardous",
+              "title": {
+                "en": "Hazardous area / safety",
+                "fa": "منطقه خطرناک / ایمنی"
+              },
+              "fields": [
+                "hazardousArea",
+                "exProtection",
+                "zone",
+                "gasGroup",
+                "tempClass",
+                "failAction",
+                "sil"
+              ]
+            },
+            {
+              "key": "wiring",
+              "title": {
+                "en": "Wiring / location",
+                "fa": "سیم‌کشی / محل"
+              },
+              "fields": [
+                "junctionBox",
+                "marshallingCabinet",
+                "cableNumber",
+                "barrierRelay",
+                "ioCardChannel",
+                "systemCabinet"
+              ]
+            },
+            {
+              "key": "calibration",
+              "title": {
+                "en": "Calibration",
+                "fa": "کالیبراسیون"
+              },
+              "fields": [
+                "calibrationInterval"
+              ]
+            }
+          ]
+        }
+      },
+      "instrument-import": {
+        "version": 1,
+        "title": {
+          "en": "Import instruments",
+          "fa": "ایمپورت ابزار دقیق"
+        },
+        "description": {
+          "en": "Import instruments",
+          "fa": "ایمپورت ابزار دقیق"
+        },
+        "payload": {
+          "id": "instrument-import",
+          "title": {
+            "en": "Import instruments (xlsx: tag, type, loop, system, ..., calibration interval)",
+            "fa": "ایمپورت ابزار دقیق (xlsx: تگ، نوع، حلقه، سیستم، ...، بازه کالیبراسیون)"
+          },
+          "openIn": "dialog",
+          "submitLabel": {
+            "en": "Import",
+            "fa": "ایمپورت"
+          },
+          "actionKey": "instrument-import",
+          "columns": 1,
+          "fields": [
+            {
+              "name": "file",
+              "label": {
+                "en": "Spreadsheet",
+                "fa": "صفحه‌گسترده"
+              },
+              "kind": "file",
+              "required": true
+            }
+          ]
+        }
+      },
+      "mechanical-equipment": {
+        "version": 1,
+        "title": {
+          "en": "New mechanical equipment",
+          "fa": "تجهیز مکانیکی جدید"
+        },
+        "description": {
+          "en": "New mechanical equipment / Edit mechanical equipment (one form, create and edit modes)",
+          "fa": "تجهیز مکانیکی جدید / ویرایش تجهیز مکانیکی (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "payload": {
+          "id": "mechanical-equipment",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "equipmentId",
+              "label": {
+                "en": "Equipment record (optional)",
+                "fa": "رکورد تجهیز (اختیاری)"
+              },
+              "kind": "select",
+              "optionsFrom": "equipment-options"
+            },
+            {
+              "name": "tagNumber",
+              "label": {
+                "en": "Tag number",
+                "fa": "شماره تگ"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "equipmentType",
+              "label": {
+                "en": "Equipment type",
+                "fa": "نوع تجهیز"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "name": "manufacturer",
+              "label": {
+                "en": "Manufacturer",
+                "fa": "سازنده"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "model",
+              "label": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "material",
+              "label": {
+                "en": "Material",
+                "fa": "جنس"
+              },
+              "kind": "text",
+              "maxLength": 200
+            },
+            {
+              "name": "designPressure",
+              "label": {
+                "en": "Design pressure",
+                "fa": "فشار طراحی"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "designTemperature",
+              "label": {
+                "en": "Design temperature",
+                "fa": "دمای طراحی"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "operatingPressure",
+              "label": {
+                "en": "Operating pressure",
+                "fa": "فشار عملیاتی"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "operatingTemperature",
+              "label": {
+                "en": "Operating temperature",
+                "fa": "دمای عملیاتی"
+              },
+              "kind": "number"
+            },
+            {
+              "name": "description",
+              "label": {
+                "en": "Description",
+                "fa": "توضیحات"
+              },
+              "kind": "textArea",
+              "maxLength": 2000
+            }
+          ],
+          "modes": {
+            "create": {
+              "openIn": "dialog",
+              "title": {
+                "en": "New mechanical equipment",
+                "fa": "تجهیز مکانیکی جدید"
+              },
+              "submitLabel": {
+                "en": "Create",
+                "fa": "ایجاد"
+              },
+              "actionKey": "mechanical-equipment-create",
+              "fields": {
+                "material": null,
+                "designPressure": null,
+                "designTemperature": null,
+                "operatingPressure": null,
+                "operatingTemperature": null
+              }
+            },
+            "edit": {
+              "title": {
+                "en": "Edit mechanical equipment",
+                "fa": "ویرایش تجهیز مکانیکی"
+              },
+              "actionKey": "mechanical-equipment-edit",
+              "fields": {
+                "equipmentId": null,
+                "tagNumber": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "asset-location-options": {
+        "version": 1,
+        "title": {
+          "en": "Functional location choices",
+          "fa": "گزینه‌های محل عملکردی"
+        },
+        "description": {
+          "en": "Functional location choices",
+          "fa": "گزینه‌های محل عملکردی"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "Asset",
+            "action": "LocationOptions",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "equipment-discipline-options": {
+        "version": 1,
+        "title": {
+          "en": "Equipment DisciplineOptions",
+          "fa": "تجهیز DisciplineOptions"
+        },
+        "description": {
+          "en": "Equipment DisciplineOptions",
+          "fa": "تجهیز DisciplineOptions"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "EquipmentPage",
+            "action": "DisciplineOptions",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "equipment-options": {
+        "version": 1,
+        "title": {
+          "en": "Equipment options",
+          "fa": "گزینه‌های تجهیز"
+        },
+        "description": {
+          "en": "Equipment options",
+          "fa": "گزینه‌های تجهیز"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "entity-options",
+          "parameters": {
+            "entity": "Equipment",
+            "value": "EquipmentId",
+            "label": "TagNumber"
+          }
+        }
+      },
+      "equipment-project-options": {
+        "version": 1,
+        "title": {
+          "en": "Equipment ProjectOptions",
+          "fa": "تجهیز ProjectOptions"
+        },
+        "description": {
+          "en": "Equipment ProjectOptions",
+          "fa": "تجهیز ProjectOptions"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "EquipmentPage",
+            "action": "ProjectOptions",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "functional-location-tree-nodes": {
+        "version": 1,
+        "title": {
+          "en": "Functional location tree nodes",
+          "fa": "گره‌های درخت محل عملکردی"
+        },
+        "description": {
+          "en": "Functional location tree nodes",
+          "fa": "گره‌های درخت محل عملکردی"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "FunctionalLocation",
+            "action": "TreeNodes",
+            "args": {
+              "parentId": "param:parentId",
+              "q": "param:q",
+              "page": "param:page"
+            },
+            "disposition": "inline"
+          }
+        }
+      }
+    },
+    "actions": {
+      "asset-create": {
+        "version": 1,
+        "title": {
+          "en": "Create asset",
+          "fa": "ایجاد دارایی"
+        },
+        "description": {
+          "en": "Create asset",
+          "fa": "ایجاد دارایی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "Asset",
+            "map": {
+              "assetNumber": "AssetNumber",
+              "status": "Status",
+              "functionalLocationId": "FunctionalLocationId",
+              "maintenanceClass": "MaintenanceClass",
+              "functionalLocation": "FunctionalLocation",
+              "commissioningDate": "CommissioningDate",
+              "description": "Description",
+              "equipmentId": "EquipmentId"
+            },
+            "required": [
+              "EquipmentId",
+              "AssetNumber"
+            ],
+            "defaults": {
+              "IsActive": true
+            },
+            "unique": [
+              {
+                "fields": [
+                  "EquipmentId"
+                ],
+                "where": {
+                  "IsActive": true
+                },
+                "message": {
+                  "en": "This equipment already has an asset.",
+                  "fa": "این تجهیز از قبل یک Asset دارد."
+                }
+              },
+              {
+                "fields": [
+                  "AssetNumber"
+                ],
+                "where": {
+                  "IsActive": true
+                },
+                "message": {
+                  "en": "This asset number is already used.",
+                  "fa": "این شماره Asset قبلاً استفاده شده است."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Asset created.",
+            "fa": "دارایی ایجاد شد."
+          },
+          "redirect": "/p/assets"
+        }
+      },
+      "asset-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit asset",
+          "fa": "ویرایش دارایی"
+        },
+        "description": {
+          "en": "Edit asset",
+          "fa": "ویرایش دارایی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "Asset",
+            "map": {
+              "assetNumber": "AssetNumber",
+              "status": "Status",
+              "functionalLocationId": "FunctionalLocationId",
+              "maintenanceClass": "MaintenanceClass",
+              "functionalLocation": "FunctionalLocation",
+              "commissioningDate": "CommissioningDate",
+              "description": "Description"
+            },
+            "required": [
+              "AssetNumber"
+            ],
+            "unique": [
+              {
+                "fields": [
+                  "AssetNumber"
+                ],
+                "where": {
+                  "IsActive": true
+                },
+                "message": {
+                  "en": "This asset number is already used.",
+                  "fa": "این شماره Asset قبلاً استفاده شده است."
+                }
+              }
+            ]
+          },
+          "success": {
+            "en": "Asset updated.",
+            "fa": "دارایی به‌روز شد."
+          },
+          "redirect": "/p/assets"
+        }
+      },
+      "classification-accept": {
+        "version": 1,
+        "title": {
+          "en": "Accept classification",
+          "fa": "تأیید طبقه‌بندی"
+        },
+        "description": {
+          "en": "Accept classification",
+          "fa": "تأیید طبقه‌بندی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "EquipmentClassification",
+            "action": "Accept",
+            "args": {
+              "id": "field:id",
+              "comment": "field:comment"
+            }
+          },
+          "success": {
+            "en": "طبقه‌بندی تایید و اعمال شد.",
+            "fa": "طبقه‌بندی تایید و اعمال شد."
+          },
+          "redirect": "/p/classification-review-queue",
+          "redirectBack": true
+        }
+      },
+      "equipment-create": {
+        "version": 1,
+        "title": {
+          "en": "Create equipment",
+          "fa": "ایجاد تجهیز"
+        },
+        "description": {
+          "en": "Create equipment",
+          "fa": "ایجاد تجهیز"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "Equipment",
+            "map": {
+              "tagNumber": "TagNumber",
+              "name": "Name",
+              "equipmentType": "EquipmentType",
+              "projectId": "ProjectId",
+              "disciplineId": "DisciplineId",
+              "manufacturer": "Manufacturer",
+              "model": "Model",
+              "serialNumber": "SerialNumber",
+              "description": "Description"
+            },
+            "required": [
+              "TagNumber",
+              "Name",
+              "EquipmentType",
+              "ProjectId",
+              "DisciplineId"
+            ],
+            "defaults": {
+              "IsActive": true,
+              "CreatedDate": "$now",
+              "Status": "Active"
+            },
+            "unique": []
+          },
+          "success": {
+            "en": "Equipment created.",
+            "fa": "تجهیز ایجاد شد."
+          },
+          "redirect": "/p/equipments"
+        }
+      },
+      "equipment-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit equipment details",
+          "fa": "ویرایش جزئیات تجهیز"
+        },
+        "description": {
+          "en": "Updates all details of an equipment record.",
+          "fa": "به‌روزرسانی کامل مشخصات تجهیز."
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Equipment",
+            "action": "UpdateDetails",
+            "args": {
+              "equipmentId": "field:equipmentId",
+              "tagNumber": "field:tagNumber",
+              "name": "field:name",
+              "equipmentType": "field:equipmentType",
+              "projectId": "field:projectId",
+              "disciplineId": "field:disciplineId",
+              "manufacturer": "field:manufacturer",
+              "model": "field:model",
+              "status": "field:status",
+              "area": "field:area",
+              "pidNumber": "field:pidNumber",
+              "functionalLocationId": "field:functionalLocationId",
+              "parentEquipmentId": "field:parentEquipmentId",
+              "installationDate": "field:installationDate",
+              "description": "field:description"
+            }
+          },
+          "success": {
+            "en": "Equipment details updated.",
+            "fa": "مشخصات تجهیز به‌روزرسانی شد."
+          },
+          "redirect": "/p/equipment-passport?id={equipmentId}"
+        }
+      },
+      "instrument-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit instrument",
+          "fa": "ویرایش ابزار"
+        },
+        "description": {
+          "en": "Edit instrument",
+          "fa": "ویرایش ابزار"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "Instrument",
+            "map": {
+              "instrumentType": "InstrumentType",
+              "rangeMin": "RangeMin",
+              "rangeMax": "RangeMax",
+              "alarmSetpoint": "AlarmSetpoint",
+              "tripSetpoint": "TripSetpoint",
+              "calibrationInterval": "CalibrationInterval",
+              "loopNumber": "LoopNumber",
+              "system": "System",
+              "signalClass": "SignalClass",
+              "unit": "Unit",
+              "signalType": "SignalType",
+              "processVariable": "ProcessVariable",
+              "accuracy": "Accuracy",
+              "outputSignal": "OutputSignal",
+              "powerSupply": "PowerSupply",
+              "communication": "Communication",
+              "ipRating": "IPRating",
+              "processConnection": "ProcessConnection",
+              "electricalConnection": "ElectricalConnection",
+              "hazardousArea": "HazardousArea",
+              "exProtection": "ExProtection",
+              "zone": "Zone",
+              "gasGroup": "GasGroup",
+              "tempClass": "TempClass",
+              "failAction": "FailAction",
+              "sil": "SIL",
+              "junctionBox": "JunctionBox",
+              "marshallingCabinet": "MarshallingCabinet",
+              "cableNumber": "CableNumber",
+              "barrierRelay": "BarrierRelay",
+              "ioCardChannel": "IOCardChannel",
+              "systemCabinet": "SystemCabinet",
+              "currentStatus": "CurrentStatus"
+            },
+            "required": [
+              "InstrumentType"
+            ],
+            "unique": []
+          },
+          "success": {
+            "en": "Instrument updated.",
+            "fa": "ابزار به‌روزرسانی شد."
+          },
+          "redirect": "/p/instrument-passport?id={id}"
+        }
+      },
+      "instrument-import": {
+        "version": 1,
+        "title": {
+          "en": "Import instruments",
+          "fa": "ایمپورت ابزار دقیق"
+        },
+        "description": {
+          "en": "Import instruments",
+          "fa": "ایمپورت ابزار دقیق"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "ImportCenter",
+            "action": "ImportInstruments",
+            "args": {
+              "file": "file:file",
+              "userRoles": "context:roles"
+            },
+            "upload": {
+              "profile": "spreadsheet",
+              "maxFileMb": 20
+            }
+          },
+          "success": {
+            "en": "Import finished.",
+            "fa": "ایمپورت تمام شد."
+          },
+          "redirect": "/p/import-center"
+        }
+      },
+      "mechanical-equipment-create": {
+        "version": 1,
+        "title": {
+          "en": "Create mechanical equipment",
+          "fa": "ایجاد تجهیز مکانیکی"
+        },
+        "description": {
+          "en": "Create mechanical equipment",
+          "fa": "ایجاد تجهیز مکانیکی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.create",
+          "parameters": {
+            "entity": "MechanicalEquipment",
+            "map": {
+              "equipmentId": "EquipmentId",
+              "tagNumber": "TagNumber",
+              "equipmentType": "EquipmentType",
+              "manufacturer": "Manufacturer",
+              "model": "Model",
+              "description": "Description"
+            },
+            "required": [
+              "TagNumber",
+              "EquipmentType"
+            ],
+            "defaults": {
+              "IsActive": true,
+              "CreatedDate": "$now"
+            },
+            "unique": [
+              {
+                "fields": [
+                  "EquipmentId"
+                ],
+                "message": {
+                  "en": "This equipment already has a mechanical equipment profile.",
+                  "fa": "این تجهیز از قبل یک پروفایل Mechanical Equipment دارد."
+                },
+                "ignoreEmpty": true
+              }
+            ]
+          },
+          "success": {
+            "en": "Mechanical equipment created.",
+            "fa": "Mechanical Equipment ساخته شد."
+          },
+          "redirect": "/p/mechanical-equipments"
+        }
+      },
+      "mechanical-equipment-edit": {
+        "version": 1,
+        "title": {
+          "en": "Edit mechanical equipment",
+          "fa": "ویرایش تجهیز مکانیکی"
+        },
+        "description": {
+          "en": "Edit mechanical equipment",
+          "fa": "ویرایش تجهیز مکانیکی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "entity.update",
+          "parameters": {
+            "entity": "MechanicalEquipment",
+            "map": {
+              "equipmentType": "EquipmentType",
+              "manufacturer": "Manufacturer",
+              "model": "Model",
+              "material": "Material",
+              "designPressure": "DesignPressure",
+              "designTemperature": "DesignTemperature",
+              "operatingPressure": "OperatingPressure",
+              "operatingTemperature": "OperatingTemperature",
+              "description": "Description"
+            },
+            "required": [
+              "EquipmentType"
+            ],
+            "unique": []
+          },
+          "success": {
+            "en": "Mechanical equipment updated.",
+            "fa": "Mechanical Equipment به‌روزرسانی شد."
+          },
+          "redirect": "/p/mechanical-equipment-passport?id={id}"
+        }
+      }
+    }
+  }
+}

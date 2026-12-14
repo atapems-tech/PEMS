@@ -1,20 +1,19 @@
 {
-  "kind": "screen",
-  "key": "core.shared-part-catalogue",
+  "kind": "module",
+  "key": "part-catalogue",
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "Shared: part catalogue",
-    "fa": "مشترک: کاتالوگ قطعه"
+    "en": "Part catalogue",
+    "fa": "کاتالوگ قطعه"
   },
   "description": {
-    "en": "Shared definitions of the platform (part catalogue), by their old keys.",
-    "fa": "تعریف‌های مشترک سامانه (کاتالوگ قطعه)، با کلیدهای قدیمی‌شان."
+    "en": "The definitions of part catalogue, moved from the shared definitions of the platform by their old keys.",
+    "fa": "تعریف‌های کاتالوگ قطعه، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
   },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "shared-part-catalogue"
+    "module": {
+      "slug": "part-catalogue"
     },
     "forms": {
       "pc-request-edit": {

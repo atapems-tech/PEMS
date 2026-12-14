@@ -1,0 +1,214 @@
+{
+  "kind": "module",
+  "key": "vdr",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Vendor documents (VDR)",
+    "fa": "مدارک سازندگان (VDR)"
+  },
+  "description": {
+    "en": "The definitions of vendor documents (vdr), moved from the shared definitions of the platform by their old keys.",
+    "fa": "تعریف‌های مدارک سازندگان (VDR)، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
+  },
+  "payload": {
+    "module": {
+      "slug": "vdr"
+    },
+    "forms": {
+      "numbering-vdr-official": {
+        "version": 1,
+        "title": {
+          "en": "Official number of a VDR item",
+          "fa": "شماره‌ی رسمی مدرک VDR"
+        },
+        "description": {
+          "en": "Official number of a VDR item",
+          "fa": "شماره‌ی رسمی مدرک VDR"
+        },
+        "payload": {
+          "id": "numbering-vdr-official",
+          "title": {
+            "en": "Official number of a VDR item",
+            "fa": "شماره‌ی رسمی مدرک VDR"
+          },
+          "submitLabel": {
+            "en": "Generate",
+            "fa": "تولید شماره"
+          },
+          "actionKey": "numbering-vdr-official",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "vendorCode",
+              "label": {
+                "en": "Vendor code (e.g. FSK)",
+                "fa": "کد فروشنده"
+              },
+              "maxLength": 20
+            },
+            {
+              "name": "plantCode",
+              "label": {
+                "en": "Plant code (e.g. J)",
+                "fa": "کد واحد"
+              },
+              "maxLength": 20
+            },
+            {
+              "name": "unitCode",
+              "label": {
+                "en": "Unit code (e.g. 85)",
+                "fa": "کد یونیت"
+              },
+              "maxLength": 20
+            },
+            {
+              "name": "materialCode",
+              "label": {
+                "en": "Material code",
+                "fa": "کد مواد"
+              },
+              "maxLength": 20
+            }
+          ]
+        }
+      },
+      "numbering-vdr-vendor": {
+        "version": 1,
+        "title": {
+          "en": "Vendor-format number of a VDR item",
+          "fa": "شماره‌ی فرمت Vendor مدرک VDR"
+        },
+        "description": {
+          "en": "Vendor-format number of a VDR item",
+          "fa": "شماره‌ی فرمت Vendor مدرک VDR"
+        },
+        "payload": {
+          "id": "numbering-vdr-vendor",
+          "title": {
+            "en": "Vendor-format number of a VDR item",
+            "fa": "شماره‌ی فرمت Vendor مدرک VDR"
+          },
+          "submitLabel": {
+            "en": "Generate",
+            "fa": "تولید شماره"
+          },
+          "actionKey": "numbering-vdr-vendor",
+          "columns": 2,
+          "warnOnLeave": true,
+          "fields": [
+            {
+              "name": "jobNumber",
+              "label": {
+                "en": "Job number (e.g. 3863)",
+                "fa": "شماره‌ی کار"
+              },
+              "maxLength": 20
+            },
+            {
+              "name": "unitCode",
+              "label": {
+                "en": "Unit code (e.g. 85)",
+                "fa": "کد یونیت"
+              },
+              "maxLength": 20
+            },
+            {
+              "name": "typologyCode",
+              "label": {
+                "en": "Typology code",
+                "fa": "کد تایپولوژی"
+              },
+              "maxLength": 20
+            }
+          ]
+        }
+      }
+    },
+    "sources": {
+      "vdr-export": {
+        "version": 1,
+        "title": {
+          "en": "Vendor documents export",
+          "fa": "خروجی مدارک فروشندگان"
+        },
+        "description": {
+          "en": "Vendor documents export",
+          "fa": "خروجی مدارک فروشندگان"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-file",
+          "parameters": {
+            "model": "DocumentPage",
+            "action": "VdrExport",
+            "disposition": "attachment",
+            "args": {
+              "projectId": "param:projectId",
+              "vendorId": "param:vendorId",
+              "status": "param:status",
+              "search": "param:search"
+            }
+          }
+        }
+      }
+    },
+    "actions": {
+      "numbering-vdr-official": {
+        "version": 1,
+        "title": {
+          "en": "Generate the official number",
+          "fa": "تولید شماره‌ی رسمی"
+        },
+        "description": {
+          "en": "Generate the official number",
+          "fa": "تولید شماره‌ی رسمی"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Numbering",
+            "action": "GenerateContractorNumber",
+            "args": {
+              "vdrItemId": "field:id",
+              "vendorCode": "field:vendorCode",
+              "plantCode": "field:plantCode",
+              "unitCode": "field:unitCode",
+              "materialCode": "field:materialCode"
+            }
+          },
+          "redirect": "/p/numbering-vdr"
+        }
+      },
+      "numbering-vdr-vendor": {
+        "version": 1,
+        "title": {
+          "en": "Generate the vendor-format number",
+          "fa": "تولید شماره‌ی فرمت Vendor"
+        },
+        "description": {
+          "en": "Generate the vendor-format number",
+          "fa": "تولید شماره‌ی فرمت Vendor"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "Numbering",
+            "action": "GenerateVendorNumber",
+            "args": {
+              "vdrItemId": "field:id",
+              "jobNumber": "field:jobNumber",
+              "unitCode": "field:unitCode",
+              "typologyCode": "field:typologyCode"
+            }
+          },
+          "redirect": "/p/numbering-vdr"
+        }
+      }
+    }
+  }
+}

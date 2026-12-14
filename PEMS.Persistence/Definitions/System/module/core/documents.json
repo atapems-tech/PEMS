@@ -1,20 +1,19 @@
 {
-  "kind": "screen",
-  "key": "core.shared-engineering",
+  "kind": "module",
+  "key": "documents",
   "appKey": "core",
   "version": 1,
   "title": {
-    "en": "Shared: engineering documents",
-    "fa": "مشترک: مدارک مهندسی"
+    "en": "Engineering documents",
+    "fa": "مدارک مهندسی"
   },
   "description": {
-    "en": "Shared definitions of the platform (engineering documents), by their old keys.",
-    "fa": "تعریف‌های مشترک سامانه (مدارک مهندسی)، با کلیدهای قدیمی‌شان."
+    "en": "The definitions of engineering documents, moved from the shared definitions of the platform by their old keys.",
+    "fa": "تعریف‌های مدارک مهندسی، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
   },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "shared-engineering"
+    "module": {
+      "slug": "documents"
     },
     "forms": {
       "document-upload": {
@@ -340,116 +339,6 @@
             }
           ]
         }
-      },
-      "numbering-vdr-official": {
-        "version": 1,
-        "title": {
-          "en": "Official number of a VDR item",
-          "fa": "شماره‌ی رسمی مدرک VDR"
-        },
-        "description": {
-          "en": "Official number of a VDR item",
-          "fa": "شماره‌ی رسمی مدرک VDR"
-        },
-        "payload": {
-          "id": "numbering-vdr-official",
-          "title": {
-            "en": "Official number of a VDR item",
-            "fa": "شماره‌ی رسمی مدرک VDR"
-          },
-          "submitLabel": {
-            "en": "Generate",
-            "fa": "تولید شماره"
-          },
-          "actionKey": "numbering-vdr-official",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "vendorCode",
-              "label": {
-                "en": "Vendor code (e.g. FSK)",
-                "fa": "کد فروشنده"
-              },
-              "maxLength": 20
-            },
-            {
-              "name": "plantCode",
-              "label": {
-                "en": "Plant code (e.g. J)",
-                "fa": "کد واحد"
-              },
-              "maxLength": 20
-            },
-            {
-              "name": "unitCode",
-              "label": {
-                "en": "Unit code (e.g. 85)",
-                "fa": "کد یونیت"
-              },
-              "maxLength": 20
-            },
-            {
-              "name": "materialCode",
-              "label": {
-                "en": "Material code",
-                "fa": "کد مواد"
-              },
-              "maxLength": 20
-            }
-          ]
-        }
-      },
-      "numbering-vdr-vendor": {
-        "version": 1,
-        "title": {
-          "en": "Vendor-format number of a VDR item",
-          "fa": "شماره‌ی فرمت Vendor مدرک VDR"
-        },
-        "description": {
-          "en": "Vendor-format number of a VDR item",
-          "fa": "شماره‌ی فرمت Vendor مدرک VDR"
-        },
-        "payload": {
-          "id": "numbering-vdr-vendor",
-          "title": {
-            "en": "Vendor-format number of a VDR item",
-            "fa": "شماره‌ی فرمت Vendor مدرک VDR"
-          },
-          "submitLabel": {
-            "en": "Generate",
-            "fa": "تولید شماره"
-          },
-          "actionKey": "numbering-vdr-vendor",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "jobNumber",
-              "label": {
-                "en": "Job number (e.g. 3863)",
-                "fa": "شماره‌ی کار"
-              },
-              "maxLength": 20
-            },
-            {
-              "name": "unitCode",
-              "label": {
-                "en": "Unit code (e.g. 85)",
-                "fa": "کد یونیت"
-              },
-              "maxLength": 20
-            },
-            {
-              "name": "typologyCode",
-              "label": {
-                "en": "Typology code",
-                "fa": "کد تایپولوژی"
-              },
-              "maxLength": 20
-            }
-          ]
-        }
       }
     },
     "sources": {
@@ -525,6 +414,60 @@
           }
         }
       },
+      "dw-disciplines": {
+        "version": 1,
+        "title": {
+          "en": "Discipline workspace disciplines",
+          "fa": "دیسیپلین‌های فضای کاری"
+        },
+        "description": {
+          "en": "Discipline workspace disciplines",
+          "fa": "دیسیپلین‌های فضای کاری"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "Discipline",
+            "fields": [
+              "Name"
+            ],
+            "where": {
+              "IsActive": true
+            },
+            "sort": [
+              "Name"
+            ]
+          }
+        }
+      },
+      "dw-projects": {
+        "version": 1,
+        "title": {
+          "en": "Discipline workspace projects",
+          "fa": "پروژه‌های فضای کاری دیسیپلین"
+        },
+        "description": {
+          "en": "Discipline workspace projects",
+          "fa": "پروژه‌های فضای کاری دیسیپلین"
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "entity",
+          "parameters": {
+            "entity": "Project",
+            "fields": [
+              "ProjectName"
+            ],
+            "where": {
+              "IsActive": true
+            },
+            "sort": [
+              "ProjectName"
+            ]
+          }
+        }
+      },
       "eng-doc-form-mrs-opts": {
         "version": 1,
         "title": {
@@ -574,6 +517,48 @@
           }
         }
       },
+      "mdb-equipment-options": {
+        "version": 1,
+        "title": {
+          "en": "MDB equipment",
+          "fa": "تجهیزات MDB"
+        },
+        "description": {
+          "en": "MDB equipment",
+          "fa": "تجهیزات MDB"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "MdbOptions",
+            "action": "Equipment",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
+      "mdb-vendor-options": {
+        "version": 1,
+        "title": {
+          "en": "MDB vendors",
+          "fa": "وندورهای MDB"
+        },
+        "description": {
+          "en": "MDB vendors",
+          "fa": "وندورهای MDB"
+        },
+        "payload": {
+          "kind": "provider",
+          "provider": "operation-options",
+          "parameters": {
+            "model": "MdbOptions",
+            "action": "Vendors",
+            "value": "value",
+            "label": "label"
+          }
+        }
+      },
       "tq-projects-filter": {
         "version": 1,
         "title": {
@@ -594,32 +579,6 @@
             ],
             "where": {
               "IsActive": true
-            }
-          }
-        }
-      },
-      "vdr-export": {
-        "version": 1,
-        "title": {
-          "en": "Vendor documents export",
-          "fa": "خروجی مدارک فروشندگان"
-        },
-        "description": {
-          "en": "Vendor documents export",
-          "fa": "خروجی مدارک فروشندگان"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "operation-file",
-          "parameters": {
-            "model": "DocumentPage",
-            "action": "VdrExport",
-            "disposition": "attachment",
-            "args": {
-              "projectId": "param:projectId",
-              "vendorId": "param:vendorId",
-              "status": "param:status",
-              "search": "param:search"
             }
           }
         }
@@ -701,87 +660,6 @@
           "redirect": "/p/eng-doc-details?id={id}"
         }
       },
-      "mdr-import-toggle-row": {
-        "version": 1,
-        "title": {
-          "en": "Include or exclude an MDR import row",
-          "fa": "شامل یا حذف ردیف واردات MDR"
-        },
-        "description": {
-          "en": "Include or exclude an MDR import row",
-          "fa": "شامل یا حذف ردیف واردات MDR"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "MdrImport",
-            "action": "ToggleRow",
-            "args": {
-              "rowId": "field:rowId",
-              "include": "field:include"
-            }
-          },
-          "success": {
-            "en": "Done.",
-            "fa": "انجام شد."
-          },
-          "redirect": "/MDRImport/Review?batchId={batchId}"
-        }
-      },
-      "numbering-vdr-official": {
-        "version": 1,
-        "title": {
-          "en": "Generate the official number",
-          "fa": "تولید شماره‌ی رسمی"
-        },
-        "description": {
-          "en": "Generate the official number",
-          "fa": "تولید شماره‌ی رسمی"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Numbering",
-            "action": "GenerateContractorNumber",
-            "args": {
-              "vdrItemId": "field:id",
-              "vendorCode": "field:vendorCode",
-              "plantCode": "field:plantCode",
-              "unitCode": "field:unitCode",
-              "materialCode": "field:materialCode"
-            }
-          },
-          "redirect": "/p/numbering-vdr"
-        }
-      },
-      "numbering-vdr-vendor": {
-        "version": 1,
-        "title": {
-          "en": "Generate the vendor-format number",
-          "fa": "تولید شماره‌ی فرمت Vendor"
-        },
-        "description": {
-          "en": "Generate the vendor-format number",
-          "fa": "تولید شماره‌ی فرمت Vendor"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "Numbering",
-            "action": "GenerateVendorNumber",
-            "args": {
-              "vdrItemId": "field:id",
-              "jobNumber": "field:jobNumber",
-              "unitCode": "field:unitCode",
-              "typologyCode": "field:typologyCode"
-            }
-          },
-          "redirect": "/p/numbering-vdr"
-        }
-      },
       "ocr-retry": {
         "version": 1,
         "title": {
@@ -807,34 +685,6 @@
             "fa": "تحلیل مجدد در پس‌زمینه شروع شد."
           },
           "redirect": "/p/ocr-processing"
-        }
-      },
-      "vdr-import-toggle-row": {
-        "version": 1,
-        "title": {
-          "en": "Include or exclude a VDR import row",
-          "fa": "شامل یا حذف ردیف واردات VDR"
-        },
-        "description": {
-          "en": "Include or exclude a VDR import row",
-          "fa": "شامل یا حذف ردیف واردات VDR"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "operation.invoke",
-          "parameters": {
-            "model": "VdrImport",
-            "action": "ToggleRow",
-            "args": {
-              "rowId": "field:rowId",
-              "include": "field:include"
-            }
-          },
-          "success": {
-            "en": "Done.",
-            "fa": "انجام شد."
-          },
-          "redirect": "/VDRImport/Review?batchId={batchId}"
         }
       }
     }

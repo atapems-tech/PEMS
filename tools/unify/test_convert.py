@@ -229,6 +229,85 @@ class ConvertTests(unittest.TestCase):
         with self.assertRaises(cv.ConvertError):
             self.run_world(areas={"screen/core.misc-page": {"title": T("x", "ی"), "prefixes": ["misc"]}})
 
+    def test_a_module_area_takes_the_shared_members_into_a_headless_module(self):
+        # SCRUM-1318 (W0-2): an area may be a module; a module with no module file is made without a head, with the area's title
+        areas = {"module/misc": {"title": T("Miscellany", "متفرقه"), "prefixes": ["misc"]}}
+        docs, conv, out = self.run_world(areas=areas)
+        self.assertEqual(conv.owner[("action", "misc-thing")], ("module", "misc"))
+        self.assertEqual(conv.owner[("form", "misc-form")], ("screen", "core.misc-page"))   # rule 3 still decides
+        module = out["module/core/misc.json"]
+        self.assertEqual(module["payload"]["module"], {"slug": "misc"})
+        self.assertEqual(module["title"], T("Miscellany", "متفرقه"))
+        self.assertEqual(set(module["description"]), {"en", "fa"})
+        self.assertIn("misc-thing", module["payload"]["actions"])
+        self.assertNotIn("actions", out["module/core/core.json"]["payload"])
+        self.assertEqual([h for h in cv.unpack(module) if h["kind"] == "module"], [])   # no head: no module switch is added
+        self.assertEqual(cv.self_check(docs, out), [])
+
+    def test_a_module_with_a_module_file_takes_area_members_in_its_shared_sections(self):
+        docs, conv, out = self.run_world(areas={"module/shop": {"title": T("Shop", "فروشگاه"), "prefixes": ["misc"]}})
+        shop = out["module/core/shop.json"]
+        self.assertIn("misc-thing", shop["payload"]["actions"])
+        self.assertEqual(shop["payload"]["module"]["origin"]["kind"], "module")   # its head stays
+        self.assertEqual(shop["title"], docs[("module", "shop")]["title"])
+        self.assertEqual(cv.self_check(docs, out), [])
+
+    def test_the_longest_area_prefix_wins_and_one_prefix_in_two_areas_is_refused(self):
+        areas = {"module/misc": {"title": T("M", "م"), "prefixes": ["misc"]}, "module/things": {"title": T("T", "ت"), "prefixes": ["misc-thing"]}}
+        docs, conv, out = self.run_world(areas=areas)
+        self.assertEqual(conv.owner[("action", "misc-thing")], ("module", "things"))
+        self.assertEqual(cv.self_check(docs, out), [])
+        with self.assertRaises(cv.ConvertError):
+            self.run_world(areas={"module/misc": {"title": T("M", "م"), "prefixes": ["misc"]}, "screen/core.shared-x": {"title": T("X", "ا"), "prefixes": ["misc"]}})
+
+    def test_a_module_area_with_no_member_is_made_as_an_empty_home(self):
+        _, conv, out = self.run_world(areas={"module/permits": {"title": T("Permits", "مجوزها"), "prefixes": []}})
+        self.assertEqual(out["module/core/permits.json"]["payload"], {"module": {"slug": "permits"}})
+        with self.assertRaises(cv.ConvertError):
+            self.run_world(areas={"module/Bad Key": {"title": T("B", "ب"), "prefixes": []}})
+
+    def files_of(self, out):
+        return {path: cv.dump(doc) for path, doc in out.items()}
+
+    def test_the_check_holds_after_a_container_is_edited(self):
+        # SCRUM-1318 (W0-3): --check checks the containers as they are, not against a regeneration from the frozen source ref
+        areas = {"module/misc": {"title": T("Misc", "متفرقه"), "prefixes": ["misc"]}}
+        _, _, out = self.run_world(areas=areas)
+        menus = cv.read_menus(MENUS_CS)
+        self.assertEqual(cv.check_containers(self.files_of(out), menus), [])
+        edited = copy.deepcopy(out)
+        edited["module/core/misc.json"]["payload"]["actions"]["misc-thing"]["payload"]["parameters"]["x"] = 1   # a later wave's edit
+        edited["module/core/misc.json"]["payload"]["actions"]["misc-new"] = {"version": 1, "title": T("N", "ن"), "payload": {"kind": "handler"}}
+        self.assertEqual(cv.check_containers(self.files_of(edited), menus), [])
+
+    def test_the_check_finds_a_key_held_twice_a_wrong_section_a_wrong_path_and_a_changed_menu(self):
+        _, _, out = self.run_world(areas={"module/misc": {"title": T("Misc", "متفرقه"), "prefixes": ["misc"]}})
+        menus = cv.read_menus(MENUS_CS)
+        twice = copy.deepcopy(out)
+        twice["module/core/shop.json"]["payload"]["actions"] = {"misc-thing": out["module/core/misc.json"]["payload"]["actions"]["misc-thing"]}
+        self.assertTrue(any(p.startswith("action misc-thing: held by 2 containers") for p in cv.check_containers(self.files_of(twice), menus)))
+        section = copy.deepcopy(out)
+        section["module/core/misc.json"]["payload"]["widgets"] = {}
+        self.assertTrue(any("['widgets']" in p for p in cv.check_containers(self.files_of(section), menus)))
+        members = copy.deepcopy(out)
+        members["module/core/misc.json"]["payload"]["actions"] = ["misc-thing"]
+        self.assertTrue(any("section 'actions'" in p for p in cv.check_containers(self.files_of(members), menus)))
+        files = self.files_of(out)
+        files["module/core/elsewhere.json"] = files.pop("module/core/misc.json")
+        self.assertTrue(any(p.startswith("module/core/elsewhere.json: not a container") for p in cv.check_containers(files, menus)))
+        menu = copy.deepcopy(out)
+        menu["module/core/shop.json"]["payload"]["menu"]["order"] = 99
+        self.assertTrue(any(p.startswith("menu of shop") for p in cv.check_containers(self.files_of(menu), menus)))
+        head = copy.deepcopy(out)
+        head["model/core/shop.order.json"]["payload"]["model"]["origin"]["props"].append("gone")
+        self.assertTrue(any("does not give back" in p for p in cv.check_containers(self.files_of(head), menus)))
+
+    def test_the_check_applies_the_size_guard(self):
+        _, _, out = self.run_world()
+        files = self.files_of(out)
+        files["module/core/core.json"] = files["module/core/core.json"].replace('"slug": "core"', '"slug": "core", "pad": "' + "x" * int(cv.MAX_BYTES * cv.MAX_SHARE) + '"')
+        self.assertTrue(any("over 70%" in p for p in cv.check_containers(files, cv.read_menus(MENUS_CS))))
+
     def test_a_container_over_70_percent_of_the_store_limit_is_a_problem(self):
         limit = int(cv.MAX_BYTES * cv.MAX_SHARE)
         self.assertEqual(cv.oversize({"a.json": b"x" * limit}), [])

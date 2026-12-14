@@ -1,0 +1,77 @@
+{
+  "kind": "module",
+  "key": "imports",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "en": "Imports",
+    "fa": "ورود اطلاعات"
+  },
+  "description": {
+    "en": "The definitions of imports, moved from the shared definitions of the platform by their old keys.",
+    "fa": "تعریف‌های ورود اطلاعات، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
+  },
+  "payload": {
+    "module": {
+      "slug": "imports"
+    },
+    "actions": {
+      "mdr-import-toggle-row": {
+        "version": 1,
+        "title": {
+          "en": "Include or exclude an MDR import row",
+          "fa": "شامل یا حذف ردیف واردات MDR"
+        },
+        "description": {
+          "en": "Include or exclude an MDR import row",
+          "fa": "شامل یا حذف ردیف واردات MDR"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "MdrImport",
+            "action": "ToggleRow",
+            "args": {
+              "rowId": "field:rowId",
+              "include": "field:include"
+            }
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/MDRImport/Review?batchId={batchId}"
+        }
+      },
+      "vdr-import-toggle-row": {
+        "version": 1,
+        "title": {
+          "en": "Include or exclude a VDR import row",
+          "fa": "شامل یا حذف ردیف واردات VDR"
+        },
+        "description": {
+          "en": "Include or exclude a VDR import row",
+          "fa": "شامل یا حذف ردیف واردات VDR"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "parameters": {
+            "model": "VdrImport",
+            "action": "ToggleRow",
+            "args": {
+              "rowId": "field:rowId",
+              "include": "field:include"
+            }
+          },
+          "success": {
+            "en": "Done.",
+            "fa": "انجام شد."
+          },
+          "redirect": "/VDRImport/Review?batchId={batchId}"
+        }
+      }
+    }
+  }
+}
