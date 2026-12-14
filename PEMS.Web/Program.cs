@@ -224,32 +224,21 @@ builder.Services.AddScoped<PEMS.Application.Interfaces.IChatAssistantOperations,
 builder.Services.AddScoped<PEMS.Application.Interfaces.IQuickSetupOperations, PEMS.Web.Services.QuickSetupOperations>();   // SCRUM-743
 builder.Services.AddScoped<PEMS.Application.Interfaces.IEngineeringDashboardOperations, PEMS.Web.Services.EngineeringDashboardOperations>();   // SCRUM-688
 builder.Services.AddScoped<PEMS.Application.Interfaces.IHelpOperations, PEMS.Web.Services.HelpOperations>();   // SCRUM-704
-builder.Services.AddScoped<PEMS.Application.Interfaces.IDisciplineWorkspaceOperations, PEMS.Web.Services.DisciplineWorkspaceOperations>();   // SCRUM-682
 builder.Services.AddScoped<PEMS.Application.Interfaces.IAiExtractionOperations, PEMS.Web.Services.AiExtractionOperations>();   // SCRUM-667
 builder.Services.AddScoped<PEMS.Application.Interfaces.IHomeOperations, PEMS.Web.Services.HomeOperations>();   // SCRUM-705
 builder.Services.AddScoped<PEMS.Application.Interfaces.IEmployeeOperations, PEMS.Web.Services.EmployeeOperations>();   // SCRUM-687
-builder.Services.AddScoped<PEMS.Application.Interfaces.ITeamOperations, PEMS.Web.Services.TeamOperations>();   // SCRUM-757
-builder.Services.AddScoped<PEMS.Application.Interfaces.IInventoryOperations, PEMS.Web.Services.InventoryOperations>();   // SCRUM-652, 654
 builder.Services.AddScoped<PEMS.Application.Interfaces.IWarehouseIntakeOperations, PEMS.Web.Services.WarehouseIntakeOperations>();   // SCRUM-665
-builder.Services.AddScoped<PEMS.Application.Interfaces.IMaterialItemOperations, PEMS.Web.Services.MaterialItemOperations>();   // SCRUM-656
 builder.Services.AddScoped<PEMS.Application.Interfaces.IReplenishmentOperations, PEMS.Web.Services.ReplenishmentOperations>();   // SCRUM-663
 builder.Services.AddScoped<PEMS.Application.Interfaces.IPreProcurementOperations, PEMS.Web.Services.PreProcurementOperations>();   // SCRUM-735
 builder.Services.AddScoped<PEMS.Application.Interfaces.IStoreRequisitionOperations, PEMS.Web.Services.StoreRequisitionOperations>();   // SCRUM-664
-builder.Services.AddScoped<PEMS.Application.Interfaces.IVendorOperations, PEMS.Web.Services.VendorOperations>();   // SCRUM-763
 builder.Services.AddScoped<PEMS.Application.Interfaces.IIntakeOperations, PEMS.Web.Services.IntakeOperations>();   // SCRUM-709
-builder.Services.AddScoped<PEMS.Application.Interfaces.IMaintenanceMasterDataOperations, PEMS.Web.Services.MaintenanceMasterDataOperations>();   // SCRUM-723
 builder.Services.AddScoped<PEMS.Application.Interfaces.IPermitOperations, PEMS.Web.Services.PermitOperations>();   // SCRUM-734
-builder.Services.AddScoped<PEMS.Application.Interfaces.IMaintenanceStrategyOperations, PEMS.Web.Services.MaintenanceStrategyOperations>();   // SCRUM-725
 builder.Services.AddScoped<PEMS.Application.Interfaces.IWorkOrderTaskOperations, PEMS.Web.Services.WorkOrderTaskOperations>();   // SCRUM-764
-builder.Services.AddScoped<PEMS.Application.Interfaces.ITaskItemOperations, PEMS.Web.Services.TaskItemOperations>();   // SCRUM-755
-builder.Services.AddScoped<PEMS.Application.Interfaces.ITagOperations, PEMS.Web.Services.TagOperations>();   // SCRUM-754
-builder.Services.AddScoped<PEMS.Application.Interfaces.IFailureModeCatalogOperations, PEMS.Web.Services.FailureModeCatalogOperations>();   // SCRUM-695
 builder.Services.AddScoped<PEMS.Application.Interfaces.IFunctionalLocationImportOperations, PEMS.Web.Services.FunctionalLocationImportOperations>();   // SCRUM-698
 builder.Services.AddScoped<PEMS.Application.Interfaces.ICriticalityAssessmentOperations, PEMS.Web.Services.CriticalityAssessmentOperations>();   // SCRUM-701
 builder.Services.AddScoped<PEMS.Application.Interfaces.IRcmFmeaOperations, PEMS.Web.Services.RcmFmeaOperations>();   // SCRUM-744
 builder.Services.AddScoped<PEMS.Application.Interfaces.IReliabilityOperations, PEMS.Web.Services.ReliabilityOperations>();   // SCRUM-678
 builder.Services.AddScoped<PEMS.Application.Interfaces.IReliabilityPagesOperations, PEMS.Web.Services.ReliabilityPagesOperations>();   // SCRUM-746
-builder.Services.AddScoped<PEMS.Application.Interfaces.IQcOperations, PEMS.Web.Services.QcOperations>();   // SCRUM-694
 builder.Services.AddScoped<PEMS.Application.Interfaces.IRegisterPagesOperations, PEMS.Web.Services.RegisterPagesOperations>();   // SCRUM-691, 693
 builder.Services.AddScoped<PEMS.Application.Interfaces.IAssetPagesOperations, PEMS.Web.Services.AssetPagesOperations>();   // SCRUM-670, 700
 builder.Services.AddScoped<PEMS.Application.Interfaces.IEquipmentPagesOperations, PEMS.Web.Services.EquipmentPagesOperations>();   // SCRUM-692
@@ -261,28 +250,21 @@ builder.Services.AddScoped<PEMS.Application.Interfaces.IAssetRegisterOperations,
 builder.Services.AddScoped<PEMS.Application.Interfaces.IReliabilityRegisterOperations, PEMS.Web.Services.ReliabilityRegisterOperations>();   // SCRUM-692, 693, 745
 builder.Services.AddScoped<PEMS.Application.Interfaces.ITaskManagerOperations, PEMS.Web.Services.TaskManagerOperations>();   // SCRUM-756
 builder.Services.AddScoped<PEMS.Application.Interfaces.ICalendarOperations, PEMS.Web.Services.CalendarOperations>();   // SCRUM-721
-builder.Services.AddScoped<PEMS.Application.Interfaces.IDocumentFlowOperations, PEMS.Web.Services.DocumentFlowOperations>();   // SCRUM-684, 686, 732
 builder.Services.AddScoped<PEMS.Application.Interfaces.IVdrOperations, PEMS.Web.Services.VdrOperations>();   // SCRUM-761
 builder.Services.AddScoped<PEMS.Application.Interfaces.IImportReviewOperations, PEMS.Web.Services.ImportReviewOperations>();   // SCRUM-719, 762
 builder.Services.AddScoped<PEMS.Application.Interfaces.IDocumentFileOperations, PEMS.Web.Services.DocumentFileOperations>();   // SCRUM-690, 761, 685
 builder.Services.AddScoped<PEMS.Application.Interfaces.ITableExtractionOperations, PEMS.Web.Services.TableExtractionOperations>();   // SCRUM-753
 builder.Services.AddScoped<PEMS.Application.Interfaces.IDocumentUploadOperations, PEMS.Web.Services.DocumentUploadOperations>();   // SCRUM-685
-builder.Services.AddScoped<PEMS.Application.Interfaces.IMdbOptionsOperations, PEMS.Web.Services.MdbOptionsOperations>();   // SCRUM-718
 builder.Services.AddScoped<PEMS.Application.Interfaces.ILetterCartableOperations, PEMS.Web.Services.LetterCartableOperations>();   // SCRUM-714
 builder.Services.AddScoped<PEMS.Application.Interfaces.IDccOperations, PEMS.Web.Services.DccOperations>();   // SCRUM-679
 builder.Services.AddScoped<PEMS.Application.Interfaces.IEngineeringDocumentOperations, PEMS.Web.Services.EngineeringDocumentOperations>();   // SCRUM-690
 builder.Services.AddScoped<PEMS.Application.Interfaces.ILetterOperations, PEMS.Web.Services.LetterOperations>();   // SCRUM-716, 715
-builder.Services.AddScoped<PEMS.Application.Interfaces.ILetterTemplateOperations, PEMS.Web.Services.LetterTemplateOperations>();   // SCRUM-717
 builder.Services.AddScoped<PEMS.Application.Interfaces.IWorkRequestOperations, PEMS.Web.Services.WorkRequestOperations>();   // SCRUM-765
-builder.Services.AddScoped<PEMS.Application.Interfaces.ITenderOperations, PEMS.Web.Services.TenderOperations>();   // SCRUM-759
 builder.Services.AddScoped<PEMS.Application.Interfaces.IContractOperations, PEMS.Web.Services.ContractOperations>();   // SCRUM-676
 builder.Services.AddScoped<PEMS.Application.Interfaces.IPermitDetailsOperations, PEMS.Web.Services.PermitDetailsOperations>();   // SCRUM-817
-builder.Services.AddScoped<PEMS.Application.Interfaces.ITenderDetailsOperations, PEMS.Web.Services.TenderDetailsOperations>();   // SCRUM-817
 builder.Services.AddScoped<PEMS.Application.Interfaces.IWorkRequestDetailsOperations, PEMS.Web.Services.WorkRequestDetailsOperations>();   // SCRUM-817
 builder.Services.AddScoped<PEMS.Application.Interfaces.IMaintenancePlanOperations, PEMS.Web.Services.MaintenancePlanOperations>();   // SCRUM-724
 builder.Services.AddScoped<PEMS.Application.Interfaces.IWorkImportOperations, PEMS.Web.Services.WorkImportOperations>();   // SCRUM-675, 722
-builder.Services.AddScoped<PEMS.Application.Interfaces.IMocOperations, PEMS.Web.Services.MocOperations>();   // SCRUM-720
-builder.Services.AddScoped<PEMS.Application.Interfaces.ITechnicalQueryOperations, PEMS.Web.Services.TechnicalQueryOperations>();   // SCRUM-758
 builder.Services.AddScoped<PEMS.Application.Interfaces.ICrewOperations, PEMS.Web.Services.CrewOperations>();   // SCRUM-677
 builder.Services.AddScoped<PEMS.Application.Interfaces.IFindingOperations, PEMS.Web.Services.FindingOperations>();   // SCRUM-699
 builder.Services.AddScoped<PEMS.Application.Interfaces.IProductionOperations, PEMS.Web.Services.ProductionOperations>();   // SCRUM-737, 738, 739
@@ -292,8 +274,6 @@ builder.Services.AddScoped<PEMS.Application.Interfaces.IPartCatalogueRequestOper
 builder.Services.AddScoped<PEMS.Application.Interfaces.IPartCatalogueAdminOperations, PEMS.Web.Services.PartCatalogueAdminOperations>();   // SCRUM-658
 builder.Services.AddScoped<PEMS.Application.Interfaces.IPartCatalogueOperations, PEMS.Web.Services.PartCatalogueOperations>();   // SCRUM-659, 660, 661
 builder.Services.AddScoped<PEMS.Application.Interfaces.IBarcodeOperations, PEMS.Web.Services.BarcodeOperations>();   // SCRUM-671
-builder.Services.AddScoped<PEMS.Application.Interfaces.IStrategyPagesOperations, PEMS.Web.Services.StrategyPagesOperations>();   // SCRUM-829
-builder.Services.AddScoped<PEMS.Application.Interfaces.ITaskPagesOperations, PEMS.Web.Services.TaskPagesOperations>();   // SCRUM-831
 builder.Services.AddScoped<PEMS.Application.Interfaces.IDocImportPagesOperations, PEMS.Web.Services.DocImportPagesOperations>();   // SCRUM-830
 builder.Services.AddScoped<PEMS.Application.Interfaces.IDocumentPagesOperations, PEMS.Web.Services.DocumentPagesOperations>();   // SCRUM-830
 builder.Services.AddScoped<PEMS.Application.Interfaces.IVdrDetailsOperations, PEMS.Web.Services.VdrDetailsOperations>();   // SCRUM-830
@@ -301,7 +281,6 @@ builder.Services.AddScoped<PEMS.Application.Interfaces.IEngDocDetailsOperations,
 builder.Services.AddScoped<PEMS.Application.Interfaces.IDccIncomingOperations, PEMS.Web.Services.DccIncomingOperations>();   // SCRUM-830
 builder.Services.AddScoped<PEMS.Application.Interfaces.ILetterPagesOperations, PEMS.Web.Services.LetterPagesOperations>();   // SCRUM-830
 builder.Services.AddScoped<PEMS.Application.Interfaces.IPcFormOperations, PEMS.Web.Services.PcFormOperations>();   // SCRUM-830
-builder.Services.AddScoped<PEMS.Application.Interfaces.IStrategyFormOperations, PEMS.Web.Services.StrategyFormOperations>();   // SCRUM-830
 builder.Services.AddScoped<PEMS.Application.Interfaces.ILetterPdfOperations, PEMS.Web.Services.LetterPdfOperations>();   // SCRUM-830
 builder.Services.AddScoped<PEMS.Application.Interfaces.ILetterDetailsOperations, PEMS.Web.Services.LetterDetailsOperations>();   // SCRUM-830
 builder.Services.AddScoped<PEMS.Application.Interfaces.ILetterComposeFormOperations, PEMS.Web.Services.LetterComposeFormOperations>();   // SCRUM-840
@@ -317,7 +296,6 @@ builder.Services.AddScoped<PEMS.Application.Interfaces.IExecutiveDashboardOperat
 builder.Services.AddScoped<PEMS.Application.Interfaces.IMrsImportOperations, PEMS.Web.Services.MrsImportOperations>();   // SCRUM-657
 builder.Services.AddScoped<PEMS.Application.Interfaces.IIrnReceiptOperations, PEMS.Web.Services.IrnReceiptOperations>();   // SCRUM-655
 builder.Services.AddScoped<PEMS.Application.Interfaces.IPurchaseOrderOperations, PEMS.Web.Services.PurchaseOrderOperations>();   // SCRUM-741
-builder.Services.AddScoped<PEMS.Application.Interfaces.IProcurementPackageOperations, PEMS.Web.Services.ProcurementPackageOperations>();   // SCRUM-736
 builder.Services.AddScoped<PEMS.Application.Interfaces.IMaterialRequisitionOperations, PEMS.Web.Services.MaterialRequisitionOperations>();   // SCRUM-726
 builder.Services.AddScoped<PEMS.Application.Interfaces.IMyProfileOperations, PEMS.Web.Services.MyProfileOperations>();   // SCRUM-729   // SCRUM-669   // SCRUM-703   // SCRUM-674   // SCRUM-673   // SCRUM-730: My Work as rows   // SCRUM-668: the copilot reads as operations   // batch 5: a spreadsheet of a registered entity is imported by a definition
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.EntityUpdateAction>();
@@ -569,16 +547,6 @@ builder.Services.AddScoped<
     PEMS.Application.Interfaces.IContractWorkflowService,
     PEMS.Persistence.Services.ContractWorkflowService>();
 
-// طبق ممیزی Package Procurement Contract Finalization (§C/§D، Phase 3)
-builder.Services.AddScoped<
-    PEMS.Application.Interfaces.ITenderService,
-    PEMS.Persistence.Services.TenderService>();
-
-// طبق ممیزی Package Procurement Contract Finalization (§C/§E، Phase 1.1 + Phase 3)
-builder.Services.AddScoped<
-    PEMS.Application.Interfaces.IVendorQualificationService,
-    PEMS.Persistence.Services.VendorQualificationService>();
-
 // طبق گزارش سخت‌افزاری نهایی Package Procurement (Gap ۳)
 builder.Services.AddScoped<
     PEMS.Application.Interfaces.IContractApprovalAuthorityRuleService,
@@ -620,13 +588,11 @@ builder.Services.AddScoped<IWorkflowReadModelService, WorkflowReadModelService>(
 
 builder.Services.AddScoped<IVdrWorkflowService, VdrWorkflowService>();
 builder.Services.AddScoped<ITechnicalQueryService, TechnicalQueryService>();
-builder.Services.AddScoped<IMOCService, MOCService>();
 builder.Services.AddScoped<IEngineeringCopilotService, EngineeringCopilotService>();
 builder.Services.AddScoped<IWorkOrderReviewService, WorkOrderReviewService>();
 
 // طبق سند معماری Employee/Team/Labor Cost - این سه سرویس ساخته شده بودن ولی جایی Register
 // نشده بودن (باگ واقعی که موقع اولین درخواست به TeamController/WorkOrder Labor کرش می‌کرد)
-builder.Services.AddScoped<ITeamService, TeamService>();
 builder.Services.AddScoped<IWorkOrderLaborService, WorkOrderLaborService>();
 builder.Services.AddScoped<IWorkOrderChildService, WorkOrderChildService>();
 
@@ -697,7 +663,6 @@ builder.Services.AddScoped<IEmployeeLaborRateService, EmployeeLaborRateService>(
 // طبق «PEMS — Quick Setup & Domain Import Architecture Refactoring»
 builder.Services.AddScoped<ISetupService, SetupService>();
 
-builder.Services.AddScoped<IMaterialItemService, MaterialItemService>();
 builder.Services.AddScoped<IMaterialStockService, MaterialStockService>();
 builder.Services.AddScoped<IInventoryTransactionService, InventoryTransactionService>();
 builder.Services.AddScoped<IMrsImportService, MrsImportService>();
@@ -789,11 +754,7 @@ builder.Services.AddScoped<ITableExtractionImportService, TableExtractionImportS
 
 builder.Services.AddScoped<IRelationshipService, RelationshipService>();
 builder.Services.AddScoped<PEMS.Application.Interfaces.IRcmFmeaPagesOperations, PEMS.Web.Services.RcmFmeaPagesOperations>();   // SCRUM-744
-builder.Services.AddScoped<PEMS.Application.Interfaces.IFailureModeCatalogPagesOperations, PEMS.Web.Services.FailureModeCatalogPagesOperations>();   // SCRUM-698
-builder.Services.AddScoped<PEMS.Application.Interfaces.IStrategyImportOperations, PEMS.Web.Services.StrategyImportOperations>();   // SCRUM-752
 builder.Services.AddScoped<PEMS.Application.Imports.IImportPreviewOperations, PEMS.Web.Services.ImportPreviewOperations>();   // SCRUM-948: generic import preview
-builder.Services.AddScoped<PEMS.Application.Imports.IImportPreviewKind, PEMS.Web.Services.StrategiesImportPreviewKind>();
-builder.Services.AddScoped<PEMS.Application.Imports.IImportPreviewKind, PEMS.Web.Services.AssignmentsImportPreviewKind>();
 builder.Services.AddScoped<PEMS.Application.Imports.IImportPreviewKind, PEMS.Web.Services.OrganizationImportPreviewKind>();
 builder.Services.AddScoped<PEMS.Application.Interfaces.IRelationshipPagesOperations, PEMS.Web.Services.RelationshipPagesOperations>();   // SCRUM-745
 
@@ -827,7 +788,6 @@ builder.Services.AddScoped<INumberingSchemeService, NumberingSchemeService>();
 // SCRUM-429: ایمیل سازمانی (SMTP خود سازمان، MailKit) و ارسال دعوت‌نامه‌ی مناقصه؛ تنظیمات env Email__*، حساب فقط در secrets
 builder.Services.Configure<PEMS.Infrastructure.Email.EmailOptions>(builder.Configuration.GetSection("Email"));
 builder.Services.AddSingleton<IEmailSender, PEMS.Infrastructure.Email.SmtpEmailSender>();
-builder.Services.AddScoped<ITenderInvitationService, TenderInvitationService>();
 
 // Warehouse / Part Catalogue Request (درخواست کاتالوگ قطعه): تنظیمات + سرویس‌ها
 builder.Services.AddSingleton(builder.Configuration.GetSection(PartCatalogueOptions.SectionName).Get<PartCatalogueOptions>() ?? new PartCatalogueOptions());
@@ -947,9 +907,7 @@ builder.Services.AddScoped<IRichTextSanitizerService, RichTextSanitizerService>(
 
 builder.Services.AddScoped<ILetterNumberingService, LetterNumberingService>();
 
-builder.Services.AddScoped<IProcurementPackageService, ProcurementPackageService>();
 
-builder.Services.AddScoped<IVendorRiskService, VendorRiskService>();
 
 builder.Services.AddScoped<IDocumentCommentService, DocumentCommentService>();
 
@@ -974,17 +932,11 @@ builder.Services.AddScoped<ISparePartService, SparePartService>();
 
 builder.Services.AddScoped<IMaintenancePlanService, MaintenancePlanService>();
 
-builder.Services.AddScoped<IMaintenanceStrategyService, MaintenanceStrategyService>();
 
 // RCM کلاس‌محور: الگوی استراتژی + تخصیص به تگ + Plan از تخصیص + پوشش + کاتالوگ حالت خرابی ISO 14224
-builder.Services.AddScoped<IMaintenanceStrategyCommandService, MaintenanceStrategyCommandService>();
 builder.Services.AddScoped<IStrategyAssignmentService, StrategyAssignmentService>();
 builder.Services.AddScoped<IMaintenancePlanCommandService, MaintenancePlanCommandService>();
-builder.Services.AddScoped<IStrategyCoverageService, StrategyCoverageService>();
-builder.Services.AddScoped<IFailureModeCatalogService, FailureModeCatalogService>();
-builder.Services.AddScoped<IStrategyImportService, StrategyImportService>();
 
-builder.Services.AddScoped<IDisciplineWorkspaceService, DisciplineWorkspaceService>();
 
 builder.Services.AddScoped<IEquipmentClassificationService, EquipmentClassificationService>();
 
