@@ -487,9 +487,9 @@
           "parameters": {
             "query": "documents.technical-query-counts",
             "args": {
-              "queryType": "param:queryType",
-              "status": "param:status",
-              "projectId": "param:projectId"
+              "queryType": "param:queryType?",
+              "status": "param:status?",
+              "projectId": "param:projectId?"
             },
             "filterRows": true
           }
@@ -531,9 +531,9 @@
           "parameters": {
             "query": "documents.technical-queries",
             "args": {
-              "queryType": "param:queryType",
-              "status": "param:status",
-              "projectId": "param:projectId"
+              "queryType": "param:queryType?",
+              "status": "param:status?",
+              "projectId": "param:projectId?"
             },
             "filterRows": true
           }

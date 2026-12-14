@@ -21,26 +21,26 @@ public static class MdbOptionReads
         => context.PurchaseOrders.AsNoTracking().OrderBy(x => x.PoNumber).Select(x => new MdbOption(x.PoId.ToString(), x.PoNumber)).ToListAsync();
 }
 
-public sealed class MdbVendorsQuery : INamedQuery
+public sealed class MdbVendorsQuery : INamedQuery, ICodePermission
 {
     public string Name => "documents.mdb-vendors";
-    public string? Permission => "";
+    public string? Permission(IReadOnlyDictionary<string, object?> input) => null;
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct)
         => DocumentFlowReads.Answer(await MdbOptionReads.VendorsAsync(call.Services.GetRequiredService<PEMSDbContext>()));
 }
 
-public sealed class MdbEquipmentQuery : INamedQuery
+public sealed class MdbEquipmentQuery : INamedQuery, ICodePermission
 {
     public string Name => "documents.mdb-equipment";
-    public string? Permission => "";
+    public string? Permission(IReadOnlyDictionary<string, object?> input) => null;
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct)
         => DocumentFlowReads.Answer(await MdbOptionReads.EquipmentAsync(call.Services.GetRequiredService<PEMSDbContext>()));
 }
 
-public sealed class MdbPurchaseOrdersQuery : INamedQuery
+public sealed class MdbPurchaseOrdersQuery : INamedQuery, ICodePermission
 {
     public string Name => "documents.mdb-purchase-orders";
-    public string? Permission => "";
+    public string? Permission(IReadOnlyDictionary<string, object?> input) => null;
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct)
         => DocumentFlowReads.Answer(await MdbOptionReads.PurchaseOrdersAsync(call.Services.GetRequiredService<PEMSDbContext>()));
 }

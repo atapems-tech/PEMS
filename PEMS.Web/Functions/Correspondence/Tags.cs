@@ -38,32 +38,32 @@ public static class TagWrites
 }
 
 /// <summary>The tags the current user sees (old Tag.List).</summary>
-public sealed class TagsQuery : INamedQuery
+public sealed class TagsQuery : INamedQuery, ICodePermission
 {
     public string Name => "correspondence.tags";
-    public string? Permission => "";
+    public string? Permission(IReadOnlyDictionary<string, object?> input) => null;
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct)
     {
-        var rows = ComputedSources.Rows(await TagWrites.ListAsync(call.Services.GetRequiredService<ITagService>(), call.Services.GetRequiredService<ICurrentUserService>().UserId));
+        var rows = NamedRows.Rows(await TagWrites.ListAsync(call.Services.GetRequiredService<ITagService>(), call.Services.GetRequiredService<ICurrentUserService>().UserId));
         return (rows, rows.Count);
     }
 }
 
 /// <summary>A new tag of the current user (old Tag.Create).</summary>
-public sealed class CreateTagAction : INamedAction
+public sealed class CreateTagAction : NamedCommand
 {
-    public string Name => "correspondence.create-tag";
-    public string? Permission => null;
-    public Task<NamedFunctionResult> RunAsync(NamedActionCall call, CancellationToken ct)
-        => TagWrites.CreateAsync(call.Services.GetRequiredService<ITagService>(), call.Services.GetRequiredService<ICurrentUserService>().UserId, call.Values.GetValueOrDefault("name"), call.Values.GetValueOrDefault("color"));
+    public override string Name => "correspondence.create-tag";
+    protected override string? Right => null;
+    public override Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct)
+        => TagWrites.CreateAsync(call.Services.GetRequiredService<ITagService>(), call.Services.GetRequiredService<ICurrentUserService>().UserId, Texts(call).GetValueOrDefault("name"), Texts(call).GetValueOrDefault("color"));
 }
 
 /// <summary>Deletes a tag the current user may delete (old Tag.Delete).</summary>
-public sealed class DeleteTagAction : INamedAction
+public sealed class DeleteTagAction : NamedCommand
 {
-    public string Name => "correspondence.delete-tag";
-    public string? Permission => null;
-    public Task<NamedFunctionResult> RunAsync(NamedActionCall call, CancellationToken ct)
+    public override string Name => "correspondence.delete-tag";
+    protected override string? Right => null;
+    public override Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct)
         => TagWrites.DeleteAsync(call.Services.GetRequiredService<ITagService>(), call.Services.GetRequiredService<ICurrentUserService>().UserId,
-            call.Services.GetRequiredService<IStringLocalizer<SharedResource>>(), NamedValues.Get<int>(call.Values, "tagId"));
+            call.Services.GetRequiredService<IStringLocalizer<SharedResource>>(), NamedArgs.Value<int>(Texts(call), "tagId"));
 }

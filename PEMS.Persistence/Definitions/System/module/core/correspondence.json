@@ -2093,7 +2093,7 @@
               }
             ],
             "validate": {
-              "action": "correspondence.check-template-tokens",
+              "function": "correspondence.check-template-tokens",
               "args": {
                 "subject": "field:subject",
                 "body": "field:body",
@@ -2173,7 +2173,7 @@
               }
             ],
             "validate": {
-              "action": "correspondence.check-template-tokens",
+              "function": "correspondence.check-template-tokens",
               "args": {
                 "subject": "field:subject",
                 "body": "field:body",

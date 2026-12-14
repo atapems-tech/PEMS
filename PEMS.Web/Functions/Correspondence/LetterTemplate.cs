@@ -39,23 +39,23 @@ public static class LetterTemplateReads
 }
 
 /// <summary>The template preview (old LetterTemplatePage.Preview); no id, no row.</summary>
-public sealed class LetterTemplatePreviewQuery : INamedQuery
+public sealed class LetterTemplatePreviewQuery : INamedQuery, ICodePermission
 {
     public string Name => "correspondence.template-preview";
-    public string? Permission => LetterTemplateReads.Permission;
+    public string? Permission(IReadOnlyDictionary<string, object?> input) => LetterTemplateReads.Permission;
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct)
     {
-        if (NamedValues.Get<int?>(call.Args, "id") is not { } id) return ([], 0);
-        var rows = ComputedSources.Rows(await LetterTemplateReads.PreviewAsync(call.Services.GetRequiredService<ILetterTemplateService>(), id));
+        if (NamedArgs.Value<int?>(call.Args, "id") is not { } id) return ([], 0);
+        var rows = NamedRows.Rows(await LetterTemplateReads.PreviewAsync(call.Services.GetRequiredService<ILetterTemplateService>(), id));
         return (rows, rows.Count);
     }
 }
 
 /// <summary>The token check of the template save (old LetterTemplatePage.CheckTokens), run as the validate of the entity save.</summary>
-public sealed class LetterTemplateCheckTokensAction : INamedAction
+public sealed class LetterTemplateCheckTokensAction : NamedCommand
 {
-    public string Name => "correspondence.check-template-tokens";
-    public string? Permission => LetterTemplateReads.Permission;
-    public Task<NamedFunctionResult> RunAsync(NamedActionCall call, CancellationToken ct)
-        => Task.FromResult(LetterTemplateReads.CheckTokens(call.Values.GetValueOrDefault("subject"), call.Values.GetValueOrDefault("body")));
+    public override string Name => "correspondence.check-template-tokens";
+    protected override string? Right => LetterTemplateReads.Permission;
+    public override Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct)
+        => Task.FromResult(LetterTemplateReads.CheckTokens(Texts(call).GetValueOrDefault("subject"), Texts(call).GetValueOrDefault("body")));
 }

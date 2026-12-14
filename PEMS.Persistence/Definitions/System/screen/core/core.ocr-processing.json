@@ -317,7 +317,7 @@
           "parameters": {
             "query": "documents.ocr-queue",
             "args": {
-              "status": "param:status"
+              "status": "param:status?"
             },
             "filterRows": true
           }

@@ -66,32 +66,32 @@ public static class DisciplineWorkspaceReads
 }
 
 /// <summary>The discipline workspaces with their totals (old DisciplineWorkspace.Workspaces).</summary>
-public sealed class DisciplineWorkspacesQuery : INamedQuery
+public sealed class DisciplineWorkspacesQuery : INamedQuery, ICodePermission
 {
     public string Name => "documents.discipline-workspaces";
-    public string? Permission => DisciplineWorkspaceReads.Permission;
+    public string? Permission(IReadOnlyDictionary<string, object?> input) => DisciplineWorkspaceReads.Permission;
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct)
         => DocumentFlowReads.Answer(await DisciplineWorkspaceReads.WorkspacesAsync(call.Services.GetRequiredService<PEMSDbContext>()));
 }
 
 /// <summary>The totals of one workspace (old DisciplineWorkspace.Summary); no id, no row.</summary>
-public sealed class DisciplineWorkspaceSummaryQuery : INamedQuery
+public sealed class DisciplineWorkspaceSummaryQuery : INamedQuery, ICodePermission
 {
     public string Name => "documents.discipline-workspace-summary";
-    public string? Permission => DisciplineWorkspaceReads.Permission;
+    public string? Permission(IReadOnlyDictionary<string, object?> input) => DisciplineWorkspaceReads.Permission;
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct)
-        => NamedValues.Get<int?>(call.Args, "id") is { } id
+        => NamedArgs.Value<int?>(call.Args, "id") is { } id
             ? DocumentFlowReads.Answer(await DisciplineWorkspaceReads.SummaryAsync(call.Services.GetRequiredService<PEMSDbContext>(), id))
             : ([], 0);
 }
 
 /// <summary>The vendor documents of one workspace (old DisciplineWorkspace.VdrItems); no id, no row.</summary>
-public sealed class DisciplineWorkspaceVdrItemsQuery : INamedQuery
+public sealed class DisciplineWorkspaceVdrItemsQuery : INamedQuery, ICodePermission
 {
     public string Name => "documents.discipline-workspace-vdr-items";
-    public string? Permission => DisciplineWorkspaceReads.Permission;
+    public string? Permission(IReadOnlyDictionary<string, object?> input) => DisciplineWorkspaceReads.Permission;
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct)
-        => NamedValues.Get<int?>(call.Args, "id") is { } id
-            ? DocumentFlowReads.Answer(await DisciplineWorkspaceReads.VdrItemsAsync(call.Services.GetRequiredService<PEMSDbContext>(), id, NamedValues.Get<int?>(call.Args, "projectId")))
+        => NamedArgs.Value<int?>(call.Args, "id") is { } id
+            ? DocumentFlowReads.Answer(await DisciplineWorkspaceReads.VdrItemsAsync(call.Services.GetRequiredService<PEMSDbContext>(), id, NamedArgs.Value<int?>(call.Args, "projectId")))
             : ([], 0);
 }

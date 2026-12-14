@@ -77,48 +77,48 @@ public static class TaskPageReads
             canEdit && t.WorkSpaceId == null && TaskItemStatuses.Transitions.TryGetValue(t.Status, out var targets) && targets.Length > 0, t.CompletionNote)).ToList();
     }
 
-    internal static (IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total) Answer(object list) { var rows = ComputedSources.Rows(list); return (rows, rows.Count); }
+    internal static (IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total) Answer(object list) { var rows = NamedRows.Rows(list); return (rows, rows.Count); }
 }
 
 /// <summary>A new personal task (old TaskItem.Create).</summary>
-public sealed class CreateTaskAction : INamedAction
+public sealed class CreateTaskAction : NamedCommand
 {
-    public string Name => "tasks.create-task";
-    public string? Permission => "Task.Create";
-    public Task<NamedFunctionResult> RunAsync(NamedActionCall call, CancellationToken ct)
-        => TaskItemCommands.Of(call.Services).CreateAsync(call.Values.GetValueOrDefault("title"), call.Values.GetValueOrDefault("description"), NamedValues.Get<int?>(call.Values, "assignedToEmployeeId"),
-            NamedValues.Get<DateTime?>(call.Values, "dueDate"), call.Values.GetValueOrDefault("priority"));
+    public override string Name => "tasks.create-task";
+    protected override string? Right => "Task.Create";
+    public override Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct)
+        => TaskItemCommands.Of(call.Services).CreateAsync(Texts(call).GetValueOrDefault("title"), Texts(call).GetValueOrDefault("description"), NamedArgs.Value<int?>(Texts(call), "assignedToEmployeeId"),
+            NamedArgs.Value<DateTime?>(Texts(call), "dueDate"), Texts(call).GetValueOrDefault("priority"));
 }
 
 /// <summary>The status step of a task (old TaskItem.UpdateStatus).</summary>
-public sealed class UpdateTaskStatusAction : INamedAction
+public sealed class UpdateTaskStatusAction : NamedCommand
 {
-    public string Name => "tasks.update-task-status";
-    public string? Permission => "Task.Edit";
-    public Task<NamedFunctionResult> RunAsync(NamedActionCall call, CancellationToken ct)
-        => TaskItemCommands.Of(call.Services).UpdateStatusAsync(NamedValues.Get<int>(call.Values, "taskItemId"), call.Values.GetValueOrDefault("status"), call.Values.GetValueOrDefault("completionNote"), call.Values.GetValueOrDefault("rowVersion"));
+    public override string Name => "tasks.update-task-status";
+    protected override string? Right => "Task.Edit";
+    public override Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct)
+        => TaskItemCommands.Of(call.Services).UpdateStatusAsync(NamedArgs.Value<int>(Texts(call), "taskItemId"), Texts(call).GetValueOrDefault("status"), Texts(call).GetValueOrDefault("completionNote"), Texts(call).GetValueOrDefault("rowVersion"));
 }
 
 /// <summary>The tasks assigned to me (old TaskPage.ActionItems).</summary>
-public sealed class TaskActionItemsQuery : INamedQuery
+public sealed class TaskActionItemsQuery : INamedQuery, ICodePermission
 {
     public string Name => "tasks.action-items";
-    public string? Permission => "Task.View";
+    public string? Permission(IReadOnlyDictionary<string, object?> input) => "Task.View";
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct) => TaskPageReads.Answer(await TaskPageReads.ActionItemsAsync(call.Services));
 }
 
 /// <summary>The tasks I assigned (old TaskPage.FollowUp).</summary>
-public sealed class TaskFollowUpQuery : INamedQuery
+public sealed class TaskFollowUpQuery : INamedQuery, ICodePermission
 {
     public string Name => "tasks.follow-up";
-    public string? Permission => "Task.View";
+    public string? Permission(IReadOnlyDictionary<string, object?> input) => "Task.View";
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct) => TaskPageReads.Answer(await TaskPageReads.FollowUpAsync(call.Services));
 }
 
 /// <summary>The assignee choices of the new-task form (old TaskPage.AssigneeOptions).</summary>
-public sealed class TaskAssigneeOptionsQuery : INamedQuery
+public sealed class TaskAssigneeOptionsQuery : INamedQuery, ICodePermission
 {
     public string Name => "tasks.assignee-options";
-    public string? Permission => "Task.Create";
+    public string? Permission(IReadOnlyDictionary<string, object?> input) => "Task.Create";
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct) => TaskPageReads.Answer(await TaskPageReads.AssigneeOptionsAsync(call.Services));
 }

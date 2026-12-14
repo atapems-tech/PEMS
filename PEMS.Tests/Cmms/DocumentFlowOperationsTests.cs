@@ -149,12 +149,12 @@ public class DocumentFlowOperationsTests
     [Fact]
     public void TheNamedQueriesAndTheRetryKeepTheFloorOfTheOldController()
     {
-        Assert.Equal("OCRProcessing.Create", new OcrRetryAction().Permission);
-        Assert.Equal("OCRProcessing.View", new OcrQueueQuery().Permission);
-        Assert.Equal("OCRProcessing.View", new OcrCountsQuery().Permission);
-        Assert.Equal("", new DocumentRevisionsQuery().Permission);
-        Assert.Equal("", new DocumentPendingQuery().Permission);
-        Assert.Equal("", new DocumentWorkflowHistoryQuery().Permission);
+        Assert.Equal("OCRProcessing.Create", new OcrRetryAction().Permission(new Dictionary<string, object?>()));
+        Assert.Equal("OCRProcessing.View", new OcrQueueQuery().Permission(new Dictionary<string, object?>()));
+        Assert.Equal("OCRProcessing.View", new OcrCountsQuery().Permission(new Dictionary<string, object?>()));
+        Assert.Null(new DocumentRevisionsQuery().Permission(new Dictionary<string, object?>()));
+        Assert.Null(new DocumentPendingQuery().Permission(new Dictionary<string, object?>()));
+        Assert.Null(new DocumentWorkflowHistoryQuery().Permission(new Dictionary<string, object?>()));
     }
 
     /// <summary>SCRUM-1320: the three screens read the named queries (the shipped sources name them), and the retry button runs the named action.</summary>

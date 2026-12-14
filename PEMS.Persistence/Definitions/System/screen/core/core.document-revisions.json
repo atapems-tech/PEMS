@@ -190,7 +190,7 @@
           "parameters": {
             "query": "documents.revisions",
             "args": {
-              "documentId": "param:documentId"
+              "documentId": "param:documentId?"
             },
             "filterRows": true
           }

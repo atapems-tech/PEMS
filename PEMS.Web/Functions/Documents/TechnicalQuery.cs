@@ -76,56 +76,56 @@ public static class TechnicalQueryReads
 }
 
 /// <summary>The queries of the list, newest first (old TechnicalQueryPage.List).</summary>
-public sealed class TechnicalQueriesQuery : INamedQuery
+public sealed class TechnicalQueriesQuery : INamedQuery, ICodePermission
 {
     public string Name => "documents.technical-queries";
-    public string? Permission => "";
+    public string? Permission(IReadOnlyDictionary<string, object?> input) => null;
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct)
-        => DocumentFlowReads.Answer(await TechnicalQueryReads.ListAsync(call.Services.GetRequiredService<PEMSDbContext>(), NamedValues.Get<string>(call.Args, "queryType"), NamedValues.Get<string>(call.Args, "status"), NamedValues.Get<int?>(call.Args, "projectId")));
+        => DocumentFlowReads.Answer(await TechnicalQueryReads.ListAsync(call.Services.GetRequiredService<PEMSDbContext>(), NamedArgs.Value<string>(call.Args, "queryType"), NamedArgs.Value<string>(call.Args, "status"), NamedArgs.Value<int?>(call.Args, "projectId")));
 }
 
 /// <summary>The counts of the list (old TechnicalQueryPage.Counts).</summary>
-public sealed class TechnicalQueryCountsQuery : INamedQuery
+public sealed class TechnicalQueryCountsQuery : INamedQuery, ICodePermission
 {
     public string Name => "documents.technical-query-counts";
-    public string? Permission => "";
+    public string? Permission(IReadOnlyDictionary<string, object?> input) => null;
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct)
-        => DocumentFlowReads.Answer(await TechnicalQueryReads.CountsAsync(call.Services.GetRequiredService<PEMSDbContext>(), NamedValues.Get<string>(call.Args, "queryType"), NamedValues.Get<string>(call.Args, "status"), NamedValues.Get<int?>(call.Args, "projectId")));
+        => DocumentFlowReads.Answer(await TechnicalQueryReads.CountsAsync(call.Services.GetRequiredService<PEMSDbContext>(), NamedArgs.Value<string>(call.Args, "queryType"), NamedArgs.Value<string>(call.Args, "status"), NamedArgs.Value<int?>(call.Args, "projectId")));
 }
 
 /// <summary>The head of one query with its running stage (old TechnicalQueryPage.Head); no id, no row.</summary>
-public sealed class TechnicalQueryHeadQuery : INamedQuery
+public sealed class TechnicalQueryHeadQuery : INamedQuery, ICodePermission
 {
     public string Name => "documents.technical-query-head";
-    public string? Permission => "";
+    public string? Permission(IReadOnlyDictionary<string, object?> input) => null;
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct)
-        => NamedValues.Get<int?>(call.Args, "id") is { } id ? DocumentFlowReads.Answer(await TechnicalQueryReads.HeadAsync(call.Services.GetRequiredService<PEMSDbContext>(), id)) : ([], 0);
+        => NamedArgs.Value<int?>(call.Args, "id") is { } id ? DocumentFlowReads.Answer(await TechnicalQueryReads.HeadAsync(call.Services.GetRequiredService<PEMSDbContext>(), id)) : ([], 0);
 }
 
 /// <summary>The attachments of one query (old TechnicalQueryPage.Attachments); no id, no row.</summary>
-public sealed class TechnicalQueryAttachmentsQuery : INamedQuery
+public sealed class TechnicalQueryAttachmentsQuery : INamedQuery, ICodePermission
 {
     public string Name => "documents.technical-query-attachments";
-    public string? Permission => "";
+    public string? Permission(IReadOnlyDictionary<string, object?> input) => null;
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct)
-        => NamedValues.Get<int?>(call.Args, "id") is { } id ? DocumentFlowReads.Answer(await TechnicalQueryReads.AttachmentsAsync(call.Services.GetRequiredService<PEMSDbContext>(), id)) : ([], 0);
+        => NamedArgs.Value<int?>(call.Args, "id") is { } id ? DocumentFlowReads.Answer(await TechnicalQueryReads.AttachmentsAsync(call.Services.GetRequiredService<PEMSDbContext>(), id)) : ([], 0);
 }
 
 /// <summary>The active disciplines as choices (old TechnicalQueryPage.DisciplineChoices).</summary>
-public sealed class TechnicalQueryDisciplinesQuery : INamedQuery
+public sealed class TechnicalQueryDisciplinesQuery : INamedQuery, ICodePermission
 {
     public string Name => "documents.technical-query-disciplines";
-    public string? Permission => "";
+    public string? Permission(IReadOnlyDictionary<string, object?> input) => null;
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct)
         => DocumentFlowReads.Answer(await TechnicalQueryReads.DisciplineChoicesAsync(call.Services.GetRequiredService<PEMSDbContext>()));
 }
 
 /// <summary>Uploads an attachment of a query (old TechnicalQueryPage.UploadAttachment; the upload guard checks the file with the definition's profile first).</summary>
-public sealed class TechnicalQueryUploadAction : INamedAction
+public sealed class TechnicalQueryUploadAction : NamedCommand
 {
-    public string Name => "documents.technical-query-upload";
-    public string? Permission => null;
-    public Task<NamedFunctionResult> RunAsync(NamedActionCall call, CancellationToken ct)
+    public override string Name => "documents.technical-query-upload";
+    protected override string? Right => null;
+    public override Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct)
         => TechnicalQueryReads.UploadAttachmentAsync(call.Services.GetRequiredService<PEMSDbContext>(), call.Services.GetRequiredService<IFileStorageService>(),   // no file: "no file was chosen", as before
-            NamedValues.Get<int?>(call.Values, "employeeId"), NamedValues.Get<int>(call.Values, "technicalQueryId"), call.Files?.GetValueOrDefault("file")?.Bytes, call.Values.GetValueOrDefault("fileName"));
+            NamedArgs.Value<int?>(Texts(call), "employeeId"), NamedArgs.Value<int>(Texts(call), "technicalQueryId"), Files(call).GetValueOrDefault("file")?.Bytes, Texts(call).GetValueOrDefault("fileName"));
 }

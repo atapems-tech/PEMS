@@ -84,73 +84,73 @@ public static class DocumentFlowReads
     /// <summary>The answer of a query: its rows and their count.</summary>
     public static (IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total) Answer(object answer)
     {
-        var rows = ComputedSources.Rows(answer);
+        var rows = NamedRows.Rows(answer);
         return (rows, rows.Count);
     }
 }
 
 /// <summary>The revisions of the documents, newest first (old DocumentRevisionPage.List; no permission of its own).</summary>
-public sealed class DocumentRevisionsQuery : INamedQuery
+public sealed class DocumentRevisionsQuery : INamedQuery, ICodePermission
 {
     public string Name => "documents.revisions";
-    public string? Permission => "";
+    public string? Permission(IReadOnlyDictionary<string, object?> input) => null;
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct)
-        => DocumentFlowReads.Answer(await DocumentFlowReads.RevisionsAsync(call.Services.GetRequiredService<PEMSDbContext>(), NamedValues.Get<int?>(call.Args, "documentId")));
+        => DocumentFlowReads.Answer(await DocumentFlowReads.RevisionsAsync(call.Services.GetRequiredService<PEMSDbContext>(), NamedArgs.Value<int?>(call.Args, "documentId")));
 }
 
 /// <summary>The documents to filter the revisions by (old DocumentRevisionPage.DocumentChoices; no permission of its own).</summary>
-public sealed class DocumentRevisionDocumentsQuery : INamedQuery
+public sealed class DocumentRevisionDocumentsQuery : INamedQuery, ICodePermission
 {
     public string Name => "documents.revision-documents";
-    public string? Permission => "";
+    public string? Permission(IReadOnlyDictionary<string, object?> input) => null;
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct)
         => DocumentFlowReads.Answer(await DocumentFlowReads.DocumentChoicesAsync(call.Services.GetRequiredService<PEMSDbContext>()));
 }
 
 /// <summary>The documents waiting for a check or an approval (old DocumentWorkflowPage.Pending; no permission of its own).</summary>
-public sealed class DocumentPendingQuery : INamedQuery
+public sealed class DocumentPendingQuery : INamedQuery, ICodePermission
 {
     public string Name => "documents.pending";
-    public string? Permission => "";
+    public string? Permission(IReadOnlyDictionary<string, object?> input) => null;
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct)
-        => DocumentFlowReads.Answer(await DocumentFlowReads.PendingAsync(call.Services.GetRequiredService<PEMSDbContext>(), NamedValues.Get<string>(call.Args, "status")));
+        => DocumentFlowReads.Answer(await DocumentFlowReads.PendingAsync(call.Services.GetRequiredService<PEMSDbContext>(), NamedArgs.Value<string>(call.Args, "status")));
 }
 
 /// <summary>The last thirty steps of the document workflow (old DocumentWorkflowPage.History; no permission of its own).</summary>
-public sealed class DocumentWorkflowHistoryQuery : INamedQuery
+public sealed class DocumentWorkflowHistoryQuery : INamedQuery, ICodePermission
 {
     public string Name => "documents.workflow-history";
-    public string? Permission => "";
+    public string? Permission(IReadOnlyDictionary<string, object?> input) => null;
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct)
         => DocumentFlowReads.Answer(await DocumentFlowReads.HistoryAsync(call.Services.GetRequiredService<PEMSDbContext>()));
 }
 
 /// <summary>The OCR and AI processing queue (old OcrPage.Queue, OCRProcessing.View).</summary>
-public sealed class OcrQueueQuery : INamedQuery
+public sealed class OcrQueueQuery : INamedQuery, ICodePermission
 {
     public string Name => "documents.ocr-queue";
-    public string? Permission => "OCRProcessing.View";
+    public string? Permission(IReadOnlyDictionary<string, object?> input) => "OCRProcessing.View";
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct)
-        => DocumentFlowReads.Answer(await DocumentFlowReads.QueueAsync(call.Services.GetRequiredService<PEMSDbContext>(), NamedValues.Get<string>(call.Args, "status")));
+        => DocumentFlowReads.Answer(await DocumentFlowReads.QueueAsync(call.Services.GetRequiredService<PEMSDbContext>(), NamedArgs.Value<string>(call.Args, "status")));
 }
 
 /// <summary>The counts of the OCR queue (old OcrPage.Counts, OCRProcessing.View).</summary>
-public sealed class OcrCountsQuery : INamedQuery
+public sealed class OcrCountsQuery : INamedQuery, ICodePermission
 {
     public string Name => "documents.ocr-counts";
-    public string? Permission => "OCRProcessing.View";
+    public string? Permission(IReadOnlyDictionary<string, object?> input) => "OCRProcessing.View";
     public async Task<(IReadOnlyList<IReadOnlyDictionary<string, object?>> Rows, int Total)> RunAsync(NamedQueryCall call, CancellationToken ct)
         => DocumentFlowReads.Answer(await DocumentFlowReads.CountsAsync(call.Services.GetRequiredService<PEMSDbContext>()));
 }
 
 /// <summary>Queues a background job to analyse the attachment again (old OcrPage.Retry: it uses the server and the AI model, so the create permission is the floor).</summary>
-public sealed class OcrRetryAction : INamedAction
+public sealed class OcrRetryAction : NamedCommand
 {
-    public string Name => "documents.retry-ocr";
-    public string? Permission => "OCRProcessing.Create";
-    public Task<NamedFunctionResult> RunAsync(NamedActionCall call, CancellationToken ct)
+    public override string Name => "documents.retry-ocr";
+    protected override string? Right => "OCRProcessing.Create";
+    public override Task<NamedFunctionResult> RunAsync(NamedFunctionCall call, CancellationToken ct)
     {
-        var id = NamedValues.Get<int>(call.Values, "id");
+        var id = NamedArgs.Value<int>(Texts(call), "id");
         Hangfire.BackgroundJob.Enqueue<IDocumentAIIngestionService>(x => x.ProcessAttachmentAsync(id));
         return Task.FromResult(NamedFunctionResult.Done);
     }

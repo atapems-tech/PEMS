@@ -168,7 +168,7 @@
           "parameters": {
             "query": "correspondence.template-preview",
             "args": {
-              "id": "param:id"
+              "id": "param:id?"
             },
             "filterRows": true
           }

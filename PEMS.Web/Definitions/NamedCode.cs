@@ -58,6 +58,12 @@ public abstract class NamedCommand : INamedFunction, ICodePermission
     /// <summary>The optional argument <paramref name="name"/>, or <paramref name="fallback"/> when it is not given.</summary>
     protected static T Arg<T>(NamedFunctionCall call, string name, T fallback) => NamedArgs.Get(call.Record, name, fallback);
 
+    /// <summary>SCRUM-1320: the input of the call as posted text (<see cref="NamedArgs.Texts"/>), for code that reads its values as a write operation did.</summary>
+    protected static IReadOnlyDictionary<string, string?> Texts(NamedFunctionCall call) => NamedArgs.Texts(call.Record);
+
+    /// <summary>SCRUM-1320: the uploaded files of the call (<c>file:field</c> arguments), by argument name.</summary>
+    protected static IReadOnlyDictionary<string, NamedFunctionFile> Files(NamedFunctionCall call) => NamedArgs.Files(call.Record);
+
     /// <summary>A refusal with the code's own text (one language when the code had one, shown as it was), or the generic refusal.</summary>
     protected static NamedFunctionResult Refused(string? text)
         => text is null ? NamedFunctionResult.Refused("The operation was refused.", "عملیات پذیرفته نشد.") : NamedFunctionResult.Refused(text, text);
@@ -92,8 +98,9 @@ public abstract class NamedCommand : INamedFunction, ICodePermission
 }
 
 /// <summary>
-/// The objects of the module code of the home (PEMS.Web/Functions/&lt;Module&gt;/), which the container does not register: each is made with the scope's services, and a parameter that is itself
-/// module code of the home is made the same way (a parameter that is neither takes its default value).
+/// The objects of the module code of the home (PEMS.Web/Functions/&lt;Module&gt;/): the scope's own when the home's scan registered the class (a module service or a class of operations,
+/// EngineRegistrations.ModuleClassTypes, SCRUM-1319), else made with the scope's services, and a parameter that is itself module code of the home is found or made the same way (a parameter
+/// that is neither takes its default value).
 /// </summary>
 public static class ModuleObjects
 {
@@ -104,6 +111,7 @@ public static class ModuleObjects
 
     private static object Create(Type type, IServiceProvider services, int depth)
     {
+        if (services.GetService(type) is { } registered) return registered;   // train 7: one instance per scope for a class the home registers
         if (depth > MaxDepth) throw new InvalidOperationException($"The module objects of {type.Name} nest too deep.");
         var ctor = type.GetConstructors().OrderByDescending(c => c.GetParameters().Length).First();
         var values = ctor.GetParameters().Select(p =>

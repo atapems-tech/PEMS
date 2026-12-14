@@ -670,9 +670,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "named-action",
+          "handler": "function.call",
           "parameters": {
-            "action": "documents.retry-ocr",
+            "function": "documents.retry-ocr",
             "args": {
               "id": "field:id"
             }

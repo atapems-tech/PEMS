@@ -332,9 +332,9 @@
         },
         "payload": {
           "kind": "handler",
-          "handler": "named-action",
+          "handler": "function.call",
           "parameters": {
-            "action": "tasks.create-task",
+            "function": "tasks.create-task",
             "args": {
               "title": "field:title",
               "description": "field:description",

@@ -329,7 +329,7 @@
           "parameters": {
             "query": "documents.pending",
             "args": {
-              "status": "param:status"
+              "status": "param:status?"
             },
             "filterRows": true
           }

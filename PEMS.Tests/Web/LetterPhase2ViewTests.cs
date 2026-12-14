@@ -78,8 +78,8 @@ public class LetterPhase2ViewTests
         // SCRUM-1068: the list, the load, the save and the switch run on the generic entity handlers; the registration keeps the same floor, and the preview and the token check stay operations
         var catalog = PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly);
         // SCRUM-1320: the preview and the token check moved to a named query and a named action of the module correspondence, with the same floor
-        Assert.Equal("Correspondence.Approve", new PEMS.Web.Functions.Correspondence.LetterTemplatePreviewQuery().Permission);
-        Assert.Equal("Correspondence.Approve", new PEMS.Web.Functions.Correspondence.LetterTemplateCheckTokensAction().Permission);
+        Assert.Equal("Correspondence.Approve", new PEMS.Web.Functions.Correspondence.LetterTemplatePreviewQuery().Permission(new Dictionary<string, object?>()));
+        Assert.Equal("Correspondence.Approve", new PEMS.Web.Functions.Correspondence.LetterTemplateCheckTokensAction().Permission(new Dictionary<string, object?>()));
         foreach (var op in new[] { "Preview", "CheckTokens", "List", "One", "Save", "SetActive" })
             Assert.Null(catalog.Get("LetterTemplatePage", op));
         var entity = PEMS.Web.Definitions.EntityCatalog.Default().Get("LetterTemplate")!;

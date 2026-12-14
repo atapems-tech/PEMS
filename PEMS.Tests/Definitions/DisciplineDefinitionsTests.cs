@@ -24,9 +24,9 @@ public sealed class DisciplineDefinitionsTests
     [Fact]
     public void The_named_queries_keep_the_permission_the_controller_checked()
     {
-        Assert.Equal("DisciplineWorkspace.View", new PEMS.Web.Functions.Documents.DisciplineWorkspacesQuery().Permission);
-        Assert.Equal("DisciplineWorkspace.View", new PEMS.Web.Functions.Documents.DisciplineWorkspaceSummaryQuery().Permission);
-        Assert.Equal("DisciplineWorkspace.View", new PEMS.Web.Functions.Documents.DisciplineWorkspaceVdrItemsQuery().Permission);
+        Assert.Equal("DisciplineWorkspace.View", new PEMS.Web.Functions.Documents.DisciplineWorkspacesQuery().Permission(new Dictionary<string, object?>()));
+        Assert.Equal("DisciplineWorkspace.View", new PEMS.Web.Functions.Documents.DisciplineWorkspaceSummaryQuery().Permission(new Dictionary<string, object?>()));
+        Assert.Equal("DisciplineWorkspace.View", new PEMS.Web.Functions.Documents.DisciplineWorkspaceVdrItemsQuery().Permission(new Dictionary<string, object?>()));
     }
 
     [Fact]

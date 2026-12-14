@@ -35,9 +35,6 @@ public sealed record NamedFunctionResult(bool Ok, string? ReasonEn = null, strin
 {
     public static readonly NamedFunctionResult Done = new(true);
 
-    /// <summary>SCRUM-1320: values a named action produced (the id of a new row as <c>result</c>): the redirect of its action definition may use them as {name}.</summary>
-    public IReadOnlyDictionary<string, string?>? Returned { get; init; }
-
     public static NamedFunctionResult Refused(string en, string fa) => new(false, en, fa);
 
     /// <summary>
@@ -58,3 +55,9 @@ public sealed record NamedFunctionResult(bool Ok, string? ReasonEn = null, strin
     /// <summary>SCRUM-1321: done, with the id of the row the function created as <c>{result}</c>.</summary>
     public static NamedFunctionResult Created(int id) => new(true) { Returned = new Dictionary<string, string?> { ["result"] = id.ToString(System.Globalization.CultureInfo.InvariantCulture) } };
 }
+
+/// <summary>
+/// SCRUM-1320 (W1-D, joined in train 7): an uploaded file given to a named function that an action calls (<c>function.call</c> with an argument <c>file:field</c>): the field it came in, its name
+/// as the browser sent it, and its bytes, after the upload guard checked it with the action's <c>upload</c> profile. It is the argument's value in <see cref="NamedFunctionCall.Record"/>.
+/// </summary>
+public sealed record NamedFunctionFile(string Field, string FileName, byte[] Bytes);

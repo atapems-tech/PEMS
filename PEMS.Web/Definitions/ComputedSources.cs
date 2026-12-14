@@ -16,6 +16,9 @@ namespace PEMS.Web.Definitions;
 // of the grid's filter of that name, or of the request's query ("param:<name>?" may be missing): a filter a query takes as its argument is not one of its column filters, and without a value for
 // a required one the source has no rows (the old operation grid: "nothing typed yet"). "filterable": ["*"] lets the grid filter by any column, as the operation grid did. The provider
 // computed-options gives the choices of a query (value and label columns), and a form may load its values from a query (FormLoad.Query); all three read through ComputedSources.ReadAsync.
+// SCRUM-1320 (joined in train 7): with "filterRows": true the grid's other filters and its quick search apply to the rows the query returns (NamedRows.Narrow: equality or contains over their
+// text), as the rows of a read operation were filtered, and no filter is refused; the quick search is left to the query when it takes "param:search". A filter or query value is matched to a
+// param: name with the case ignored.
 
 /// <summary>The pure parts of the computed data source: the index of the queries, the parameters, and the sort and paging of the rows.</summary>
 public static class ComputedSources
@@ -61,7 +64,7 @@ public static class ComputedSources
         IReadOnlyDictionary<string, string?>? query)
     {
         var bound = new Dictionary<string, string?>(StringComparer.Ordinal);
-        var taken = new HashSet<string>(StringComparer.Ordinal);
+        var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var missing = false;
         foreach (var (name, value) in args)
         {
@@ -69,9 +72,9 @@ public static class ComputedSources
             var param = value[ParamPrefix.Length..];
             var optional = param.EndsWith('?');
             if (optional) param = param[..^1];
-            var filter = filters?.FirstOrDefault(f => string.Equals(f.Field, param, StringComparison.Ordinal));
+            var filter = filters?.FirstOrDefault(f => string.Equals(f.Field, param, StringComparison.OrdinalIgnoreCase));
             if (filter is not null) taken.Add(param);
-            var given = filter?.Value ?? query?.GetValueOrDefault(param);
+            var given = filter?.Value ?? (query?.FirstOrDefault(q => string.Equals(q.Key, param, StringComparison.OrdinalIgnoreCase)) is { Key: not null } hit ? hit.Value : null);
             if (string.IsNullOrWhiteSpace(given)) { given = null; missing |= !optional; }
             bound[name] = given;
         }
@@ -127,6 +130,13 @@ public static class ComputedSources
     /// <summary>SCRUM-1321: the entry of <c>filterable</c> that allows a filter on any column.</summary>
     public const string AnyFilter = "*";
 
+    /// <summary>SCRUM-1320: <c>filterRows</c> of the definition (true or "true"): the provider filters the rows the query returns.</summary>
+    public static bool FilterRows(string? value) => string.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>SCRUM-1320: whether the definition's <c>args</c> give the query the quick search (<c>param:search</c>), so the provider does not search its rows again.</summary>
+    public static bool TakesSearch(IReadOnlyDictionary<string, string?> args)
+        => args.Values.Any(v => v is not null && v.StartsWith(ParamPrefix, StringComparison.Ordinal) && string.Equals(v[ParamPrefix.Length..].TrimEnd('?'), "search", StringComparison.OrdinalIgnoreCase));
+
     /// <summary>The rows sorted by the grid's sort (empty values first, numbers as numbers, dates as dates, text by the invariant culture) and cut to its page.</summary>
     public static IReadOnlyList<IReadOnlyDictionary<string, object?>> Page(IReadOnlyList<IReadOnlyDictionary<string, object?>> rows, GridRequest grid)
     {
@@ -178,6 +188,8 @@ public sealed class ComputedGridProvider(IServiceScopeFactory scopes, IEnumerabl
         if (parameters?["args"] is { } args && args is not JsonObject) errors.Add(new("/args", "wrong-type", "Def_Err_Type", "args is an object: name to value."));
         if (parameters?["filterable"] is { } filterable && (filterable is not JsonArray list || list.Any(n => EntityJson.Str(n) is not { Length: > 0 })))
             errors.Add(new("/filterable", "wrong-type", "Def_Err_Type", "filterable is a list of the names a grid may filter by."));
+        if (parameters?["filterRows"] is { } rowsNode && !(rowsNode is JsonValue rv && rv.TryGetValue<bool>(out _)))   // SCRUM-1320
+            errors.Add(new("/filterRows", "wrong-type", "Def_Err_Type", "filterRows is true or false."));
         return errors;
     }
 
@@ -203,9 +215,15 @@ public sealed class ComputedGridProvider(IServiceScopeFactory scopes, IEnumerabl
         using var scope = ActionScope.Open(scopes);
         if (request.Parameters.GetValueOrDefault("query") is not { } name || !_queries.TryGetValue(name, out var query)) throw new GridQueryException("unknown named query");
         var (args, missing, taken) = Bound(request);
-        var filters = ComputedSources.Filters(request.Grid, ComputedSources.Filterable(request.Parameters.GetValueOrDefault("filterable")), taken);
+        var filterable = ComputedSources.Filterable(request.Parameters.GetValueOrDefault("filterable"));
+        var filterRows = ComputedSources.FilterRows(request.Parameters.GetValueOrDefault("filterRows"));
+        var rest = request.Grid.Filters.Where(f => !taken.Contains(f.Field)).ToList();   // SCRUM-1320: with filterRows no filter is refused; the provider applies them to the rows
+        var filters = filterRows
+            ? rest.Where(f => filterable.Contains(f.Field, StringComparer.Ordinal) || filterable.Contains(ComputedSources.AnyFilter, StringComparer.Ordinal)).ToList()
+            : ComputedSources.Filters(request.Grid, filterable, taken);
         var rows = await ComputedSources.ReadAsync(scope.ServiceProvider, query, args, missing, filters, request.Grid.Search, request.Roles, request.UserName, request.Culture, ct)
                    ?? throw new UnauthorizedAccessException();
+        if (filterRows) rows = NamedRows.Narrow(rows, ComputedSources.TakesSearch(ComputedSources.Args(request.Parameters.GetValueOrDefault("args"))) ? null : request.Grid.Search, rest);
         return (ComputedSources.Page(rows, request.Grid).Cast<object>().ToList(), rows.Count);
     }
 }
@@ -251,7 +269,10 @@ public sealed class ComputedOptionsProvider(IServiceScopeFactory scopes, IEnumer
         if (request.Parameters.GetValueOrDefault("query") is not { } name || !_queries.TryGetValue(name, out var query)) return [];
         using var scope = ActionScope.Open(scopes);
         var (args, missing, _) = Bound(request);
-        var rows = await ComputedSources.ReadAsync(scope.ServiceProvider, query, args, missing, [], null, request.Roles, request.UserName, request.Culture, ct) ?? [];
+        IReadOnlyList<IReadOnlyDictionary<string, object?>> rows;
+        try { rows = await ComputedSources.ReadAsync(scope.ServiceProvider, query, args, missing, [], null, request.Roles, request.UserName, request.Culture, ct) ?? []; }
+        catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException) { return []; }   // SCRUM-1320: a business refusal of a read gives no choices, as operation-options
+
         var value = request.Parameters.GetValueOrDefault("value") ?? "value";
         var label = request.Parameters.GetValueOrDefault("label") ?? value;
         string Show(IReadOnlyDictionary<string, object?> r, string column) => r.TryGetValue(column, out var v) ? Convert.ToString(v, CultureInfo.InvariantCulture) ?? "" : "";
