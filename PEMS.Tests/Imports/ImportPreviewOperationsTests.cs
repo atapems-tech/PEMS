@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Caching.Memory;
 using PEMS.Application.Imports;
+using PEMS.Web.Functions.Imports;
 using PEMS.Web.Security;
-using PEMS.Web.Services;
 
 namespace PEMS.Tests.Imports;
 
@@ -33,7 +33,7 @@ public class ImportPreviewOperationsTests
         public byte[]? ErrorReport(ImportPreviewOutcome outcome) => outcome.RowsRejected > 0 ? [9] : null;
     }
 
-    private static ImportPreviewOperations Ops(IImportPreviewKind kind, IMemoryCache cache, int? user = 1) => new([kind], cache, new User(user));
+    private static ImportPreviewFunctions Ops(IImportPreviewKind kind, IMemoryCache cache, int? user = 1) => new([kind], cache, new User(user));
 
     [Fact]
     public async Task Validate_keeps_a_preview_and_commit_writes_it_once()

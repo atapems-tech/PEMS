@@ -4,7 +4,7 @@ using PEMS.AI.Models;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Help;
 
 /// <summary>
 /// طبق «PEMS Bilingual Help & Knowledge System» بخش ۱۱: پیاده‌سازی واقعی «Ask PEMS AI» - نه

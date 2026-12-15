@@ -6,7 +6,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Ai;
 
 /// <summary>
 /// پیاده‌سازی Semantic Search: Embedding محلی از طریق Ollama تولید می‌شود، در SQL Server

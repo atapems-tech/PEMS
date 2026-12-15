@@ -2,13 +2,14 @@ using Microsoft.Extensions.Caching.Memory;
 using PEMS.Application.Imports;
 using PEMS.Web.Security;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Imports;
 
 /// <summary>
-/// SCRUM-948: the generic import preview (see <see cref="IImportPreviewOperations"/>). The file and its validated result wait in the server cache under a random token
-/// bound to the signed-in user for 30 minutes; the browser keeps only the token. Every step asks the kind for its own permission first.
+/// SCRUM-1340 (W5-D): in the named-function home of the module imports: the operations of the area ImportPreview, moved without change (same model, action, permission, parameters and texts).
+/// Was: SCRUM-948: the generic import preview. The file and its validated result wait in the server cache under a random token bound to the signed-in user for 30 minutes; the browser keeps only the token. Every step asks the kind for its own permission first.
+/// Contract: SCRUM-948 (rebaselining SCRUM-892 TB-07): the generic two-step import of the baseline. Validate keeps the file and its validated result under a random token, bound to the user, for 30 minutes (nothing is written); the page <c>/p/import-preview?token=</c> shows the counts and the rows; Commit writes from the kept file and keeps the committed result under a new token. Each kind checks its own permission (the old controllers' checks), so the operations need only a signed-in user.
 /// </summary>
-public sealed class ImportPreviewOperations(IEnumerable<IImportPreviewKind> kinds, IMemoryCache cache, ICurrentUserService currentUser) : IImportPreviewOperations
+public sealed class ImportPreviewFunctions(IEnumerable<IImportPreviewKind> kinds, IMemoryCache cache, ICurrentUserService currentUser)
 {
     public const int MaxBytes = 5 * 1024 * 1024;
     private static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(30);
@@ -34,6 +35,7 @@ public sealed class ImportPreviewOperations(IEnumerable<IImportPreviewKind> kind
         return cache.TryGetValue(Key(token.Trim()), out Kept? kept) && kept is not null && kept.Owner == Owner ? kept : null;
     }
 
+    [PEMS.Application.Common.PemsOperation("ImportPreview", "Validate")]
     public async Task<ImportPreviewStepResult> ValidateAsync(string kind, byte[] file)
     {
         var k = KindOf(kind);
@@ -43,6 +45,7 @@ public sealed class ImportPreviewOperations(IEnumerable<IImportPreviewKind> kind
         return new(true, null, Keep(k.Kind, file, outcome));
     }
 
+    [PEMS.Application.Common.PemsOperation("ImportPreview", "Summary")]
     public Task<List<ImportPreviewSummaryRow>> SummaryAsync(string token)
     {
         var kept = Find(token);
@@ -52,9 +55,11 @@ public sealed class ImportPreviewOperations(IEnumerable<IImportPreviewKind> kind
         return Task.FromResult(new List<ImportPreviewSummaryRow> { new(token.Trim(), kept.Kind, stage, o.RowsRead, o.RowsAccepted, o.RowsRejected, o.Committed, o.CanCommit && !o.Committed, o.RowsRejected > 0, o.Detail) });
     }
 
+    [PEMS.Application.Common.PemsOperation("ImportPreview", "Rows")]
     public Task<List<ImportPreviewRow>> RowsAsync(string token)
         => Task.FromResult(Find(token)?.Outcome.Rows.ToList() ?? new List<ImportPreviewRow>());
 
+    [PEMS.Application.Common.PemsOperation("ImportPreview", "Commit")]
     public async Task<ImportPreviewStepResult> CommitAsync(string token)
     {
         var kept = Find(token);
@@ -68,6 +73,7 @@ public sealed class ImportPreviewOperations(IEnumerable<IImportPreviewKind> kind
         return new(true, null, Keep(k.Kind, kept.File, outcome));
     }
 
+    [PEMS.Application.Common.PemsOperation("ImportPreview", "Errors")]
     public async Task<ImportPreviewFileResult> ErrorsAsync(string token)
     {
         var kept = Find(token);

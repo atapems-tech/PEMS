@@ -3,7 +3,7 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Help;
 
 public sealed class HelpPageService(IHelpService help, IHelpVisualService visuals, IHelpWorkflowDiagramService workflows, IHelpStandardReferenceService standards, PEMSDbContext context, ICurrentUserContext user) : IHelpPageService
 {

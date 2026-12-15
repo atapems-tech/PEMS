@@ -28,26 +28,3 @@ public interface IImportPreviewKind
     /// <summary>The downloadable report of the rejected rows, or null when the kind has none.</summary>
     byte[]? ErrorReport(ImportPreviewOutcome outcome) => null;
 }
-
-/// <summary>
-/// SCRUM-948 (rebaselining SCRUM-892 TB-07): the generic two-step import of the baseline. Validate keeps the file and its validated result under a random token,
-/// bound to the user, for 30 minutes (nothing is written); the page <c>/p/import-preview?token=</c> shows the counts and the rows; Commit writes from the kept file
-/// and keeps the committed result under a new token. Each kind checks its own permission (the old controllers' checks), so the operations need only a signed-in user.
-/// </summary>
-public interface IImportPreviewOperations
-{
-    [PEMS.Application.Common.PemsOperation("ImportPreview", "Validate")]
-    Task<ImportPreviewStepResult> ValidateAsync(string kind, byte[] file);
-
-    [PEMS.Application.Common.PemsOperation("ImportPreview", "Summary")]
-    Task<List<ImportPreviewSummaryRow>> SummaryAsync(string token);
-
-    [PEMS.Application.Common.PemsOperation("ImportPreview", "Rows")]
-    Task<List<ImportPreviewRow>> RowsAsync(string token);
-
-    [PEMS.Application.Common.PemsOperation("ImportPreview", "Commit")]
-    Task<ImportPreviewStepResult> CommitAsync(string token);
-
-    [PEMS.Application.Common.PemsOperation("ImportPreview", "Errors")]
-    Task<ImportPreviewFileResult> ErrorsAsync(string token);
-}

@@ -4,7 +4,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Help;
 
 /// <summary>
 /// طبق «PEMS Bilingual Help & Knowledge System». همه‌ی کوئری‌های عمومی (غیر-ادمین) فقط

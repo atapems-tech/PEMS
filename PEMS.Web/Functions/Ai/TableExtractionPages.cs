@@ -8,10 +8,14 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Ai;
 
-/// <summary>SCRUM-830: the table extraction pages as read operations over the same services as the controller (see <see cref="ITableExtractionPagesOperations"/>).</summary>
-public sealed class TableExtractionPagesOperations(PEMSDbContext context, IDocumentAIService ai, IMemoryCache cache, ICurrentUserService currentUser) : ITableExtractionPagesOperations
+/// <summary>
+/// SCRUM-1340 (W5-D): in the named-function home of the module ai: the operations of the area TableExtractionPages, moved without change (same model, action, permission, parameters and texts).
+/// Was: SCRUM-830: the table extraction pages as read operations over the same services as the controller.
+/// Contract: SCRUM-830: the reads of TableExtractionController as operations: the attachment list, the extraction result (with AI or without; kept for ten minutes so the result page's three reads run the extraction once), the review batch with its figures and rows. The commands (stage, confirm, reject, link, bulk confirm) stay in TableExtractionFunctions.
+/// </summary>
+public sealed class TableExtractionPagesFunctions(PEMSDbContext context, IDocumentAIService ai, IMemoryCache cache, ICurrentUserService currentUser)
 {
     private static string PhysicalPath(DocumentAttachment attachment) => Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", attachment.FilePath.TrimStart('/', '\\'));
 
@@ -42,6 +46,7 @@ public sealed class TableExtractionPagesOperations(PEMSDbContext context, IDocum
         return (attachment, result);
     }
 
+    [PEMS.Application.Common.PemsOperation("TablePage", "Analysis", "TableExtraction.View")]
     public async Task<List<TableAnalysisHead>> AnalysisAsync(int attachmentId, string? mode = null, string? hint = null)
     {
         var (a, r) = await RunAsync(attachmentId, mode, hint);
@@ -51,6 +56,7 @@ public sealed class TableExtractionPagesOperations(PEMSDbContext context, IDocum
             i?.DocumentNo, i?.Title, i?.DocumentType, i?.Discipline, i?.RevisionNo, i?.VendorName, i == null ? null : $"{i.Area ?? "N/A"} / {i.Unit ?? "N/A"}", i?.System, r.Success && t != null && t.Rows.Any())];
     }
 
+    [PEMS.Application.Common.PemsOperation("TablePage", "AnalysisWarnings", "TableExtraction.View")]
     public async Task<List<TableAnalysisWarning>> AnalysisWarningsAsync(int attachmentId, string? mode = null, string? hint = null)
     {
         var (_, r) = await RunAsync(attachmentId, mode, hint);
@@ -58,6 +64,7 @@ public sealed class TableExtractionPagesOperations(PEMSDbContext context, IDocum
         return r == null ? [] : r.Warnings.Select(w => new TableAnalysisWarning(++n, w)).ToList();
     }
 
+    [PEMS.Application.Common.PemsOperation("TablePage", "AnalysisRows", "TableExtraction.View")]
     public async Task<List<TableAnalysisRow>> AnalysisRowsAsync(int attachmentId, string? mode = null, string? hint = null)
     {
         var (_, r) = await RunAsync(attachmentId, mode, hint);

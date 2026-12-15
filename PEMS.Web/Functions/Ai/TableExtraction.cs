@@ -6,10 +6,14 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Ai;
 
-/// <summary>SCRUM-753: the review commands of the table extraction pages over the import service (the texts of the controller are kept).</summary>
-public sealed class TableExtractionOperations(PEMSDbContext context, ITableExtractionImportService import) : ITableExtractionOperations
+/// <summary>
+/// SCRUM-1340 (W5-D): in the named-function home of the module ai: the operations of the area TableExtraction, moved without change (same model, action, permission, parameters and texts).
+/// Was: SCRUM-753: the review commands of the table extraction pages over the import service (the texts of the controller are kept).
+/// Contract: SCRUM-753: the review commands of the table extraction pages (same rules and texts as TableExtractionController). A failure of the service is a refusal with its message.
+/// </summary>
+public sealed class TableExtractionFunctions(PEMSDbContext context, ITableExtractionImportService import)
 {
     // attachment.FilePath is a web path (/uploads/intake/x.pdf), not a disk path
     private static string PhysicalPath(DocumentAttachment attachment) => Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", attachment.FilePath.TrimStart('/', '\\'));
@@ -21,6 +25,8 @@ public sealed class TableExtractionOperations(PEMSDbContext context, ITableExtra
         SpareOrHotSpare = r.SpareOrHotSpare, Remarks = r.Remarks, RawExtra = r.RawExtra
     };
 
+    /// <summary>Extracts the table again (without AI) and stages it as a batch to review; answers the id of the new batch.</summary>
+    [PEMS.Application.Common.PemsOperation("TableExtraction", "StageForReview", "TableExtraction.Create")]
     public async Task<int> StageForReviewAsync(int attachmentId, int? employeeId)
     {
         var attachment = await context.DocumentAttachments.FirstOrDefaultAsync(x => x.AttachmentId == attachmentId) ?? throw new InvalidOperationException("The file was not found.");
@@ -38,12 +44,14 @@ public sealed class TableExtractionOperations(PEMSDbContext context, ITableExtra
         }
     }
 
+    [PEMS.Application.Common.PemsOperation("TableExtraction", "ConfirmRow", "TableExtraction.Approve")]
     public async Task<(bool Success, string? Error)> ConfirmRowAsync(int rowId, int equipmentId, int? employeeId)
     {
         await import.ConfirmRowAsync(rowId, equipmentId, employeeId);
         return (true, "تایید شد و به Instrument متصل شد.");
     }
 
+    [PEMS.Application.Common.PemsOperation("TableExtraction", "BulkConfirm", "TableExtraction.Approve")]
     public async Task<(bool Success, string? Error)> BulkConfirmAsync(List<int> selectedRowIds, int? employeeId)
     {
         if (selectedRowIds.Count == 0) return (false, "هیچ ردیفی انتخاب نشده.");
@@ -53,6 +61,7 @@ public sealed class TableExtractionOperations(PEMSDbContext context, ITableExtra
         return (true, message);
     }
 
+    [PEMS.Application.Common.PemsOperation("TableExtraction", "ConfirmRowManual", "TableExtraction.Approve")]
     public async Task<(bool Success, string? Error)> ConfirmRowManualAsync(int rowId, string equipmentTagNumber, int? employeeId)
     {
         var equipment = await context.Equipments.FirstOrDefaultAsync(e => e.TagNumber == equipmentTagNumber);
@@ -61,6 +70,7 @@ public sealed class TableExtractionOperations(PEMSDbContext context, ITableExtra
         return (true, "تایید شد و به Instrument متصل شد.");
     }
 
+    [PEMS.Application.Common.PemsOperation("TableExtraction", "RejectRow", "TableExtraction.Create")]
     public async Task<(bool Success, string? Error)> RejectRowAsync(int rowId, string? comment, int? employeeId)
     {
         await import.RejectRowAsync(rowId, employeeId, comment);

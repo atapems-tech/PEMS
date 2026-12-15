@@ -8,13 +8,18 @@ using PEMS.Persistence.Context;
 using PEMS.Web.Resources;
 using PEMS.Web.Security;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Imports;
 
-/// <summary>SCRUM-706: the import center cards (the same visibility as before: role sets and the View permission of the module) and the employee and instrument imports moved out of their controllers unchanged.</summary>
-public sealed class ImportCenterOperations(PEMSDbContext context, IPermissionService permissions, IStringLocalizer<SharedResource> loc, LinkGenerator links) : IImportCenterOperations
+/// <summary>
+/// SCRUM-1340 (W5-D): in the named-function home of the module imports: the operations of the area ImportCenter, moved without change (same model, action, permission, parameters and texts).
+/// Was: SCRUM-706: the import center cards (the same visibility as before: role sets and the View permission of the module) and the employee and instrument imports moved out of their controllers unchanged.
+/// Contract: The import center and its two direct imports (SCRUM-706): the visible cards, and the employee and instrument spreadsheet imports (the same rules as before: the role gate of the card, exact matches only, nothing guessed).
+/// </summary>
+public sealed class ImportCenterFunctions(PEMSDbContext context, IPermissionService permissions, IStringLocalizer<SharedResource> loc, LinkGenerator links)
 {
     private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
 
+    [PEMS.Application.Common.PemsOperation("ImportCenter", "Entries")]
     public async Task<List<ImportCenterRow>> EntriesAsync(List<string> userRoles)
     {
         var rows = new List<ImportCenterRow>();
@@ -28,6 +33,7 @@ public sealed class ImportCenterOperations(PEMSDbContext context, IPermissionSer
         return rows;
     }
 
+    [PEMS.Application.Common.PemsOperation("ImportCenter", "ImportEmployees")]
     public async Task<ImportCenterResult> ImportEmployeesAsync(byte[] file, List<string> userRoles)
     {
         if (!ImportCatalog.CanUse("Employee", userRoles)) return new(false, "Access denied.");
@@ -82,6 +88,7 @@ public sealed class ImportCenterOperations(PEMSDbContext context, IPermissionSer
         return new(true, T($"ایمپورت تمام شد: {added} اضافه شد، {skippedDuplicate} تکراری رد شد، {skippedInvalid} نامعتبر رد شد.", $"Import finished: {added} added, {skippedDuplicate} duplicates skipped, {skippedInvalid} invalid skipped.") + (reasons.Count > 0 ? " | " + string.Join(" ; ", reasons) : ""));
     }
 
+    [PEMS.Application.Common.PemsOperation("ImportCenter", "ImportInstruments")]
     public async Task<ImportCenterResult> ImportInstrumentsAsync(byte[] file, List<string> userRoles)
     {
         if (!ImportCatalog.CanUse("Instrument", userRoles)) return new(false, "Access denied.");
