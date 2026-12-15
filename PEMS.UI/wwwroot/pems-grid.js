@@ -659,11 +659,25 @@
         if (!singleRow) {
             var navToolbar = shell.querySelector('.pems-grid__toolbar');
             var navScope = root.closest('.pems-mailbox__main, main') || document;
-            var navStrip = navScope.querySelector('.pems-content-blocks[data-pems-variant="toolbar-strip"]:not([data-pems-docked])');
+            var navStrip = navScope.querySelector(':is(.pems-content-blocks, .pems-sidenav)[data-pems-variant="toolbar-strip"]:not([data-pems-docked])');
             if (navToolbar && navStrip && (navStrip.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) {
                 navStrip.setAttribute('data-pems-docked', '1');
                 navStrip.classList.add('pems-grid__nav-strip');
                 navToolbar.insertBefore(navStrip, navToolbar.firstChild);
+            }
+            if (look.iconTools && navToolbar) {
+                var toolsEnd = navToolbar.querySelector('.pems-grid__tools');
+                if (toolsEnd) {
+                    Array.prototype.slice.call(navScope.querySelectorAll('form[action^="/a/"]:not([data-pems-docked])')).forEach(function (f) {
+                        if (!(f.compareDocumentPosition(root) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+                        var btn = f.querySelector('button[type="submit"]');
+                        if (!btn) return;
+                        f.setAttribute('data-pems-docked', '1');
+                        f.classList.add('d-inline-flex', 'm-0');
+                        btn.classList.add('btn-sm', 'pems-grid__create-btn');
+                        toolsEnd.appendChild(f);
+                    });
+                }
             }
         }
         var offsets = {};
@@ -1072,7 +1086,7 @@
             });
         }
         // the icon of an action: its own icon, else the one of its key (the words every list uses); no icon: the text button
-        var KEY_ICONS = { edit: 'bi-pencil', change: 'bi-pencil-square', follow: 'bi-bookmark', view: 'bi-eye', details: 'bi-eye', open: 'bi-box-arrow-up-right', show: 'bi-eye', delete: 'bi-trash', remove: 'bi-trash', discard: 'bi-trash', download: 'bi-download', preview: 'bi-eye', history: 'bi-clock-history', pdf: 'bi-file-earmark-pdf', approve: 'bi-check-lg', check: 'bi-check2-square', reject: 'bi-x-lg', activate: 'bi-toggle-on', deactivate: 'bi-toggle-off', toggle: 'bi-toggle-on', archive: 'bi-archive', reply: 'bi-reply', send: 'bi-send', submit: 'bi-send-check', refer: 'bi-share', 'refer-compose': 'bi-forward', sign: 'bi-pen', response: 'bi-calendar-event', return: 'bi-arrow-return-left', revise: 'bi-arrow-repeat', issue: 'bi-patch-check', close: 'bi-check2-circle', 'add-recipient': 'bi-person-plus', tag: 'bi-tag', remind: 'bi-bell', 'idc-approve': 'bi-check-circle', 'idc-comment': 'bi-chat-dots', 'idc-reject': 'bi-x-circle', 'client-reply': 'bi-envelope-check', 'client-response': 'bi-envelope-check', 'new-revision': 'bi-file-earmark-plus', revision: 'bi-file-earmark-plus', freeze: 'bi-snow', unfreeze: 'bi-sun', hold: 'bi-pause-circle', release: 'bi-play-circle', 'release-hold': 'bi-play-circle', analyze: 'bi-stars', ai: 'bi-stars', reanalyze: 'bi-arrow-clockwise', 'ai-data': 'bi-cpu', intelligence: 'bi-lightbulb', comment: 'bi-chat', 'add-comment': 'bi-chat-left-text', add: 'bi-plus-lg', create: 'bi-plus-lg', assign: 'bi-person-plus', print: 'bi-printer', upload: 'bi-upload', link: 'bi-link-45deg', copy: 'bi-files' };
+        var KEY_ICONS = { edit: 'bi-pencil', change: 'bi-pencil-square', follow: 'bi-bookmark', view: 'bi-eye', details: 'bi-eye', open: 'bi-box-arrow-up-right', show: 'bi-eye', delete: 'bi-trash', remove: 'bi-trash', discard: 'bi-trash', dismiss: 'bi-x-lg', read: 'bi-check2', download: 'bi-download', preview: 'bi-eye', history: 'bi-clock-history', pdf: 'bi-file-earmark-pdf', approve: 'bi-check-lg', check: 'bi-check2-square', reject: 'bi-x-lg', activate: 'bi-toggle-on', deactivate: 'bi-toggle-off', toggle: 'bi-toggle-on', archive: 'bi-archive', reply: 'bi-reply', send: 'bi-send', submit: 'bi-send-check', refer: 'bi-share', 'refer-compose': 'bi-forward', sign: 'bi-pen', response: 'bi-calendar-event', return: 'bi-arrow-return-left', revise: 'bi-arrow-repeat', issue: 'bi-patch-check', close: 'bi-check2-circle', 'add-recipient': 'bi-person-plus', tag: 'bi-tag', remind: 'bi-bell', 'idc-approve': 'bi-check-circle', 'idc-comment': 'bi-chat-dots', 'idc-reject': 'bi-x-circle', 'client-reply': 'bi-envelope-check', 'client-response': 'bi-envelope-check', 'new-revision': 'bi-file-earmark-plus', revision: 'bi-file-earmark-plus', freeze: 'bi-snow', unfreeze: 'bi-sun', hold: 'bi-pause-circle', release: 'bi-play-circle', 'release-hold': 'bi-play-circle', analyze: 'bi-stars', ai: 'bi-stars', reanalyze: 'bi-arrow-clockwise', 'ai-data': 'bi-cpu', intelligence: 'bi-lightbulb', comment: 'bi-chat', 'add-comment': 'bi-chat-left-text', add: 'bi-plus-lg', create: 'bi-plus-lg', assign: 'bi-person-plus', print: 'bi-printer', upload: 'bi-upload', link: 'bi-link-45deg', copy: 'bi-files' };
         function iconOf(a) { return a.icon || KEY_ICONS[a.key] || null; }
         // a row opens its details like the old lists: the view/details/open action of the row (a link), when the grid has one
         var ROW_KEYS = ['view', 'details', 'open', 'show'];

@@ -32,52 +32,10 @@
           "fa": "صندوق اعلان‌های شما (تعریف صفحه)"
         },
         "payload": {
-          "layout": "detail-page",
+          "layout": "list-page",
           "route": "notifications",
           "regions": {
-            "content": [
-              {
-                "id": "filters",
-                "component": "page-filters",
-                "inputs": {
-                  "id": "notifications-filters",
-                  "resetUrl": "/p/notifications",
-                  "fields": [
-                    {
-                      "name": "filter",
-                      "label": {
-                        "en": "Show",
-                        "fa": "نمایش"
-                      },
-                      "kind": "select",
-                      "value": "{{params.filter}}",
-                      "options": [
-                        {
-                          "value": "unread",
-                          "label": {
-                            "en": "Unread",
-                            "fa": "خوانده‌نشده"
-                          }
-                        },
-                        {
-                          "value": "read",
-                          "label": {
-                            "en": "Read",
-                            "fa": "خوانده‌شده"
-                          }
-                        },
-                        {
-                          "value": "dismissed",
-                          "label": {
-                            "en": "Dismissed",
-                            "fa": "ردشده"
-                          }
-                        }
-                      ]
-                    }
-                  ]
-                }
-              },
+            "toolbar": [
               {
                 "id": "mark-all",
                 "component": "action-button",
@@ -107,23 +65,76 @@
                   },
                   "icon": "bi-x-lg"
                 }
+              }
+            ],
+            "content": [
+              {
+                "id": "filter-pills",
+                "component": "side-panel-nav",
+                "settings": {
+                  "variant": "toolbar-strip"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Filter notifications",
+                    "fa": "فیلتر اعلان‌ها"
+                  },
+                  "current": "{{params.filter}}",
+                  "defaultKey": "all",
+                  "items": [
+                    {
+                      "key": "all",
+                      "href": "/p/notifications?filter=all",
+                      "label": {
+                        "en": "All",
+                        "fa": "همه"
+                      }
+                    },
+                    {
+                      "key": "unread",
+                      "href": "/p/notifications?filter=unread",
+                      "label": {
+                        "en": "Unread",
+                        "fa": "خوانده‌نشده"
+                      }
+                    },
+                    {
+                      "key": "read",
+                      "href": "/p/notifications?filter=read",
+                      "label": {
+                        "en": "Read",
+                        "fa": "خوانده‌شده"
+                      }
+                    },
+                    {
+                      "key": "dismissed",
+                      "href": "/p/notifications?filter=dismissed",
+                      "label": {
+                        "en": "Dismissed",
+                        "fa": "ردشده"
+                      }
+                    }
+                  ]
+                }
               },
               {
                 "id": "inbox",
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 25,
-                  "height": 520,
-                  "variant": "embedded",
+                  "variant": "minimal",
+                  "fit": "viewport",
                   "density": "compact"
                 },
                 "inputs": {
                   "id": "notifications",
                   "idField": "notificationId",
+                  "emphasisField": "isUnread",
                   "columns": [
                     {
                       "key": "title",
-                      "width": 260
+                      "width": 260,
+                      "href": "/x/notification-open?id={id}"
                     },
                     {
                       "key": "message",
@@ -139,16 +150,23 @@
                         "en": "Date",
                         "fa": "تاریخ"
                       },
-                      "width": 160
+                      "type": "date",
+                      "width": 150
                     },
                     {
                       "key": "status",
-                      "width": 110
+                      "type": "badge",
+                      "tones": {
+                        "Unread": "primary",
+                        "Read": "secondary",
+                        "Dismissed": "muted"
+                      },
+                      "width": 135
                     },
                     {
                       "key": "_actions",
                       "type": "actions",
-                      "width": 220,
+                      "width": 140,
                       "sortable": false,
                       "filterable": false,
                       "actions": [
@@ -164,7 +182,8 @@
                             "fa": "خوانده شد"
                           },
                           "url": "/a/notification-mark-read",
-                          "method": "post"
+                          "method": "post",
+                          "showWhen": "row.status == 'Unread'"
                         },
                         {
                           "key": "dismiss",
@@ -174,6 +193,7 @@
                           },
                           "url": "/a/notification-dismiss",
                           "method": "post",
+                          "showWhen": "row.status != 'Dismissed'",
                           "confirm": {
                             "en": "Dismiss this notification?",
                             "fa": "این اعلان رد شود؟"
