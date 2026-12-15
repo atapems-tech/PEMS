@@ -109,7 +109,10 @@
                 "width": 130,
                 "type": "bool"
               }
-            ]
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

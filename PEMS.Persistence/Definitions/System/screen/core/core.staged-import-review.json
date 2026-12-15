@@ -359,7 +359,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 50,
-                  "height": 540
+                  "height": 540,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "staged-import-rows",

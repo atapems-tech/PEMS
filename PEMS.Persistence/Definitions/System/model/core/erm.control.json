@@ -190,7 +190,10 @@
             "newLabel": {
               "fa": "جدید: کنترل‌های موجود",
               "en": "New: Existing controls"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

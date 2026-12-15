@@ -89,7 +89,10 @@
             "newLabel": {
               "en": "New maintenance group",
               "fa": "گروه تعمیراتی جدید"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

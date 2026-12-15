@@ -311,7 +311,8 @@
                       "width": 120,
                       "type": "date"
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "evidence",
@@ -386,7 +387,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "history",

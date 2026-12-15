@@ -674,7 +674,8 @@
                       },
                       "width": 360
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -768,6 +769,10 @@
                       "fa": "مسیر تأیید هنگام ارسال درخواست ساخته می‌شود."
                     }
                   }
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               },
               {
@@ -819,6 +824,10 @@
                       "fa": "ردیف تجهیزی وجود ندارد."
                     }
                   }
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               },
               {
@@ -913,6 +922,10 @@
                       "fa": "پیوستی وجود ندارد."
                     }
                   }
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               },
               {
@@ -996,6 +1009,10 @@
                       "fa": "هنوز سابقه‌ای ثبت نشده است."
                     }
                   }
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               },
               {
@@ -1063,6 +1080,10 @@
                       "fa": "یادداشتی وجود ندارد."
                     }
                   }
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               }
             ]

@@ -390,7 +390,8 @@
                       "width": 120,
                       "type": "date"
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -478,7 +479,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -534,7 +536,8 @@
                       "width": 120,
                       "type": "date"
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -579,7 +582,8 @@
                       "key": "status",
                       "width": 100
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -625,7 +629,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -652,7 +657,8 @@
                       "key": "status",
                       "width": 110
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               }
             ]

@@ -134,7 +134,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 360
+                  "height": 360,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "counts",
@@ -193,7 +195,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 5,
-                  "height": 160
+                  "height": 160,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "settings",
@@ -317,7 +321,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 420
+                  "height": 420,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "sections",
@@ -402,7 +408,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 420
+                  "height": 420,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "section-groups",
@@ -473,7 +481,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 420
+                  "height": 420,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "group2-maps",
@@ -559,7 +569,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 420
+                  "height": 420,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "steps",
@@ -692,7 +704,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 360
+                  "height": 360,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "approvers",
@@ -767,7 +781,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 420
+                  "height": 420,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "responsibilities",
@@ -907,7 +923,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 420
+                  "height": 420,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "commodity-responsibles",
@@ -1001,7 +1019,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 360
+                  "height": 360,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "findings",
@@ -1067,7 +1087,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 360
+                  "height": 360,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "stages",

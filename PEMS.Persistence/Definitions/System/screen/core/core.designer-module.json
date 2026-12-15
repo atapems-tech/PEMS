@@ -137,7 +137,9 @@
                 "id": "module",
                 "component": "data-grid",
                 "settings": {
-                  "selectable": false
+                  "selectable": false,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "module",
@@ -264,7 +266,9 @@
                 "id": "models",
                 "component": "data-grid",
                 "settings": {
-                  "selectable": false
+                  "selectable": false,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "models",
@@ -399,7 +403,9 @@
                 "id": "workflows",
                 "component": "data-grid",
                 "settings": {
-                  "selectable": false
+                  "selectable": false,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "workflows",
@@ -524,7 +530,9 @@
                 "id": "screens",
                 "component": "data-grid",
                 "settings": {
-                  "selectable": false
+                  "selectable": false,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "screens",
@@ -659,7 +667,9 @@
                 "id": "problems",
                 "component": "data-grid",
                 "settings": {
-                  "selectable": false
+                  "selectable": false,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "problems",

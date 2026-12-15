@@ -212,7 +212,10 @@
             "newLabel": {
               "fa": "جدید: واحدهای ثبت‌کننده",
               "en": "New: Registering units"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

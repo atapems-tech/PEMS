@@ -140,7 +140,10 @@
             "newLabel": {
               "fa": "جدید: ممیزی‌های ریسک",
               "en": "New: Risk audits"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {
@@ -356,7 +359,8 @@
                           "width": 140,
                           "type": "number"
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {
@@ -413,7 +417,8 @@
                           "width": 140,
                           "type": "date"
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {

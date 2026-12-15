@@ -97,7 +97,10 @@
             "en": "New indicator value",
             "fa": "مقدار شاخص جدید"
           },
-          "newPermission": "indicators.value.write"
+          "newPermission": "indicators.value.write",
+          "variant": "minimal",
+          "fit": "viewport",
+          "density": "compact"
         }
       },
       "origin": {

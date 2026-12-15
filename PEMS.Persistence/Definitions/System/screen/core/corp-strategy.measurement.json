@@ -137,7 +137,10 @@
             "newLabel": {
               "fa": "مقدار شاخص جدید",
               "en": "New indicator value"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {
@@ -391,7 +394,8 @@
                           "key": "status",
                           "width": 160
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {

@@ -95,7 +95,10 @@
             "newLabel": {
               "en": "New department",
               "fa": "دپارتمان جدید"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "regions": {
             "toolbar": [

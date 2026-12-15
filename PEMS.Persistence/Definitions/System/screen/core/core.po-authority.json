@@ -124,7 +124,10 @@
             "newLabel": {
               "en": "New rule",
               "fa": "قاعده‌ی جدید"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

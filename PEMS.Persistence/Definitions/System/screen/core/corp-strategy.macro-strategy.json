@@ -125,7 +125,10 @@
             "newLabel": {
               "fa": "استراتژی کلان جدید",
               "en": "New macro strategy"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {
@@ -291,7 +294,8 @@
                           },
                           "width": 160
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {
@@ -381,7 +385,8 @@
                           },
                           "width": 160
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {
@@ -421,7 +426,8 @@
                           },
                           "width": 160
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {
@@ -501,7 +507,8 @@
                           },
                           "width": 160
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {

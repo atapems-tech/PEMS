@@ -227,7 +227,8 @@
                     "width": 150,
                     "type": "number"
                   }
-                ]
+                ],
+                "density": "compact"
               }
             },
             {
@@ -268,7 +269,8 @@
                     "width": 150,
                     "type": "number"
                   }
-                ]
+                ],
+                "density": "compact"
               }
             },
             {
@@ -305,7 +307,8 @@
                     "width": 90,
                     "type": "number"
                   }
-                ]
+                ],
+                "density": "compact"
               }
             }
           ],
@@ -348,7 +351,8 @@
                     "width": 90,
                     "type": "number"
                   }
-                ]
+                ],
+                "density": "compact"
               }
             },
             {
@@ -389,7 +393,8 @@
                     "width": 120,
                     "type": "number"
                   }
-                ]
+                ],
+                "density": "compact"
               }
             },
             {
@@ -417,7 +422,8 @@
                     "width": 90,
                     "type": "number"
                   }
-                ]
+                ],
+                "density": "compact"
               }
             }
           ],
@@ -469,7 +475,8 @@
                     "width": 110,
                     "type": "number"
                   }
-                ]
+                ],
+                "density": "compact"
               }
             },
             {
@@ -501,7 +508,8 @@
                     "width": 90,
                     "type": "number"
                   }
-                ]
+                ],
+                "density": "compact"
               }
             }
           ]

@@ -135,7 +135,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 25,
-                  "height": 520
+                  "height": 520,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "requests",

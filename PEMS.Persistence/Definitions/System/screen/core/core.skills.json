@@ -85,7 +85,10 @@
             "newLabel": {
               "en": "New skill",
               "fa": "مهارت جدید"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

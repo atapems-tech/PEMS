@@ -130,7 +130,10 @@
             "newLabel": {
               "fa": "ذی‌نفع جدید",
               "en": "New stakeholder"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {
@@ -273,7 +276,8 @@
                           "width": 160,
                           "type": "number"
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {
@@ -340,7 +344,8 @@
                           },
                           "width": 160
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {

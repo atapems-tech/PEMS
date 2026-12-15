@@ -98,7 +98,10 @@
                 "width": 150,
                 "type": "datetime"
               }
-            ]
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

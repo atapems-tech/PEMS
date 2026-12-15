@@ -84,7 +84,10 @@
           "newLabel": {
             "fa": "چک‌لیست نظافت جدید",
             "en": "New cleaning checklist"
-          }
+          },
+          "variant": "minimal",
+          "fit": "viewport",
+          "density": "compact"
         }
       },
       "origin": {

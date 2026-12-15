@@ -122,7 +122,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 420
+                  "height": 420,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "fleet",
@@ -239,7 +241,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 320
+                  "height": 320,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "classes",
@@ -356,7 +360,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 320
+                  "height": 320,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "bad-actors",
@@ -461,7 +467,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 320
+                  "height": 320,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "pareto",
@@ -503,7 +511,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 5,
-                  "height": 130
+                  "height": 130,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "pm",
@@ -606,7 +616,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 220
+                  "height": 220,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "types",
@@ -670,7 +682,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 5,
-                  "height": 130
+                  "height": 130,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "emergency",
@@ -720,7 +734,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 260
+                  "height": 260,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "repeat",
@@ -783,7 +799,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 200
+                  "height": 200,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "crit",
@@ -860,7 +878,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 200
+                  "height": 200,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "critm",
@@ -964,7 +984,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 5,
-                  "height": 130
+                  "height": 130,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "quality",
@@ -1087,7 +1109,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 5,
-                  "height": 130
+                  "height": 130,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "foundation",
@@ -1136,7 +1160,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 5,
-                  "height": 130
+                  "height": 130,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "predictive",

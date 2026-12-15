@@ -119,7 +119,10 @@
             "newLabel": {
               "fa": "هدف کلان جدید",
               "en": "New macro goal"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {
@@ -288,7 +291,8 @@
                           },
                           "width": 160
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {
@@ -328,7 +332,8 @@
                           },
                           "width": 160
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {
@@ -368,7 +373,8 @@
                           },
                           "width": 160
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {

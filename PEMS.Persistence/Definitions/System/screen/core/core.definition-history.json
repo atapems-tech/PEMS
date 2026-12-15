@@ -96,7 +96,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 50,
-                  "height": 360
+                  "height": 360,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "definition-versions",
@@ -226,7 +228,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 50,
-                  "height": 360
+                  "height": 360,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "definition-diff",

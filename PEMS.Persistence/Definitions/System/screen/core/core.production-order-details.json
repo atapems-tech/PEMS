@@ -338,7 +338,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -427,6 +428,10 @@
                       "width": 110
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               }
             ]

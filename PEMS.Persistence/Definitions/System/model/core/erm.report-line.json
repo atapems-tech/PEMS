@@ -246,7 +246,10 @@
             "newLabel": {
               "fa": "جدید: عکس فوری ثبت ریسک در گزارش",
               "en": "New: Report register snapshot"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

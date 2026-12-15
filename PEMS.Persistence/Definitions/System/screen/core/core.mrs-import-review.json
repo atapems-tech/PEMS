@@ -301,7 +301,9 @@
                 "settings": {
                   "pageSize": 50,
                   "height": 560,
-                  "selectable": true
+                  "selectable": true,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "rows",

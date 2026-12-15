@@ -122,7 +122,9 @@
                 "settings": {
                   "pageSize": 50,
                   "height": 480,
-                  "selectable": true
+                  "selectable": true,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "candidates",

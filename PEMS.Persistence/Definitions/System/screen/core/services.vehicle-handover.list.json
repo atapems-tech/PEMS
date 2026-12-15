@@ -100,7 +100,10 @@
           "newLabel": {
             "fa": "تحویل جدید",
             "en": "New handover"
-          }
+          },
+          "variant": "minimal",
+          "fit": "viewport",
+          "density": "compact"
         }
       },
       "origin": {

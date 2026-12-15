@@ -58,7 +58,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 5,
-                  "height": 120
+                  "height": 120,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "totals",
@@ -91,7 +93,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 20,
-                  "height": 300
+                  "height": 300,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "by-discipline",
@@ -150,7 +154,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 20,
-                  "height": 300
+                  "height": 300,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "by-severity",
@@ -182,7 +188,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 20,
-                  "height": 300
+                  "height": 300,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "by-month",

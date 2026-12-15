@@ -86,7 +86,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 200,
-                  "height": 420
+                  "height": 420,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "menu-tree",

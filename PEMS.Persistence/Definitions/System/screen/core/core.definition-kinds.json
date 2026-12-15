@@ -101,7 +101,10 @@
                 "width": 150,
                 "type": "number"
               }
-            ]
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "regions": {
             "kpis": [

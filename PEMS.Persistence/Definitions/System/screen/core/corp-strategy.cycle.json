@@ -138,7 +138,10 @@
             "newLabel": {
               "fa": "دوره‌ی برنامه‌ریزی جدید",
               "en": "New planning cycle"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {
@@ -396,7 +399,8 @@
                           "width": 160,
                           "type": "number"
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {

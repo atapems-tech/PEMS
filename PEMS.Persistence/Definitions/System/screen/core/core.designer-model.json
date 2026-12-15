@@ -161,7 +161,9 @@
                 "id": "fields",
                 "component": "data-grid",
                 "settings": {
-                  "selectable": false
+                  "selectable": false,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "fields",
@@ -413,7 +415,9 @@
                 "id": "problems",
                 "component": "data-grid",
                 "settings": {
-                  "selectable": false
+                  "selectable": false,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "problems",

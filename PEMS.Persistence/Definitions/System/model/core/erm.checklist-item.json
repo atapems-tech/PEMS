@@ -184,7 +184,10 @@
             "newLabel": {
               "fa": "جدید: الگوی چک‌لیست ممیزی",
               "en": "New: Audit checklist template"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

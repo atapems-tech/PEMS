@@ -229,7 +229,10 @@
             "newLabel": {
               "fa": "ارکان جهت‌ساز جدید",
               "en": "New direction statement"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

@@ -85,7 +85,10 @@
             "newLabel": {
               "en": "New qualification",
               "fa": "صلاحیت جدید"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

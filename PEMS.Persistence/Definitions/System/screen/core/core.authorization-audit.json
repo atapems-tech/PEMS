@@ -110,7 +110,10 @@
                 },
                 "width": 130
               }
-            ]
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

@@ -124,7 +124,10 @@
           "newLabel": {
             "fa": "درخواست خودروی جدید",
             "en": "New vehicle request"
-          }
+          },
+          "variant": "minimal",
+          "fit": "viewport",
+          "density": "compact"
         }
       },
       "origin": {

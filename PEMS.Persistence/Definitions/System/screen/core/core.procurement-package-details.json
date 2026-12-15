@@ -296,7 +296,8 @@
                       "width": 110,
                       "type": "number"
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -354,7 +355,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -410,7 +412,8 @@
                       },
                       "width": 120
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -509,7 +512,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -557,7 +561,8 @@
                       "width": 140,
                       "type": "date"
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               }
             ]

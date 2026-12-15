@@ -88,7 +88,10 @@
           "newLabel": {
             "fa": "ردیف منوی جدید",
             "en": "New menu row"
-          }
+          },
+          "variant": "minimal",
+          "fit": "viewport",
+          "density": "compact"
         }
       },
       "origin": {

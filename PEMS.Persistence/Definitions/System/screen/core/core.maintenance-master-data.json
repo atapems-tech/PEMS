@@ -110,7 +110,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 360
+                  "height": 360,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "g-groups",
@@ -224,7 +226,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 360
+                  "height": 360,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "g-skills",
@@ -337,7 +341,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 360
+                  "height": 360,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "g-qualifications",
@@ -450,7 +456,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 360
+                  "height": 360,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "g-certifications",
@@ -563,7 +571,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 360
+                  "height": 360,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "g-maintenance-types",
@@ -676,7 +686,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 360
+                  "height": 360,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "g-strategy-types",
@@ -789,7 +801,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 360
+                  "height": 360,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "g-equipment-classes",
@@ -902,7 +916,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 360
+                  "height": 360,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "g-standards",
@@ -1023,7 +1039,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 360
+                  "height": 360,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "g-activities",
@@ -1119,7 +1137,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 360
+                  "height": 360,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "g-failure-modes",
@@ -1207,7 +1227,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 360
+                  "height": 360,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "g-pm-templates",
@@ -1336,7 +1358,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 360
+                  "height": 360,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "g-evaluation-profiles",
@@ -1448,7 +1472,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 360
+                  "height": 360,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "g-evaluation-limits",
@@ -1602,7 +1628,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 360
+                  "height": 360,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "g-condition-priorities",

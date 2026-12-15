@@ -194,7 +194,10 @@
             "newLabel": {
               "fa": "اهمیت هدف از دید واحد جدید",
               "en": "New objective importance by unit"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

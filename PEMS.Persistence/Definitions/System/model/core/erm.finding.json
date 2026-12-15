@@ -178,7 +178,10 @@
             "newLabel": {
               "fa": "جدید: یافته‌های ممیزی",
               "en": "New: Audit findings"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

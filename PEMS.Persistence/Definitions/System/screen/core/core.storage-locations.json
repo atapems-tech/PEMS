@@ -97,7 +97,10 @@
             "newLabel": {
               "en": "New storage location",
               "fa": "محل نگهداری جدید"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

@@ -229,7 +229,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -290,7 +291,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -383,7 +385,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -476,7 +479,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -569,7 +573,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -662,7 +667,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -755,7 +761,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -848,7 +855,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -927,7 +935,8 @@
                       "width": 90,
                       "type": "bool"
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -1020,7 +1029,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -1099,7 +1109,8 @@
                       "width": 90,
                       "type": "bool"
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -1178,7 +1189,8 @@
                       "width": 90,
                       "type": "bool"
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -1271,7 +1283,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -1364,7 +1377,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -1457,7 +1471,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -1536,7 +1551,8 @@
                       "width": 90,
                       "type": "bool"
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -1615,7 +1631,8 @@
                       "width": 90,
                       "type": "bool"
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -1708,7 +1725,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -1801,7 +1819,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -1894,7 +1913,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               }
             ]

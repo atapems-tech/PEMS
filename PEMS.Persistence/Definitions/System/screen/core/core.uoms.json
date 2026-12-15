@@ -94,7 +94,10 @@
             "newLabel": {
               "en": "New unit of measure",
               "fa": "واحد اندازه‌گیری جدید"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

@@ -129,7 +129,10 @@
             "newLabel": {
               "fa": "جدید: ثبت ریسک‌ها و فرصت‌ها",
               "en": "New: Risk and opportunity register"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {
@@ -388,7 +391,8 @@
                           },
                           "width": 140
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {
@@ -450,7 +454,8 @@
                           "width": 140,
                           "type": "bool"
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {
@@ -528,7 +533,8 @@
                           },
                           "width": 140
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {
@@ -649,7 +655,8 @@
                             "BREACH": "danger"
                           }
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {
@@ -715,7 +722,8 @@
                           "key": "status",
                           "width": 140
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {

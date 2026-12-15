@@ -95,7 +95,10 @@
             "en": "New maturity criterion",
             "fa": "معیار بلوغ جدید"
           },
-          "newPermission": "maturity.criterion.write"
+          "newPermission": "maturity.criterion.write",
+          "variant": "minimal",
+          "fit": "viewport",
+          "density": "compact"
         }
       },
       "origin": {

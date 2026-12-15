@@ -83,7 +83,10 @@
           "newLabel": {
             "fa": "چک‌لیست آبدارخانه‌ی جدید",
             "en": "New pantry checklist"
-          }
+          },
+          "variant": "minimal",
+          "fit": "viewport",
+          "density": "compact"
         }
       },
       "origin": {

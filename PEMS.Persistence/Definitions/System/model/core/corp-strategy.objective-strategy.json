@@ -134,7 +134,10 @@
             "newLabel": {
               "fa": "پیوند هدف راهبردی و استراتژی کلان جدید",
               "en": "New objective and macro strategy link"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {
