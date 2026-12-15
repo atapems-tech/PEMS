@@ -53,6 +53,9 @@
                       "value": "{{params.procurementPackageId}}"
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "minimal"
                 }
               },
               {
@@ -153,7 +156,10 @@
                   "newLabel": {
                     "en": "New tender",
                     "fa": "مناقصه جدید"
-                  }
+                  },
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 }
               }
             ]

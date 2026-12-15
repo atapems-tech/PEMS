@@ -138,7 +138,10 @@
                       "en": "No spaces are available to you yet.",
                       "fa": "هنوز فضایی برای شما در دسترس نیست."
                     }
-                  }
+                  },
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 }
               }
             ]

@@ -103,6 +103,9 @@
                       "labelField": "displayName"
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "minimal"
                 }
               },
               {
@@ -163,7 +166,10 @@
                       },
                       "width": 360
                     }
-                  ]
+                  ],
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 }
               }
             ]

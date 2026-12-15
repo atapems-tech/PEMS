@@ -111,6 +111,9 @@
                       "labelField": "userName"
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "minimal"
                 }
               },
               {
@@ -176,7 +179,10 @@
                       "width": 300,
                       "filterable": false
                     }
-                  ]
+                  ],
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 }
               }
             ]

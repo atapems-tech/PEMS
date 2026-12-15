@@ -223,7 +223,10 @@
                   "newLabel": {
                     "en": "Apply pending updates",
                     "fa": "اعمال به‌روزرسانی‌های در انتظار"
-                  }
+                  },
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 }
               },
               {

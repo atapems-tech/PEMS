@@ -246,7 +246,10 @@
                   "newLabel": {
                     "en": "New position",
                     "fa": "سمت جدید"
-                  }
+                  },
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "positions",
