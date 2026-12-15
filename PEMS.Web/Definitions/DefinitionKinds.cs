@@ -308,6 +308,15 @@ public sealed class PageDefinitionKind : IDefinitionKind
                                 foreach (var extra in ti.Select(x => x.Key).Where(k => k is not ("source" or "authorField" or "textField" or "whenField" or "statusField" or "toneField" or "href" or "actionLabel"))) errors.Add(new(at + "/bindings/threadItems/" + extra, "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of a threadItems binding."));
                                 continue;
                             }
+                            if (bname == "workflowHistory")
+                            {
+                                // SCRUM-1012 / SCRUM-1249: entries of a workflow-history timeline from a /d/ data source
+                                if (bnode is not JsonObject wh) { errors.Add(new(at + "/bindings/workflowHistory", "wrong-type", "Def_Err_Type", "workflowHistory is an object (source).")); continue; }
+                                var whsrc = wh["source"] is JsonValue whs && whs.GetValueKind() == JsonValueKind.String ? (string?)whs : null;
+                                if (whsrc is null || !System.Text.RegularExpressions.Regex.IsMatch(whsrc, "^/d/[a-z0-9][a-z0-9._-]*([?].*)?$")) errors.Add(new(at + "/bindings/workflowHistory/source", "invalid", "Def_Err_Binding", "source is /d/{key} of a grid data source."));
+                                foreach (var extra in wh.Select(x => x.Key).Where(k => k is not "source")) errors.Add(new(at + "/bindings/workflowHistory/" + extra, "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of a workflowHistory binding."));
+                                continue;
+                            }
                             if (bname == "filterOptions")
                             {
                                 if (bnode is not JsonArray fltList || fltList.Count == 0 || fltList.Count > 10) { errors.Add(new(at + "/bindings/filterOptions", "wrong-type", "Def_Err_Type", "filterOptions is a list of 1 to 10 { field, source, valueField, labelField }.")); continue; }
@@ -350,7 +359,7 @@ public sealed class PageDefinitionKind : IDefinitionKind
                                 if (ch["series"] is not JsonArray sa || sa.Count == 0 || sa.Any(x => !(x is JsonObject xo && xo["field"] is JsonValue xf && xf.GetValueKind() == JsonValueKind.String))) errors.Add(new(at + "/bindings/chart/series", "required", "Def_Err_Required", "series is a list of { field, name, color }."));
                                 continue;
                             }
-                            if (bname != "record") { errors.Add(new(at + "/bindings/" + bname, "unknown-property", "Def_Err_UnknownProperty", $"'{bname}' is not a binding (record, chart, each, matrix, steps, filterOptions, navItems, threadItems)." )); continue; }
+                            if (bname != "record") { errors.Add(new(at + "/bindings/" + bname, "unknown-property", "Def_Err_UnknownProperty", $"'{bname}' is not a binding (record, chart, each, matrix, steps, filterOptions, navItems, threadItems, workflowHistory)." )); continue; }
                             if (bnode is not JsonObject rec) { errors.Add(new(at + "/bindings/record", "wrong-type", "Def_Err_Type", "record is an object (source, idField, id).")); continue; }
                             var src = rec["source"] is JsonValue sv && sv.GetValueKind() == JsonValueKind.String ? (string?)sv : null;
                             if (src is null || !System.Text.RegularExpressions.Regex.IsMatch(src, "^/d/[a-z0-9][a-z0-9._-]*([?].*)?$")) errors.Add(new(at + "/bindings/record/source", "invalid", "Def_Err_Binding", "source is /d/{key} of a grid data source."));
@@ -391,7 +400,7 @@ public sealed class PageDefinitionKind : IDefinitionKind
                 }
                 if (wrongGroup) continue;
                 var options = PEMS.UI.Abstractions.ComponentSettings.Options(inst);
-                var supplied = new List<string>(); if (inst["bindings"] is JsonObject bnds) { if (bnds.ContainsKey("steps")) supplied.Add("steps"); if (bnds.ContainsKey("navItems")) supplied.Add("items"); if (bnds.ContainsKey("threadItems")) supplied.Add("comments"); if (bnds.ContainsKey("matrix")) { supplied.Add("rows"); supplied.Add("columns"); } if (bnds["each"]?["map"] is JsonObject eachMap) supplied.AddRange(eachMap.Select(x => x.Key.Split('.')[0])); }
+                var supplied = new List<string>(); if (inst["bindings"] is JsonObject bnds) { if (bnds.ContainsKey("steps")) supplied.Add("steps"); if (bnds.ContainsKey("navItems")) supplied.Add("items"); if (bnds.ContainsKey("threadItems")) supplied.Add("comments"); if (bnds.ContainsKey("workflowHistory")) supplied.Add("entries"); if (bnds.ContainsKey("matrix")) { supplied.Add("rows"); supplied.Add("columns"); } if (bnds["each"]?["map"] is JsonObject eachMap) supplied.AddRange(eachMap.Select(x => x.Key.Split('.')[0])); }
                 foreach (var e in _catalog.Validate(component, options.ToJsonString(), supplied).Errors)
                     errors.Add(new(at + "/" + GroupOf(component, e.Pointer) + e.Pointer, e.Code, e.MessageKey, e.Message));
             }
