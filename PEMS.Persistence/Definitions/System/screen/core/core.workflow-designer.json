@@ -255,6 +255,10 @@
                       ]
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               },
               {
@@ -364,6 +368,10 @@
                       ]
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               }
             ]

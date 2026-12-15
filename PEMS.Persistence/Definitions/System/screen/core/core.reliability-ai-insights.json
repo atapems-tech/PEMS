@@ -179,7 +179,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 50,
-                  "height": 520
+                  "height": 520,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "insights",

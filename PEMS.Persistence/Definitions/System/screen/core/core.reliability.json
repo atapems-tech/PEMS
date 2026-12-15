@@ -150,7 +150,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 25,
-                  "height": 420
+                  "height": 420,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "fleet",
@@ -276,7 +278,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 15,
-                  "height": 320
+                  "height": 320,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "classes",
@@ -401,7 +405,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 20,
-                  "height": 320
+                  "height": 320,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "modes",
@@ -451,7 +457,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 20,
-                  "height": 320
+                  "height": 320,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "causes",
@@ -501,7 +509,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 20,
-                  "height": 320
+                  "height": 320,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "bad-actors",
@@ -614,7 +624,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 24,
-                  "height": 320
+                  "height": 320,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "trend",

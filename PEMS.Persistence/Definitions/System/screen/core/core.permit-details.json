@@ -364,6 +364,10 @@
                       ]
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               },
               {
@@ -427,6 +431,10 @@
                       "type": "bool"
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               },
               {
@@ -506,6 +514,10 @@
                       "filterable": false
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               },
               {
@@ -565,6 +577,10 @@
                       "type": "datetime"
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               },
               {
@@ -647,6 +663,10 @@
                       "filterable": false
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               },
               {
@@ -789,6 +809,10 @@
                       ]
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               },
               {
@@ -919,6 +943,10 @@
                       ]
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               },
               {
@@ -1025,6 +1053,10 @@
                       ]
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               },
               {
@@ -1113,6 +1145,10 @@
                       ]
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               },
               {
@@ -1162,6 +1198,10 @@
                       "type": "datetime"
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               },
               {
@@ -1214,6 +1254,10 @@
                       ]
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               },
               {
@@ -1272,6 +1316,10 @@
                       "filterable": false
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               }
             ]

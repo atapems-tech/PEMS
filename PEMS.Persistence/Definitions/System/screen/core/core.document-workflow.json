@@ -114,7 +114,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 25,
-                  "height": 460
+                  "height": 460,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "pending",
@@ -221,7 +223,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 30,
-                  "height": 420
+                  "height": 420,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "history",

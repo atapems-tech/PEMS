@@ -266,6 +266,10 @@
                       "width": 520
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               },
               {

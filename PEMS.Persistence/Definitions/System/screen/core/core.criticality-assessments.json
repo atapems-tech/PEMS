@@ -102,6 +102,9 @@
                       "labelField": "label"
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "minimal"
                 }
               },
               {
@@ -134,7 +137,10 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 50,
-                  "height": 560
+                  "height": 560,
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "queue",

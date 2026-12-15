@@ -331,7 +331,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 5,
-                  "height": 200
+                  "height": 200,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "attribution",
@@ -371,7 +373,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 5,
-                  "height": 200
+                  "height": 200,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "not-recommended",
@@ -394,7 +398,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 25,
-                  "height": 520
+                  "height": 520,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "recommendations",

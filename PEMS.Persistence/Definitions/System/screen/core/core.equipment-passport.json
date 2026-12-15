@@ -405,7 +405,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 5,
-                  "height": 130
+                  "height": 130,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "instrument",
@@ -519,7 +521,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 5,
-                  "height": 130
+                  "height": 130,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "mechanical",
@@ -626,7 +630,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 5,
-                  "height": 130
+                  "height": 130,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "cm",
@@ -944,7 +950,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 5,
-                  "height": 130
+                  "height": 130,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "asset",

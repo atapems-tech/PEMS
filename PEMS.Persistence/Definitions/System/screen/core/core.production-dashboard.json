@@ -275,7 +275,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 320
+                  "height": 320,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "orders",
@@ -383,7 +385,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 320
+                  "height": 320,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "batches",
@@ -487,7 +491,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 320
+                  "height": 320,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "losses",

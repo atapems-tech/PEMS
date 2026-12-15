@@ -203,7 +203,9 @@
                 "id": "definition-editor-parts",
                 "component": "data-grid",
                 "settings": {
-                  "selectable": false
+                  "selectable": false,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "definition-editor-parts",
@@ -336,7 +338,9 @@
                 "id": "definition-editor-schema",
                 "component": "data-grid",
                 "settings": {
-                  "selectable": false
+                  "selectable": false,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "definition-editor-schema",
@@ -459,7 +463,9 @@
                 "id": "definition-editor-problems",
                 "component": "data-grid",
                 "settings": {
-                  "selectable": false
+                  "selectable": false,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "definition-editor-problems",
@@ -546,7 +552,9 @@
                 "id": "definition-editor-upstream",
                 "component": "data-grid",
                 "settings": {
-                  "selectable": false
+                  "selectable": false,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "definition-editor-upstream",

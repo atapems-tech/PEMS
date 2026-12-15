@@ -73,7 +73,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 25,
-                  "height": 480
+                  "height": 480,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "batches",

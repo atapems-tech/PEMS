@@ -271,7 +271,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 320
+                  "height": 320,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "tasks",
@@ -384,7 +386,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 320
+                  "height": 320,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "documents",
@@ -446,7 +450,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 320
+                  "height": 320,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "equipment",
@@ -500,7 +506,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 320
+                  "height": 320,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "vdr",
@@ -562,7 +570,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 320
+                  "height": 320,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "mrs",

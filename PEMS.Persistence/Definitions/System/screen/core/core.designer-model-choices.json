@@ -95,7 +95,9 @@
                 "id": "choices",
                 "component": "data-grid",
                 "settings": {
-                  "selectable": false
+                  "selectable": false,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "choices",

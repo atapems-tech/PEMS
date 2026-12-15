@@ -253,7 +253,9 @@
                 "id": "items",
                 "component": "data-grid",
                 "settings": {
-                  "selectable": true
+                  "selectable": true,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "task-backlog-items",

@@ -74,7 +74,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 20,
-                  "height": 300
+                  "height": 300,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "ncr-patterns",
@@ -247,7 +249,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 20,
-                  "height": 240
+                  "height": 240,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "by-discipline",
@@ -305,7 +309,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 20,
-                  "height": 240
+                  "height": 240,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "by-stage",
@@ -363,7 +369,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 20,
-                  "height": 240
+                  "height": 240,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "by-vendor",

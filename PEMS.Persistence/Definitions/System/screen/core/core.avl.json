@@ -243,6 +243,9 @@
                       "labelField": "edition"
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "minimal"
                 }
               },
               {
@@ -250,7 +253,10 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 50,
-                  "height": 580
+                  "height": 580,
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "avl-entries",
