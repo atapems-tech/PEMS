@@ -5,7 +5,7 @@ using PEMS.Application.PartCatalogue;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.PartCatalogue;
 
 /// <summary>
 /// جستجوی قطعه‌ی موجود + کاندیدهای تکراری بر پایه‌ی داده‌ی واقعی: درخواست‌های «تکمیل‌شده»ی کاتالوگ (قطعه‌ی تأییدشده با
