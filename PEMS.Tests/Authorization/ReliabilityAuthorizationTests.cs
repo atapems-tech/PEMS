@@ -7,6 +7,7 @@ using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
+using PEMS.Web.Functions.Reliability;
 using PEMS.Web.Security;
 
 namespace PEMS.Tests.Authorization;
@@ -53,10 +54,10 @@ public class ReliabilityAuthorizationTests
         return true;
     }
 
-    // SCRUM-746: every read of the reliability pages is an operation of IReliabilityPagesOperations with the permission Reliability.View;
+    // SCRUM-746: every read of the reliability pages is an operation of ReliabilityPagesFunctions with the permission Reliability.View;
     // the action and data hosts refuse a caller without it before they call the operation.
     private static string ViewPermission(string method)
-        => ((PEMS.Application.Common.PemsOperationAttribute)typeof(IReliabilityPagesOperations).GetMethod(method)!
+        => ((PEMS.Application.Common.PemsOperationAttribute)typeof(ReliabilityPagesFunctions).GetMethod(method)!
             .GetCustomAttributes(typeof(PEMS.Application.Common.PemsOperationAttribute), false)[0]).Permission!;
 
     [Theory]
@@ -90,7 +91,7 @@ public class ReliabilityAuthorizationTests
         var intelligence = new ReliabilityIntelligenceService(ctx);
         var ramWeibull = new RamWeibullService(ctx, reliabilityService);
         var rcmFeedback = new RcmFeedbackService(ctx);
-        var ops = new PEMS.Web.Services.ReliabilityPagesOperations(reliabilityService, analytics, new ReliabilityDataQualityService(ctx), intelligence, rcmFeedback, ramWeibull, new ReliabilitySimulationService(ramWeibull),
+        var ops = new ReliabilityPagesFunctions(reliabilityService, analytics, new ReliabilityDataQualityService(ctx), intelligence, rcmFeedback, ramWeibull, new ReliabilitySimulationService(ramWeibull),
             new ConditionMonitoringService(ctx), new PredictiveMaintenanceService(ctx), null!, null!, null!);
         Assert.Null(await ops.TrendAsync(99999, "custom", new DateTime(2020, 1, 1), new DateTime(2026, 1, 1)));
         Assert.Empty(await ops.FleetAsync());

@@ -7,6 +7,7 @@ using PEMS.Persistence.Services;
 using PEMS.Web.Functions.Maintenance;
 using PEMS.Persistence.Services.SearchProviders;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.Reliability;
 
 namespace PEMS.Tests.Rcm;
 

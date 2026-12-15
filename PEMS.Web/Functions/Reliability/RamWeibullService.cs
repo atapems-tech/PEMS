@@ -2,8 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Reliability;
 
 /// <summary>
 /// طبق «PEMS Phase 9» بند ۱۲/۱۳. Weibull از فاصله‌های واقعی متوالی بین FailureRecord.FailureDate

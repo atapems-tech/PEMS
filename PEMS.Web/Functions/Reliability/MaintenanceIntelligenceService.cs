@@ -3,8 +3,9 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Reliability;
 
 /// <summary>
 /// طبق «PEMS Phase 3 — Hierarchy-Aware Maintenance Intelligence» بند ۱۷-۲۳: تطبیق‌پذیری فقط

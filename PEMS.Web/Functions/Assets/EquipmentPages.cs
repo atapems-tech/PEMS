@@ -3,26 +3,52 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Assets;
 
-/// <summary>SCRUM-692: the equipment list and the passport over the same services the controller called (see <see cref="IEquipmentPagesOperations"/>).</summary>
-public sealed class EquipmentPagesOperations(PEMSDbContext context, IEquipmentService equipment, IInspectionService inspections, IEquipmentClassificationService classification, IMaintenanceIntelligenceService intelligence) : IEquipmentPagesOperations
+public sealed record EquipmentChoice(string Value, string Label);
+public sealed record EquipmentDisciplineCountRow(string DisciplineName, int Count);
+public sealed record EquipmentHierarchyNodeRow(int EquipmentId, int? ParentEquipmentId, string Label, string EquipmentType, string Status, bool IsCurrent);
+public sealed record EquipmentEditRow(
+    int EquipmentId, string TagNumber, string Name, string EquipmentType, int ProjectId, int DisciplineId,
+    string? Manufacturer, string? Model, string Status, string? Area, string? PidNumber,
+    int? FunctionalLocationId, int? ParentEquipmentId, DateTime? InstallationDate, string? Description);
+
+/// <summary>
+/// SCRUM-1339 (W5-M): in the named-function home of the module assets: the operations of the area EquipmentPages, moved without change (same model, action, permission, parameters and texts).
+/// Was: SCRUM-692: the equipment list and the passport over the same services the controller called.
+/// Contract: The equipment list and the digital equipment passport as operations (SCRUM-692): the list (the service page of all equipment, the grid pages it in the browser), the passport (the service answer; the data sources reach its parts with their <c>path</c>: Equipment, Documents, VDRItems, RelatedMRs, WorkOrders, WorkRequests, Strategies, Plans, NonConformanceReports, MOCs, TechnicalQueries, SuggestedLinks, Instrument, Asset, MechanicalEquipment, ConditionMonitoring), the inspections, the pending classification suggestion and its explanation, the maintenance intelligence and the choices of the create form. EquipmentController checked no permission on its reads, so the operations carry none (signed-in users only, as before); the create is an entity action with the permission the controller checked (Equipment.Create).
+/// </summary>
+public sealed class EquipmentPagesFunctions(PEMSDbContext context, IEquipmentService equipment, IInspectionService inspections, IEquipmentClassificationService classification, IMaintenanceIntelligenceService intelligence)
 {
     private const int RowLimit = 5000;
 
+    [PEMS.Application.Common.PemsOperation("EquipmentPage", "List")]
     public async Task<List<EquipmentDto>> ListAsync() => (await equipment.GetPagedAsync(1, RowLimit)).Items.ToList();
+
+    [PEMS.Application.Common.PemsOperation("EquipmentPage", "Passport")]
     public Task<EquipmentPassportDto?> PassportAsync(int id) => equipment.GetPassportAsync(id);
+
+    [PEMS.Application.Common.PemsOperation("EquipmentPage", "Inspections")]
     public Task<List<InspectionListItemDto>> InspectionsAsync(int id) => inspections.GetForEquipmentAsync(id);
+
+    [PEMS.Application.Common.PemsOperation("EquipmentPage", "ClassificationSuggestion")]
     public Task<ReviewQueueItemDto?> ClassificationSuggestionAsync(int id) => classification.GetPendingSuggestionForEquipmentAsync(id);
+
+    [PEMS.Application.Common.PemsOperation("EquipmentPage", "ClassificationExplanation")]
     public Task<ClassificationExplanationDto?> ClassificationExplanationAsync(int id) => classification.ExplainClassificationAsync(id);
+
+    [PEMS.Application.Common.PemsOperation("EquipmentPage", "MaintenanceIntelligence")]
     public Task<EquipmentMaintenanceIntelligenceDto?> MaintenanceIntelligenceAsync(int id) => intelligence.GetForEquipmentAsync(id);
 
+    [PEMS.Application.Common.PemsOperation("EquipmentPage", "ProjectOptions")]
     public async Task<List<EquipmentChoice>> ProjectOptionsAsync()
         => await context.Projects.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.ProjectName).Select(x => new EquipmentChoice(x.ProjectId.ToString(), x.ProjectName)).ToListAsync();
 
+    [PEMS.Application.Common.PemsOperation("EquipmentPage", "DisciplineOptions")]
     public async Task<List<EquipmentChoice>> DisciplineOptionsAsync()
         => await context.Disciplines.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new EquipmentChoice(x.DisciplineId.ToString(), x.Name)).ToListAsync();
 
+    [PEMS.Application.Common.PemsOperation("EquipmentPage", "DisciplineCounts")]
     public async Task<List<EquipmentDisciplineCountRow>> DisciplineCountsAsync()
     {
         var rows = await context.Equipments
@@ -40,6 +66,7 @@ public sealed class EquipmentPagesOperations(PEMSDbContext context, IEquipmentSe
             .ToList();
     }
 
+    [PEMS.Application.Common.PemsOperation("EquipmentPage", "ByFunctionalLocation")]
     public async Task<List<EquipmentDto>> ByFunctionalLocationAsync(int functionalLocationId)
     {
         return await context.Equipments
@@ -66,6 +93,7 @@ public sealed class EquipmentPagesOperations(PEMSDbContext context, IEquipmentSe
             .ToListAsync();
     }
 
+    [PEMS.Application.Common.PemsOperation("EquipmentPage", "Hierarchy")]
     public async Task<List<EquipmentHierarchyNodeRow>> HierarchyAsync(int id)
     {
         var all = await context.Equipments
@@ -122,6 +150,7 @@ public sealed class EquipmentPagesOperations(PEMSDbContext context, IEquipmentSe
         return result;
     }
 
+    [PEMS.Application.Common.PemsOperation("EquipmentPage", "GetForEdit")]
     public async Task<EquipmentEditRow?> GetForEditAsync(int id)
     {
         return await context.Equipments

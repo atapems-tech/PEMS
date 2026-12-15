@@ -1,6 +1,7 @@
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.Assets;
 
 namespace PEMS.Tests.Cmms;
 

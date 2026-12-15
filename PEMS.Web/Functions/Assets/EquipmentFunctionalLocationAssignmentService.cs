@@ -5,8 +5,9 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Assets;
 
 /// <summary>
 /// طبق «PEMS CMMS — Equipment Functional Location Assignment &amp; Import»: همون الگوی

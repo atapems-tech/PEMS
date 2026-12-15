@@ -3,8 +3,9 @@ using PEMS.Application.Common;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Maintenance;
 
 /// <summary>
 /// طبق «PEMS Phase 7.5 — CMMS Operational Data Readiness & Master Data Activation»: پیاده‌سازی
