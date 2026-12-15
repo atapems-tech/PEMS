@@ -8,7 +8,7 @@ namespace PEMS.Tests.Definitions;
 /// <summary>
 /// SCRUM-1341 (W5-S): the operations of the warehouse intake, the replenishment, the global search, the home, the dashboard settings and chat, the executive dashboard, the quick setup,
 /// My Work, the KPI pages and the reports run from the named-function home (PEMS.Web.Functions.Warehouse, .Workspace, .Indicators) with the model, action and permission each had on its
-/// deleted *Operations interface (IReportReads: after the W5 close step moves ReportReads). The moved services are served by the home as their contracts, and the moved search providers
+/// deleted *Operations interface. The moved services are served by the home as their contracts, and the moved search providers
 /// stay out of the home's scan: Program.cs registers them, in its own order.
 /// </summary>
 public class WorkspaceWarehouseIndicatorsHomeTests

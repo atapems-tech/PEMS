@@ -3,8 +3,9 @@ using PEMS.Application.Interfaces;
 using PEMS.Application.Organization;
 using PEMS.Web.Security;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Organization;
 
+// SCRUM-1340 (W5-D): moved from PEMS.Web/Services/ImportPreviewKinds.cs into the home of the module organization, unchanged; the home registers it as IImportPreviewKind.
 /// <summary>SCRUM-948: the organization structure workbook as a preview kind (SystemAdmin only, as OrganizationImportController). The file is all or nothing:
 /// any error rejects it, so a commit is allowed only without errors. Each error and warning is one row; the counts of the baseline result page are the detail line.</summary>
 public sealed class OrganizationImportPreviewKind(IOrganizationImportService import, ICurrentUserService currentUser) : IImportPreviewKind

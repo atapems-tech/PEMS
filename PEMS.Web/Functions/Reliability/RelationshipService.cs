@@ -4,8 +4,9 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Reliability;
 
 /// <summary>
 /// AI Relationship Engine: زنجیره‌ی روابط مهندسی را از روی FK های موجود (قابل‌اعتماد، بدون خطای AI)

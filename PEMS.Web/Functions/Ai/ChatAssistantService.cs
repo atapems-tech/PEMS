@@ -6,7 +6,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Ai;
 
 /// <summary>
 /// دستیار گفتگوی مهندسی، طبق بخش ۱۱ سند AI Redesign: نباید فقط روی آمار کلی کار کند، باید

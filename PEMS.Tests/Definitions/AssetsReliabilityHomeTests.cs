@@ -114,6 +114,9 @@ public class AssetsReliabilityHomeTests
         { typeof(PEMS.Web.Functions.Reliability.PredictiveMaintenanceService), typeof(IPredictiveMaintenanceService) },
         { typeof(PEMS.Web.Functions.Reliability.AIReliabilityInsightService), typeof(IAIReliabilityInsightService) },
         { typeof(PEMS.Web.Functions.Reliability.ClassIntelligenceService), typeof(IClassIntelligenceService) },
+        { typeof(PEMS.Web.Functions.Reliability.RelationshipService), typeof(IRelationshipService) },
+        { typeof(PEMS.Web.Functions.Reliability.ReliabilityIntelligenceService), typeof(IReliabilityIntelligenceService) },
+        { typeof(PEMS.Web.Functions.Reliability.ReliabilityService), typeof(IReliabilityService) },
         { typeof(PEMS.Web.Functions.Maintenance.EquipmentReadinessService), typeof(IEquipmentReadinessService) },
     };
 

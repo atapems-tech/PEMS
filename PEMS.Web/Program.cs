@@ -207,29 +207,6 @@ builder.Services.AddSingleton<PEMS.Web.Definitions.IDataSourceProvider, PEMS.Web
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.EntityCreateAction>();
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.EntityCreateManyAction>();   // SCRUM-1152
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.EntityImportAction>();
-builder.Services.AddScoped<PEMS.Application.Interfaces.IAiInsightsOperations, PEMS.Web.Services.AiInsightsOperations>();
-builder.Services.AddScoped<PEMS.Application.Interfaces.IMyWorkOperations, PEMS.Web.Services.MyWorkOperations>();
-builder.Services.AddScoped<PEMS.Application.Interfaces.ICmmsReadinessReads, PEMS.Web.Services.CmmsReadinessReads>();
-builder.Services.AddScoped<PEMS.Application.Interfaces.IGlobalSearchOperations, PEMS.Web.Services.GlobalSearchOperations>();
-builder.Services.AddScoped<PEMS.Application.Interfaces.IAiSearchOperations, PEMS.Web.Services.AiSearchOperations>();
-builder.Services.AddScoped<PEMS.Application.Interfaces.IReportReads, PEMS.Web.Services.ReportReads>();   // SCRUM-747
-builder.Services.AddScoped<PEMS.Application.Interfaces.IKpiOperations, PEMS.Web.Services.KpiOperations>();   // SCRUM-713
-builder.Services.AddScoped<PEMS.Application.Interfaces.IImportCenterOperations, PEMS.Web.Services.ImportCenterOperations>();   // SCRUM-706
-builder.Services.AddScoped<PEMS.Application.Interfaces.IDashboardSettingsOperations, PEMS.Web.Services.DashboardSettingsOperations>();   // SCRUM-680
-builder.Services.AddScoped<PEMS.Application.Interfaces.IChatAssistantOperations, PEMS.Web.Services.ChatAssistantOperations>();   // SCRUM-672
-builder.Services.AddScoped<PEMS.Application.Interfaces.IQuickSetupOperations, PEMS.Web.Services.QuickSetupOperations>();   // SCRUM-743
-builder.Services.AddScoped<PEMS.Application.Interfaces.IHelpOperations, PEMS.Web.Services.HelpOperations>();   // SCRUM-704
-builder.Services.AddScoped<PEMS.Application.Interfaces.IHomeOperations, PEMS.Web.Services.HomeOperations>();   // SCRUM-705
-builder.Services.AddScoped<PEMS.Application.Interfaces.IWarehouseIntakeOperations, PEMS.Web.Services.WarehouseIntakeOperations>();   // SCRUM-665
-builder.Services.AddScoped<PEMS.Application.Interfaces.IReplenishmentOperations, PEMS.Web.Services.ReplenishmentOperations>();   // SCRUM-663
-builder.Services.AddScoped<PEMS.Application.Interfaces.IFunctionalLocationImportOperations, PEMS.Web.Services.FunctionalLocationImportOperations>();   // SCRUM-698
-builder.Services.AddScoped<PEMS.Application.Interfaces.IReliabilityPagesOperations, PEMS.Web.Services.ReliabilityPagesOperations>();   // SCRUM-746
-builder.Services.AddScoped<PEMS.Application.Interfaces.IEquipmentPagesOperations, PEMS.Web.Services.EquipmentPagesOperations>();   // SCRUM-692
-builder.Services.AddScoped<PEMS.Application.Interfaces.IEquipmentFunctionalLocationAssignmentOperations, PEMS.Web.Services.EquipmentFunctionalLocationAssignmentOperations>();   // SCRUM-694
-builder.Services.AddScoped<PEMS.Application.Interfaces.ITableExtractionOperations, PEMS.Web.Services.TableExtractionOperations>();   // SCRUM-753
-builder.Services.AddScoped<PEMS.Application.Interfaces.ITableExtractionPagesOperations, PEMS.Web.Services.TableExtractionPagesOperations>();   // SCRUM-830
-builder.Services.AddScoped<PEMS.Application.Interfaces.IHelpPagesOperations, PEMS.Web.Services.HelpPagesOperations>();   // SCRUM-832
-builder.Services.AddScoped<PEMS.Application.Interfaces.IExecutiveDashboardOperations, PEMS.Web.Services.ExecutiveDashboardOperations>();   // SCRUM-832
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.EntityUpdateAction>();
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.EntityDeleteAction>();
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.EntityToggleAction>();
@@ -239,7 +216,6 @@ PEMS.Web.Definitions.EngineRegistrations.AddModelEngines(builder.Services);   //
 builder.Services.AddSingleton(PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly));
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.OperationInvokeAction>();
 builder.Services.AddScoped<PEMS.Application.Interfaces.IBuildEntitlementService, PEMS.Web.Services.BuildEntitlementService>();   // SCRUM-633
-builder.Services.AddScoped<PEMS.Application.Interfaces.IHelpPageService, PEMS.Web.Services.HelpPageService>();   // SCRUM-634
 builder.Services.AddScoped<PEMS.Application.Interfaces.IWorkflowManagementPageService, PEMS.Web.Services.WorkflowManagementPageService>();   // SCRUM-651
 builder.Services.AddScoped<PEMS.Application.Interfaces.INumberingPageService, PEMS.Web.Services.NumberingPageService>();   // SCRUM-638
 builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationPageService, PEMS.Web.Services.OrganizationPageService>();   // SCRUM-639
@@ -503,7 +479,6 @@ builder.Services.AddScoped<PEMS.Application.Interfaces.IWorkflowAdministrationSe
 builder.Services.AddScoped<IWorkflowReadModelService, WorkflowReadModelService>();
 
 builder.Services.AddScoped<ITechnicalQueryService, TechnicalQueryService>();
-builder.Services.AddScoped<IEngineeringCopilotService, EngineeringCopilotService>();
 
 
 // طبق «PEMS Dynamic Maintenance Organization»
@@ -515,16 +490,8 @@ builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationResolver, 
 builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationConsistencyService, OrganizationConsistencyService>();
 
 builder.Services.AddScoped<IWorkOrderSectionGuard, WorkOrderSectionGuard>();
-// SCRUM-472: warehouse intake of work-order materials (My Work queue, linked store requisitions)
-builder.Services.AddScoped<IWarehouseIntakeService, WarehouseIntakeService>();
 // SCRUM-470: PO lines, submission and approval by the PO authority table; Procurement__* settings from env
 builder.Services.Configure<PEMS.Application.Interfaces.ProcurementOptions>(builder.Configuration.GetSection("Procurement"));
-// SCRUM-473: receiving against PO lines; the same class is the incoming-supply source of the net-demand calculation
-builder.Services.AddScoped<IReliabilityService, ReliabilityService>();
-builder.Services.AddScoped<IInspectionService, InspectionService>();
-builder.Services.AddScoped<IKpiService, KpiService>();
-builder.Services.AddScoped<IKpiTargetService, KpiTargetService>();
-builder.Services.AddScoped<IExecutiveKpiService, ExecutiveKpiService>();
 builder.Services.AddScoped<IAccessControlService, AccessControlService>();
 builder.Services.AddScoped<IUserRoleAssignmentSynchronizer, UserRoleAssignmentSynchronizer>();
 builder.Services.AddScoped<IDisciplineMasterService, DisciplineMasterService>();
@@ -543,8 +510,6 @@ builder.Services.AddScoped<IWebAuthnService, WebAuthnService>();
 
 
 
-// طبق «PEMS — Quick Setup & Domain Import Architecture Refactoring»
-builder.Services.AddScoped<ISetupService, SetupService>();
 
 builder.Services.AddScoped<IMaterialStockService, MaterialStockService>();
 builder.Services.AddScoped<IInventoryTransactionService, InventoryTransactionService>();
@@ -552,42 +517,40 @@ builder.Services.AddScoped<IInventoryTransactionService, InventoryTransactionSer
 // طبق «PEMS Operations Phase 2A — Foundational Hardening»
 builder.Services.AddScoped<IProductionTargetService, ProductionTargetService>();
 builder.Services.AddScoped<IProductionDowntimeService, ProductionDowntimeService>();
-builder.Services.AddScoped<IOperationsReportService, OperationsReportService>();
 
 // ==============================================================================
 // Global Intelligent Search Framework (فاز A) - طبق معماری: هر Provider جدید فقط با یک
 // خط AddScoped اضافه ثبت می‌شود و خودکار توسط GlobalSearchService شناسایی می‌شود؛ خودِ
 // GlobalSearchService هیچ تغییری برای موجودیت جدید نیاز ندارد.
 // ==============================================================================
-builder.Services.AddScoped<IGlobalSearchService, GlobalSearchService>();
 // SCRUM-64: command palette (records through the provider security contract, permission-filtered actions)
 builder.Services.AddSingleton<PEMS.Web.Navigation.CommandPaletteActions>();
-builder.Services.AddScoped<PEMS.Web.Navigation.CommandPaletteService>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.EquipmentSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.EngineeringDocumentSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.VdrItemSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.LetterSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.VendorSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.ProjectSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.EmployeeSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.DepartmentSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.DisciplineSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.MaterialRequisitionSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.WorkOrderSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.ContractSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.DocumentRevisionSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.TechnicalQuerySearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.PartCatalogueRequestSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.MOCSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.SparePartSearchProvider>();
+builder.Services.AddScoped<PEMS.Web.Functions.Workspace.CommandPaletteService>();
+builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.EquipmentSearchProvider>();
+builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.EngineeringDocumentSearchProvider>();
+builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.VdrItemSearchProvider>();
+builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.LetterSearchProvider>();
+builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.VendorSearchProvider>();
+builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.ProjectSearchProvider>();
+builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.EmployeeSearchProvider>();
+builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.DepartmentSearchProvider>();
+builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.DisciplineSearchProvider>();
+builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.MaterialRequisitionSearchProvider>();
+builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.WorkOrderSearchProvider>();
+builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.ContractSearchProvider>();
+builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.DocumentRevisionSearchProvider>();
+builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.TechnicalQuerySearchProvider>();
+builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.PartCatalogueRequestSearchProvider>();
+builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.MOCSearchProvider>();
+builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.SparePartSearchProvider>();
 
 // طبق فاز F: Abstraction کاربر جاری برای Providerهایی که نیاز به فیلتر بر اساس کاربر
 // دارند (مثل Notification) - بدون وابسته‌کردن PEMS.Persistence به PEMS.Web
 builder.Services.AddScoped<PEMS.Application.Interfaces.ICurrentUserContext, PEMS.Web.Security.CurrentUserContext>();
 
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.EquipmentTagSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.AttachmentSearchProvider>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.NotificationSearchProvider>();
+builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.EquipmentTagSearchProvider>();
+builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.AttachmentSearchProvider>();
+builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.NotificationSearchProvider>();
 
 
 builder.Services.AddScoped<IProjectService, ProjectService>();
@@ -596,34 +559,21 @@ builder.Services.AddScoped<IProjectService, ProjectService>();
 
 builder.Services.AddScoped<IExcelExportService, ExcelExportService>();
 
-builder.Services.AddScoped<IChatAssistantService, ChatAssistantService>();
 
 // طبق «PEMS Bilingual Help & Knowledge System»
-builder.Services.AddScoped<IHelpService, HelpService>();
-builder.Services.AddScoped<IHelpAiExplainerService, HelpAiExplainerService>();
-builder.Services.AddScoped<IHelpWorkflowDiagramService, HelpWorkflowDiagramService>();
-builder.Services.AddScoped<IHelpVisualService, HelpVisualService>();
-builder.Services.AddScoped<IHelpStandardReferenceService, HelpStandardReferenceService>();
-builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.HelpArticleSearchProvider>();
+builder.Services.AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.HelpArticleSearchProvider>();
 PEMS.Web.Definitions.EngineRegistrations.AddModelEngineSearch(builder.Services);   // SCRUM-1286: the engines' search providers (record types that declare search), after the module providers
 
 
 
 
-builder.Services.AddScoped<IVDRService, VDRService>();
 
 
 
 
 
-builder.Services.AddScoped<ITableExtractionImportService, TableExtractionImportService>();
 
-builder.Services.AddScoped<IRelationshipService, RelationshipService>();
-builder.Services.AddScoped<PEMS.Application.Imports.IImportPreviewOperations, PEMS.Web.Services.ImportPreviewOperations>();   // SCRUM-948: generic import preview
-builder.Services.AddScoped<PEMS.Application.Imports.IImportPreviewKind, PEMS.Web.Services.OrganizationImportPreviewKind>();
-builder.Services.AddScoped<PEMS.Application.Interfaces.IRelationshipPagesOperations, PEMS.Web.Services.RelationshipPagesOperations>();   // SCRUM-745
 
-builder.Services.AddScoped<IKnowledgeBaseService, KnowledgeBaseService>();
 
 builder.Services.AddScoped<ISavedFilterService, SavedFilterService>();
 
@@ -653,11 +603,7 @@ builder.Services.AddSingleton<IEmailSender, PEMS.Infrastructure.Email.SmtpEmailS
 // Warehouse / Part Catalogue Request (درخواست کاتالوگ قطعه): تنظیمات + سرویس‌ها
 builder.Services.AddSingleton(builder.Configuration.GetSection(PartCatalogueOptions.SectionName).Get<PartCatalogueOptions>() ?? new PartCatalogueOptions());
 // Phase 2 (P1-P3): فقط‌خواندنی - موجودی قابل‌استفاده، جمع‌آوری تقاضا و نیاز خالص
-builder.Services.AddScoped<IUsableStockService, UsableStockService>();
 builder.Services.AddScoped<INetDemandCollector, NetDemandCollector>();
-builder.Services.AddScoped<INetDemandService, NetDemandService>();
-// Phase 2 / P5: توصیه‌های تأمین (اجرای دستی؛ فقط روی جدول‌های خودش می‌نویسد)
-builder.Services.AddScoped<IReplenishmentRecommendationService, ReplenishmentRecommendationService>();
 // دروازه‌ی موقت P5: پیش‌فرض غیرفعال تا اعمال Migration تأییدشده؛ فقط Features:ReplenishmentRecommendations:Enabled=true فعال می‌کند
 builder.Services.AddSingleton<PEMS.Web.Security.IReplenishmentAvailability, PEMS.Web.Security.ReplenishmentAvailability>();
 // B12 (SCRUM-1142): the sidebar is data (menu definitions synced into NavigationMenuItems) drawn by the registered sidebar component; the former flag and legacy sidebar are gone
@@ -667,8 +613,6 @@ builder.Services.AddScoped<PEMS.Web.Navigation.DynamicSidebarBuilder>();
 builder.Services.AddScoped<PEMS.Web.Navigation.NavigationBadgeService>();
 builder.Services.AddScoped<IPartCatalogueAdminService, PartCatalogueAdminService>();
 
-// طبق CMMS Production Baseline v1 بند ۶ (CMMS-01: Asset Foundation)
-builder.Services.AddScoped<IFunctionalLocationService, FunctionalLocationService>();
 
 
 // طبق CMMS Production Baseline v1 بند P0-05 (CMMS-03: Work Management)
@@ -679,7 +623,6 @@ builder.Services.AddSingleton(new PEMS.Application.Common.WorkRequestPolicyOptio
 });
 builder.Services.AddScoped<IWorkRequestService, WorkRequestService>();
 
-builder.Services.AddScoped<IUserDashboardService, UserDashboardService>();
 
 builder.Services.AddScoped<INotificationService, NotificationService>();
 // SCRUM-357: ممیزی + ابطال نشست + اعلان مشترک مسیرهای بازیابی حساب مدیر
@@ -711,10 +654,8 @@ builder.Services.AddRateLimiter(options =>
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     options.AddPolicy(RecoveryRateLimiting.PolicyName, context => RecoveryRateLimiting.Partition(context, recoveryPermitLimit, recoveryWindow));
 });
-builder.Services.AddScoped<IMyWorkService, PEMS.Persistence.Services.MyWorkService>();
 
 builder.Services.AddScoped<ILetterComposeService, LetterComposeService>();
-builder.Services.AddScoped<IExecutiveDashboardService, ExecutiveDashboardService>();
 builder.Services.Configure<PEMS.Web.BackgroundJobs.LetterReminderOptions>(builder.Configuration.GetSection("LetterReminders"));
 builder.Services.AddHostedService<PEMS.Web.BackgroundJobs.LetterReminderBackgroundService>();
 PEMS.Web.Definitions.EngineRegistrations.AddModelEngineJobs(builder.Services, builder.Configuration);   // SCRUM-1286: the engines' background jobs (the daily reminders that record types declare)
@@ -725,19 +666,13 @@ PEMS.Web.Definitions.EngineRegistrations.AddModelEngineJobs(builder.Services, bu
 builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationSubordinateResolver, PEMS.Persistence.Services.OrganizationSubordinateResolver>();
 builder.Services.AddHostedService<PEMS.Web.BackgroundJobs.LetterPersonalReminderBackgroundService>();
 
-builder.Services.AddScoped<ITaskService, TaskService>();
 
 // Task Manager (فضا/Backlog/Board/Sprint روی همان TaskItem) - دسترسی سطح-شیء در TaskAccess
 
-builder.Services.AddScoped<ICorrespondenceReportService, CorrespondenceReportService>();
 
-builder.Services.AddScoped<IEngineeringReportService, EngineeringReportService>();
 
-builder.Services.AddScoped<IVDRReportService, VDRReportService>();
 
-builder.Services.AddScoped<ICmmsReportService, CmmsReportService>();
 
-builder.Services.AddScoped<IProcurementReportService, ProcurementReportService>();
 
 
 builder.Services.AddScoped<IRichTextSanitizerService, RichTextSanitizerService>();
@@ -746,11 +681,8 @@ builder.Services.AddScoped<IRichTextSanitizerService, RichTextSanitizerService>(
 
 
 
-builder.Services.AddScoped<IFunctionalLocationImportService, FunctionalLocationImportService>();
-builder.Services.AddScoped<IEquipmentFunctionalLocationAssignmentService, EquipmentFunctionalLocationAssignmentService>();
 
 
-builder.Services.AddScoped<IEquipmentService, EquipmentService>();
 
 
 builder.Services.AddScoped<IMechanicalEquipmentService, MechanicalEquipmentService>();
@@ -761,41 +693,18 @@ builder.Services.AddScoped<ISparePartService, SparePartService>();
 
 
 
-builder.Services.AddScoped<IEquipmentClassificationService, EquipmentClassificationService>();
 
-builder.Services.AddScoped<IMaintenanceIntelligenceService, MaintenanceIntelligenceService>();
 
-builder.Services.AddScoped<IEquipmentClassCoverageService, EquipmentClassCoverageService>();
 
-// طبق «PEMS Phase 4 — RCM/FMEA/FMECA Decision Intelligence»
-builder.Services.AddScoped<IRcmFmeaReadinessService, RcmFmeaReadinessService>();
 
-// طبق «PEMS Phase 5 — Final Reliability Intelligence, Failure Analytics & RAM Foundation»
-builder.Services.AddScoped<IReliabilityAnalyticsService, ReliabilityAnalyticsService>();
-builder.Services.AddScoped<IReliabilityDataQualityService, ReliabilityDataQualityService>();
 
-// طبق «PEMS Phase 7 — Maintenance Intelligence & Reliability Operationalization» - نام عمداً
-// IReliabilityIntelligenceService است (نه IMaintenanceIntelligenceService) چون آن نام از قبل
-// توسط سرویس متفاوت فاز ۲/۳ (توصیه‌ی PMTemplate/JobPlan بر اساس EquipmentClass) اشغال شده بود.
-builder.Services.AddScoped<IReliabilityIntelligenceService, ReliabilityIntelligenceService>();
-builder.Services.AddScoped<IRcmFeedbackService, RcmFeedbackService>();
 
-// طبق «PEMS Phase 7.5 — CMMS Operational Data Readiness & Master Data Activation»
-builder.Services.AddScoped<IEquipmentReadinessService, EquipmentReadinessService>();
 
 // طبق «PEMS Phase 7.6 — Engineering Criticality Assessment & Controlled Maintenance Activation»
 
 // طبق «PEMS Phase 8 — Operational Maintenance & Reliability Data Activation» بند ۲۱/۲۲
 builder.Services.AddScoped<ICmmsOperationsService, CmmsOperationsService>();
 
-// طبق «PEMS Phase 9 — Enterprise Reliability, RAM & Predictive Maintenance Intelligence»
-builder.Services.AddScoped<IRamWeibullService, RamWeibullService>();
-builder.Services.AddScoped<IReliabilitySimulationService, ReliabilitySimulationService>();
-builder.Services.AddScoped<IConditionMonitoringService, ConditionMonitoringService>();
-builder.Services.AddScoped<IPredictiveMaintenanceService, PredictiveMaintenanceService>();
-builder.Services.AddScoped<IAIReliabilityInsightService, AIReliabilityInsightService>();
-builder.Services.AddScoped<IClassIntelligenceService, ClassIntelligenceService>();
-builder.Services.AddScoped<IEquipmentIntelligenceService, EquipmentIntelligenceService>();
 
 // طبق ممیزی امنیتی (P0 - Engineering File Security Containment): ریشه‌ی ذخیره‌سازی عمداً بیرون
 // از wwwroot (خواهر آن، نه زیرشاخه‌اش) - این همان چیزی است که آسیب‌پذیری اصلی را می‌بندد؛

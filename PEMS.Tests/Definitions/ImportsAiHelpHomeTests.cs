@@ -71,6 +71,7 @@ public class ImportsAiHelpHomeTests
         { typeof(IEngineeringCopilotService), "Ai" },
         { typeof(ITableExtractionImportService), "Ai" },
         { typeof(IKnowledgeBaseService), "Ai" },
+        { typeof(IChatAssistantService), "Ai" },
     };
 
     [Theory]

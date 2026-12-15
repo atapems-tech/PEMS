@@ -3,9 +3,8 @@ using Microsoft.Extensions.Localization;
 using PEMS.Application.Common;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
-using PEMS.Web.Functions.Workspace;   // SCRUM-1341: ReportReads after the W5 close step moves it into the home
+using PEMS.Web.Functions.Workspace;
 using PEMS.Web.Resources;
-using PEMS.Web.Services;   // SCRUM-1341: ReportReads until the W5 close step
 
 namespace PEMS.Web.Functions.Indicators;
 
