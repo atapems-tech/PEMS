@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
 using PEMS.Web.Functions.Warehouse;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Inventory;
 

@@ -59,7 +59,7 @@ public class PurchaseOrderCreationPathTests
             .Where(f => System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(root + f), @"new PurchaseOrder\s*[({]"))
             .OrderBy(f => f).ToList();
 
-        Assert.Equal(new[] { "/PEMS.Persistence/Servises/VDRImportService.cs", "/PEMS.Web/Functions/Supply/PurchaseOrderService.cs" }, files);   // SCRUM-1331: the service moved into the home
+        Assert.Equal(new[] { "/PEMS.Web/Functions/Imports/VDRImportService.cs", "/PEMS.Web/Functions/Supply/PurchaseOrderService.cs" }, files);   // SCRUM-1331, SCRUM-1335: both services moved into the home
     }
 
     [Fact]

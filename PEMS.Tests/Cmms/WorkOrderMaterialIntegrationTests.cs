@@ -4,6 +4,8 @@ using PEMS.Persistence.Identity;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
+using PEMS.Web.Functions.Organization;
+using PEMS.Web.Functions.Work;
 
 namespace PEMS.Tests.Cmms;
 

@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.Ai;
 
 namespace PEMS.Tests.Cmms;
 

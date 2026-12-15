@@ -1,6 +1,7 @@
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Web.Services;
+using PEMS.Web.Functions.Work;
 
 namespace PEMS.Tests.Cmms;
 
@@ -22,7 +23,7 @@ public class CalendarOperationsTests
     {
         var calendar = new FakeCalendar();
 
-        var rows = await new CalendarOperations(calendar).MyWorkAsync(null);
+        var rows = await new CalendarFunctions(calendar).MyWorkAsync(null);
 
         Assert.Empty(rows);
         Assert.Null(calendar.Employee);
@@ -41,7 +42,7 @@ public class CalendarOperationsTests
             ]
         };
 
-        var rows = await new CalendarOperations(calendar).MyWorkAsync(7);
+        var rows = await new CalendarFunctions(calendar).MyWorkAsync(7);
 
         Assert.Equal(7, calendar.Employee);
         Assert.Equal(day, calendar.Day);
@@ -57,7 +58,7 @@ public class CalendarOperationsTests
     {
         var calendar = new FakeCalendar();
 
-        await new CalendarOperations(calendar).MyWorkAsync(7, new DateTime(2026, 11, 20, 15, 30, 0));
+        await new CalendarFunctions(calendar).MyWorkAsync(7, new DateTime(2026, 11, 20, 15, 30, 0));
 
         Assert.Equal(new DateTime(2026, 11, 20), calendar.Day);
     }

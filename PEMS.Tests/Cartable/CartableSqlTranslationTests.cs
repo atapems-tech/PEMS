@@ -24,7 +24,7 @@ public class CartableSqlTranslationTests
         var actorType = asm.GetType("PEMS.Persistence.Services.CartableActor")!;
         var actor = Activator.CreateInstance(actorType, 7, (int?)3, (int?)2, new List<int> { 5, 6 }, new List<int> { 2, 4 })!;
         var apply = folderQuery.GetMethod("Apply", BindingFlags.Public | BindingFlags.Static)!;
-        var order = typeof(PEMS.Persistence.Services.LetterService).GetMethod("OrderLetters", BindingFlags.NonPublic | BindingFlags.Static)!;
+        var order = typeof(PEMS.Web.Functions.Correspondence.LetterService).GetMethod("OrderLetters", BindingFlags.NonPublic | BindingFlags.Static)!;
 
         foreach (var folder in new string?[] { null }.Concat(LetterFolders.Ordered))
         {

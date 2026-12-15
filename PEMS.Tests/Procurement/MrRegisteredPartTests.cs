@@ -3,6 +3,8 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.PartCatalogue;
+using PEMS.Web.Functions.Supply;
 
 namespace PEMS.Tests.Procurement;
 

@@ -600,7 +600,7 @@ public class LetterComposeService : ILetterComposeService
 }
 
 /// <summary>پرس‌وجوهای مشترک سرویس‌های نامه.</summary>
-internal static class LetterDirectoryQueries
+public static class LetterDirectoryQueries
 {
     /// <summary>کاربران فعال نقش‌هایی که در ماتریس مجوز، Approve ماژول Correspondence را دارند.</summary>
     public static async Task<List<int>> ApproverUserIdsAsync(PEMSDbContext context)
@@ -619,7 +619,7 @@ internal static class LetterDirectoryQueries
 /// تاریخچه‌ی نسخه‌ی نامه. ذخیره‌ی خودکار/پیش‌نویس پشت‌سرهم از همان کاربر در پنجره‌ی ۵ دقیقه همان ردیف را به‌روز می‌کند؛ محتوای بدون تغییر نسخه‌ی
 /// تازه نمی‌سازد. ارسال برای تایید/ارسال مجدد/ارسال همیشه یک ردیف مستقل ثبت می‌کند (رویداد رسمی). تغییرات SaveChanges را فراخواننده می‌زند.
 /// </summary>
-internal static class LetterVersioning
+public static class LetterVersioning
 {
     private static readonly TimeSpan AutoSaveMergeWindow = TimeSpan.FromMinutes(5);
 

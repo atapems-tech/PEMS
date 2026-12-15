@@ -11,6 +11,8 @@ using PEMS.Persistence.Services;
 using PEMS.Persistence.Workflow;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
+using PEMS.Web.Functions.Organization;
+using PEMS.Web.Functions.Work;
 
 namespace PEMS.Tests.Cmms;
 
@@ -404,7 +406,7 @@ public class WorkOrderSectionGuardTests : WorkOrderGovernanceTestBase
         await Ctx.SaveChangesAsync();
 
         // SystemAdmin: بایپس سراسری مجوز ماژول Crew؛ ماتریس Work Order (فاز) برای او هم اعمال می‌شود - همین نکته‌ی تست است
-                var ops = new PEMS.Web.Services.CrewOperations(Ctx, new CrewService(Ctx), _guard);
+                var ops = new PEMS.Web.Functions.Organization.CrewFunctions(Ctx, new CrewService(Ctx), _guard);
         var roles = new List<string> { SystemRoles.SystemAdmin };
         int? uid = null; var uname = "tester";
 

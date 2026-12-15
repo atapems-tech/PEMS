@@ -99,13 +99,13 @@ public class PositionManagementUiTests
 
     // ------------------------------------------------------------------ Employee operations → canonical assignment service (SCRUM-687)
 
-    private static PEMS.Web.Services.EmployeeOperations NewEmployeeOperations(PEMSDbContext db)
+    private static PEMS.Web.Functions.Organization.EmployeeFunctions NewEmployeeOperations(PEMSDbContext db)
     {
         var services = new ServiceCollection();
         services.AddSingleton(db); services.AddLogging();
         services.AddIdentityCore<ApplicationUser>().AddRoles<ApplicationRole>().AddEntityFrameworkStores<PEMSDbContext>();
         var sp = services.BuildServiceProvider();
-        return new PEMS.Web.Services.EmployeeOperations(db, sp.GetRequiredService<UserManager<ApplicationUser>>(), null!, null!, new UserRoleAssignmentSynchronizer(db), Svc(db));
+        return new PEMS.Web.Functions.Organization.EmployeeFunctions(db, sp.GetRequiredService<UserManager<ApplicationUser>>(), null!, null!, new UserRoleAssignmentSynchronizer(db), Svc(db));
     }
 
     [Fact]

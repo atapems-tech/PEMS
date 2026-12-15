@@ -14,6 +14,8 @@ using PEMS.WorkflowPlatform.Entities;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.WorkflowPlatform.Services;
 using PEMS.Web.Functions.Documents;
+using PEMS.Web.Functions.Vdr;
+using PEMS.Web.Functions.Work;
 
 namespace PEMS.Tests.Workflow;
 

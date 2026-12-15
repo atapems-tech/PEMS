@@ -6,6 +6,8 @@ using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Services;
+using PEMS.Web.Functions.Maintenance;
+using PEMS.Web.Functions.Work;
 
 namespace PEMS.Tests.Authorization;
 
@@ -34,7 +36,7 @@ public class MaintenancePlanOperationAuthorizationTests
         public Task<int> ReconcileFloatingSchedulesAsync() => Task.FromResult(0);
     }
 
-    private static async Task<(MaintenancePlanOperations Operations, PEMS.Persistence.Context.PEMSDbContext Ctx)> CreateController(
+    private static async Task<(MaintenancePlanFunctions Operations, PEMS.Persistence.Context.PEMSDbContext Ctx)> CreateController(
         string dbName, string? role = SystemRoles.MaintenanceEngineer)
     {
         var ctx = PemsDbContextFactory.CreateInMemory($"MaintPlanAuth_{dbName}");
@@ -52,7 +54,7 @@ public class MaintenancePlanOperationAuthorizationTests
 
         var currentUser = new FakeCurrentUserService { Roles = role != null ? new List<string> { role } : new List<string>() };
 
-        var operations = new MaintenancePlanOperations(new MaintenancePlanService(ctx), new FakePMGenerationService(), null!, ctx,
+        var operations = new MaintenancePlanFunctions(new MaintenancePlanService(ctx), new FakePMGenerationService(), null!, ctx,
             new MaintenancePlanCommandService(ctx, new FakeNumberingService()), new StrategyAssignmentService(ctx));
         return (operations, ctx);
     }
