@@ -40,14 +40,14 @@ public class ReliabilityAuthorizationTests
     }
 
     // SCRUM-678: the write commands are operations. The action host refuses a caller without the operation permission (false: nothing runs), else it calls the operation (true).
-    private static async Task<bool> RunOperation(PEMSDbContext ctx, ICurrentUserService user, IPermissionService perms, string action, Func<IReliabilityOperations, Task> call)
+    private static async Task<bool> RunOperation(PEMSDbContext ctx, ICurrentUserService user, IPermissionService perms, string action, Func<PEMS.Web.Functions.Reliability.ReliabilityFunctions, Task> call)
     {
-        var permission = ((PEMS.Application.Common.PemsOperationAttribute)typeof(IReliabilityOperations).GetMethod(action + "Async")!
+        var permission = ((PEMS.Application.Common.PemsOperationAttribute)typeof(PEMS.Web.Functions.Reliability.ReliabilityFunctions).GetMethod(action + "Async")!
             .GetCustomAttributes(typeof(PEMS.Application.Common.PemsOperationAttribute), false)[0]).Permission!.Split('.');
         if (!await perms.HasPermissionAsync(user.Roles, permission[0], permission[1])) return false;
         var reliabilityService = new ReliabilityService(ctx);
         var analyticsService = new ReliabilityAnalyticsService(ctx, reliabilityService);
-        var ops = new PEMS.Web.Services.ReliabilityOperations(ctx, new RcmFeedbackService(ctx), new ConditionMonitoringService(ctx),
+        var ops = new PEMS.Web.Functions.Reliability.ReliabilityFunctions(ctx, new RcmFeedbackService(ctx), new ConditionMonitoringService(ctx),
             new AIReliabilityInsightService(ctx, null!, analyticsService, new ReliabilityIntelligenceService(ctx), new Microsoft.Extensions.Configuration.ConfigurationBuilder().Build()), user);
         await call(ops);
         return true;

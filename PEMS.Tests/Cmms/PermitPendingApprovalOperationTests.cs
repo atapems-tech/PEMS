@@ -1,7 +1,6 @@
 using PEMS.Domain.Entities;
-using PEMS.Persistence.Services;
+using PEMS.Web.Functions.Permits;
 using PEMS.Tests.TestSupport;
-using PEMS.Web.Services;
 
 namespace PEMS.Tests.Cmms;
 
@@ -16,11 +15,11 @@ public class PermitPendingApprovalOperationTests
         Status = status, Priority = "Medium", CreatedDate = DateTime.Today, IsActive = active
     };
 
-    private static (PermitOperations Operations, PEMS.Persistence.Context.PEMSDbContext Ctx, FakeWorkflowRuntime Runtime) Build(string name)
+    private static (PermitFunctions Operations, PEMS.Persistence.Context.PEMSDbContext Ctx, FakeWorkflowRuntime Runtime) Build(string name)
     {
         var ctx = PemsDbContextFactory.CreateInMemory("PermitPending_" + name);
         var runtime = new FakeWorkflowRuntime();
-        var operations = new PermitOperations(new PermitService(ctx, null!, null!, runtime), null!, runtime, null!, null!, ctx);
+        var operations = new PermitFunctions(new PermitService(ctx, null!, null!, runtime), null!, runtime, null!, null!, ctx);
         return (operations, ctx, runtime);
     }
 

@@ -5,7 +5,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Permits;
 
 /// <summary>
 /// طبق سند PEMS-SEC-PERMIT-AUTH-001: پیاده‌سازی موتور مشترک Authorization &amp; Competency.

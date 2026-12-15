@@ -5,14 +5,24 @@ using PEMS.Application.Common;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Assets;
 
-/// <summary>SCRUM-841: what EquipmentImportController did for the PDF tag scan (see <see cref="IEquipmentTagScanOperations"/>): the same scan, the same rights (Create to scan, Approve to create), the same placeholder equipment.</summary>
-public sealed class EquipmentTagScanOperations(IEquipmentPdfScanService scanner, PEMSDbContext context, ICurrentUserService currentUser, ICacheService cache) : IEquipmentTagScanOperations
+/// <summary>The answer of a tag scan command: NewId is the value for the redirect (the token of the scan, or the number of equipment created).</summary>
+public sealed record TagScanResult(bool Success, string? Error, string NewId);
+
+public sealed record TagScanOption(string Value, string Label);
+
+/// <summary>
+/// SCRUM-1329 (W3-M): in the named-function home of the module assets: the operations of the area EquipmentTagScan, moved without change (same model, action, permission, parameters and texts).
+/// Was: SCRUM-841: what EquipmentImportController did for the PDF tag scan: the same scan, the same rights (Create to scan, Approve to create), the same placeholder equipment.
+/// Contract: SCRUM-841: what EquipmentImportController did for the PDF tag scan, as operations: the scan of an uploaded PDF (a best-effort list of tag-number-looking text, kept for the user for a short time under a token), the candidates as the choices of the review form, and the creation of the chosen tags as equipment. The forms are the definitions <c>equipment-scan-pdf</c> and <c>equipment-scan-select</c>.
+/// </summary>
+public sealed class EquipmentTagScanFunctions(IEquipmentPdfScanService scanner, PEMSDbContext context, ICurrentUserService currentUser, ICacheService cache)
 {
     private static readonly TimeSpan Keep = TimeSpan.FromMinutes(30);
     private string Key(string token) => $"tagscan:{currentUser.UserId}:{token}";
 
+    [PEMS.Application.Common.PemsOperation("EquipmentTagScan", "Scan", "EquipmentImport.Create")]
     public async Task<TagScanResult> ScanAsync(int? projectId, OperationFile? file)
     {
         if (projectId is null) return new(false, "Choose a project.", "");
@@ -29,6 +39,7 @@ public sealed class EquipmentTagScanOperations(IEquipmentPdfScanService scanner,
         finally { if (File.Exists(tempPath)) File.Delete(tempPath); }
     }
 
+    [PEMS.Application.Common.PemsOperation("EquipmentTagScan", "Candidates", "EquipmentImport.Create")]
     public async Task<List<TagScanOption>> CandidatesAsync(string? token = null, int? projectId = null)
     {
         if (string.IsNullOrWhiteSpace(token) || projectId is null || !token.All(char.IsLetterOrDigit)) return [];
@@ -37,6 +48,7 @@ public sealed class EquipmentTagScanOperations(IEquipmentPdfScanService scanner,
         return candidates.Where(t => !existing.Contains(t.ToUpper())).Select(t => new TagScanOption(t, t)).ToList();   // a tag that exists is not offered
     }
 
+    [PEMS.Application.Common.PemsOperation("EquipmentTagScan", "Create", "EquipmentImport.Approve")]
     public async Task<TagScanResult> CreateAsync(int? projectId, int? disciplineId, string? tags)
     {
         var chosen = (tags ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
@@ -58,9 +70,11 @@ public sealed class EquipmentTagScanOperations(IEquipmentPdfScanService scanner,
         return new(true, null, created.ToString(CultureInfo.InvariantCulture));
     }
 
+    [PEMS.Application.Common.PemsOperation("EquipmentTagScan", "Projects", "EquipmentImport.Create")]
     public async Task<List<TagScanOption>> ProjectsAsync()
         => (await context.Projects.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.ProjectName).Select(x => new { x.ProjectId, x.ProjectName }).ToListAsync()).Select(x => new TagScanOption(x.ProjectId.ToString(CultureInfo.InvariantCulture), x.ProjectName)).ToList();
 
+    [PEMS.Application.Common.PemsOperation("EquipmentTagScan", "Disciplines", "EquipmentImport.Create")]
     public async Task<List<TagScanOption>> DisciplinesAsync()
         => (await context.Disciplines.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.DisciplineId, x.Name }).ToListAsync()).Select(x => new TagScanOption(x.DisciplineId.ToString(CultureInfo.InvariantCulture), x.Name)).ToList();
 }

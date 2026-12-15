@@ -117,7 +117,7 @@ public class ImportPipelineAuthorizationTests
         var service = new FakeEquipmentImportService();
 
         Assert.True(await perms.HasPermissionAsync(user.Roles, "EquipmentImport", "Approve"));
-        var result = await new PEMS.Web.Services.EquipmentImportOperations(service, ctx).CommitAsync(1);
+        var result = await new PEMS.Web.Functions.Assets.EquipmentImportFunctions(service, ctx).CommitAsync(1);
 
         Assert.True(result.Success);
         Assert.True(service.CommitCalled);
@@ -130,7 +130,7 @@ public class ImportPipelineAuthorizationTests
     [InlineData("CreateAsync", "EquipmentImport.Approve")]
     public void EquipmentTagScan_OperationsKeepTheOldPermissions(string method, string permission)
     {
-        var attribute = (PEMS.Application.Common.PemsOperationAttribute)typeof(PEMS.Application.Interfaces.IEquipmentTagScanOperations).GetMethod(method)!
+        var attribute = (PEMS.Application.Common.PemsOperationAttribute)typeof(PEMS.Web.Functions.Assets.EquipmentTagScanFunctions).GetMethod(method)!
             .GetCustomAttributes(typeof(PEMS.Application.Common.PemsOperationAttribute), false)[0];
         Assert.Equal(permission, attribute.Permission);
     }

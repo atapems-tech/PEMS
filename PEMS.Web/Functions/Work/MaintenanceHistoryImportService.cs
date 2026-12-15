@@ -7,7 +7,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Work;
 
 /// <summary>
 /// طبق «PEMS CMMS — Data Migration &amp; Controlled Data Onboarding»: همون الگوی

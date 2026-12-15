@@ -2,7 +2,7 @@
 using PEMS.Application.AI.Parser;
 using PEMS.Application.Interfaces;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Assets;
 
 /// <summary>
 /// طبق درخواست: تشخیص تگ تجهیز از PDF. متن سند را (با همان موتور OCR/PdfPig موجود پروژه)

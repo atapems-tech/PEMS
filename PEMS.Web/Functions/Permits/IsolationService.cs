@@ -4,7 +4,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Permits;
 
 /// <summary>
 /// طبق CMMS-10c: چرخه‌ی وضعیت IsolationPoint - Requested→Isolated→Verified→Deisolated، به‌علاوه

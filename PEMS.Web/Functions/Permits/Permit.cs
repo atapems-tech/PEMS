@@ -6,14 +6,22 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
 using PEMS.WorkflowPlatform.Interfaces;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Permits;
 
-/// <summary>SCRUM-734: the list and the commands of PermitController (it combined the workflow runtime and the context inline), as operations.</summary>
-public sealed class PermitOperations(IPermitService permits, IFunctionalLocationService locations, IWorkflowRuntime runtime, IPermitAuthorityService authority, IRoleModuleActionService actions, PEMSDbContext context) : IPermitOperations
+public sealed record PermitRow(int PermitId, string PermitNumber, string PermitType, string Title, string Status, string Priority, string Equipment, string WorkOrder, string Issuer, string Receiver, DateTime? ValidFrom, DateTime? ValidTo, DateTime CreatedDate,
+    string? CurrentStage = null, DateTime? WaitingSince = null);   // SCRUM-942: the baseline "waiting for my approval" columns (stage, since when)
+
+/// <summary>
+/// SCRUM-1329 (W3-M): in the named-function home of the module permits: the operations of the area Permit, moved without change (same model, action, permission, parameters and texts).
+/// Was: SCRUM-734: the list and the commands of PermitController (it combined the workflow runtime and the context inline), as operations.
+/// Contract: The permit to work (SCRUM-734) as operations: the list (a status filter, or only the permits waiting for the user's approval, longest waiting first), the choices of the create form, a new permit, the plain status steps (submit, issue), the response to the approval step and closing a permit. The approval response and the close are run by an action definition with <c>stepUp</c> (the security key); the operations then check the permit authority eligibility like the controller did. The details page (it combines the isolation points, the gas tests, SIMOPS, the execution gate and the approval chain) stays on PermitController.
+/// </summary>
+public sealed class PermitFunctions(IPermitService permits, IFunctionalLocationService locations, IWorkflowRuntime runtime, IPermitAuthorityService authority, IRoleModuleActionService actions, PEMSDbContext context)
 {
     private static readonly Dictionary<string, string> NextStatus = new() { ["Draft"] = "Submitted", ["Approved"] = "Issued", ["Issued"] = "Active", ["Suspended"] = "Active" };
     private static PermitRow Row(PermitListDto p) => new(p.PermitId, p.PermitNumber, p.PermitType, p.Title, p.Status, p.Priority, p.EquipmentTagNumber ?? "", p.WorkOrderNumber ?? "", p.IssuerName ?? "", p.ReceiverName ?? "", p.ValidFrom, p.ValidTo, p.CreatedDate);
 
+    [PEMS.Application.Common.PemsOperation("PermitPage", "List", "Permit.View")]
     public async Task<List<PermitRow>> PermitsAsync(List<string> userRoles, int? employeeId, string? status = null, bool pendingMyApproval = false)
     {
         status = string.IsNullOrWhiteSpace(status) ? null : status;
@@ -28,11 +36,15 @@ public sealed class PermitOperations(IPermitService permits, IFunctionalLocation
         return ordered.Where(byId.ContainsKey).Select(id => Row(byId[id]) with { CurrentStage = pending[id].StageName, WaitingSince = pending[id].AssignedDate }).ToList();
     }
 
+    [PEMS.Application.Common.PemsOperation("PermitPage", "TypeChoices", "Permit.Create")]
     public Task<List<ReportChoiceRow>> TypeChoicesAsync() => Task.FromResult(PermitService.ValidPermitTypes.Select(x => new ReportChoiceRow(x, x)).ToList());
+    [PEMS.Application.Common.PemsOperation("PermitPage", "LocationChoices", "Permit.Create")]
     public async Task<List<ReportChoiceRow>> LocationChoicesAsync() => (await locations.GetPickerListAsync()).Select(x => new ReportChoiceRow(x.FunctionalLocationId.ToString(CultureInfo.InvariantCulture), x.Code + " " + x.PathBreadcrumb)).ToList();
+    [PEMS.Application.Common.PemsOperation("PermitPage", "ReceiverChoices", "Permit.Create")]
     public async Task<List<ReportChoiceRow>> ReceiverChoicesAsync() => (await context.Employees.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.FirstName).Select(x => new { x.EmployeeId, x.FirstName, x.LastName, x.PersonnelType }).ToListAsync())
         .Select(x => new ReportChoiceRow(x.EmployeeId.ToString(CultureInfo.InvariantCulture), x.FirstName + " " + x.LastName + " (" + x.PersonnelType + ")")).ToList();
 
+    [PEMS.Application.Common.PemsOperation("PermitPage", "Create", "Permit.Create")]
     public async Task<(bool Success, string? Error)> CreateAsync(int? employeeId, string permitType, string title, string priority, string? description = null, int? equipmentId = null, int? functionalLocationId = null, int? workOrderId = null,
         int? permitReceiverEmployeeId = null, DateTime? validFrom = null, DateTime? validTo = null)
     {
@@ -41,6 +53,8 @@ public sealed class PermitOperations(IPermitService permits, IFunctionalLocation
         return (success, error);
     }
 
+    /// <summary>Draft to Submitted and Approved to Issued (the step to Active only goes through the execution gate).</summary>
+    [PEMS.Application.Common.PemsOperation("PermitPage", "AdvanceStatus")]
     public async Task<(bool Success, string? Error)> AdvanceStatusAsync(List<string> userRoles, int? employeeId, int id, string? reason = null)
     {
         var permit = await permits.GetDetailsAsync(id);
@@ -53,15 +67,12 @@ public sealed class PermitOperations(IPermitService permits, IFunctionalLocation
         return await permits.AdvanceStatusAsync(id, next, reason, employeeId);
     }
 
-    private async Task<string?> EligibilityErrorAsync(List<string> roles, int? userId, int? employeeId, int permitId, string action)
-    {
-        var result = await authority.EvaluateApproverEligibilityAsync(userId ?? 0, employeeId, roles, permitId, "Permit", action);
-        if (string.Equals(result.Result, "Eligible", StringComparison.OrdinalIgnoreCase)) return null;
-        var failed = result.Checks.Where(c => !c.Passed).Select(c => string.IsNullOrWhiteSpace(c.Detail) ? c.Name : c.Name + ": " + c.Detail).ToList();
-        return failed.Count == 0 ? "The permit authority rules do not allow this action." : string.Join(" | ", failed);
-    }
+    // SCRUM-1329: the one permit authority check (PermitAuthority, pitfall 7), the same the details page asks for its notices
+    private Task<string?> EligibilityErrorAsync(List<string> roles, int? userId, int? employeeId, int permitId, string action)
+        => PermitAuthority.RefusalAsync(authority, userId, employeeId, roles, permitId, "Permit", action);
 
     // two layers: the module action (may this role approve or reject a permit at all) and the workflow (is it exactly this role's stage), plus the permit authority eligibility; the security key is the stepUp of the action
+    [PEMS.Application.Common.PemsOperation("PermitPage", "RespondApproval")]
     public async Task<(bool Success, string? Error)> RespondApprovalAsync(List<string> userRoles, int? userId, int? employeeId, string? ip, string? userAgent, int id, string decision, string? comment = null)
     {
         var required = decision == "Approve" ? "Approve" : "Reject";
@@ -71,6 +82,7 @@ public sealed class PermitOperations(IPermitService permits, IFunctionalLocation
         return await permits.RespondApprovalAsync(id, decision, comment, employeeId, userRoles, ip, userAgent);
     }
 
+    [PEMS.Application.Common.PemsOperation("PermitPage", "Close", "Permit.Close")]
     public async Task<(bool Success, string? Error)> CloseAsync(List<string> userRoles, int? userId, int? employeeId, int id, string? reason = null)
     {
         var refused = await EligibilityErrorAsync(userRoles, userId, employeeId, id, "Close");

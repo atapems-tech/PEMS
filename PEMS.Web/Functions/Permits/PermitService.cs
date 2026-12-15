@@ -6,7 +6,7 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Seed;
 using PEMS.WorkflowPlatform.Interfaces;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Permits;
 
 /// <summary>
 /// طبق CMMS-10a Execution Baseline: Core Permit Lifecycle. Approval Matrix واقعی (چه کسی
