@@ -125,7 +125,10 @@
             "newLabel": {
               "fa": "هدف خرد جدید",
               "en": "New micro objective"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {
@@ -340,7 +343,8 @@
                           "width": 160,
                           "type": "number"
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {
@@ -432,7 +436,8 @@
                           },
                           "width": 160
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {
@@ -513,7 +518,8 @@
                           "key": "status",
                           "width": 160
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {

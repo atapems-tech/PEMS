@@ -136,7 +136,10 @@
           "newLabel": {
             "fa": "برنامه‌ی فعالیت ورزشی جدید",
             "en": "New sport activity plan"
-          }
+          },
+          "variant": "minimal",
+          "fit": "viewport",
+          "density": "compact"
         }
       },
       "origin": {

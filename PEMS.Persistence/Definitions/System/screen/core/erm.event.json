@@ -109,7 +109,10 @@
             "newLabel": {
               "fa": "جدید: رخدادها و زیان‌ها",
               "en": "New: Risk events and losses"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

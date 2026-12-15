@@ -162,7 +162,10 @@
                 "en": "Delete",
                 "fa": "حذف"
               }
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "regions": {
             "header": [

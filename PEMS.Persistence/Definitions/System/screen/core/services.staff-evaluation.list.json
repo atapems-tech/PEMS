@@ -83,7 +83,10 @@
           "newLabel": {
             "fa": "ارزیابی جدید",
             "en": "New staff evaluation"
-          }
+          },
+          "variant": "minimal",
+          "fit": "viewport",
+          "density": "compact"
         }
       },
       "origin": {

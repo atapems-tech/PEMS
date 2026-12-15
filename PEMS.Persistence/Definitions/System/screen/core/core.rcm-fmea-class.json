@@ -194,7 +194,8 @@
                       },
                       "width": 420
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "functional",
@@ -242,7 +243,8 @@
                       },
                       "width": 320
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "functional",
@@ -381,7 +383,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "fmea",
@@ -489,7 +492,8 @@
                       },
                       "width": 150
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "fmea",
@@ -629,7 +633,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "rcm",
@@ -731,7 +736,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "rcm",

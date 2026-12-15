@@ -162,7 +162,10 @@
             "newLabel": {
               "fa": "جدید: مقادیر شاخص‌ها",
               "en": "New: KRI values"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

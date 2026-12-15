@@ -245,7 +245,8 @@
                       },
                       "width": 130
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               }
             ]

@@ -167,7 +167,10 @@
             "newLabel": {
               "fa": "جدید",
               "en": "New"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

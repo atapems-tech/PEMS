@@ -108,7 +108,10 @@
           "newLabel": {
             "fa": "ثبت پرواز",
             "en": "New flight"
-          }
+          },
+          "variant": "minimal",
+          "fit": "viewport",
+          "density": "compact"
         }
       },
       "origin": {

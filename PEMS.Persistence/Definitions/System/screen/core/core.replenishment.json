@@ -801,7 +801,8 @@
                           "width": 130,
                           "type": "number"
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {
@@ -876,7 +877,8 @@
                           },
                           "width": 240
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   }
                 ]

@@ -272,7 +272,8 @@
                     },
                     "width": 160
                   }
-                ]
+                ],
+                "density": "compact"
               }
             },
             {
@@ -327,7 +328,8 @@
                     },
                     "width": 160
                   }
-                ]
+                ],
+                "density": "compact"
               }
             },
             {
@@ -374,7 +376,8 @@
                     },
                     "width": 160
                   }
-                ]
+                ],
+                "density": "compact"
               }
             },
             {
@@ -425,7 +428,8 @@
                     "key": "status_label",
                     "width": 160
                   }
-                ]
+                ],
+                "density": "compact"
               }
             },
             {
@@ -468,7 +472,8 @@
                     "key": "status_label",
                     "width": 160
                   }
-                ]
+                ],
+                "density": "compact"
               }
             }
           ]

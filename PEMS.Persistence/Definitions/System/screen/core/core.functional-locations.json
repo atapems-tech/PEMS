@@ -129,7 +129,10 @@
             "newLabel": {
               "en": "New functional location",
               "fa": "محل عملکردی جدید"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "permission": "FunctionalLocation.View"
         }

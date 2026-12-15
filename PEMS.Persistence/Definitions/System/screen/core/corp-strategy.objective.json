@@ -135,7 +135,10 @@
             "newLabel": {
               "fa": "هدف راهبردی جدید",
               "en": "New strategic objective"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {
@@ -333,7 +336,8 @@
                           },
                           "width": 160
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {
@@ -373,7 +377,8 @@
                           },
                           "width": 160
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {
@@ -423,7 +428,8 @@
                           "width": 160,
                           "type": "number"
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {
@@ -480,7 +486,8 @@
                           "width": 160,
                           "type": "number"
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {
@@ -520,7 +527,8 @@
                           },
                           "width": 160
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {
@@ -560,7 +568,8 @@
                           },
                           "width": 160
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {
@@ -644,7 +653,8 @@
                           },
                           "width": 160
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {
@@ -717,7 +727,8 @@
                           "key": "status",
                           "width": 160
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {

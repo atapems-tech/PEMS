@@ -278,7 +278,10 @@
             "newLabel": {
               "fa": "اعلام برنامه به ریسک جدید",
               "en": "New programme risk notice"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

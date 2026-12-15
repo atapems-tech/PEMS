@@ -219,7 +219,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 1,
-                  "height": 110
+                  "height": 110,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "task-tools",
@@ -443,7 +445,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "subtasks",
@@ -535,7 +538,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "links",
@@ -618,7 +622,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "comments",
@@ -693,7 +698,8 @@
                         "fa": "تغییرات"
                       }
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "history",

@@ -106,7 +106,10 @@
             "newLabel": {
               "fa": "جدید: ارکان حاکمیتی",
               "en": "New: Governance bodies"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {
@@ -248,7 +251,8 @@
                           },
                           "width": 140
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {

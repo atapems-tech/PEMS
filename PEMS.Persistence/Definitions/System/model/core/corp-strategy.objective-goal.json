@@ -134,7 +134,10 @@
             "newLabel": {
               "fa": "پیوند هدف راهبردی و هدف کلان جدید",
               "en": "New objective and macro goal link"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

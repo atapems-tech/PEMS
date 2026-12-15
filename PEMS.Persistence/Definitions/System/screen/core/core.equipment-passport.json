@@ -299,7 +299,8 @@
                       "key": "name",
                       "width": 220
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "overview",
@@ -387,7 +388,8 @@
                       "key": "priority",
                       "width": 100
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "overview",
@@ -760,7 +762,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "cm",
@@ -1086,7 +1089,8 @@
                       "key": "status",
                       "width": 110
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "documents",
@@ -1169,7 +1173,8 @@
                       "width": 90,
                       "type": "bool"
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "documents",
@@ -1231,7 +1236,8 @@
                       "width": 100,
                       "type": "number"
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "procurement",
@@ -1348,7 +1354,8 @@
                       "width": 120,
                       "type": "date"
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "maintenance",
@@ -1409,7 +1416,8 @@
                       },
                       "width": 140
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "maintenance",
@@ -1474,7 +1482,8 @@
                       },
                       "width": 120
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "maintenance",
@@ -1546,7 +1555,8 @@
                       "width": 120,
                       "type": "date"
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "maintenance",
@@ -1726,7 +1736,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "inspection",
@@ -1839,7 +1850,8 @@
                       "key": "priority",
                       "width": 100
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "quality",
@@ -1926,7 +1938,8 @@
                       "key": "priority",
                       "width": 100
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "quality",
@@ -2013,7 +2026,8 @@
                       "key": "priority",
                       "width": 100
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "quality",
@@ -2073,7 +2087,8 @@
                       },
                       "width": 100
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "classification",
@@ -2165,7 +2180,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "classification",
@@ -2217,7 +2233,8 @@
                       },
                       "width": 120
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "classification",
@@ -2266,7 +2283,8 @@
                       },
                       "width": 120
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "classification",
@@ -2324,7 +2342,8 @@
                       },
                       "width": 120
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "classification",
@@ -2365,7 +2384,8 @@
                       },
                       "width": 120
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "classification",
@@ -2406,7 +2426,8 @@
                       },
                       "width": 120
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "classification",

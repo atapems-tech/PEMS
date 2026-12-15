@@ -226,7 +226,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 1,
-                  "height": 90
+                  "height": 90,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "strategy-actions",
@@ -366,7 +368,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -499,7 +502,8 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -547,7 +551,8 @@
                         "fa": "ناهمگام"
                       }
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -615,7 +620,8 @@
                         "fa": "نظر"
                       }
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               }
             ]

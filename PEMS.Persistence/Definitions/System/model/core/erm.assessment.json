@@ -226,7 +226,10 @@
             "newLabel": {
               "fa": "جدید: ارزیابی‌ها",
               "en": "New: Assessments"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

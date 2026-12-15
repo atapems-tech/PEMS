@@ -126,7 +126,10 @@
             "newLabel": {
               "fa": "اقدام اصلاحی جدید",
               "en": "New corrective action"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

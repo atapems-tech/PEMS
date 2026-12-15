@@ -175,7 +175,10 @@
             "newLabel": {
               "fa": "هزینه‌ی اقدام جدید",
               "en": "New action cost line"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

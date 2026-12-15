@@ -249,7 +249,10 @@
             "newLabel": {
               "fa": "پایش ذی‌نفع جدید",
               "en": "New stakeholder review"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

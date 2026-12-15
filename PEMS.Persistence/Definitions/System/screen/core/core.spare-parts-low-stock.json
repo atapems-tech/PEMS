@@ -144,7 +144,10 @@
             "newLabel": {
               "en": "New spare part",
               "fa": "قطعه‌ی یدکی جدید"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

@@ -121,7 +121,10 @@
             "en": "New indicator",
             "fa": "شاخص جدید"
           },
-          "newPermission": "indicators.indicator.write"
+          "newPermission": "indicators.indicator.write",
+          "variant": "minimal",
+          "fit": "viewport",
+          "density": "compact"
         }
       },
       "origin": {

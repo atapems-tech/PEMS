@@ -117,7 +117,10 @@
           "newLabel": {
             "fa": "گزارش سرویس جدید",
             "en": "New shuttle log"
-          }
+          },
+          "variant": "minimal",
+          "fit": "viewport",
+          "density": "compact"
         }
       },
       "origin": {

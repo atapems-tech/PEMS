@@ -94,7 +94,10 @@
             "newLabel": {
               "en": "New material category",
               "fa": "دسته‌بندی مواد جدید"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

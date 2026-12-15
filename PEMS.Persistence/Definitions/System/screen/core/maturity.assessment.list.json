@@ -119,7 +119,10 @@
             "en": "New maturity assessment",
             "fa": "ارزیابی بلوغ جدید"
           },
-          "newPermission": "maturity.assessment.write"
+          "newPermission": "maturity.assessment.write",
+          "variant": "minimal",
+          "fit": "viewport",
+          "density": "compact"
         }
       },
       "origin": {

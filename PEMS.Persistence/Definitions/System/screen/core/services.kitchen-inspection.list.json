@@ -80,7 +80,10 @@
           "newLabel": {
             "fa": "بازرسی جدید",
             "en": "New inspection"
-          }
+          },
+          "variant": "minimal",
+          "fit": "viewport",
+          "density": "compact"
         }
       },
       "origin": {

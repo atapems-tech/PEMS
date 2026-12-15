@@ -169,7 +169,10 @@
             "newLabel": {
               "fa": "جدید: جلسات ارکان",
               "en": "New: Body meetings"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

@@ -95,7 +95,10 @@
             "newLabel": {
               "fa": "جدید: اشتهای ریسک",
               "en": "New: Risk appetite"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

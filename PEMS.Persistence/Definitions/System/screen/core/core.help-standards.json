@@ -153,7 +153,10 @@
             "newLabel": {
               "en": "New standard reference",
               "fa": "مرجع استاندارد جدید"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

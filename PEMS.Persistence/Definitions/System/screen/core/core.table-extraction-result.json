@@ -234,7 +234,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 1,
-                  "height": 90
+                  "height": 90,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "table-extraction-stage",
@@ -307,7 +309,8 @@
                         "fa": "هشدار"
                       }
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -431,7 +434,8 @@
                         "fa": "داده‌ی خام اضافی"
                       }
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               }
             ]

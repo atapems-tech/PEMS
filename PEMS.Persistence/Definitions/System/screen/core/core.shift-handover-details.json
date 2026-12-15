@@ -205,7 +205,8 @@
                       },
                       "width": 400
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -257,7 +258,8 @@
                       "key": "reason",
                       "width": 260
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               }
             ]

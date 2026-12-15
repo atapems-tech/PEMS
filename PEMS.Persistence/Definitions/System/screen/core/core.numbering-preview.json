@@ -100,7 +100,10 @@
                 "filterable": false,
                 "sortable": false
               }
-            ]
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

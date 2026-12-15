@@ -112,7 +112,10 @@
             "newLabel": {
               "en": "Raise an NCR",
               "fa": "ثبت NCR"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

@@ -541,6 +541,10 @@
                       },
                       "icon": "bi-people",
                       "showCount": false
+                    },
+                    "settings": {
+                      "variant": "embedded",
+                      "density": "compact"
                     }
                   },
                   {
@@ -689,6 +693,10 @@
                       },
                       "icon": "bi-shield-lock",
                       "showCount": false
+                    },
+                    "settings": {
+                      "variant": "embedded",
+                      "density": "compact"
                     }
                   },
                   {
@@ -788,7 +796,9 @@
                     "component": "data-grid",
                     "settings": {
                       "pageSize": 10,
-                      "height": 160
+                      "height": 160,
+                      "variant": "embedded",
+                      "density": "compact"
                     },
                     "inputs": {
                       "id": "user-simulator-result",
@@ -926,6 +936,10 @@
                       },
                       "icon": "bi-shield-lock",
                       "showCount": false
+                    },
+                    "settings": {
+                      "variant": "embedded",
+                      "density": "compact"
                     }
                   },
                   {
@@ -1018,6 +1032,10 @@
                       },
                       "icon": "bi-shield-lock",
                       "showCount": false
+                    },
+                    "settings": {
+                      "variant": "embedded",
+                      "density": "compact"
                     }
                   },
                   {
@@ -1083,6 +1101,10 @@
                       },
                       "icon": "bi-clock-history",
                       "showCount": false
+                    },
+                    "settings": {
+                      "variant": "embedded",
+                      "density": "compact"
                     }
                   }
                 ]

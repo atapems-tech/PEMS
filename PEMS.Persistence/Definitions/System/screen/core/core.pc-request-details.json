@@ -674,7 +674,8 @@
                       },
                       "width": 360
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {

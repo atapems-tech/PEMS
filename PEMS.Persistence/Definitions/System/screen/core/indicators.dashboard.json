@@ -150,7 +150,8 @@
                     "width": 100,
                     "type": "number"
                   }
-                ]
+                ],
+                "density": "compact"
               }
             }
           ],

@@ -128,7 +128,10 @@
             "newLabel": {
               "en": "New role",
               "fa": "نقش جدید"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

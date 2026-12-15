@@ -233,7 +233,10 @@
             "newLabel": {
               "fa": "مورد ذی‌نفع جدید",
               "en": "New stakeholder item"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

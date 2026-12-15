@@ -116,7 +116,10 @@
           "newLabel": {
             "fa": "درخواست نیروی روزمزد جدید",
             "en": "New day-labour request"
-          }
+          },
+          "variant": "minimal",
+          "fit": "viewport",
+          "density": "compact"
         }
       },
       "origin": {
