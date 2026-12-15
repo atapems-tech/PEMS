@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using Xunit.Abstractions;
+using PEMS.Web.Functions.Documents;
 
 namespace PEMS.Tests.Cmms;
 

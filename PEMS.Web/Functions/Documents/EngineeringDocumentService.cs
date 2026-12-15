@@ -2,7 +2,7 @@
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 
-namespace PEMS.Application.Services;
+namespace PEMS.Web.Functions.Documents;
 
 public class EngineeringDocumentService : IEngineeringDocumentService
 {

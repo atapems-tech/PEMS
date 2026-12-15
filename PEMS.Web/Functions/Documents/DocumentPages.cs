@@ -7,13 +7,18 @@ using PEMS.Persistence.Context;
 using PEMS.Web.Helpers;
 using PEMS.Web.Resources;
 using PEMS.Web.Security;
+using PEMS.Web.Services;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Documents;
 
-/// <summary>SCRUM-830: the document pages as operations over the same services as the controllers they replace (see <see cref="IDocumentPagesOperations"/>).</summary>
-public sealed class DocumentPagesOperations(
+/// <summary>
+/// SCRUM-1330 (W3-D): in the named-function home of the module documents: the operations of the area DocumentPages, moved without change (same model, action, permission, parameters and texts).
+/// Was: SCRUM-830: the document pages as operations over the same services as the controllers they replace.
+/// Contract: SCRUM-830: the read side (and the two files, the transmittal creation) of the controllers DocumentRegister, VDR (list), MDB, Transmittal, DCC (dashboard), DocumentUpload (project choices) and EngineeringDocumentIntelligence (queue) as operations. The same services and the same scope rule as the controllers (the document register shows a discipline-restricted user only the own discipline); the rights are the ones the controllers needed.
+/// </summary>
+public sealed class DocumentPagesFunctions(
     IEngineeringDocumentService documents, IExcelExportService excel, IVDRService vdr, IManufacturerDataBookService mdb, ITransmittalService transmittals, IEngineeringDocumentIntelligenceService intelligence,
-    IAccessControlService access, IPermissionService permissions, ICurrentUserService currentUser, PEMSDbContext context, IStringLocalizer<SharedResource> localizer) : IDocumentPagesOperations
+    IAccessControlService access, IPermissionService permissions, ICurrentUserService currentUser, PEMSDbContext context, IStringLocalizer<SharedResource> localizer)
 {
     private const int MaxExportRows = 20000;
     private const string Xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -50,6 +55,7 @@ public sealed class DocumentPagesOperations(
         return l.ResourceNotFound ? (s ?? "") : l.Value;
     }
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "RegisterList", "DocumentRegister.View")]
     public async Task<List<DocRegisterRow>> RegisterListAsync(string? project = null, string? disciplines = null, string? status = null, string? q = null)
     {
         var (restricted, mine) = await ScopeAsync();
@@ -58,24 +64,28 @@ public sealed class DocumentPagesOperations(
             d.IsFrozen, d.CommentStatus, d.DelayDays is > 0 ? d.DelayDays : null, d.CreatedDate)).ToList();
     }
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "RegisterProjects", "DocumentRegister.View")]
     public async Task<List<DocChoice>> RegisterProjectsAsync()
     {
         var (restricted, mine) = await ScopeAsync();
         return (await documents.GetRegisterFilterOptionsAsync(restricted, mine)).Projects.Select(x => new DocChoice(x, x)).ToList();
     }
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "RegisterDisciplines", "DocumentRegister.View")]
     public async Task<List<DocChoice>> RegisterDisciplinesAsync()
     {
         var (restricted, mine) = await ScopeAsync();
         return (await documents.GetRegisterFilterOptionsAsync(restricted, mine)).Disciplines.Select(x => new DocChoice(x, x)).ToList();
     }
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "RegisterStatuses", "DocumentRegister.View")]
     public async Task<List<DocChoice>> RegisterStatusesAsync()
     {
         var (restricted, mine) = await ScopeAsync();
         return (await documents.GetRegisterFilterOptionsAsync(restricted, mine)).Statuses.Select(x => new DocChoice(x, StatusText(x))).ToList();
     }
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "RegisterExport", "DocumentRegister.View")]
     public async Task<DocFileResult> RegisterExportAsync(string? project = null, string? disciplines = null, string? status = null, string? q = null)
     {
         var (restricted, mine) = await ScopeAsync();
@@ -85,6 +95,7 @@ public sealed class DocumentPagesOperations(
         return new(true, null, excel.ExportDocumentRegister(items), $"DocumentRegister_{DateTime.Now:yyyyMMdd_HHmm}.xlsx", Xlsx);
     }
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "RegisterExportSelected", "DocumentRegister.View")]
     public async Task<DocFileResult> RegisterExportSelectedAsync(string? ids)
     {
         var (restricted, mine) = await ScopeAsync();
@@ -97,6 +108,7 @@ public sealed class DocumentPagesOperations(
     private static EngineeringDocumentListFilter ListFilter(string? search, string? projectId, string? disciplineId, string? status, string? area, string? minRevisionCount)
         => new() { Search = string.IsNullOrWhiteSpace(search) ? null : search, ProjectId = Int(projectId), DisciplineId = Int(disciplineId), Status = string.IsNullOrWhiteSpace(status) ? null : status, Area = string.IsNullOrWhiteSpace(area) ? null : area, MinRevisionCount = Int(minRevisionCount), Page = 1, PageSize = 100 };
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "EngDocsList", "EngineeringDocuments.View")]
     public async Task<List<EngDocRow>> EngDocsListAsync(string? search = null, string? projectId = null, string? disciplineId = null, string? status = null, string? area = null, string? minRevisionCount = null)
     {
         var (restricted, mine) = await ScopeAsync();
@@ -104,6 +116,7 @@ public sealed class DocumentPagesOperations(
         return items.Select(d => new EngDocRow(d.DocumentId, d.DocumentNo, d.Title, d.ProjectName, d.Area, d.CommentStatus, d.DocumentType, d.DisciplineName, d.RevisionNo, StatusText(d.Status), d.IsFrozen, d.DelayDays is > 0 ? d.DelayDays : null, d.CreatedDate)).ToList();
     }
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "EngDocsCounts", "EngineeringDocuments.View")]
     public async Task<List<EngDocCountsRow>> EngDocsCountsAsync()
     {
         var (restricted, mine) = await ScopeAsync();
@@ -111,9 +124,11 @@ public sealed class DocumentPagesOperations(
         return [new EngDocCountsRow(1, c.Total, c.Approved, c.Pending, c.Rejected, c.Frozen, c.Overdue)];
     }
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "EngDocsStatuses", "EngineeringDocuments.View")]
     public Task<List<DocChoice>> EngDocsStatusesAsync()
         => Task.FromResult(new[] { "Draft", "Submitted", "IDC Review", "Checked", "Approved", "Issued", "Rejected", "Revise & Resubmit", "Client Approved" }.Select(s => new DocChoice(s, StatusText(s))).ToList());
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "EngDocsExport", "EngineeringDocuments.View")]
     public async Task<DocFileResult> EngDocsExportAsync(string? search = null, string? projectId = null, string? disciplineId = null, string? status = null, string? area = null, string? minRevisionCount = null)
     {
         var (restricted, mine) = await ScopeAsync();
@@ -123,18 +138,21 @@ public sealed class DocumentPagesOperations(
     }
 
     // ---------------------------------------------------------------- vendor document register
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "VdrList", "VDR.View")]
     public async Task<List<VdrListRow>> VdrListAsync(string? projectId = null, string? vendorId = null, string? status = null, string? search = null)
     {
         var (items, _) = await vdr.GetAllMatchingAsync(Int(projectId), Int(vendorId), string.IsNullOrWhiteSpace(status) ? null : status, string.IsNullOrWhiteSpace(search) ? null : search, MaxExportRows);
         return items.Select(i => new VdrListRow(i.VDRItemId, i.DocumentNumber, i.DocumentDescription, i.DocumentTypeCode, i.VendorName, i.ProjectName, i.DisciplineName, i.LatestRevisionNo, i.LatestReviewCategory, Loc("St_", i.WorkflowStatus), i.IsOverdue)).ToList();
     }
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "VdrDashboard", "VDR.View")]
     public async Task<List<VdrDashboardRow>> VdrDashboardAsync(string? projectId = null)
     {
         var d = await vdr.GetDashboardAsync(Int(projectId));
         return [new VdrDashboardRow(1, d.TotalItems, d.OverdueItems, d.SlaOverdueItems, (int)Math.Round(d.OnTimePercentage), d.TopDelayedVendors.Count)];
     }
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "VdrVendorsAtRisk", "VDR.View")]
     public async Task<List<VdrRiskVendorRow>> VdrVendorsAtRiskAsync(string? projectId = null)
     {
         var d = await vdr.GetDashboardAsync(Int(projectId));
@@ -143,9 +161,11 @@ public sealed class DocumentPagesOperations(
         return d.TopDelayedVendors.Select((v, i) => new VdrRiskVendorRow(i + 1, v.VendorName, ids.FirstOrDefault(x => x.Name == v.VendorName)?.VendorId, v.OverdueCount, v.AverageDelayDays, v.RiskLevel)).ToList();
     }
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "VdrStatuses", "VDR.View")]
     public Task<List<DocChoice>> VdrStatusesAsync()
         => Task.FromResult(new[] { "Planned", "Submitted", "UnderReview", "PendingResubmission", "Closed" }.Select(s => new DocChoice(s, Loc("St_", s))).ToList());
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "VdrExport", "VDR.View")]
     public async Task<DocFileResult> VdrExportAsync(string? projectId = null, string? vendorId = null, string? status = null, string? search = null)
     {
         var (items, total) = await vdr.GetAllMatchingAsync(Int(projectId), Int(vendorId), string.IsNullOrWhiteSpace(status) ? null : status, string.IsNullOrWhiteSpace(search) ? null : search, MaxExportRows);
@@ -156,10 +176,12 @@ public sealed class DocumentPagesOperations(
     // ---------------------------------------------------------------- manufacturer data books
     private static string Copy(DateTime? d, string yes) => d.HasValue ? yes : "";
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "MdbList", "MDB.View")]
     public async Task<List<MdbListRow>> MdbListAsync(string? projectId = null, string? vendorId = null)
         => (await mdb.GetPagedAsync(1, 100000, Int(projectId), Int(vendorId))).Items
             .Select(m => new MdbListRow(m.MDBId, m.EquipmentTagNumber, m.VendorName, m.PoNumber, m.ProjectName, m.PlannedFinalIssueDate, m.IndexOfContentsDueDate, m.IsIndexOverdue, m.Status, Copy(m.HardCopyShippedDate, localizer["Mdb_Shipped"].Value), Copy(m.SoftCopyDeliveredDate, localizer["Mdb_Delivered"].Value))).ToList();
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "MdbHead", "MDB.View")]
     public async Task<List<MdbHeadRow>> MdbHeadAsync(int id)
     {
         var m = await mdb.GetByIdAsync(id);
@@ -169,6 +191,7 @@ public sealed class DocumentPagesOperations(
             m.IndexOfContentsSubmittedDate == null, m.Status != "FinalIssued" && m.Status != "Delivered", !m.HardCopyShippedDate.HasValue, !m.SoftCopyDeliveredDate.HasValue)];
     }
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "MdbDocuments", "MDB.View")]
     public async Task<List<MdbDocRow>> MdbDocumentsAsync(int id, string part)
     {
         var m = await mdb.GetByIdAsync(id);
@@ -177,6 +200,7 @@ public sealed class DocumentPagesOperations(
         return docs.Select(d => new MdbDocRow(d.MDBDocumentId, d.Part, d.DocumentNo, d.Title, d.DvdVolumeNo, d.IsNotApplicable ? "Not applicable" : "", d.Notes)).ToList();
     }
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "MdbDocumentOptions", "MDB.View")]
     public async Task<List<DocChoice>> MdbDocumentOptionsAsync(int id)
     {
         var m = await mdb.GetByIdAsync(id);
@@ -186,11 +210,13 @@ public sealed class DocumentPagesOperations(
     }
 
     // ---------------------------------------------------------------- transmittals
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "TransmittalList", "Transmittal.View")]
     public async Task<List<TransmittalListRow>> TransmittalListAsync()
         => (await transmittals.GetPagedAsync(1, 100000)).Items.Select(t => new TransmittalListRow(t.TransmittalId, t.TransmittalNo, t.ProjectName, t.From, t.To, Loc("Transmittal_Purpose_", t.Purpose), t.ItemsCount, Loc("St_", t.Status), t.IsResponseOverdue, t.TransmittalDate)).ToList();
 
     private async Task<bool> Can(string action) => await permissions.HasPermissionAsync(currentUser.Roles, "Transmittal", action);
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "TransmittalHead", "Transmittal.View")]
     public async Task<List<TransmittalHeadRow>> TransmittalHeadAsync(int id)
     {
         var t = await transmittals.GetByIdAsync(id);
@@ -202,6 +228,7 @@ public sealed class DocumentPagesOperations(
             t.Status == "Draft" && await Can("Approve"), sentLike && await Can("Delete"), sentLike && t.ResponseRequired && t.ResponseReceivedDate == null && await Can("Edit"), t.Status == "Cancelled" && await Can("Create"), sentLike, t.SupersedesTransmittalId, t.SupersededByTransmittalId)];
     }
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "TransmittalRecipients", "Transmittal.View")]
     public async Task<List<TransmittalRecipientRow>> TransmittalRecipientsAsync(int id)
     {
         var t = await transmittals.GetByIdAsync(id);
@@ -211,6 +238,7 @@ public sealed class DocumentPagesOperations(
             r.AcknowledgedAt.HasValue ? $"{localizer["Td_Acknowledged"].Value} {r.AcknowledgedAt:yyyy-MM-dd} {r.AcknowledgedByName} {r.AcknowledgementNote}".Trim() : localizer["Td_Pending"].Value, canAck && !r.AcknowledgedAt.HasValue)).ToList();
     }
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "TransmittalItems", "Transmittal.View")]
     public async Task<List<TransmittalItemRow>> TransmittalItemsAsync(int id)
     {
         var t = await transmittals.GetByIdAsync(id);
@@ -219,11 +247,14 @@ public sealed class DocumentPagesOperations(
             string.IsNullOrEmpty(i.SnapshotFileName) ? localizer["Td_NoFile"].Value : i.SnapshotFileName + (string.IsNullOrEmpty(i.SnapshotFileHash) ? "" : " (" + i.SnapshotFileHash[..Math.Min(8, i.SnapshotFileHash.Length)] + "...)"), i.Remarks)).ToList();
     }
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "TransmittalDocuments", "Transmittal.Create")]
     public async Task<List<DocChoice>> TransmittalDocumentsAsync()
         => (await context.EngineeringDocuments.AsNoTracking().Include(x => x.Discipline).Where(x => x.IsActive && !x.IsOnHold)
             .Select(x => new { x.DocumentId, x.DocumentNo, x.Title, x.RevisionNo, DisciplineName = x.Discipline != null ? x.Discipline.Name : "Unassigned", x.Status }).ToListAsync())
             .Select(d => new DocChoice(d.DocumentId.ToString(), $"{d.DocumentNo} - {d.Title} ({localizer["Rev"].Value} {d.RevisionNo} - {(d.DisciplineName == "Unassigned" ? localizer["Unassigned"].Value : d.DisciplineName)} - {localizer[d.Status].Value})")).ToList();
 
+    /// <summary>One recipient per line of <paramref name="recipients"/>: name | type (External, Internal, Vendor, Client) | organization | yes when a response is required.</summary>
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "TransmittalCreate", "Transmittal.Create")]
     public async Task<TransmittalCreateAnswer> TransmittalCreateAsync(string transmittalNo, int projectId, string from, string? to, string purpose, string? description, bool responseRequired, string? recipients, List<int> documentIds)
     {
         var list = new List<TransmittalRecipientInput>();
@@ -249,6 +280,7 @@ public sealed class DocumentPagesOperations(
     }
 
     // ---------------------------------------------------------------- document control center
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "DccCounts", "DCC.View")]
     public async Task<List<DccCountsRow>> DccCountsAsync()
     {
         var pending = await context.EngineeringDocuments.CountAsync(x => x.IsActive && x.Status == "Approved");
@@ -256,10 +288,12 @@ public sealed class DocumentPagesOperations(
         return [new DccCountsRow(1, pending, unlinked)];
     }
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "DccUnlinked", "DCC.View")]
     public async Task<List<DccLetterRow>> DccUnlinkedAsync()
         => await context.Letters.AsNoTracking().Where(l => l.IsActive && l.LetterType == "Incoming" && l.RelatedDocumentId == null && l.RelatedMRId == null && !l.Links.Any())
             .OrderByDescending(l => l.LetterDate).Take(15).Select(l => new DccLetterRow(l.LetterId, l.LetterNumber, l.Sender, l.Subject, l.LetterDate, "")).ToListAsync();
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "DccRecent", "DCC.View")]
     public async Task<List<DccLetterRow>> DccRecentAsync()
         => (await context.Letters.AsNoTracking().Where(l => l.IsActive && l.LetterType == "Incoming").OrderByDescending(l => l.LetterDate).Take(10)
             .Select(l => new { l.LetterId, l.LetterNumber, l.Sender, l.Subject, l.LetterDate, l.RelatedDocumentId, l.RelatedMRId }).ToListAsync())
@@ -268,30 +302,37 @@ public sealed class DocumentPagesOperations(
     // ---------------------------------------------------------------- document intelligence review
     private async Task<DocumentIntelligenceDetailDto?> DetailAsync(int id) => await intelligence.GetDetailAsync(id);
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "ReviewHead", "EngineeringDocuments.View")]
     public async Task<List<ReviewHeadRow>> ReviewHeadAsync(int id)
         => await DetailAsync(id) is { } d ? [new ReviewHeadRow(d.DocumentId, d.DocumentNo, d.Title, d.AIWorkflowStage, d.Status, d.AIProcessingStatus)] : [];
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "ReviewStages", "EngineeringDocuments.View")]
     public async Task<List<ReviewStageRow>> ReviewStagesAsync(int id)
         => await DetailAsync(id) is { } d ? new[] { "UnderReview", "CommentOpen", "Revision", "Approved", "KnowledgeBase" }.Select(s => new ReviewStageRow(s, s == d.AIWorkflowStage)).ToList() : [];
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "ReviewClassifications", "EngineeringDocuments.View")]
     public async Task<List<ReviewClassificationRow>> ReviewClassificationsAsync(int id)
         => await DetailAsync(id) is { } d ? d.Classifications.Select(c => new ReviewClassificationRow(c.AIDocumentClassificationId, c.ConfidenceScore.ToString("P0"), c.ReviewStatus, c.PredictedDisciplineCode, c.PredictedVendorName, c.PredictedMRNumber, c.PredictedRevisionNo, c.PredictedIssuePurpose, c.PredictedDocumentType,
             c.ReviewStatus == "Draft", string.IsNullOrEmpty(c.PredictedVendorName) ? "" : "true", string.IsNullOrEmpty(c.PredictedMRNumber) ? "" : "true", string.IsNullOrEmpty(c.PredictedRevisionNo) ? "" : "true", string.IsNullOrEmpty(c.PredictedIssuePurpose) ? "" : "true")).ToList() : [];
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "ReviewTags", "EngineeringDocuments.View")]
     public async Task<List<ReviewTagRow>> ReviewTagsAsync(int id)
         => await DetailAsync(id) is { } d ? d.TagLinks.Select(t => new ReviewTagRow(t.EngineeringDocumentTagLinkId, t.TagNumber, t.IsAIProposed ? "AI Proposed" : "Manual", t.ReviewStatus, t.Confidence?.ToString("P0") ?? "", t.IsAIProposed && t.ReviewStatus == "Draft")).ToList() : [];
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "ReviewComments", "EngineeringDocuments.View")]
     public async Task<List<ReviewCommentRow>> ReviewCommentsAsync(int id)
         => await DetailAsync(id) is { } d ? d.Comments.Select(c => new ReviewCommentRow(c.EngineeringDocumentCommentId, c.CommentText, c.RaisedByName, c.RaisedDate, c.ActionStatus, c.ResponseText, string.IsNullOrEmpty(c.ResponseText))).ToList() : [];
 
     // ---------------------------------------------------------------- upload and intelligence
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "IntelligenceCounts", "EngineeringDocuments.View")]
     public async Task<List<IntelligenceCountsRow>> IntelligenceCountsAsync()
     {
         var d = await intelligence.GetDashboardAsync();
         return [new IntelligenceCountsRow(1, d.TotalDocuments, d.PendingClassificationReview, d.PendingTagLinkReview, d.OpenComments)];
     }
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "IntelligenceStages", "EngineeringDocuments.View")]
     public async Task<List<IntelligenceStageRow>> IntelligenceStagesAsync()
     {
         var d = await intelligence.GetDashboardAsync();
@@ -299,6 +340,7 @@ public sealed class DocumentPagesOperations(
         return new[] { "Uploaded", "AIProcessing", "Classified", "DisciplineAssigned", "UnderReview", "CommentOpen", "Revision", "Approved", "KnowledgeBase" }.Select(s => new IntelligenceStageRow(++i, s, d.ByStage.TryGetValue(s, out var c) ? c : 0)).ToList();
     }
 
+    [PEMS.Application.Common.PemsOperation("DocumentPage", "IntelligencePending", "EngineeringDocuments.View")]
     public async Task<List<IntelligencePendingRow>> IntelligencePendingAsync()
         => (await intelligence.GetPendingReviewAsync()).Select(d => new IntelligencePendingRow(d.DocumentId, d.DocumentNo, d.Title, d.AIWorkflowStage, d.Classifications.Count(c => c.ReviewStatus == "Draft"), d.TagLinks.Count(t => t.IsAIProposed && t.ReviewStatus == "Draft"))).ToList();
 }

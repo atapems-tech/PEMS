@@ -2,8 +2,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Persistence.Context;
 using PEMS.WorkflowPlatform.Entities;
+using PEMS.Persistence.Seed;
 
-namespace PEMS.Persistence.Seed;
+namespace PEMS.Web.Functions.Documents;
 
 /// <summary>
 /// ==============================================================================

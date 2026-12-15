@@ -3,11 +3,16 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
+using PEMS.Web.Services;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Documents;
 
-/// <summary>SCRUM-688: what EngineeringDashboardController computed, as read operations; the scope rule, the health score, the attention queue and the discipline risk are the same arithmetic as before.</summary>
-public sealed class EngineeringDashboardOperations(IEngineeringDocumentService service, PEMSDbContext context, IAccessControlService access) : IEngineeringDashboardOperations
+/// <summary>
+/// SCRUM-1330 (W3-D): in the named-function home of the module documents: the operations of the area EngineeringDashboard, moved without change (same model, action, permission, parameters and texts).
+/// Was: SCRUM-688: what EngineeringDashboardController computed, as read operations; the scope rule, the health score, the attention queue and the discipline risk are the same arithmetic as before.
+/// Contract: The engineering dashboard page as read operations (SCRUM-688): the same two queries of IEngineeringDocumentService and the same discipline restriction as the controller (a user without EngineeringDocuments.ViewAllDisciplines sees only the own discipline; a chosen discipline never widens it).
+/// </summary>
+public sealed class EngineeringDashboardFunctions(IEngineeringDocumentService service, PEMSDbContext context, IAccessControlService access)
 {
     private sealed record Scope(bool Restricted, int? DisciplineId, bool EffectiveRestricted, int? EffectiveDisciplineId);
 
@@ -32,6 +37,7 @@ public sealed class EngineeringDashboardOperations(IEngineeringDocumentService s
         return await service.GetRevisionQualityAsync(s.EffectiveRestricted, s.EffectiveDisciplineId, minRevisionCount, projectId);
     }
 
+    [PEMS.Application.Common.PemsOperation("EngineeringDashboard", "Summary")]
     public async Task<List<EngineeringSummaryRow>> SummaryAsync(List<string> userRoles, string userName, int? projectId = null, int? disciplineId = null, int? minRevisionCount = null)
     {
         var s = await ScopeAsync(userRoles, userName, disciplineId);
@@ -52,12 +58,15 @@ public sealed class EngineeringDashboardOperations(IEngineeringDocumentService s
     private static EngineeringQualityRow Row(EngineeringRevisionQualityDto x)
         => new(x.DocumentId, x.DocumentNo, x.DisciplineName ?? "-", x.VendorName ?? "-", x.Status, x.RejectionCount, x.RevisionCount, x.FirstPassApproved == true ? "Yes" : x.FirstPassApproved == false ? "No" : "-");
 
+    [PEMS.Application.Common.PemsOperation("EngineeringDashboard", "MostRejected")]
     public async Task<List<EngineeringQualityRow>> MostRejectedAsync(List<string> userRoles, string userName, int? projectId = null, int? disciplineId = null, int? minRevisionCount = null)
         => (await QualityAsync(userRoles, userName, projectId, disciplineId, minRevisionCount)).Where(x => x.RejectionCount > 0).OrderByDescending(x => x.RejectionCount).Take(10).Select(Row).ToList();
 
+    [PEMS.Application.Common.PemsOperation("EngineeringDashboard", "RevisionPressure")]
     public async Task<List<EngineeringQualityRow>> RevisionPressureAsync(List<string> userRoles, string userName, int? projectId = null, int? disciplineId = null, int? minRevisionCount = null)
         => (await QualityAsync(userRoles, userName, projectId, disciplineId, minRevisionCount)).Where(x => x.RevisionCount > 0).OrderByDescending(x => x.RevisionCount).Take(10).Select(Row).ToList();
 
+    [PEMS.Application.Common.PemsOperation("EngineeringDashboard", "AttentionQueue")]
     public async Task<List<EngineeringAttentionRow>> AttentionQueueAsync(List<string> userRoles, string userName, int? projectId = null, int? disciplineId = null, int? minRevisionCount = null)
         => (await QualityAsync(userRoles, userName, projectId, disciplineId, minRevisionCount))
             .Where(x => x.RejectionCount > 0 || x.RevisionCount >= 2).OrderByDescending(x => x.RejectionCount).ThenByDescending(x => x.RevisionCount).Take(6)
@@ -65,6 +74,7 @@ public sealed class EngineeringDashboardOperations(IEngineeringDocumentService s
                 x.RejectionCount > 0 ? $"{x.RejectionCount} rejection(s)" : "Revision pressure",
                 x.RejectionCount > 2 || x.RevisionCount >= 4 ? "Critical" : x.RejectionCount > 0 ? "High" : "Medium", x.RevisionCount, x.RejectionCount)).ToList();
 
+    [PEMS.Application.Common.PemsOperation("EngineeringDashboard", "DisciplineRisk")]
     public async Task<List<EngineeringDisciplineRow>> DisciplineRiskAsync(List<string> userRoles, string userName, int? projectId = null, int? disciplineId = null, int? minRevisionCount = null)
         => (await QualityAsync(userRoles, userName, projectId, disciplineId, minRevisionCount))
             .Where(x => !string.IsNullOrWhiteSpace(x.DisciplineName)).GroupBy(x => x.DisciplineName!)
@@ -73,6 +83,7 @@ public sealed class EngineeringDashboardOperations(IEngineeringDocumentService s
                 Math.Clamp((int)Math.Round((double)g.Count(x => x.RejectionCount > 0) / Math.Max(g.Count(), 1) * 55d + (double)g.Sum(x => x.RevisionCount) / Math.Max(g.Count(), 1) * 10d), 0, 100)))
             .OrderByDescending(x => x.RiskScore).ThenByDescending(x => x.Documents).Take(8).ToList();
 
+    [PEMS.Application.Common.PemsOperation("EngineeringDashboard", "Disciplines")]
     public async Task<List<ReportChoiceRow>> DisciplinesAsync()
         => (await context.Disciplines.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.DisciplineId, x.Name }).ToListAsync())
             .Select(x => new ReportChoiceRow(x.DisciplineId.ToString(CultureInfo.InvariantCulture), x.Name)).ToList();

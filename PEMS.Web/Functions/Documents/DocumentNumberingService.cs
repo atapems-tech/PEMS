@@ -1,8 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Documents;
 
 public class DocumentNumberingService : IDocumentNumberingService
 {

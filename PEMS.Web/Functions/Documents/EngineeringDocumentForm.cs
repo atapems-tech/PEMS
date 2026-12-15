@@ -5,12 +5,17 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Web.Services;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Documents;
 
-/// <summary>SCRUM-830: create, edit and file upload of an engineering document as operations (see <see cref="IEngineeringDocumentFormOperations"/>).</summary>
-public sealed class EngineeringDocumentFormOperations(IEngineeringDocumentService service, IDocumentNumberingService numbering, PEMSDbContext context, IPermissionService permissions, ICurrentUserService currentUser,
-    IAccessControlService access, IFileStorageService storage, IHttpContextAccessor http) : IEngineeringDocumentFormOperations
+/// <summary>
+/// SCRUM-1330 (W3-D): in the named-function home of the module documents: the operations of the area EngineeringDocumentForm, moved without change (same model, action, permission, parameters and texts).
+/// Was: SCRUM-830: create, edit and file upload of an engineering document as operations.
+/// Contract: SCRUM-830: create, edit and the file upload of an engineering document (what EngineeringDocumentsController did): the same rights, numbering, first revision and workflow row, access-control record, duplicate-number and frozen messages, and for a file the same storage, hash, first-official rule and background processing.
+/// </summary>
+public sealed class EngineeringDocumentFormFunctions(IEngineeringDocumentService service, IDocumentNumberingService numbering, PEMSDbContext context, IPermissionService permissions, ICurrentUserService currentUser,
+    IAccessControlService access, IFileStorageService storage, IHttpContextAccessor http)
 {
     private string? ClientIp => http.HttpContext?.Connection.RemoteIpAddress?.ToString();
 
@@ -25,6 +30,7 @@ public sealed class EngineeringDocumentFormOperations(IEngineeringDocumentServic
 
     private static bool IsDuplicateDocumentNo(DbUpdateException ex) => ex.InnerException is Microsoft.Data.SqlClient.SqlException sql && (sql.Number == 2601 || sql.Number == 2627);
 
+    [PEMS.Application.Common.PemsOperation("EngDocForm", "Create", "EngineeringDocuments.Create")]
     public async Task<EngDocSaveAnswer> CreateAsync(string? documentNo, bool useManualNumber, string title, string? description, string documentType, int projectId, int disciplineId, string? area, int? equipmentId, int? contractId)
     {
         var document = new EngineeringDocument { DocumentNo = documentNo ?? "", Title = title, Description = description, DocumentType = documentType, ProjectId = projectId, DisciplineId = disciplineId, Area = area, EquipmentId = equipmentId, ContractId = contractId, Status = "Draft", RevisionNo = "00" };
@@ -48,9 +54,11 @@ public sealed class EngineeringDocumentFormOperations(IEngineeringDocumentServic
         return new(true, null, document.DocumentId);
     }
 
+    [PEMS.Application.Common.PemsOperation("EngDocForm", "One", "EngineeringDocuments.Edit")]
     public async Task<List<EngDocEditRow>> OneAsync(int id)
         => await service.GetEntityByIdAsync(id) is { } d ? [new EngDocEditRow(d.DocumentId, d.DocumentNo, d.DocumentType, d.Title, d.Description, d.ProjectId, d.DisciplineId ?? 0, d.Area, d.IssuePurpose, d.PreparedBy, d.CheckedBy, d.ApprovedBy, d.EquipmentId, d.ContractId, d.RelatedMRId)] : [];
 
+    [PEMS.Application.Common.PemsOperation("EngDocForm", "Edit", "EngineeringDocuments.Edit")]
     public async Task<EngDocSaveAnswer> EditAsync(int id, string documentNo, string documentType, string title, string? description, int projectId, int disciplineId, string? area, string? issuePurpose, string? preparedBy, string? checkedBy, string? approvedBy, int? equipmentId, int? contractId, int? relatedMRId)
     {
         var d = await service.GetEntityByIdAsync(id);
@@ -63,6 +71,7 @@ public sealed class EngineeringDocumentFormOperations(IEngineeringDocumentServic
         return new(true, null, id);
     }
 
+    [PEMS.Application.Common.PemsOperation("EngDocForm", "UploadAttachment", "EngineeringDocuments.Edit")]
     public async Task<EngDocSaveAnswer> UploadAttachmentAsync(int documentId, OperationFile? file, int? revisionId, string? fileRole)
     {
         if (file == null || file.Bytes.Length == 0) return new(false, "Please select a file", 0);
@@ -89,8 +98,11 @@ public sealed class EngineeringDocumentFormOperations(IEngineeringDocumentServic
 
     private static List<EngDocChoice> Pick<T>(IEnumerable<T> rows, Func<T, string> value, Func<T, string> label) => rows.Select(r => new EngDocChoice(value(r), label(r))).ToList();
 
+    [PEMS.Application.Common.PemsOperation("EngDocForm", "Contracts", "EngineeringDocuments.View")]
     public async Task<List<EngDocChoice>> ContractsAsync() => Pick(await context.Contracts.AsNoTracking().Select(x => new { x.ContractId, x.ContractNo }).ToListAsync(), x => x.ContractId.ToString(), x => x.ContractNo);
+    [PEMS.Application.Common.PemsOperation("EngDocForm", "MaterialRequisitions", "EngineeringDocuments.View")]
     public async Task<List<EngDocChoice>> MaterialRequisitionsAsync() => Pick(await context.MaterialRequisitions.AsNoTracking().Select(x => new { x.MRId, x.MRNumber }).ToListAsync(), x => x.MRId.ToString(), x => x.MRNumber);
+    [PEMS.Application.Common.PemsOperation("EngDocForm", "Revisions", "EngineeringDocuments.Edit")]
     public async Task<List<EngDocChoice>> RevisionsAsync(int documentId)
         => Pick(await context.DocumentRevisions.AsNoTracking().Where(x => x.DocumentId == documentId && x.IsActive).OrderByDescending(x => x.RevisionId).Select(x => new { x.RevisionId, x.RevisionNo, x.Status }).ToListAsync(), x => x.RevisionId.ToString(), x => $"Rev {x.RevisionNo} ({x.Status})");
 }

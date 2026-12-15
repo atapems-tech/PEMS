@@ -7,7 +7,7 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using System.Linq.Expressions;
 
-namespace PEMS.Persistence.Repositories;
+namespace PEMS.Web.Functions.Documents;
 
 public class EngineeringDocumentRepository
     : IEngineeringDocumentRepository
