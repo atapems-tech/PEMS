@@ -8,6 +8,7 @@ using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Functions.Supply;
+using PEMS.Web.Functions.Warehouse;
 
 namespace PEMS.Tests.Procurement;
 

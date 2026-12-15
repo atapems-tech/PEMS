@@ -4,6 +4,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Seed;
+using PEMS.Web.Functions.Warehouse;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.Persistence.Services;
 

@@ -7,11 +7,11 @@ using PEMS.Persistence.Identity;
 using PEMS.Persistence.Seed;
 using PEMS.Persistence.Workflow;
 using PEMS.Web.Functions.PartCatalogue;
+using PEMS.Web.Functions.Workspace.SearchProviders;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.WorkflowPlatform.Services;
 using Microsoft.AspNetCore.Identity;
 using PEMS.Persistence.Services;
-using PEMS.Persistence.Services.SearchProviders;
 using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.PartCatalogue;

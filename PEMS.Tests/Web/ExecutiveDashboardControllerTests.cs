@@ -11,6 +11,7 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
+using PEMS.Web.Functions.Workspace;
 using PEMS.Web.Navigation;
 using PEMS.Web.Resources;
 using PEMS.Web.Services;
@@ -53,7 +54,7 @@ public class ExecutiveDashboardControllerTests
         public Task<AccessDecision> AuthorizeAsync(AccessControlRequest request) => throw new NotImplementedException();
     }
 
-    private sealed record Rig(ExecutiveDashboardOperations Controller, PEMSDbContext Ctx, FakePermissionService Permissions);
+    private sealed record Rig(ExecutiveDashboardFunctions Controller, PEMSDbContext Ctx, FakePermissionService Permissions);
 
     private static Rig NewRig(string name, bool viewAllDisciplines = true, string lang = "en", int? userId = LetterTestWorld.Author)
     {
@@ -66,7 +67,7 @@ public class ExecutiveDashboardControllerTests
         var user = new FakeCurrentUserService { UserId = userId, UserName = "u", FullName = "U", Roles = new[] { "Staff" } };
         var service = new ExecutiveDashboardService(ctx, new VDRReportService(ctx), new ProcurementReportService(ctx), new CmmsReportService(ctx),
             new CorrespondenceReportService(ctx), NullLogger<ExecutiveDashboardService>.Instance);
-        var controller = new ExecutiveDashboardOperations(service, user, permissions, new FakeAccess(viewAllDisciplines), ctx);
+        var controller = new ExecutiveDashboardFunctions(service, user, permissions, new FakeAccess(viewAllDisciplines), ctx);
         return new Rig(controller, ctx, permissions);
     }
 
@@ -237,7 +238,7 @@ public class ExecutiveDashboardControllerTests
             .Select(a => "Exec_Attn_" + a));
 
         // every attention key the service can emit has a sentence
-        var emitted = Regex.Matches(Read("PEMS.Persistence", "Servises", "ExecutiveDashboardService.cs"), "Add\\(\"([A-Za-z]+)\",").Select(m => "Exec_Attn_" + m.Groups[1].Value);
+        var emitted = Regex.Matches(Read("PEMS.Web", "Functions", "Workspace", "ExecutiveDashboardService.cs"), "Add\\(\"([A-Za-z]+)\",").Select(m => "Exec_Attn_" + m.Groups[1].Value);
         composed.AddRange(emitted);
 
         Assert.All(composed.Distinct(), k => { Assert.True(en.ContainsKey(k), "en " + k); Assert.True(fa.ContainsKey(k), "fa " + k); });

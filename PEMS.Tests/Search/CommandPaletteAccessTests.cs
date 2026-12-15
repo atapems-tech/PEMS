@@ -11,8 +11,9 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
-using PEMS.Persistence.Services.SearchProviders;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.Workspace.SearchProviders;
+using PEMS.Web.Functions.Workspace;
 using PEMS.Web.Navigation;
 using PEMS.Web.Resources;
 
@@ -56,8 +57,8 @@ public class CommandPaletteAccessTests
     };
 
     private static IEnumerable<Type> ProviderTypes() =>
-        typeof(GlobalSearchService).Assembly.GetTypes()
-            .Where(t => typeof(ISearchableEntityProvider).IsAssignableFrom(t) && !t.IsAbstract && !t.IsInterface);
+        typeof(GlobalSearchService).Assembly.GetTypes()   // SCRUM-1341: the module providers moved with the search into the home (PEMS.Web), next to the engines' RecordSearchProvider
+            .Where(t => t.Namespace == "PEMS.Web.Functions.Workspace.SearchProviders" && typeof(ISearchableEntityProvider).IsAssignableFrom(t) && !t.IsAbstract && !t.IsInterface);
 
     // Access and EntityType are expression-bodied, so they can be read without the provider's services.
     private static ISearchableEntityProvider Bare(Type t) => (ISearchableEntityProvider)RuntimeHelpers.GetUninitializedObject(t);
@@ -77,13 +78,13 @@ public class CommandPaletteAccessTests
     {
         var program = File.ReadAllText(RepoFile("PEMS.Web", "Program.cs"));
         foreach (var t in ProviderTypes())
-            Assert.Contains($"AddScoped<ISearchableEntityProvider, PEMS.Persistence.Services.SearchProviders.{t.Name}>", program);
+            Assert.Contains($"AddScoped<ISearchableEntityProvider, PEMS.Web.Functions.Workspace.SearchProviders.{t.Name}>", program);
     }
 
     [Fact]
     public void GlobalSearchPage_NoLongerQueriesTablesDirectly()
     {
-        var operation = File.ReadAllText(RepoFile("PEMS.Web", "Services", "GlobalSearchOperations.cs"));
+        var operation = File.ReadAllText(RepoFile("PEMS.Web", "Functions", "Workspace", "GlobalSearch.cs"));
         Assert.DoesNotContain("PEMSDbContext", operation);
         Assert.Contains("CommandPaletteService", operation);
     }

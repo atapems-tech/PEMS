@@ -17,8 +17,8 @@ public class ReplenishmentIsolationTests
 
     private static readonly string[] P5Sources =
     {
-        "PEMS.Persistence/Servises/ReplenishmentRecommendationService.cs",
-        "PEMS.Web/Services/ReplenishmentOperations.cs",
+        "PEMS.Web/Functions/Warehouse/ReplenishmentRecommendationService.cs",
+        "PEMS.Web/Functions/Warehouse/Replenishment.cs",
         "PEMS.Application/Replenishment/ReplenishmentRules.cs",
         "PEMS.Application/Replenishment/ReplenishmentModels.cs",
         "PEMS.Application/Interfaces/IReplenishmentRecommendationService.cs"
@@ -47,7 +47,7 @@ public class ReplenishmentIsolationTests
     [Fact]
     public void InputTables_AreOnlyEverReadAsNoTracking_NeverTrackedForUpdate()
     {
-        var text = File.ReadAllText(Path.Combine(Root(), "PEMS.Persistence/Servises/ReplenishmentRecommendationService.cs"));
+        var text = File.ReadAllText(Path.Combine(Root(), "PEMS.Web/Functions/Warehouse/ReplenishmentRecommendationService.cs"));
 
         foreach (var set in new[] { "MaterialStocks", "StoreRequisitionStatusHistories", "StoreRequisitionLines", "WorkOrderMaterials", "MaterialItems", "Warehouses", "Employees" })
             foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(text, @"_ctx\." + set + @"(?!\w)(.{0,20})", System.Text.RegularExpressions.RegexOptions.Singleline))
@@ -57,7 +57,7 @@ public class ReplenishmentIsolationTests
     [Fact]
     public void P5Service_WritesOnlyItsOwnTables()
     {
-        var text = File.ReadAllText(Path.Combine(Root(), "PEMS.Persistence/Servises/ReplenishmentRecommendationService.cs"));
+        var text = File.ReadAllText(Path.Combine(Root(), "PEMS.Web/Functions/Warehouse/ReplenishmentRecommendationService.cs"));
         var allowedSets = new[] { "NetDemandRuns", "ReplenishmentRecommendations", "ReplenishmentRecommendationSources", "ReplenishmentRecommendationHistories" };
 
         foreach (var m in System.Text.RegularExpressions.Regex.Matches(text, @"_ctx\.(\w+)\.(Add|AddRange|Remove|RemoveRange|Update|Attach)\(").Cast<System.Text.RegularExpressions.Match>())
@@ -84,15 +84,15 @@ public class ReplenishmentIsolationTests
         Assert.Equal(new[]
         {
             "PEMS.Application/Interfaces/INetDemandServices.cs",
-            "PEMS.Persistence/Servises/NetDemandService.cs",
-            "PEMS.Persistence/Servises/ReplenishmentRecommendationService.cs"
+            "PEMS.Web/Functions/Warehouse/NetDemandService.cs",
+            "PEMS.Web/Functions/Warehouse/ReplenishmentRecommendationService.cs"
         }, callers.OrderBy(x => x).ToArray());
     }
 
     [Fact]
     public void Statuses_ConvertedAndSuperseded_AreNeverWrittenInP5()
     {
-        var text = File.ReadAllText(Path.Combine(Root(), "PEMS.Persistence/Servises/ReplenishmentRecommendationService.cs"));
+        var text = File.ReadAllText(Path.Combine(Root(), "PEMS.Web/Functions/Warehouse/ReplenishmentRecommendationService.cs"));
 
         Assert.DoesNotContain("ReplenishmentStatuses.Converted", text);
         Assert.DoesNotContain("ReplenishmentStatuses.Superseded", text);

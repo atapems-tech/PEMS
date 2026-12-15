@@ -5,8 +5,8 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
-using PEMS.Persistence.Services.SearchProviders;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.Workspace.SearchProviders;
 
 namespace PEMS.Tests.Search;
 
