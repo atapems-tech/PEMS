@@ -6,6 +6,8 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.WorkflowPlatform.Entities;
+using PEMS.Web.Functions.Documents;
+using PEMS.Web.Functions.Vdr;
 
 namespace PEMS.Tests.Engineering;
 

@@ -11,6 +11,7 @@ using PEMS.Tests.Web;
 using PEMS.Web.Controllers;
 using PEMS.Web.Navigation;
 using PEMS.Web.Security;
+using PEMS.Web.Functions.Correspondence;
 
 namespace PEMS.Tests.Cartable;
 

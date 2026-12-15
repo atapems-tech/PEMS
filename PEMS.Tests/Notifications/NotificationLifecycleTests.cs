@@ -14,6 +14,7 @@ using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
 using PEMS.Web.Hubs;
+using PEMS.Web.Functions.Correspondence;
 
 namespace PEMS.Tests.Notifications;
 

@@ -4,8 +4,9 @@ using PEMS.Application.AI.Interfaces;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Ai;
 
 public class DocumentAIIngestionService : IDocumentAIIngestionService
 {
