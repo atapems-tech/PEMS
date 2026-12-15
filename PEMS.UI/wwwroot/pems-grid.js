@@ -1136,9 +1136,11 @@
                 if (singleRow) {
                     if (root.getAttribute('data-pems-variant') === 'floating-dock') {
                         actions.forEach(function (a, idx) {
-                            appendAction(a, box, 'icon');
-                            if (idx === 0 && box.lastElementChild && /^(sign|approve|submit|issue|send)$/.test(String(a.key || '').toLowerCase())) {
-                                box.lastElementChild.classList.add('pems-grid__dock-primary');
+                            if (idx === 0) {
+                                appendAction(a, box, 'primary');
+                                if (box.lastElementChild) box.lastElementChild.classList.add('pems-grid__dock-primary');
+                            } else {
+                                appendAction(a, box, 'icon');
                             }
                         });
                     } else {

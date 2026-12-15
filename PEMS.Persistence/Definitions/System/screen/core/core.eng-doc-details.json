@@ -986,6 +986,30 @@
                 }
               },
               {
+                "id": "workflow-timeline",
+                "component": "workflow-history",
+                "inputs": {
+                  "id": "eng-doc-workflow-timeline",
+                  "empty": {
+                    "en": "No workflow history yet.",
+                    "fa": "هنوز سابقه گردش کاری ثبت نشده است."
+                  }
+                },
+                "bindings": {
+                  "workflowHistory": {
+                    "source": "/d/eng-doc-history?f.id={{params.id|url}}"
+                  }
+                },
+                "tab": {
+                  "key": "workflow",
+                  "label": {
+                    "en": "Workflow",
+                    "fa": "گردش کار"
+                  },
+                  "icon": "bi-diagram-3"
+                }
+              },
+              {
                 "id": "history",
                 "component": "def:related-table",
                 "inputs": {
