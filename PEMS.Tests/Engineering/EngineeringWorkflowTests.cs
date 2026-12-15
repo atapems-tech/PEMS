@@ -191,7 +191,7 @@ public class EngineeringWorkflowTests : EngineeringWorkflowTestBase
         Assert.NotNull(doc.ApprovedById);
 
         await WorkflowService.IssueAsync(doc.DocumentId, null, 1, DocControllerRole,
-            deliveryUnitType: PEMS.Persistence.Services.DocumentWorkflowService.DeliveryUnitInternalDcc);
+            deliveryUnitType: PEMS.Web.Functions.Documents.DocumentWorkflowService.DeliveryUnitInternalDcc);
 
         Assert.Equal("Issued", doc.Status);
     }
@@ -294,7 +294,7 @@ public class EngineeringWorkflowTests : EngineeringWorkflowTestBase
         await WorkflowService.ApproveAsync(doc.DocumentId, null, 1, ManagerRole);
 
         await WorkflowService.IssueAsync(doc.DocumentId, null, 1, DocControllerRole,
-            deliveryUnitType: PEMS.Persistence.Services.DocumentWorkflowService.DeliveryUnitInternalDcc,
+            deliveryUnitType: PEMS.Web.Functions.Documents.DocumentWorkflowService.DeliveryUnitInternalDcc,
             issuePurpose: "Issued For Construction");
 
         Assert.Equal("Issued For Construction", doc.IssuePurpose);

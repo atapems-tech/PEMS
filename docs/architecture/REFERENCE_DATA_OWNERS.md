@@ -15,7 +15,7 @@ Owners:
 | `ContractWorkflowSeeder` | Contract finalization workflow, 2 stages | platform | Shipped workflow document (SCRUM-517) | slice: two stages with their own roles; needs its document and a parity test | confirmed 2026-11-25 |
 | `DepartmentSeeder` | Departments | application | The organization belongs to the customer | not moved | confirmed 2026-11-25 |
 | `DisciplineSeeder` | Engineering disciplines | extensible | Standard codes ship, customers add their own | not moved | confirmed 2026-11-25 |
-| `EngineeringDocumentWorkflowBackfillService` | Backfill of workflow instances (not a list) | platform | One-time data repair, stays code | not a list | confirmed 2026-11-25 |
+| `EngineeringDocumentWorkflowBackfillService` | Backfill of workflow instances (not a list) | platform | One-time data repair, stays code | moved: PEMS.Web/Functions/Documents/EngineeringDocumentWorkflowBackfillService.cs, still code and not a list (1330) | confirmed 2026-11-25 |
 | `EngineeringDocumentWorkflowSeeder` | Engineering document workflow, 8 stages, versions 1 and 2 | platform | Shipped workflow document (SCRUM-517) | slice: two versions and a backfill service of running instances; the version history must be kept as it is, so it needs its own design | confirmed 2026-11-25 |
 | `EquipmentClassSeeder` | Equipment classes | extensible | Standard classes ship, customers add classes | not moved | confirmed 2026-11-25 |
 | `ExecutionGateSeeder` | Permit execution requirements per permit type | application | Safety policy the customer tunes; common industry defaults only | not moved | confirmed 2026-11-25 |

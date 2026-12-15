@@ -13,6 +13,7 @@ using PEMS.Tests.TestSupport;
 using PEMS.WorkflowPlatform.Entities;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.WorkflowPlatform.Services;
+using PEMS.Web.Functions.Documents;
 
 namespace PEMS.Tests.Workflow;
 

@@ -59,7 +59,7 @@ public class VdrNumberingAndFilesTests
         // SCRUM-761: the controller action is the definition vdr-submission-file over VdrFiles.UploadSubmissionFile (VDR.Edit floor, the upload profile of the action)
         var definition = PEMS.Tests.TestSupport.ShippedDefinitions.Text("action", "vdr-submission-file");
         Assert.Contains("\"profile\": \"attachment\"", definition);
-        var source = Read("PEMS.Web", "Services", "DocumentFileOperations.cs");
+        var source = Read("PEMS.Web", "Functions", "Documents", "DocumentFile.cs");
         Assert.Contains("x.VDRSubmissionId == submissionId && x.VDRItemId == vdrItemId", source);
         Assert.Contains("VdrFiles.FolderOf(kind)", source);
         Assert.Equal("VDR.Edit", PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly).Get("VdrFiles", "UploadSubmissionFile")!.Permission);
@@ -73,7 +73,7 @@ public class VdrNumberingAndFilesTests
         Assert.Contains("\"action\": \"UploadToFtp\"", definition);
         var page = PEMS.Tests.TestSupport.ShippedDefinitions.Text("page", "vdr");   // SCRUM-1241: the details page is the details block of the vdr list page
         Assert.Contains("/f/vdr-upload-ftp?vdrItemId={{params.id}}&submissionId={id}", page);
-        var source = Read("PEMS.Web", "Services", "DocumentFileOperations.cs");
+        var source = Read("PEMS.Web", "Functions", "Documents", "DocumentFile.cs");
         Assert.Contains("ftp.UploadAsync(stream, file.FileName, remoteFolder)", source);
         Assert.Equal("VDR.Edit", PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly).Get("VdrFiles", "UploadToFtp")!.Permission);
     }

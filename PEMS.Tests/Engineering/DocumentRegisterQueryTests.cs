@@ -1,6 +1,6 @@
 using PEMS.Application.DTOs;
 using PEMS.Domain.Entities;
-using PEMS.Persistence.Repositories;
+using PEMS.Web.Functions.Documents;
 using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Engineering;

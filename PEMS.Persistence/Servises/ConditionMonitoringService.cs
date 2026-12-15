@@ -142,7 +142,7 @@ public class ConditionMonitoringService : IConditionMonitoringService
 
     // طبق بند ۲۵: فقط سطرهای Limit واقعاً پیکربندی‌شده ارزیابی می‌شوند - نبود پیکربندی یعنی
     // NotEvaluated، هرگز حدس زده نمی‌شود که Normal است.
-    internal static string EvaluateAgainstProfile(EvaluationProfile profile, decimal value)
+    public static string EvaluateAgainstProfile(EvaluationProfile profile, decimal value)   // SCRUM-1329: public, the condition reading import moved to the function home (PEMS.Web) and runs the same evaluation
     {
         var activeLimits = profile.Limits.Where(l => l.IsActive).ToList();
         if (activeLimits.Count == 0) return "NotEvaluated";
