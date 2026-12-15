@@ -487,6 +487,12 @@ html[dir="rtl"] .kpi-card.kpi-link .kpi-label::after {
     color: var(--pems-primary);
 }
 
+/* Prevent duplicate chevron on minimal KPI tiles (which render a single corner chevron on .kpi-card::after) */
+.kpi-card[data-pems-variant="minimal"].kpi-link .kpi-label::after,
+html[dir="rtl"] .kpi-card[data-pems-variant="minimal"].kpi-link .kpi-label::after {
+    content: none;
+}
+
 .kpi-icon {
     width: 34px;
     height: 34px;
@@ -571,7 +577,8 @@ html[dir="rtl"] .kpi-value {
 }
 
 .bg-icon-purple {
-    background: linear-gradient(135deg,#a855f7,#7e22ce);
+    background: color-mix(in srgb, var(--pems-chart-accent, var(--bs-purple, #7c3aed)) 13%, transparent);
+    color: var(--pems-chart-accent, var(--bs-purple, #7c3aed));
 }
 
 .bg-icon-teal {

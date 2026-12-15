@@ -441,18 +441,29 @@
 .pems-h-pct-100 { height: 100%; }
 /* Stat tiles <pems-stat-grid>/<pems-stat> (SCRUM-551): the grid and the label/value work on every page, not only inside .admin-page;
  admin pages keep their own, more specific rules in administration-design-system.css. 4 columns, 2 below 992px, 1 below 576px. */
-.admin-kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: .65rem; margin-block-end: 1rem; }
-.admin-kpi-grid:has([data-pems-variant="minimal"]) { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: .6rem; margin-block-end: 1rem; }
+.admin-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: .65rem; margin-block-end: 1rem; }
+.admin-kpi-grid:has([data-pems-variant="minimal"]) { grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: .6rem; margin-block-end: 1rem; }
 .kpi-card[data-pems-variant="minimal"] { padding: .65rem .85rem; gap: .7rem; border-radius: .6rem; background: var(--pems-surface); border: 1px solid var(--pems-surface-border); box-shadow: none; position: relative; transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease; }
 .kpi-card[data-pems-variant="minimal"] .kpi-icon { inline-size: 2.1rem; block-size: 2.1rem; border-radius: .5rem; font-size: .95rem; background: color-mix(in srgb, var(--pems-primary) 11%, transparent); color: var(--pems-primary); }
+.kpi-card.kpi-card--danger .kpi-icon,
+.kpi-card[data-pems-variant="minimal"].kpi-card--danger .kpi-icon { background: color-mix(in srgb, var(--pems-chart-danger-text, var(--bs-danger)) 13%, transparent); color: var(--pems-chart-danger-text, var(--bs-danger-text-emphasis)); }
+.kpi-card.kpi-card--warning .kpi-icon,
+.kpi-card[data-pems-variant="minimal"].kpi-card--warning .kpi-icon { background: color-mix(in srgb, var(--pems-chart-warning-text, var(--bs-warning)) 14%, transparent); color: var(--pems-chart-warning-text, var(--bs-warning-text-emphasis)); }
+.kpi-card.kpi-card--success .kpi-icon,
+.kpi-card[data-pems-variant="minimal"].kpi-card--success .kpi-icon { background: color-mix(in srgb, var(--pems-chart-positive-text, var(--bs-success)) 13%, transparent); color: var(--pems-chart-positive-text, var(--bs-success-text-emphasis)); }
 .kpi-card[data-pems-variant="minimal"] .kpi-value { font-size: 1.25rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .kpi-card[data-pems-variant="minimal"] .kpi-label { font-size: .76rem; color: var(--pems-text-muted); margin-block-start: .15rem; }
 .kpi-card[data-pems-variant="minimal"].kpi-link { cursor: pointer; }
 .kpi-card[data-pems-variant="minimal"].kpi-link:hover { border-color: var(--pems-primary); background: color-mix(in srgb, var(--pems-primary) 4%, var(--pems-surface)); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15, 23, 42, .06); }
+.kpi-card[data-pems-variant="minimal"].kpi-card--danger.kpi-link:hover { border-color: var(--pems-chart-danger-text, var(--bs-danger)); }
+.kpi-card[data-pems-variant="minimal"].kpi-card--warning.kpi-link:hover { border-color: var(--pems-chart-warning-text, var(--bs-warning)); }
+.kpi-card[data-pems-variant="minimal"].kpi-card--success.kpi-link:hover { border-color: var(--pems-chart-positive-text, var(--bs-success)); }
+.kpi-card[data-pems-variant="minimal"]:not(.kpi-link):hover { transform: none; box-shadow: none; border-color: var(--pems-surface-border); background: var(--pems-surface); }
 .kpi-card[data-pems-variant="minimal"].kpi-link::after { content: "›"; position: absolute; inset-inline-end: .65rem; inset-block-start: .45rem; font-size: 1rem; line-height: 1; color: var(--pems-text-muted); opacity: .45; transition: opacity 140ms ease, transform 140ms ease; }
 [dir="rtl"] .kpi-card[data-pems-variant="minimal"].kpi-link::after { content: "‹"; }
 .kpi-card[data-pems-variant="minimal"].kpi-link:hover::after { opacity: 1; color: var(--pems-primary); transform: translateX(2px); }
 [dir="rtl"] .kpi-card[data-pems-variant="minimal"].kpi-link:hover::after { transform: translateX(-2px); }
+.vs-page > .pems-btn, .vs-page > a.btn, .vs-page > button.btn, .vs-page > form:has(> .pems-btn), .vs-page > form:has(> .btn) { display: inline-flex; margin-inline-end: .45rem; margin-block-end: .65rem; vertical-align: middle; }
 .admin-kpi-label { color: var(--pems-text-muted); font-size: .82rem; }
 .admin-kpi-value { font-size: 1.65rem; font-weight: 700; margin-block-start: .35rem; }
 @media (max-width: 992px) { .admin-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
