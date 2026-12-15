@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using PEMS.Application.Common;
 using PEMS.Application.Interfaces;
 using PEMS.Web.Definitions;
@@ -71,6 +72,7 @@ public class WorkspaceWarehouseIndicatorsHomeTests
 
         Assert.NotNull(operation);
         Assert.Equal(permission, operation!.Permission);
+        Assert.Empty(operation.Roles);   // none of the deleted interfaces named roles
         Assert.Equal(EngineRegistrations.FunctionNamespace + "." + folder, operation.ServiceType.Namespace);
         Assert.False(operation.ServiceType.IsInterface);
     }
@@ -104,5 +106,27 @@ public class WorkspaceWarehouseIndicatorsHomeTests
         Assert.Contains(providers, t => t.Name == "PartCatalogueRequestSearchProvider");
         Assert.All(providers, t => Assert.DoesNotContain(t, home));
         Assert.All(providers, t => Assert.DoesNotContain(typeof(ISearchableEntityProvider), EngineRegistrations.ModuleContracts(t)));
+    }
+
+    /// <summary>The order the providers had before the move: the search shows the groups in it, and the palette keeps it for equal scores (the engines' RecordSearchProvider comes after them).</summary>
+    private static readonly string[] ProviderOrder =
+    [
+        "EquipmentSearchProvider", "EngineeringDocumentSearchProvider", "VdrItemSearchProvider", "LetterSearchProvider", "VendorSearchProvider",
+        "ProjectSearchProvider", "EmployeeSearchProvider", "DepartmentSearchProvider", "DisciplineSearchProvider", "MaterialRequisitionSearchProvider",
+        "WorkOrderSearchProvider", "ContractSearchProvider", "DocumentRevisionSearchProvider", "TechnicalQuerySearchProvider", "PartCatalogueRequestSearchProvider",
+        "MOCSearchProvider", "SparePartSearchProvider", "EquipmentTagSearchProvider", "AttachmentSearchProvider", "NotificationSearchProvider",
+        "HelpArticleSearchProvider",
+    ];
+
+    [Fact]
+    public void SCRUM_1341_Program_registers_the_moved_search_providers_once_each_in_the_order_they_had()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root != null && !File.Exists(Path.Combine(root.FullName, "PEMS.slnx"))) root = root.Parent;
+        var program = File.ReadAllText(Path.Combine(root!.FullName, "PEMS.Web", "Program.cs"));
+
+        var registered = Regex.Matches(program, @"(?m)^builder\.Services\.AddScoped<ISearchableEntityProvider, PEMS\.Web\.Functions\.Workspace\.SearchProviders\.(\w+)>\(\);").Select(m => m.Groups[1].Value);
+
+        Assert.Equal(ProviderOrder, registered);
     }
 }
