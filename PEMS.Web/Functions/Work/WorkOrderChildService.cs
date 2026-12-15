@@ -3,8 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Work;
 
 /// <summary>The child-row edits of a Work Order, moved out of WorkOrderController (SCRUM-437); see <see cref="IWorkOrderChildService"/>. Messages keep the wording the controller showed.</summary>
 public sealed class WorkOrderChildService(PEMSDbContext context, IWarehouseIntakeService? warehouseIntake = null) : IWorkOrderChildService

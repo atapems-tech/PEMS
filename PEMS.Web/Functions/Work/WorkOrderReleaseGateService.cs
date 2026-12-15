@@ -3,7 +3,7 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Work;
 
 /// <summary>
 /// طبق «PEMS Phase 6» بند ۱۸/۵۳: هیچ Entity جدیدی این‌جا ساخته نشد - فقط سه تکه‌ی از قبل

@@ -6,7 +6,7 @@ using PEMS.Domain.Common;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Work;
 
 /// <summary>
 /// طبق «PEMS Phase 6 — CMMS Operational Excellence» بند ۱۵/۵۵-۵۶: منطق تولید WorkOrder از

@@ -4,7 +4,7 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Work;
 
 /// <summary>
 /// طبق سند «PEMS — Global Data Grid Standard»: قبلاً MaintenancePlanController.Index کل جدول

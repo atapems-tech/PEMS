@@ -8,7 +8,7 @@ using PEMS.Persistence.Context;
 using PEMS.WorkflowPlatform.Interfaces;
 using static PEMS.Persistence.Workflow.WorkOrderWorkflow;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Work;
 
 public class WorkOrderLaborService : IWorkOrderLaborService
 {

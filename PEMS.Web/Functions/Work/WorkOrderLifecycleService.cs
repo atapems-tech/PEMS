@@ -11,8 +11,9 @@ using PEMS.WorkflowPlatform.Entities;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.WorkflowPlatform.Services;
 using static PEMS.Persistence.Workflow.WorkOrderWorkflow;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Work;
 
 /// <summary>
 /// طبق PEMS_CMMS_ARCHITECTURE.md بخش ۸، ۱۰، ۱۲: منطق جابجایی وضعیت WorkOrder که قبلاً مستقیم

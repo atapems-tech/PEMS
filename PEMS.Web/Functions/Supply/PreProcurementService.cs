@@ -5,8 +5,9 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Seed;
 using PEMS.WorkflowPlatform.Interfaces;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Supply;
 
 /// <summary>
 /// SCRUM-471: the pre-procurement intake (owner decision 2026-10-29: every purchase enters the procurement cartable first).

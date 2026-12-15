@@ -2,16 +2,17 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Services;
+using PEMS.Web.Functions.Work;
 
 namespace PEMS.Tests.Authorization;
 
 /// <summary>
-/// SCRUM-764: the task check-off is an operation (WorkOrderTaskOperations); the permission (WorkOrder.Edit) and the section guard are the action definition's (see WorkOrderSectionGuardTests).
+/// SCRUM-764: the task check-off is an operation (WorkOrderTaskFunctions, in the named-function home); the permission (WorkOrder.Edit) and the section guard are the action definition's (see WorkOrderSectionGuardTests).
 /// Here: both ids must belong together, a task of another work order is never touched (audit P1-01).
 /// </summary>
 public class WorkOrderTaskActionsAuthorizationTests
 {
-    private static WorkOrderTaskOperations Ops(PEMSDbContext ctx) => new(ctx, null!, null!, null!);
+    private static WorkOrderTaskFunctions Ops(PEMSDbContext ctx) => new(ctx, null!, null!, null!);
 
     private static PEMSDbContext Db(string name) => PemsDbContextFactory.CreateInMemory($"WOTaskAuth_{name}");
 

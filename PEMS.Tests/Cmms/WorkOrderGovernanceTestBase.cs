@@ -14,6 +14,8 @@ using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
 using PEMS.WorkflowPlatform.Entities;
 using PEMS.WorkflowPlatform.Services;
+using PEMS.Web.Functions.Organization;
+using PEMS.Web.Functions.Work;
 
 namespace PEMS.Tests.Cmms;
 
@@ -205,7 +207,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
             .AddSingleton<IWorkOrderChildService>(new WorkOrderChildService(Ctx))
             .AddSingleton<IWorkOrderReviewService>(new WorkOrderReviewService(Ctx, new PEMS.WorkflowPlatform.Services.WorkflowRuntimeService(Ctx)))
             .AddSingleton<IWorkOrderSectionGuard>(new WorkOrderSectionGuard(Ctx, AccessControl))
-            .AddSingleton<IWorkOrderTaskOperations>(new PEMS.Web.Services.WorkOrderTaskOperations(Ctx, new WorkOrderLaborService(Ctx, AccessControl), null!, null!))
+            .AddSingleton(new PEMS.Web.Functions.Work.WorkOrderTaskFunctions(Ctx, new WorkOrderLaborService(Ctx, AccessControl), null!, null!))
             .BuildServiceProvider();
         var handler = new PEMS.Web.Definitions.OperationInvokeAction(services.GetRequiredService<IServiceScopeFactory>(),
             PEMS.Web.Definitions.OperationCatalog.Scan(typeof(PEMS.Application.Common.PemsOperationAttribute).Assembly));

@@ -6,7 +6,7 @@ using PEMS.Domain.Common;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Maintenance;
 
 /// <summary>پروژکشن مشترک «هویت تجهیز» (تگ، نام، کلاس، ناحیه/واحد، بحرانی‌بودن) برای همه‌ی صفحه‌ها.</summary>
 public static class EquipmentIdentityProjection   // SCRUM-1319: public, the coverage of the function home (PEMS.Web) reads it too

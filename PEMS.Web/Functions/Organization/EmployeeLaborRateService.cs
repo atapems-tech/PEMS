@@ -3,7 +3,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Organization;
 
 public class EmployeeLaborRateService : IEmployeeLaborRateService
 {

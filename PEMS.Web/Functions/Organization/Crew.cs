@@ -1,14 +1,23 @@
-using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Common;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
+using System.Globalization;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Organization;
 
-/// <summary>SCRUM-677: what CrewController showed and did, over the crew service and the work order section guard.</summary>
-public sealed class CrewOperations(PEMSDbContext context, ICrewService crews, IWorkOrderSectionGuard guard) : ICrewOperations
+public sealed record CrewRow(int CrewId, string Code, string Name, string WorkOrder, int MemberCount, string Members);
+public sealed record CrewMemberRow(int CrewMemberId, string Crew, string Employee, string Role);
+
+/// <summary>
+/// SCRUM-1334 (W4-M): in the named-function home of the module organization: the operations of the area Crew, moved without change (same model, action, permission, parameters and texts).
+/// Was: SCRUM-677: what CrewController showed and did, over the crew service and the work order section guard.
+/// Contract: The crews (SCRUM-677) as operations: the crew list with its active members, the member lines (the employee, work order and role choices are the entity-options sources crew-employees, crew-work-orders and crew-roles, SCRUM-1107), and the three commands of CrewController (a new crew, add or reactivate a member, remove a member). A crew tied to a work order goes through the work order section guard (phase, permission) and records its change like before; the guard answer is the error text. Permissions: Crew.View, Crew.Create, Crew.Edit.
+/// </summary>
+public sealed class CrewFunctions(PEMSDbContext context, ICrewService crews, IWorkOrderSectionGuard guard)
 {
+
+    [PEMS.Application.Common.PemsOperation("CrewAdmin", "Crews", "Crew.View")]
     public async Task<List<CrewRow>> CrewsAsync()
     {
         var list = await context.Crews.AsNoTracking().Include(x => x.WorkOrder).Include(x => x.Members.Where(m => m.IsActive)).ThenInclude(m => m.Employee).Include(x => x.Members.Where(m => m.IsActive)).ThenInclude(m => m.Role)
@@ -17,6 +26,7 @@ public sealed class CrewOperations(PEMSDbContext context, ICrewService crews, IW
             string.Join(", ", c.Members.Where(m => m.IsActive).Select(m => (m.Employee?.FirstName + " " + m.Employee?.LastName).Trim() + " (" + (m.Role?.Name ?? "") + ")")))).ToList();
     }
 
+    [PEMS.Application.Common.PemsOperation("CrewAdmin", "Members", "Crew.View")]
     public async Task<List<CrewMemberRow>> MembersAsync()
     {
         var list = await context.CrewMembers.AsNoTracking().Include(x => x.Crew).Include(x => x.Employee).Include(x => x.Role).Where(x => x.IsActive && x.Crew != null && x.Crew.IsActive).OrderBy(x => x.Crew!.Name).ToListAsync();
@@ -38,6 +48,7 @@ public sealed class CrewOperations(PEMSDbContext context, ICrewService crews, IW
         catch (Exception) { context.ChangeTracker.Clear(); /* the audit is best effort: the change is already saved */ }
     }
 
+    [PEMS.Application.Common.PemsOperation("CrewAdmin", "CreateCrew", "Crew.Create")]
     public async Task<(bool Success, string? Error)> CreateCrewAsync(int? userId, string? userName, int? employeeId, List<string> userRoles, string? ip, string code, string name, int? workOrderId = null)
     {
         var caller = new WoCaller(userId, userName, employeeId, userRoles, ip);
@@ -48,6 +59,7 @@ public sealed class CrewOperations(PEMSDbContext context, ICrewService crews, IW
         return (success, error);
     }
 
+    [PEMS.Application.Common.PemsOperation("CrewAdmin", "AddMember", "Crew.Edit")]
     public async Task<(bool Success, string? Error)> AddMemberAsync(int? userId, string? userName, int? employeeId, List<string> userRoles, string? ip, int crewId, int employeeIdToAdd, int roleId)
     {
         var caller = new WoCaller(userId, userName, employeeId, userRoles, ip);
@@ -63,6 +75,7 @@ public sealed class CrewOperations(PEMSDbContext context, ICrewService crews, IW
         catch (Exception ex) { return (false, ex.Message); }
     }
 
+    [PEMS.Application.Common.PemsOperation("CrewAdmin", "RemoveMember", "Crew.Edit")]
     public async Task<(bool Success, string? Error)> RemoveMemberAsync(int? userId, string? userName, int? employeeId, List<string> userRoles, string? ip, int crewMemberId)
     {
         var caller = new WoCaller(userId, userName, employeeId, userRoles, ip);

@@ -6,7 +6,7 @@ using PEMS.Persistence.Seed;
 using PEMS.Persistence.Workflow;
 using PEMS.WorkflowPlatform.Interfaces;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Work;
 
 public class WorkOrderReviewService : IWorkOrderReviewService
 {
