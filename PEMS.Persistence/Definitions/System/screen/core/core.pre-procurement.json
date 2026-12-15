@@ -123,6 +123,9 @@
                       }
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "minimal"
                 }
               },
               {
@@ -231,7 +234,10 @@
                       "en": "Nothing in the queue.",
                       "fa": "صف خالی است."
                     }
-                  }
+                  },
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 }
               }
             ]

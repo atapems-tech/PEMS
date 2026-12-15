@@ -237,7 +237,10 @@
                   "newLabel": {
                     "en": "New instrument",
                     "fa": "ابزار جدید"
-                  }
+                  },
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 }
               }
             ]

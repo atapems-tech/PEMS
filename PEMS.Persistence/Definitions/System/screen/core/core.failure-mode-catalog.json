@@ -89,6 +89,9 @@
                       "labelField": "label"
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "minimal"
                 }
               },
               {
@@ -164,7 +167,10 @@
                   "newLabel": {
                     "en": "New failure mode",
                     "fa": "حالت خرابی جدید"
-                  }
+                  },
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 }
               }
             ]

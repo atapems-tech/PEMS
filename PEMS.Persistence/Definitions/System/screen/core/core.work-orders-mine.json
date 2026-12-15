@@ -110,6 +110,9 @@
                       "labelField": "label"
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "minimal"
                 }
               },
               {
@@ -117,7 +120,8 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 1,
-                  "height": 90
+                  "height": 90,
+                  "variant": "collapsible"
                 },
                 "inputs": {
                   "id": "work-orders-mine-counts",
@@ -284,7 +288,10 @@
                   "newLabel": {
                     "en": "New work order",
                     "fa": "دستورکار جدید"
-                  }
+                  },
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 }
               }
             ]

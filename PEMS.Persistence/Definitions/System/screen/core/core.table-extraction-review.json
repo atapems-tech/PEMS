@@ -263,7 +263,11 @@
                       },
                       "formUrl": "/f/table-extraction-bulk-confirm?batchId={{params.batchId|url}}"
                     }
-                  ]
+                  ],
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact",
+                  "bulkPosition": "bottom"
                 }
               }
             ]
