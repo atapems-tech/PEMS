@@ -2,8 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Warehouse;
 
 /// <summary>
 /// طبق ممیزی Material Management (Gap A) + Step 2: پیاده‌سازی چرخه‌ی عمر IRN. طبق مرز صریح

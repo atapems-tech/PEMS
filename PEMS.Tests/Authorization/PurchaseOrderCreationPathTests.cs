@@ -1,5 +1,6 @@
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Services;
+using PEMS.Web.Functions.Supply;
 using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Authorization;
@@ -46,7 +47,7 @@ public class PurchaseOrderCreationPathTests
     {
         var files = FilesContaining("FindOrCreateByNumberAsync");
 
-        Assert.Equal(new[] { "/PEMS.Application/Interfaces/IPurchaseOrderService.cs", "/PEMS.Persistence/Servises/PurchaseOrderService.cs" }, files);
+        Assert.Equal(new[] { "/PEMS.Application/Interfaces/IPurchaseOrderService.cs", "/PEMS.Web/Functions/Supply/PurchaseOrderService.cs" }, files);   // SCRUM-1331: the service moved into the home
     }
 
     [Fact]
@@ -58,7 +59,7 @@ public class PurchaseOrderCreationPathTests
             .Where(f => System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(root + f), @"new PurchaseOrder\s*[({]"))
             .OrderBy(f => f).ToList();
 
-        Assert.Equal(new[] { "/PEMS.Persistence/Servises/PurchaseOrderService.cs", "/PEMS.Persistence/Servises/VDRImportService.cs" }, files);
+        Assert.Equal(new[] { "/PEMS.Persistence/Servises/VDRImportService.cs", "/PEMS.Web/Functions/Supply/PurchaseOrderService.cs" }, files);   // SCRUM-1331: the service moved into the home
     }
 
     [Fact]

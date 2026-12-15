@@ -7,7 +7,7 @@ using PEMS.Persistence.Identity;
 using PEMS.Persistence.Seed;
 using PEMS.WorkflowPlatform.Interfaces;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Supply;
 
 /// <summary>
 /// SCRUM-473: receiving against purchase-order lines and incoming supply (design PHASE2_NET_DEMAND_AUDIT_AND_DESIGN.md §5, P7).

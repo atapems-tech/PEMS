@@ -6,10 +6,34 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Seed;
 using PEMS.WorkflowPlatform.Interfaces;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.Warehouse;
 
-/// <summary>SCRUM-655: what IrnReceiptController read and did, as operations; the workflow orchestration of the disposition and the QA approval is the controller's own logic, moved here unchanged.</summary>
-public sealed class IrnReceiptOperations(PEMSDbContext context, IIrnReceiptService lifecycle, IPurchaseOrderReceivingService receiving, INumberingService numbering, IWorkflowRuntime runtime) : IIrnReceiptOperations
+/// <summary>One incoming receipt (IRN) of the list.</summary>
+public sealed record IrnReceiptRow(int IrnReceiptId, string IrnNumber, string Status, string Vendor, string Warehouse, string ReceivedBy, DateTime ReceivingDate, int LineCount);
+
+/// <summary>The head of one IRN (one row).</summary>
+public sealed record IrnReceiptDetailRow(int IrnReceiptId, string IrnNumber, string Status, string Vendor, string Warehouse, string PurchaseOrder, string ReceivedBy, DateTime ReceivingDate, string Notes);
+
+/// <summary>One line of an IRN with its inspection result.</summary>
+public sealed record IrnReceiptLineRow(int IrnReceiptLineId, string Material, decimal Received, decimal? Accepted, decimal? Rejected, decimal? Hold, string Unit, string RejectionAction, string HoldResolution, string Notes);
+
+public sealed record IrnReceiptHistoryRow(int Id, DateTime Date, string From, string To, string By, string Reason);
+
+public sealed record IrnDispositionRow(int Id, DateTime Date, string By, string Result, string Notes, string WorkflowOutcome);
+
+/// <summary>One line of the OS&amp;D report (over, short and damaged) of an IRN.</summary>
+public sealed record IrnOsdRow(int IrnReceiptLineId, int? PoLineNo, string Material, decimal Ordered, decimal ReceivedBefore, decimal ThisReceipt, decimal Over, decimal Short, decimal? Accepted, decimal Rejected, decimal Hold, string Action, string Notes);
+
+/// <summary>
+/// SCRUM-1331 (W3-S): in the named-function home of the module warehouse: the operations of the area IrnReceipt, moved without change (same model, action, permission, parameters and texts).
+/// The compensation of the disposition (the QA workflow cannot start, so the disposition is rejected back to Submitted) and the posting recovery of the approval are kept as they were.
+/// Was: SCRUM-655: what IrnReceiptController read and did, as operations; the workflow orchestration of the disposition and the QA approval is the controller's own logic, moved here unchanged.
+/// Contract: The incoming receipt (IRN, SCRUM-655) with its QC / disposition gate as operations. The reads are what IrnReceiptController showed; the commands are the controller's own logic moved into a service: create, add a line,
+/// the disposition (it starts the independent QA approval workflow, with the compensation when the workflow cannot start), the QA approval (it executes the workflow step and posts the accepted quantity to stock, with the recovery of a
+/// posting that failed after the step), and the receiving against PO lines. Submit and cancel are marked on IIrnReceiptService, the rejection decision and the hold resolution on IPurchaseOrderReceivingService.
+/// The disposition is typed as a mode for every line (AcceptAll, RejectAll, HoldAll) or as lines "lineId:accepted:rejected:hold" separated by semicolons.
+/// </summary>
+public sealed class IrnReceiptFunctions(PEMSDbContext context, IIrnReceiptService lifecycle, IPurchaseOrderReceivingService receiving, INumberingService numbering, IWorkflowRuntime runtime)
 {
     private const int ListLimit = 2000;
     private const string IrnModule = IrnDispositionWorkflowSeeder.Module;
@@ -18,6 +42,7 @@ public sealed class IrnReceiptOperations(PEMSDbContext context, IIrnReceiptServi
     private static ReportChoiceRow Choice(int id, string label) => new(id.ToString(CultureInfo.InvariantCulture), label);
     private static string Name(Employee? e) => e is null ? "" : $"{e.FirstName} {e.LastName}".Trim();
 
+    [PEMS.Application.Common.PemsOperation("Irn", "List", "IRN.View")]
     public async Task<List<IrnReceiptRow>> ListAsync(string? status = null)
     {
         var query = context.IrnReceipts.AsNoTracking().Where(x => x.IsActive);
@@ -27,25 +52,31 @@ public sealed class IrnReceiptOperations(PEMSDbContext context, IIrnReceiptServi
         return rows.Select(x => new IrnReceiptRow(x.IrnReceiptId, x.IrnNumber, x.Status, x.Vendor, x.Warehouse, x.By, x.ReceivingDate, x.Lines)).ToList();
     }
 
+    [PEMS.Application.Common.PemsOperation("Irn", "Detail", "IRN.View")]
     public async Task<List<IrnReceiptDetailRow>> DetailAsync(int id)
     {
         var r = await context.IrnReceipts.AsNoTracking().Include(x => x.Vendor).Include(x => x.Warehouse).Include(x => x.PurchaseOrder).Include(x => x.ReceivedBy).FirstOrDefaultAsync(x => x.IrnReceiptId == id);
         return r is null ? [] : [new IrnReceiptDetailRow(r.IrnReceiptId, r.IrnNumber, r.Status, r.Vendor?.Name ?? "", r.Warehouse?.Code ?? "", r.PurchaseOrder?.PoNumber ?? "", Name(r.ReceivedBy), r.ReceivingDate, r.Notes ?? "")];
     }
 
+    [PEMS.Application.Common.PemsOperation("Irn", "Lines", "IRN.View")]
     public async Task<List<IrnReceiptLineRow>> LinesAsync(int id)
         => (await context.IrnReceiptLines.AsNoTracking().Include(x => x.MaterialItem).Include(x => x.Uom).Where(x => x.IrnReceiptId == id && x.IsActive).OrderBy(x => x.IrnReceiptLineId).ToListAsync())
             .Select(l => new IrnReceiptLineRow(l.IrnReceiptLineId, $"{l.MaterialItem?.MaterialCode} - {l.MaterialItem?.Description}", l.ReceivedQuantity, l.AcceptedQuantity, l.RejectedQuantity, l.HoldQuantity, l.Uom?.Code ?? "",
                 l.RejectionAction ?? "", l.HoldResolvedAt.HasValue ? $"{l.HoldAcceptedQuantity:0.###} / {l.HoldRejectedQuantity:0.###}" : "", l.Notes ?? "")).ToList();
 
+    [PEMS.Application.Common.PemsOperation("Irn", "History", "IRN.View")]
     public async Task<List<IrnReceiptHistoryRow>> HistoryAsync(int id)
         => (await context.IrnReceiptStatusHistories.AsNoTracking().Include(x => x.ChangedBy).Where(x => x.IrnReceiptId == id).OrderByDescending(x => x.ChangedDate).ToListAsync())
             .Select(h => new IrnReceiptHistoryRow(h.IrnReceiptStatusHistoryId, h.ChangedDate, h.FromStatus, h.ToStatus, Name(h.ChangedBy), h.Reason ?? "")).ToList();
 
+    [PEMS.Application.Common.PemsOperation("Irn", "Dispositions", "IRN.View")]
     public async Task<List<IrnDispositionRow>> DispositionsAsync(int id)
         => (await context.IrnDispositionRecords.AsNoTracking().Include(x => x.DispositionedBy).Where(x => x.IrnReceiptId == id).OrderByDescending(x => x.DispositionedDate).ToListAsync())
             .Select(d => new IrnDispositionRow(d.IrnDispositionRecordId, d.DispositionedDate, Name(d.DispositionedBy), d.OverallResult, d.Notes ?? "", d.WorkflowOutcome)).ToList();
 
+    /// <summary>The lines of the order the receipt is raised against, with what is received and still open.</summary>
+    [PEMS.Application.Common.PemsOperation("Irn", "PoLines", "IRN.View")]
     public async Task<List<PurchaseOrderReceivingRow>> PoLinesAsync(int id)
     {
         var poId = await context.IrnReceipts.AsNoTracking().Where(x => x.IrnReceiptId == id).Select(x => x.PurchaseOrderId).FirstOrDefaultAsync();
@@ -54,23 +85,29 @@ public sealed class IrnReceiptOperations(PEMSDbContext context, IIrnReceiptServi
             l.Outstanding, l.OverReceived, l.InspectionRequired, l.InspectionReleasedAt, l.InspectionTestPlanNumber ?? "")).ToList();
     }
 
+    [PEMS.Application.Common.PemsOperation("Irn", "Osd", "IRN.View")]
     public async Task<List<IrnOsdRow>> OsdAsync(int id)
         => (await receiving.GetOsdReportAsync(id))?.Lines.Select(l => new IrnOsdRow(l.IrnReceiptLineId, l.PoLineNo, l.MaterialCode, l.Ordered, l.ReceivedBefore, l.ThisReceipt, l.Over, l.Short, l.Accepted, l.Rejected, l.Hold, l.RejectionAction ?? "", l.Notes ?? "")).ToList() ?? [];
 
+    [PEMS.Application.Common.PemsOperation("Irn", "Vendors", "IRN.Create")]
     public async Task<List<ReportChoiceRow>> VendorsAsync()
         => (await context.Vendors.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Name).Select(x => new { x.VendorId, x.Name }).ToListAsync()).Select(x => Choice(x.VendorId, x.Name)).ToList();
 
+    [PEMS.Application.Common.PemsOperation("Irn", "Warehouses", "IRN.Create")]
     public async Task<List<ReportChoiceRow>> WarehousesAsync()
         => (await context.Warehouses.AsNoTracking().Where(x => x.IsActive).OrderBy(x => x.Code).Select(x => new { x.WarehouseId, x.Code }).ToListAsync()).Select(x => Choice(x.WarehouseId, x.Code)).ToList();
 
+    [PEMS.Application.Common.PemsOperation("Irn", "PurchaseOrders", "IRN.Create")]
     public async Task<List<ReportChoiceRow>> PurchaseOrdersAsync()
         => (await context.PurchaseOrders.AsNoTracking().Where(p => p.IsActive && p.Status == PurchaseOrderStatuses.Issued).OrderByDescending(p => p.PoId).Take(500).Select(p => new { p.PoId, p.PoNumber, VendorName = p.Vendor!.Name }).ToListAsync())
             .Select(p => Choice(p.PoId, $"{p.PoNumber} - {p.VendorName}")).ToList();
 
+    [PEMS.Application.Common.PemsOperation("Irn", "StockMaterials", "IRN.Create")]
     public async Task<List<ReportChoiceRow>> StockMaterialsAsync()
         => (await context.MaterialItems.AsNoTracking().Where(x => x.IsActive && x.IsStockItem).OrderBy(x => x.MaterialCode).Select(x => new { x.MaterialItemId, x.MaterialCode, x.Description }).Take(5000).ToListAsync())
             .Select(x => Choice(x.MaterialItemId, $"{x.MaterialCode} - {x.Description}")).ToList();
 
+    [PEMS.Application.Common.PemsOperation("Irn", "Create", "IRN.Create")]
     public async Task<(bool Success, string? Error)> CreateAsync(int vendorId, int warehouseId, DateTime? receivingDate, int? purchaseOrderId, string? notes, int? employeeId)
     {
         if (!await context.Vendors.AnyAsync(x => x.VendorId == vendorId)) return (false, "Selected vendor was not found.");
@@ -89,6 +126,7 @@ public sealed class IrnReceiptOperations(PEMSDbContext context, IIrnReceiptServi
         return (true, null);
     }
 
+    [PEMS.Application.Common.PemsOperation("Irn", "AddLine", "IRN.Create")]
     public async Task<(bool Success, string? Error)> AddLineAsync(int irnReceiptId, int materialItemId, decimal receivedQuantity)
     {
         var receipt = await context.IrnReceipts.FirstOrDefaultAsync(x => x.IrnReceiptId == irnReceiptId);
@@ -102,6 +140,8 @@ public sealed class IrnReceiptOperations(PEMSDbContext context, IIrnReceiptServi
         return (true, null);
     }
 
+    /// <summary>Records the disposition of every line by a mode (AcceptAll, RejectAll, HoldAll) and starts the QA approval workflow.</summary>
+    [PEMS.Application.Common.PemsOperation("Irn", "Disposition", "IRN.Edit")]
     public async Task<(bool Success, string? Error)> DispositionAsync(int id, string mode, string? notes, int? employeeId)
     {
         var lines = await context.IrnReceiptLines.AsNoTracking().Where(x => x.IrnReceiptId == id && x.IsActive).ToListAsync();
@@ -116,6 +156,8 @@ public sealed class IrnReceiptOperations(PEMSDbContext context, IIrnReceiptServi
         return dispositions is null ? (false, "The mode is AcceptAll, RejectAll or HoldAll.") : await RecordAsync(id, dispositions, notes, employeeId);
     }
 
+    /// <summary>Records the disposition of chosen lines as "lineId:accepted:rejected:hold;..." and starts the QA approval workflow.</summary>
+    [PEMS.Application.Common.PemsOperation("Irn", "DispositionLines", "IRN.Edit")]
     public async Task<(bool Success, string? Error)> DispositionLinesAsync(int id, string lines, string? notes, int? employeeId)
     {
         var parsed = new List<(int LineId, decimal Accepted, decimal Rejected, decimal Hold)>();
@@ -151,6 +193,8 @@ public sealed class IrnReceiptOperations(PEMSDbContext context, IIrnReceiptServi
         return (true, null);
     }
 
+    /// <summary>The QA decision (Approve or Reject) on a disposition awaiting approval; an approval posts the accepted quantity to stock.</summary>
+    [PEMS.Application.Common.PemsOperation("Irn", "Approve", "IRN.Approve")]
     public async Task<(bool Success, string? Error)> ApproveAsync(List<string> userRoles, int id, string decision, string? comment, int? employeeId, string? ip, string? userAgent)
     {
         var receipt = await context.IrnReceipts.FirstOrDefaultAsync(x => x.IrnReceiptId == id);
@@ -178,6 +222,8 @@ public sealed class IrnReceiptOperations(PEMSDbContext context, IIrnReceiptServi
         catch (Exception ex) { return (false, ex.Message); }
     }
 
+    /// <summary>Receives a quantity against one line of the order the receipt is raised against.</summary>
+    [PEMS.Application.Common.PemsOperation("Irn", "ReceiveFromPo", "IRN.Create")]
     public Task<PoReceivingResult> ReceiveFromPoAsync(int id, int purchaseOrderLineId, decimal quantity, PoReceivingActor actor)
         => receiving.ReceiveAgainstPoAsync(id, [new IrnPoLineInput(purchaseOrderLineId, quantity)], actor);
 }

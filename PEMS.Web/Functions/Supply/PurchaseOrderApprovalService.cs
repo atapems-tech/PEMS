@@ -7,7 +7,7 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Seed;
 using PEMS.WorkflowPlatform.Interfaces;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Supply;
 
 /// <summary>
 /// SCRUM-470: purchase-order lines from the pre-procurement path and approval by the PO authority table (owner decisions

@@ -2,8 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Warehouse;
 
 /// <summary>
 /// چرخه‌ی عمر StoreRequisition (Indent داخلی) + اثرات آن روی MaterialReservation/InventoryTransaction/MaterialStock.

@@ -6,9 +6,10 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 using PEMS.Shared.Search;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Warehouse;
 
 /// <summary>
 /// طبق سند Inventory بخش ۲۰-۲۱ و ممیزی ۹ فایل واقعی MRS: این فایل‌ها دفتر تراکنش هستند نه

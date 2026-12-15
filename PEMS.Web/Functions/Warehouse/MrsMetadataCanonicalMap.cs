@@ -1,4 +1,4 @@
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.Warehouse;
 
 /// <summary>
 /// طبق سند «Material Master Import — Excel Metadata Extraction» بخش ۳-۴ و «Business Semantic
