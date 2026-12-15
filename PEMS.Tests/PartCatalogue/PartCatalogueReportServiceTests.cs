@@ -8,6 +8,7 @@ using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Areas.Warehouse.Models;
+using PEMS.Web.Functions.PartCatalogue;
 using PEMS.Web.Helpers;
 using PEMS.Web.Resources;
 
@@ -296,7 +297,7 @@ public class PartCatalogueReportServiceTests
     {
         // SCRUM-661: the report is an operation now; a user without any Part Catalogue action is refused, the page and the workbook alike
         var env = await SeedAsync();
-        var operations = new PEMS.Web.Services.PartCatalogueOperations(null!, null!, env.Svc, new FakeActions(), new KeyLocalizer(), env.Db);
+        var operations = new PEMS.Web.Functions.PartCatalogue.PartCatalogueFunctions(null!, null!, env.Svc, new FakeActions(), new KeyLocalizer(), env.Db);
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => operations.ReportSummaryAsync(new List<string> { "Other" }, "nobody"));
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => operations.ReportExportAsync(new List<string> { "Other" }, "nobody", "en"));
     }

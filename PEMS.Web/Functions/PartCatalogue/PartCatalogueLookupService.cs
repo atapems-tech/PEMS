@@ -4,7 +4,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Application.PartCatalogue;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.PartCatalogue;
 
 /// <summary>
 /// Lookupهای فرم درخواست کاتالوگ قطعه. فهرست‌های بزرگ (Technical Class ~۴۱۶۱، Manufacturer، Supplier، Equipment) فقط با

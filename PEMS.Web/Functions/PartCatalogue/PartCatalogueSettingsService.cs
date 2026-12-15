@@ -5,7 +5,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.PartCatalogue;
 
 /// <summary>
 /// تنظیمات سراسری کاتالوگ قطعه (روش تولید شماره‌ی قطعه + قالب). فاز ۱ فقط ذخیره/خواندن پرچم است؛ هیچ بخشی از مسیر ثبت

@@ -6,10 +6,18 @@ using PEMS.Application.Interfaces;
 using PEMS.Web.Areas.Warehouse.Models;
 using PEMS.Web.Resources;
 
-namespace PEMS.Web.Services;
+namespace PEMS.Web.Functions.PartCatalogue;
 
-/// <summary>SCRUM-826: the part catalogue request form as operations (see <see cref="IPcFormOperations"/>): the actor is the employee and roles of the user, every rule is the service's, messages are the old ones.</summary>
-public sealed class PcFormOperations(IPartCatalogueService service, IPartCatalogueLookupService lookups, IRoleModuleActionService actions, ICurrentUserContext user, IStringLocalizer<SharedResource> l) : IPcFormOperations
+public sealed record PcFormAnswer(bool Success, string? Error, int NewId);
+public sealed record PcFormRow(int Id, string RowVersion, string RequestType, string Status, string? RequestNumber, string? Requester, string Attributes, string? Urgent, string? SectionId, string? IsNewEquipment, string? IsRd, string? ExistingPartNumber, string? ChangesMatchInventory, string? TechnicalClassId, string? AssetType, string? CommodityGroup1Id, string? CommodityGroup2Id, string? ProductFamilyId, string? UnitOfMeasureId, string? ManufacturerId, string? IsNewManufacturer, string? NewManufacturerName, string? ManufacturerPartNumber, string? SupplierId, string? SupplierPartNumber, string? PartPrice, string? CurrencyId, string? TypeDesignationId, string? SparePartSerialNo, string? EquipmentSerialNo, string? ManufacturerDrawingNo, string? DocumentNo, string? PlanningMethodId, string? MinimumStock, string? MaxConsumptionRate, string? FirstPurchaseQuantity, string? PrimaryIssuedRequired, string? IssuedQty, string? StockGradeId, string? WantedReceiptDate, string? StorageVolume);
+public sealed record PcFormChoice(string Value, string Label);
+
+/// <summary>
+/// SCRUM-1336 (W4-S): in the named-function home of the module part-catalogue: the operations of the area PcForm, moved without change (same model, action, permission, parameters and texts).
+/// Was: SCRUM-826: the part catalogue request form as operations (see the Contract below): the actor is the employee and roles of the user, every rule is the service's, messages are the old ones.
+/// Contract: SCRUM-826: the part catalogue request form (PartCatalogueRequestController Edit and its side commands) as operations over IPartCatalogueService with the same actor, rules and messages; numbers are text on the form and parsed here.
+/// </summary>
+public sealed class PcFormFunctions(IPartCatalogueService service, IPartCatalogueLookupService lookups, IRoleModuleActionService actions, ICurrentUserContext user, IStringLocalizer<SharedResource> l)
 {
     private static int? Int(string? s) => int.TryParse(s, out var v) ? v : null;
     private static decimal? Dec(string? s) => decimal.TryParse(s, NumberStyles.Any, CultureInfo.InvariantCulture, out var v) ? v : null;
@@ -28,6 +36,7 @@ public sealed class PcFormOperations(IPartCatalogueService service, IPartCatalog
 
     private PcFormAnswer Answer(PcResult r, int id = 0) => r.Success ? new(true, null, id) : new(false, string.Join(" | ", PcMessages.FormatAll(l, r.Errors)), 0);
 
+    [PEMS.Application.Common.PemsOperation("PcForm", "One")]
     public async Task<List<PcFormRow>> OneAsync(int id)
     {
         var (actor, _) = await CheckAsync();
@@ -39,6 +48,7 @@ public sealed class PcFormOperations(IPartCatalogueService service, IPartCatalog
         return [new PcFormRow(d.Id, d.RowVersion is { Length: > 0 } ? Convert.ToBase64String(d.RowVersion) : "", d.RequestType, d.Status, d.RequestNumber, d.RequesterName, attributes, f.Urgent.ToString().ToLowerInvariant(), f.SectionId?.ToString(System.Globalization.CultureInfo.InvariantCulture), f.IsNewEquipment.ToString().ToLowerInvariant(), f.IsRd.ToString().ToLowerInvariant(), f.ExistingPartNumber, f.ChangesMatchInventory?.ToString(System.Globalization.CultureInfo.InvariantCulture).ToLowerInvariant(), f.TechnicalClassId?.ToString(System.Globalization.CultureInfo.InvariantCulture), f.AssetType, f.CommodityGroup1Id?.ToString(System.Globalization.CultureInfo.InvariantCulture), f.CommodityGroup2Id?.ToString(System.Globalization.CultureInfo.InvariantCulture), f.ProductFamilyId?.ToString(System.Globalization.CultureInfo.InvariantCulture), f.UnitOfMeasureId?.ToString(System.Globalization.CultureInfo.InvariantCulture), f.ManufacturerId?.ToString(System.Globalization.CultureInfo.InvariantCulture), f.IsNewManufacturer.ToString().ToLowerInvariant(), f.NewManufacturerName, f.ManufacturerPartNumber, f.SupplierId?.ToString(System.Globalization.CultureInfo.InvariantCulture), f.SupplierPartNumber, f.PartPrice?.ToString(System.Globalization.CultureInfo.InvariantCulture), f.CurrencyId?.ToString(System.Globalization.CultureInfo.InvariantCulture), f.TypeDesignationId?.ToString(System.Globalization.CultureInfo.InvariantCulture), f.SparePartSerialNo, f.EquipmentSerialNo, f.ManufacturerDrawingNo, f.DocumentNo, f.PlanningMethodId?.ToString(System.Globalization.CultureInfo.InvariantCulture), f.MinimumStock?.ToString(System.Globalization.CultureInfo.InvariantCulture), f.MaxConsumptionRate?.ToString(System.Globalization.CultureInfo.InvariantCulture), f.FirstPurchaseQuantity?.ToString(System.Globalization.CultureInfo.InvariantCulture), f.PrimaryIssuedRequired.ToString().ToLowerInvariant(), f.IssuedQty?.ToString(System.Globalization.CultureInfo.InvariantCulture), f.StockGradeId?.ToString(System.Globalization.CultureInfo.InvariantCulture), f.WantedReceiptDate?.ToString("yyyy-MM-dd"), f.StorageVolume)];
     }
 
+    [PEMS.Application.Common.PemsOperation("PcForm", "Save")]
     public async Task<PcFormAnswer> SaveAsync(int id, string? rowVersion, string requestType, string? attributes, bool submitAfterSave, bool urgent, string? sectionId, bool isNewEquipment, bool isRd, string? existingPartNumber, string? changesMatchInventory, string? technicalClassId, string? assetType, string? commodityGroup1Id, string? commodityGroup2Id, string? productFamilyId, string? unitOfMeasureId, string? manufacturerId, bool isNewManufacturer, string? newManufacturerName, string? manufacturerPartNumber, string? supplierId, string? supplierPartNumber, string? partPrice, string? currencyId, string? typeDesignationId, string? sparePartSerialNo, string? equipmentSerialNo, string? manufacturerDrawingNo, string? documentNo, string? planningMethodId, string? minimumStock, string? maxConsumptionRate, string? firstPurchaseQuantity, bool primaryIssuedRequired, string? issuedQty, string? stockGradeId, string? wantedReceiptDate, string? storageVolume)
     {
         var (actor, refusal) = await CheckAsync();
@@ -57,12 +67,18 @@ public sealed class PcFormOperations(IPartCatalogueService service, IPartCatalog
         return Answer(submit, id);
     }
 
+    [PEMS.Application.Common.PemsOperation("PcForm", "GenerateNumber")]
     public async Task<PcFormAnswer> GenerateNumberAsync(int id, string? rowVersion) { var (a, r) = await CheckAsync(); return a == null ? r! : Answer(await service.GenerateNumberAsync(id, Version(rowVersion), a), id); }
+    [PEMS.Application.Common.PemsOperation("PcForm", "LoadPart")]
     public async Task<PcFormAnswer> LoadPartAsync(int id, string? existingPartNumber) { var (a, r) = await CheckAsync(); return a == null ? r! : Answer(await service.LoadExistingPartAsync(id, existingPartNumber ?? "", a), id); }
+    [PEMS.Application.Common.PemsOperation("PcForm", "AddEquipment")]
     public async Task<PcFormAnswer> AddEquipmentAsync(int id, string? equipmentId, string? equipmentText, string? installedQuantity) { var (a, r) = await CheckAsync(); return a == null ? r! : Answer(await service.AddEquipmentAsync(id, Int(equipmentId), equipmentText, Dec(installedQuantity) ?? 0, a), id); }
+    [PEMS.Application.Common.PemsOperation("PcForm", "RemoveEquipment")]
     public async Task<PcFormAnswer> RemoveEquipmentAsync(int id, int lineId) { var (a, r) = await CheckAsync(); return a == null ? r! : Answer(await service.RemoveEquipmentAsync(id, lineId, a), id); }
+    [PEMS.Application.Common.PemsOperation("PcForm", "RemoveAttachment")]
     public async Task<PcFormAnswer> RemoveAttachmentAsync(int id, int attachmentId) { var (a, r) = await CheckAsync(); return a == null ? r! : Answer(await service.RemoveAttachmentAsync(id, attachmentId, a), id); }
 
+    [PEMS.Application.Common.PemsOperation("PcForm", "UploadAttachment")]
     public async Task<PcFormAnswer> UploadAttachmentAsync(int id, OperationFile? file, string? kind)
     {
         var (a, r) = await CheckAsync();
@@ -73,6 +89,8 @@ public sealed class PcFormOperations(IPartCatalogueService service, IPartCatalog
     }
 
     private static List<PcFormChoice> Pick(IEnumerable<PcLookupItem> items) => items.Select(x => new PcFormChoice(x.Id.ToString(), x.Text)).ToList();
+    [PEMS.Application.Common.PemsOperation("PcForm", "Group1")]
     public async Task<List<PcFormChoice>> Group1Async(string? sectionId = null) => Pick(await lookups.GetCommodityGroup1Async(Int(sectionId)));
+    [PEMS.Application.Common.PemsOperation("PcForm", "Group2")]
     public async Task<List<PcFormChoice>> Group2Async(string? group1Id = null) => Pick(await lookups.GetCommodityGroup2Async(Int(group1Id)));
 }

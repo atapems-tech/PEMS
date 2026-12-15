@@ -6,12 +6,13 @@ using PEMS.Application.Interfaces;
 using PEMS.Application.PartCatalogue;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 using PEMS.Persistence.Workflow;
 using PEMS.WorkflowPlatform.Entities;
 using PEMS.WorkflowPlatform.Interfaces;
 using PEMS.WorkflowPlatform.Services;
 
-namespace PEMS.Persistence.Services;
+namespace PEMS.Web.Functions.PartCatalogue;
 
 /// <summary>
 /// سرویس «درخواست کاتالوگ قطعه» (Warehouse). همه‌ی منطق کسب‌وکار این‌جاست؛ Controller فقط ورودی را به PcActor/DTO تبدیل می‌کند.

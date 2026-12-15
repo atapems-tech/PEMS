@@ -5,6 +5,7 @@ using PEMS.Application.PartCatalogue;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.PartCatalogue;
 
 namespace PEMS.Tests.PartCatalogue;
 
@@ -264,7 +265,7 @@ public class TechnicalClassMatcherTests
     public async Task ResolveEndpoint_RequiresPartCatalogueAction(bool allowed, bool expectForbid)
     {
         var db = PemsDbContextFactory.CreateInMemory("tc_ctl_" + Guid.NewGuid().ToString("N"));
-        var operations = new PEMS.Web.Services.PartCatalogueOperations(new PartCatalogueLookupService(db), null!, null!, new Actions(allowed), null!, db);
+        var operations = new PEMS.Web.Functions.PartCatalogue.PartCatalogueFunctions(new PartCatalogueLookupService(db), null!, null!, new Actions(allowed), null!, db);
         if (expectForbid) await Assert.ThrowsAsync<UnauthorizedAccessException>(() => operations.ResolveTechnicalClassAsync(new List<string> { "R" }, "FLANGE,PIPE"));
         else Assert.NotNull(await operations.ResolveTechnicalClassAsync(new List<string> { "R" }, "FLANGE,PIPE"));
     }
