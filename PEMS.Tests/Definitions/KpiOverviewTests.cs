@@ -1,5 +1,5 @@
 using PEMS.Application.DTOs;
-using PEMS.Web.Services;
+using PEMS.Web.Functions.Indicators;
 
 namespace PEMS.Tests.Definitions;
 
@@ -9,7 +9,7 @@ public sealed class KpiOverviewTests
     [Fact]
     public void The_overview_counts_each_status_in_the_baseline_order()
     {
-        var rows = KpiOperations.Overview(
+        var rows = KpiFunctions.Overview(
             [KpiStatuses.Met, KpiStatuses.Met, KpiStatuses.Missed, KpiStatuses.NoTarget, KpiStatuses.NoData, KpiStatuses.NoData, KpiStatuses.NoData], s => "label-" + s);
 
         Assert.Equal([KpiStatuses.Met, KpiStatuses.Near, KpiStatuses.Missed, KpiStatuses.NoData], rows.Select(r => r.StatusKey));

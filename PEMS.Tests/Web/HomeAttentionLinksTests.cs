@@ -23,7 +23,7 @@ public class HomeAttentionLinksTests
     public void Every_attention_link_opens_an_existing_definition_page()
     {
         var root = Root();
-        var source = File.ReadAllText(Path.Combine(root, "PEMS.Web", "Services", "HomeOperations.cs"));
+        var source = File.ReadAllText(Path.Combine(root, "PEMS.Web", "Functions", "Workspace", "Home.cs"));
         var urls = AttentionUrl.Matches(source).Select(m => m.Groups["url"].Value).ToList();
         Assert.True(urls.Count >= 6, "expected the six attention rows, found " + urls.Count);
 

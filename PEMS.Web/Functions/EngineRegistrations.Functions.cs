@@ -57,11 +57,12 @@ public static partial class EngineRegistrations
 
     /// <summary>
     /// SCRUM-1319: the contracts a module class of the home is registered as: its interfaces of <c>PEMS.Application</c>, except the named function, the named query and the code permission
-    /// (they have their own lists and lifetimes, or are no service).
+    /// (they have their own lists and lifetimes, or are no service). SCRUM-1341 (W5-S): and except the search provider: the providers are one ordered list (the palette keeps the order of
+    /// equal scores, the engines' RecordSearchProvider comes last), so Program.cs keeps registering them in its own order and the scan does not add them a second time.
     /// </summary>
     public static IReadOnlyList<Type> ModuleContracts(Type t)
         => t.GetInterfaces().Where(i => i.Namespace is { } n && n.StartsWith("PEMS.Application", StringComparison.Ordinal)
-                                        && i != typeof(INamedFunction) && i != typeof(INamedQuery) && i != typeof(ICodePermission)).ToList();
+                                        && i != typeof(INamedFunction) && i != typeof(INamedQuery) && i != typeof(ICodePermission) && i != typeof(ISearchableEntityProvider)).ToList();
 
     /// <summary>The concrete named functions of <paramref name="assembly"/> in the namespace <paramref name="ns"/> or below it, ordered by their full names.</summary>
     public static IReadOnlyList<Type> ModuleFunctionTypes(System.Reflection.Assembly assembly, string ns) => ModuleTypes(assembly, ns, typeof(INamedFunction));

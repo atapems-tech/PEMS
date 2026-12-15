@@ -1,3 +1,4 @@
+using PEMS.Web.Functions.Workspace;   // SCRUM-1341: ReportReads after the W5 close step
 using PEMS.Web.Services;
 
 namespace PEMS.Tests.Definitions;
