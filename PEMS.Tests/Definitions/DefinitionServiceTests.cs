@@ -481,6 +481,66 @@ public class DefinitionServiceTests
         ["forms"] = new System.Text.Json.Nodes.JsonObject { ["items.new"] = Member(newForm), ["items.edit"] = Member(editForm) },
     }.ToJsonString();
 
+    private static ShippedDefinition Screen(string key, string payload) => new("screen", key, "core", ScreenTitle, null, payload);
+
+    private static string OneForm(string key, string form) => new System.Text.Json.Nodes.JsonObject { ["forms"] = new System.Text.Json.Nodes.JsonObject { [key] = Member(form) } }.ToJsonString();
+
+    [Fact]
+    public async Task SCRUM_1318_a_container_no_longer_shipped_is_archived_once_others_serve_all_it_holds()
+    {
+        var w = new DefinitionTestWorld();
+        var (s, _, _) = WithScreens(w);
+        // the version before shipped one shared screen; the new one ships its two forms in two containers (the keys sort before the shared one, as the module containers do)
+        Assert.True((await s.ShipAsync([Screen("items.shared", TwoForms(FormTitled("New old"), FormTitled("Edit old")))], "system")).Ok);
+        IReadOnlyList<ShippedDefinition> package = [Screen("items.a", OneForm("items.new", FormTitled("New now"))), Screen("items.b", OneForm("items.edit", FormTitled("Edit now")))];
+        Assert.True((await s.ShipAsync(package, "system")).Ok);
+
+        var (start, _, db) = WithScreens(w);
+        var versions = await db.DefinitionVersions.CountAsync();
+        Assert.Equal(0, await start.ArchiveUnshippedAsync([]));   // no package: nothing is said about what no longer ships
+        var kept = new List<string>();
+        Assert.Equal(1, await start.ArchiveUnshippedAsync(package, default, kept));
+        Assert.Equal(0, await start.ArchiveUnshippedAsync(package, default, kept));   // idempotent
+        Assert.Empty(kept);
+
+        var (_, reader, check) = WithScreens(w);
+        Assert.Equal(versions, await check.DefinitionVersions.CountAsync());   // nothing deleted
+        var shared = await check.Definitions.Include(d => d.Versions).SingleAsync(d => d.Key == "items.shared");
+        Assert.Null(shared.PublishedVersionId);
+        Assert.Equal(DefinitionStatus.Retired, Assert.Single(shared.Versions).Status);
+        Assert.Equal(2, await check.Definitions.CountAsync(d => d.Kind == "screen" && d.PublishedVersionId != null));   // what ships stays
+        Assert.Contains("New now", (await reader.GetPublishedAsync("form", "items.new"))!.PayloadJson);
+        Assert.Contains("Edit now", (await reader.GetPublishedAsync("form", "items.edit"))!.PayloadJson);
+    }
+
+    [Theory]
+    [InlineData("serves")]       // it still serves items.edit, which no other container holds
+    [InlineData("customized")]
+    [InlineData("customer")]
+    public async Task SCRUM_1318_a_container_no_longer_shipped_stays_while_it_serves_something_or_is_not_the_products_own(string why)
+    {
+        var w = new DefinitionTestWorld();
+        var (s, _, db) = WithScreens(w);
+        Assert.True((await s.ShipAsync([Screen("items.shared", TwoForms(FormTitled("New old"), FormTitled("Edit old")))], "system")).Ok);
+        IReadOnlyList<ShippedDefinition> package = why == "serves"
+            ? [Screen("items.a", OneForm("items.new", FormTitled("New now")))]
+            : [Screen("items.a", TwoForms(FormTitled("New now"), FormTitled("Edit now")))];
+        Assert.True((await s.ShipAsync(package, "system")).Ok);
+        db.ChangeTracker.Clear();
+        var row = await db.Definitions.SingleAsync(d => d.Key == "items.shared");
+        if (why == "customized") row.IsCustomized = true;
+        if (why == "customer") row.Origin = DefinitionOrigin.Customer;
+        await db.SaveChangesAsync();
+
+        var kept = new List<string>();
+        Assert.Equal(0, await WithScreens(w).Service.ArchiveUnshippedAsync(package, default, kept));
+        string[] named = why == "customer" ? [] : ["screen items.shared"];   // a customer's own container is no business of the package
+        Assert.Equal(named, kept);
+        var (_, reader, check) = WithScreens(w);
+        Assert.NotNull((await check.Definitions.SingleAsync(d => d.Key == "items.shared")).PublishedVersionId);
+        Assert.NotNull(await reader.GetPublishedAsync("form", "items.edit"));
+    }
+
     [Fact]
     public async Task SCRUM_1316_a_product_upgrade_of_a_customized_container_upgrades_every_member_the_customer_did_not_change()
     {

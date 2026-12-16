@@ -70,15 +70,16 @@ public static class ChangeSetTables
     }
 
     /// <summary>
-    /// The batch that keeps the draft row of one item in step (@p0..@p3 the item, @p4 version, @p5 payload, @p6 hash, @p7 summary, @p8 change set, @p9 actor): the draft row is updated or inserted,
+    /// The batch that keeps the draft row of one item in step (@p0..@p3 the item, @p4 version, @p5 payload, @p6 hash, @p7 summary, @p8 change set, @p9 actor, @p10 the
+    /// status draft): the draft row is updated or inserted,
     /// and a set that was ready to publish is open again (its content changed, so it is checked again).
     /// </summary>
     public const string TrackSql = """
         UPDATE [admin].[definition-version] SET [payload] = @p5, [hash] = @p6, [summary] = @p7, [change-set] = @p8, [updated-at] = SYSUTCDATETIME(), [updated-by] = @p9
-          WHERE [kind] = @p0 AND [module] = @p1 AND (([model] IS NULL AND @p2 IS NULL) OR [model] = @p2) AND [slug] = @p3 AND [version] = @p4 AND [status] = N'draft';
+          WHERE [kind] = @p0 AND [module] = @p1 AND (([model] IS NULL AND @p2 IS NULL) OR [model] = @p2) AND [slug] = @p3 AND [version] = @p4 AND [status] = @p10;
         IF @@ROWCOUNT = 0 AND NOT EXISTS (SELECT 1 FROM [admin].[definition-version] WHERE [kind] = @p0 AND [module] = @p1 AND (([model] IS NULL AND @p2 IS NULL) OR [model] = @p2) AND [slug] = @p3 AND [version] = @p4)
           INSERT INTO [admin].[definition-version] ([kind], [module], [model], [slug], [version], [payload], [hash], [status], [change-set], [summary], [created-by])
-          VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, N'draft', @p8, @p7, @p9);
+          VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p10, @p8, @p7, @p9);
         UPDATE [admin].[change-set] SET [status] = N'open', [updated-at] = SYSUTCDATETIME(), [updated-by] = @p9 WHERE [id] = @p8 AND [status] = N'ready';
         """;
 
@@ -91,13 +92,14 @@ public static class ChangeSetTables
         if (d.AppKey != "core" || !AdminDefinitionTables.TryAddress(d.Kind, d.Key, d.PayloadJson, out var module, out var model, out var slug)) return false;
         if (d.Discarded)
         {
-            await AdminDb.ExecuteAsync(db, $"DELETE FROM {VersionTable} WHERE {SameItem} AND [version] = @p4 AND [status] = N'draft';", [d.Kind, module, model, slug, d.Version], ct);
+            await AdminDb.ExecuteAsync(db, $"DELETE FROM {VersionTable} WHERE {SameItem} AND [version] = @p4 AND [status] = @p5;",
+                [d.Kind, module, model, slug, d.Version, ChangeSetItemStatus.Draft], ct);
             return true;
         }
         var existing = await AdminDb.RowsAsync(db, $"SELECT TOP (1) [change-set], [status] FROM {VersionTable} WHERE {SameItem} AND [version] = @p4;", [d.Kind, module, model, slug, d.Version], ct);
-        if (existing.Count > 0 && existing[0][1] as string != "draft") return true;   // the version was published already; nothing to link
+        if (existing.Count > 0 && existing[0][1] as string != ChangeSetItemStatus.Draft) return true;   // the version was published already; nothing to link
         var set = existing.Count > 0 && existing[0][0] is { } linked ? Convert.ToInt32(linked, CultureInfo.InvariantCulture) : await OpenSetOfAsync(db, d.Actor, ct);
-        await AdminDb.ExecuteAsync(db, TrackSql, [d.Kind, module, model, slug, d.Version, d.PayloadJson, d.ContentHash, Cut(d.Summary, 500), set, d.Actor], ct);
+        await AdminDb.ExecuteAsync(db, TrackSql, [d.Kind, module, model, slug, d.Version, d.PayloadJson, d.ContentHash, Cut(d.Summary, 500), set, d.Actor, ChangeSetItemStatus.Draft], ct);
         return true;
     }
 
@@ -105,7 +107,8 @@ public static class ChangeSetTables
     public static async Task<int?> SetOfDraftAsync(PEMSDbContext db, string kind, string key, string? payloadJson, int version, CancellationToken ct)
     {
         if (!AdminDefinitionTables.TryAddress(kind, key, payloadJson, out var module, out var model, out var slug)) return null;
-        var rows = await AdminDb.RowsAsync(db, $"SELECT TOP (1) [change-set] FROM {VersionTable} WHERE {SameItem} AND [version] = @p4 AND [status] = N'draft';", [kind, module, model, slug, version], ct);
+        var rows = await AdminDb.RowsAsync(db, $"SELECT TOP (1) [change-set] FROM {VersionTable} WHERE {SameItem} AND [version] = @p4 AND [status] = @p5;",
+            [kind, module, model, slug, version, ChangeSetItemStatus.Draft], ct);
         return rows.Count > 0 && rows[0][0] is { } set ? (int?)Convert.ToInt32(set, CultureInfo.InvariantCulture) : null;
     }
 
@@ -175,8 +178,8 @@ public static class ChangeSetTables
         def.Revision++;
         await db.SaveChangesAsync(ct);
         if (AdminDefinitionTables.TryAddress(kind, key, published.PayloadJson, out var module, out var model, out var slug))
-            await AdminDb.ExecuteAsync(db, $"UPDATE {VersionTable} SET [status] = N'retired', [updated-at] = SYSUTCDATETIME(), [updated-by] = @p4 WHERE {SameItem} AND [status] = N'published';",
-                [kind, module, model, slug, actor], ct);
+            await AdminDb.ExecuteAsync(db, $"UPDATE {VersionTable} SET [status] = @p5, [updated-at] = SYSUTCDATETIME(), [updated-by] = @p4 WHERE {SameItem} AND [status] = @p6;",
+                [kind, module, model, slug, actor, ChangeSetItemStatus.Retired, ChangeSetItemStatus.Published], ct);
         await AdminDefinitionTables.RetireAsync(db, kind, key, actor, ct);
         await AdminDefinitionTables.BumpStampAsync(db, store, kind, ct);
         return true;

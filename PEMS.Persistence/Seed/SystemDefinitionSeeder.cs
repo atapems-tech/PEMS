@@ -47,6 +47,11 @@ public static class SystemDefinitionSeeder
         var archived = containers.Count == 0 ? 0 : await services.GetRequiredService<IDefinitionShipper>().ArchiveHeldAsync("system", ct, archivedCustomized);
         if (archived > 0) log?.LogInformation("Old definition rows archived, now served from their model, flow, screen or module: {Count}.", archived);
         foreach (var key in archivedCustomized) log?.LogWarning("Customized definition archived, its container now serves it: {Definition}. Its customized version stays in the history.", key);
+        // SCRUM-1318 follow-up: the containers an earlier version shipped and this one does not (the shared screens of core) are archived once other containers serve all they hold
+        var keptUnshipped = new List<string>();
+        var unshipped = await services.GetRequiredService<IDefinitionShipper>().ArchiveUnshippedAsync(containers, ct, keptUnshipped);
+        if (unshipped > 0) log?.LogInformation("Containers no longer shipped archived, other containers serve their definitions: {Count}.", unshipped);
+        foreach (var key in keptUnshipped) log?.LogInformation("Container no longer shipped, kept published (customized, or it still serves a definition): {Definition}.", key);
         services.GetService<ModuleSwitch>()?.Changed();   // SCRUM-1030: the module definitions may have changed; the appliers that follow read the switch again
         return result;
     }

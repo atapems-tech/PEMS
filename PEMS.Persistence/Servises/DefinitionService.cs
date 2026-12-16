@@ -768,6 +768,43 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         var published = await _db.Definitions.AsNoTracking().Where(d => kinds.Contains(d.Kind) && d.PublishedVersionId != null)
             .Select(d => new { d.DefinitionId, d.Kind, d.Key, d.AppKey }).ToListAsync(ct);
         var ids = published.Where(d => index.Find(d.Kind, d.Key, d.AppKey) is { SameRow: false } && !index.IsContainer(d.Kind, d.Key, d.AppKey)).Select(d => d.DefinitionId).ToList();
+        return await ArchiveRowsAsync(ids, (def, version) =>
+        {
+            if (DefinitionSections.IsStoredContainer(def.Kind, version.PayloadJson)) return false;
+            if (def.IsCustomized || def.Origin == DefinitionOrigin.Customer) archivedCustomized?.Add($"{def.Kind} {def.Key}");
+            return true;
+        }, ct);
+    }
+
+    /// <summary>
+    /// SCRUM-1318 follow-up (start-up, after <see cref="ArchiveHeldAsync"/>): a container an earlier version of the product shipped and this one does not (the shared screens of the module core,
+    /// whose members the module containers took over) is archived the same way: Retired, no longer published, nothing deleted. Only a row that is the product's and untouched (Origin System, not
+    /// customized, published as it was shipped) and that serves nothing any more: every definition it holds is served from another published container. So no address, answer or permission changes.
+    /// A row that does not pass stays published and is named in <paramref name="kept"/> when the product shipped it. Idempotent.
+    /// </summary>
+    public async Task<int> ArchiveUnshippedAsync(IReadOnlyList<ShippedDefinition> package, CancellationToken ct = default, ICollection<string>? kept = null)
+    {
+        if (package.Count == 0) return 0;   // no package says nothing about what is no longer shipped
+        var shipped = package.Select(p => (p.Kind, p.AppKey, p.Key)).ToHashSet();
+        var index = await DefinitionStore.BuildSectionsAsync(_db, ct);
+        var serving = index.All.Select(h => (h.ContainerKind, h.ContainerAppKey, h.ContainerKey)).ToHashSet();
+        var kinds = DefinitionSections.ContainerKinds.ToList();
+        var rows = await _db.Definitions.AsNoTracking().Where(d => kinds.Contains(d.Kind) && d.Origin == DefinitionOrigin.System && d.PublishedVersionId != null)
+            .Select(d => new { d.DefinitionId, d.Kind, d.Key, d.AppKey, Untouched = !d.IsCustomized && d.PublishedVersionId == d.ShippedVersionId }).ToListAsync(ct);
+        var ids = new List<int>();
+        foreach (var d in rows.Where(d => !shipped.Contains((d.Kind, d.AppKey, d.Key)) && index.IsContainer(d.Kind, d.Key, d.AppKey)))
+        {
+            if (d.Untouched && !serving.Contains((d.Kind, d.AppKey, d.Key))) ids.Add(d.DefinitionId);
+            else kept?.Add($"{d.Kind} {d.Key}");
+        }
+        // a container that holds no definition is left alone: that nothing is served from it says nothing about it
+        return await ArchiveRowsAsync(ids, (def, version) => !def.IsCustomized && def.Origin == DefinitionOrigin.System
+            && JsonNode.Parse(version.PayloadJson) is JsonObject payload && DefinitionSections.Expand(def.Kind, def.Key, payload).Definitions.Count > 0, ct);
+    }
+
+    /// <summary>The archive of SCRUM-1315: the published version of each row <paramref name="may"/> accepts becomes Retired and the row has no published version; the rows, their history and their grants stay.</summary>
+    private async Task<int> ArchiveRowsAsync(IReadOnlyList<int> ids, Func<Definition, DefinitionVersion, bool> may, CancellationToken ct)
+    {
         var archived = 0;
         var touched = new HashSet<string>(StringComparer.Ordinal);
         foreach (var batch in ids.Chunk(200))
@@ -776,8 +813,7 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
             var now = DateTime.UtcNow;
             foreach (var def in rows)
             {
-                if (def.PublishedVersion is not { } version || DefinitionSections.IsStoredContainer(def.Kind, version.PayloadJson)) continue;
-                if (def.IsCustomized || def.Origin == DefinitionOrigin.Customer) archivedCustomized?.Add($"{def.Kind} {def.Key}");
+                if (def.PublishedVersion is not { } version || !may(def, version)) continue;
                 version.Status = DefinitionStatus.Retired;          // kept: the row, its history and its grants stay; it is no longer served
                 version.RetiredAtUtc = now;
                 def.PublishedVersion = null;
