@@ -19,7 +19,7 @@ public sealed class FileHostController(IDefinitionStore store, IDefinitionAccess
     private static readonly Regex KeyShape = new("^[a-z0-9][a-z0-9._-]{0,80}$", RegexOptions.Compiled);
 
     [HttpGet("")]
-    public async Task<IActionResult> Get(string key, CancellationToken ct)
+    public async Task<IActionResult> Get([FromRoute] string key, CancellationToken ct)
     {
         if (!KeyShape.IsMatch(key)) return NotFound();
         var roles = User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToList();

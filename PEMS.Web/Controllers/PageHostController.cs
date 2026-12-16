@@ -15,7 +15,7 @@ public sealed class PageHostController(DefinitionPipeline pipeline, PageRenderer
 
     [AcceptVerbs("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", Route = "")]
     [Microsoft.AspNetCore.Authorization.AllowAnonymous]   // SCRUM-841: only a page that says "public" opens without signing in (the status page); every other page challenges below
-    public async Task<IActionResult> Index(string key, CancellationToken ct)
+    public async Task<IActionResult> Index([FromRoute] string key, CancellationToken ct)
     {
         if (!KeyShape.IsMatch(key)) return NotFound();
         var isErrorReExecute = HttpContext.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>() is not null

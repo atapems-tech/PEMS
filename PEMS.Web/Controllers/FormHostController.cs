@@ -24,7 +24,7 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
 
     /// <summary>An edit form is a form whose action names an entity: <c>/f/{key}/{id}</c> loads the row (with the rights of the user) into the fields the action maps, and the post carries the id to the action.</summary>
     [HttpGet("{id?}")]
-    public async Task<IActionResult> Index(string key, string? id, CancellationToken ct)
+    public async Task<IActionResult> Index([FromRoute] string key, string? id, CancellationToken ct)
     {
         var loaded = await LoadAsync(key, id, ct);
         if (loaded.Early is NotFoundResult && await RouteTableExtensions.MovedAsync(this, ct) is { } moved) return moved;   // SCRUM-1270: an old form address the route table moved
@@ -85,10 +85,11 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         _ => EntityJson.Show(v)
     };
 
+    // SCRUM-767: the slug comes from the address only ([FromRoute]); without it MVC takes a posted field named "key" first, and 17 shipped forms have one
     [HttpPost("{id?}")]
     [PEMS.Web.Security.Uploads.DefinitionUploadPolicy]   // SCRUM-596: a file field of a form is checked by the file.upload action with the profile the definition names
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Submit(string key, string? id, CancellationToken ct)
+    public async Task<IActionResult> Submit([FromRoute] string key, string? id, CancellationToken ct)
     {
         var loaded = await LoadAsync(key, id, ct);
         if (loaded.Early is not null) return loaded.Early;
@@ -209,7 +210,7 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
     /// the folder, no readable row, not stored) is not found too, so a GET never tells why.
     /// </summary>
     [HttpGet("")]
-    public async Task<IActionResult> Show(string key, CancellationToken ct)
+    public async Task<IActionResult> Show([FromRoute] string key, CancellationToken ct)
     {
         if (!KeyShape.IsMatch(key)) return NotFound();
         var action = await actions.ResolveAsync(key, "core", ct);
@@ -241,7 +242,7 @@ public sealed class ActionHostController(ActionExecutor actions, ICurrentUserSer
     [HttpPost("")]
     [PEMS.Web.Security.Uploads.DefinitionUploadPolicy]   // SCRUM-596: files of an action are checked by file.upload with the profile the definition names
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Run(string key, string? returnUrl, CancellationToken ct)
+    public async Task<IActionResult> Run([FromRoute] string key, string? returnUrl, CancellationToken ct)
     {
         if (!KeyShape.IsMatch(key)) return NotFound();
         // the values of the action: form fields, or a JSON object (a kanban card move or a calendar drag posts { "id": ..., "to": ... }); only scalars, every value as text (SCRUM-620/772)
