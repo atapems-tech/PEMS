@@ -1,5 +1,7 @@
+using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
+using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -41,6 +43,24 @@ public sealed class SlugTests
     [InlineData("", "")]
     [InlineData(null, "")]
     public void The_slug_is_made_from_the_English_name(string? name, string expected) => Assert.Equal(expected, Slug.FromName(name));
+
+    private static JsonObject SharedCases() => (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(SupportedReleases.RepoRoot(), "tools", "js-tests", "slug-cases.json")))!;
+
+    /// <summary>SCRUM-1253: the server gives the answers the page gives (PemsSlug.make) and the field component gives (SlugRule.Make): one file of cases for the three.</summary>
+    [Fact]
+    public void The_server_gives_the_answers_of_the_shared_cases()
+    {
+        var cases = SharedCases()["cases"]!.AsArray();
+        Assert.Contains(cases, c => ((string)c!["name"]!).Contains('\u212A'));   // the Kelvin sign: its lowercase is k, but it is no ASCII letter
+        Assert.Contains(cases, c => ((string)c!["name"]!).Contains('\u0130'));   // the Turkish dotted capital I
+        foreach (var c in cases)
+        {
+            var name = (string)c!["name"]!;
+            Assert.Equal((string)c["slug"]!, Slug.FromName(name));
+        }
+        foreach (var v in SharedCases()["valid"]!.AsArray()) Assert.True(Slug.IsValid((string)v!), (string)v!);
+        foreach (var v in SharedCases()["invalid"]!.AsArray()) Assert.False(Slug.IsValid((string)v!), (string)v!);
+    }
 
     [Fact]
     public void A_long_name_is_cut_to_60_with_no_dash_at_the_end()
