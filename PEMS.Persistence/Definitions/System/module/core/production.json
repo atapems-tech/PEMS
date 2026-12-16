@@ -163,7 +163,7 @@
               },
               "kind": "text",
               "required": true,
-              "maxLength": 64
+              "maxLength": 30
             },
             {
               "name": "name",
@@ -173,7 +173,7 @@
               },
               "kind": "text",
               "required": true,
-              "maxLength": 200
+              "maxLength": 150
             },
             {
               "name": "functionalLocationId",

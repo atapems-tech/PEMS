@@ -45,5 +45,37 @@
     "reason": "Performance was output against the ordered quantity. It is the actual rate against an approved theoretical rate, which is not stored, so Performance and OEE are unavailable; the good output against the order keeps its own column.",
     "jira": "SCRUM-899",
     "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1f~1production-work-center-create/fields/code/maxLength",
+    "old": 64,
+    "new": 30,
+    "reason": "The column holds 30 characters: a longer value was accepted by the form and then failed on save.",
+    "jira": "SCRUM-901",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1f~1production-work-center-create/fields/name/maxLength",
+    "old": 200,
+    "new": 150,
+    "reason": "The column holds 150 characters: a longer value was accepted by the form and then failed on save.",
+    "jira": "SCRUM-901",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1f~1production-work-center-create~1{id}/fields/code/maxLength",
+    "old": 64,
+    "new": 30,
+    "reason": "The column holds 30 characters: a longer value was accepted by the form and then failed on save.",
+    "jira": "SCRUM-901",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1f~1production-work-center-create~1{id}/fields/name/maxLength",
+    "old": 200,
+    "new": 150,
+    "reason": "The column holds 150 characters: a longer value was accepted by the form and then failed on save.",
+    "jira": "SCRUM-901",
+    "kind": "change"
   }
 ]
