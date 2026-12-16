@@ -10,7 +10,8 @@ public sealed class DefinitionLimits
     public int MaxJsonDepth { get; init; } = 32;
 }
 
-public sealed record DefinitionFieldError(string Pointer, string Code, string MessageKey, string Message);
+/// <param name="MessageFa">SCRUM-767: the same text in fa, where the check has one (the workbench and the change sets show it); null: only <paramref name="Message"/>.</param>
+public sealed record DefinitionFieldError(string Pointer, string Code, string MessageKey, string Message, string? MessageFa = null);
 
 /// <summary>What a registered kind knows about its payload. A kind that is not registered cannot be stored.</summary>
 public interface IDefinitionKind
@@ -92,6 +93,12 @@ public interface IDefinitionService
     Task<DefinitionOutcome<DefinitionVersionPayload>> SaveDraftAsync(int id, string payloadJson, string? changeSummary, long expectedDraftRevision, string actor, CancellationToken ct = default);
     Task<DefinitionOutcome<DefinitionVersionPayload>> ValidateAsync(int id, long expectedDraftRevision, string actor, CancellationToken ct = default);
     Task<DefinitionOutcome<DefinitionDetail>> PublishAsync(int id, long expectedDraftRevision, string actor, CancellationToken ct = default);
+    /// <summary>
+    /// SCRUM-767: the open draft with the findings a publish of it would be refused for (Invalid, each at its place; a container's at its member), or the draft when there are none. Reads only:
+    /// the status, the revision and the references of the draft stay. The check of a change set asks it, so it shows what the publish says and nothing else.
+    /// </summary>
+    /// <param name="together">The rows whose drafts are published with it (the change set): a definition one of them takes out of its container may come into another one.</param>
+    Task<DefinitionOutcome<DefinitionVersionPayload>> CheckDraftAsync(int id, IReadOnlyCollection<int>? together = null, CancellationToken ct = default);
     /// <param name="changeSummary">The change summary of the new version; default "Rollback to version N" (the smoke check writes "auto-rollback: reason", SCRUM-788).</param>
     Task<DefinitionOutcome<DefinitionDetail>> RollbackAsync(int id, int toVersion, long expectedEnvelopeRevision, string actor, CancellationToken ct = default, string? changeSummary = null);
     Task<DefinitionOutcome<DefinitionDetail>> DiscardDraftAsync(int id, long expectedDraftRevision, string actor, CancellationToken ct = default);
@@ -115,6 +122,32 @@ public interface IDefinitionService
     /// edit an old key through it. The default (a store without containers): none.
     /// </summary>
     Task<HeldDefinition?> HolderAsync(string appKey, string kind, string key, CancellationToken ct = default) => Task.FromResult<HeldDefinition?>(null);
+
+    /// <summary>SCRUM-767: the row of exactly this app, kind and key, or null. The default looks in the first matches of the list.</summary>
+    async Task<DefinitionSummary?> FindAsync(string appKey, string kind, string key, CancellationToken ct = default)
+        => (await ListAsync(new DefinitionListQuery(kind, appKey, key, null, [], 1, 50), ct)).Items.FirstOrDefault(d => d.AppKey == appKey && d.Kind == kind && d.Key == key);
+
+    // ---- SCRUM-767: one old definition a stored container holds (held, from HolderAsync, never the container's own row); the version numbers are the container's
+
+    /// <summary>
+    /// The versions of the container that changed the held definition, oldest first, each with the definition's own document and its hash: a version that changed something else is left out, the one
+    /// that brought the document served now is the published one, and an open draft is there when it changes the definition. The default: none.
+    /// </summary>
+    Task<IReadOnlyList<DefinitionVersionPayload>> GetHeldVersionsAsync(HeldDefinition held, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<DefinitionVersionPayload>>([]);
+
+    /// <summary>The held definition's own document in a version of its container. The default: NotFound.</summary>
+    Task<DefinitionOutcome<DefinitionVersionPayload>> GetHeldVersionAsync(HeldDefinition held, int versionNumber, CancellationToken ct = default)
+        => Task.FromResult(DefinitionOutcome<DefinitionVersionPayload>.NotFound());
+
+    /// <summary>Exports the held definition as an item of its old kind, from the container's published version or <paramref name="version"/>; its import and publish put it back into its container. The default: NotFound.</summary>
+    Task<DefinitionOutcome<DefinitionPackage>> ExportHeldAsync(HeldDefinition held, int? version, CancellationToken ct = default) => Task.FromResult(DefinitionOutcome<DefinitionPackage>.NotFound());
+
+    /// <summary>
+    /// Publishes a new version of the container in which only the held definition is as in <paramref name="toVersion"/> (null: as the product ships it); every other definition of the container stays.
+    /// Refused while the container has an open draft. The default: NotFound.
+    /// </summary>
+    Task<DefinitionOutcome<DefinitionDetail>> RollbackHeldAsync(HeldDefinition held, int? toVersion, long expectedEnvelopeRevision, string actor, CancellationToken ct = default)
+        => Task.FromResult(DefinitionOutcome<DefinitionDetail>.NotFound());
 }
 
 /// <param name="TitleJson">The title as TranslatableText JSON ({"fa": "...", "en": "..."}); null when the owner does not carry one.</param>

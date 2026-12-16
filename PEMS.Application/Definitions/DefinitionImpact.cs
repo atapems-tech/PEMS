@@ -3,8 +3,8 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>One finding of an impact check: <c>Severity</c> is <c>safe</c>, <c>warning</c> or <c>blocked</c>; <c>Path</c> points into the payload or names the missing target.</summary>
-public sealed record ImpactItem(string Severity, string Path, string Message);
+/// <summary>One finding of an impact check: <c>Severity</c> is <c>safe</c>, <c>warning</c> or <c>blocked</c>; <c>Path</c> points into the payload or names the missing target; <c>MessageFa</c> is the message in Persian when the finding has one (SCRUM-767).</summary>
+public sealed record ImpactItem(string Severity, string Path, string Message, string? MessageFa = null);
 
 /// <summary>The verdict of a precheck (SCRUM-450, 457, 459): <c>allowed</c>, <c>warnings</c> (listed, the caller may go on) or <c>blocked</c> (reasons listed, nothing changes).</summary>
 public sealed record ImpactReport(string Verdict, IReadOnlyList<ImpactItem> Items)
@@ -16,6 +16,9 @@ public sealed record ImpactReport(string Verdict, IReadOnlyList<ImpactItem> Item
 
     /// <summary>The report as one line per finding, for a message to a person.</summary>
     public string Text() => string.Join(" ", Items.Where(i => i.Severity != "safe").Select(i => $"[{i.Severity}] {i.Path}: {i.Message}"));
+
+    /// <summary>SCRUM-767: the same with the Persian message of each finding that has one.</summary>
+    public string TextFa() => string.Join(" ", Items.Where(i => i.Severity != "safe").Select(i => $"[{i.Severity}] {i.Path}: {i.MessageFa ?? i.Message}"));
 }
 
 /// <summary>What a definition points at: the <c>Kind</c> and <c>Key</c> of the target, the <c>Role</c> of the reference and whether the target <c>Exists</c> as a published definition (components of the interface registry and links to code routes are always reported as existing).</summary>
@@ -39,8 +42,24 @@ public interface IDefinitionImpact
     /// <summary>The check before publishing the open draft: its references and its changes against the published version.</summary>
     Task<ImpactReport> PrecheckPublishAsync(int id, CancellationToken ct = default);
 
+    /// <summary>
+    /// SCRUM-767: the same check for a draft that is published together with others (a change set): what any of <paramref name="drafts"/> gives counts as there, what one of them removed counts as
+    /// missing. The default: the draft alone.
+    /// </summary>
+    Task<ImpactReport> PrecheckPublishAsync(int id, DraftedDefinitions drafts, CancellationToken ct = default) => PrecheckPublishAsync(id, ct);
+
+    /// <summary>SCRUM-767: the open drafts of the given definitions as one set, for the check above (a definition without a draft is left out). The default: none.</summary>
+    Task<DraftedDefinitions> DraftsOfAsync(IReadOnlyCollection<int> ids, CancellationToken ct = default) => Task.FromResult(DraftedDefinitions.None);
+
     /// <summary>The check before publishing a retired version again: its references against today's definitions and its changes against the published version.</summary>
     Task<ImpactReport> PrecheckRollbackAsync(int id, int toVersion, CancellationToken ct = default);
+
+    /// <summary>
+    /// SCRUM-767: the same check for one old definition a stored container holds, when only it goes back to what <paramref name="toVersion"/> of its container holds
+    /// (<see cref="IDefinitionService.RollbackHeldAsync"/>): what its own document needs and changes. The default refuses.
+    /// </summary>
+    Task<ImpactReport> PrecheckHeldRollbackAsync(HeldDefinition held, int toVersion, CancellationToken ct = default)
+        => Task.FromResult(ImpactReport.From([new ImpactItem("blocked", "/", "This definition cannot be rolled back on its own.")]));
 }
 
 /// <summary>
@@ -107,4 +126,23 @@ public static class TwoPersonPublish
         => IsProtected(setting, kind, key) && !string.IsNullOrWhiteSpace(draftCreatedBy) && string.Equals(draftCreatedBy, publisher, StringComparison.OrdinalIgnoreCase);
 
     public const string Message = "This definition is protected: another person with the permission to publish must publish it, not the person who made the draft.";
+
+    /// <summary>
+    /// SCRUM-767: the protected definition (<c>kind key</c>) that keeps <paramref name="publisher"/> from publishing the open draft of <paramref name="id"/>, or null. A container holds many old
+    /// definitions, so besides the row itself every definition the draft changes, adds or removes in it is tested by its old kind and key, as before the containers; a protected one the draft does
+    /// not touch is no reason. <paramref name="membersOnly"/>: a change set, where a module, model, screen or workflow itself has no two-person rule (its administrator may publish an own edit).
+    /// </summary>
+    public static async Task<string?> WaitsForAsync(IDefinitionService definitions, string? setting, int id, string publisher, bool membersOnly = false, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(setting)) return null;
+        var detail = await definitions.GetAsync(id, ct);
+        var draft = await definitions.GetDraftAsync(id, ct);
+        if (!detail.Success || !draft.Success) return null;
+        var (summary, author) = (detail.Value!.Summary, draft.Value!.Info.CreatedBy);
+        if (!membersOnly && NeedsSecondApprover(setting, summary.Kind, summary.Key, author, publisher)) return summary.Kind + " " + summary.Key;
+        var published = summary.PublishedVersion is { } number && await definitions.GetVersionAsync(id, number, ct) is { Success: true } current ? current.Value!.PayloadJson : null;
+        return DefinitionMembers.Changed(summary.Kind, summary.Key, published, draft.Value.PayloadJson)
+            .Where(c => !membersOnly || !SlugKinds.DefinitionKinds.Contains(c.Kind, StringComparer.Ordinal))
+            .Where(c => NeedsSecondApprover(setting, c.Kind, c.Key, author, publisher)).Select(c => c.Kind + " " + c.Key).FirstOrDefault();
+    }
 }

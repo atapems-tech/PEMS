@@ -102,6 +102,23 @@
       "fa": "بررسی {0} مشکل یافت که مانع انتشار است؛ نخستین: {1} {2}"
     },
 
+    "changeSet.secondPerson": {
+      "en": "{0}: the {1} is protected. Another person with the permission to publish must publish it, not the person who made the draft.",
+      "fa": "{0}: {1} محافظت‌شده است. کس دیگری که اجازهٔ انتشار دارد باید آن را منتشر کند، نه سازندهٔ پیش‌نویس."
+    },
+    "impact.memberUsed": {
+      "en": "The {0} '{1}' was removed, but it is still used by: {2}.",
+      "fa": "{0} «{1}» حذف شده، اما هنوز به کار رفته است در: {2}."
+    },
+    "impact.formRemoved": {
+      "en": "The form '{0}' was removed; values stored under it would be lost.",
+      "fa": "فرم «{0}» حذف شده است؛ مقدارهای ذخیره‌شدهٔ آن از دست می‌رود."
+    },
+    "impact.memberRemoved": {
+      "en": "The {0} '{1}' was removed; nothing published uses it.",
+      "fa": "{0} «{1}» حذف شده است؛ هیچ تعریف منتشرشده‌ای آن را به کار نمی‌برد."
+    },
+
     "stagedImport.staged": {
       "en": "Staged {0} rows: {1} valid, {2} invalid, {3} duplicate. Review before commit.",
       "fa": "{0} ردیف مرحله‌ای ثبت شد: {1} معتبر، {2} نامعتبر، {3} تکراری. پیش از ثبت نهایی بازبینی کنید."
@@ -109,6 +126,35 @@
     "stagedImport.committed": {
       "en": "Committed {0} approved rows ({1} skipped).",
       "fa": "{0} ردیف تأییدشده ثبت نهایی شد ({1} ردیف رد شد)."
+    },
+
+    "workbench.valid": {
+      "en": "The draft of the {0} {1} is valid. It changes: {2}.",
+      "fa": "پیش‌نویس {0} {1} معتبر است. این‌ها را تغییر می‌دهد: {2}."
+    },
+    "workbench.published": {
+      "en": "The draft of the {0} {1} was published. It changed: {2}.",
+      "fa": "پیش‌نویس {0} {1} منتشر شد. این‌ها را تغییر داد: {2}."
+    },
+    "workbench.nothingToDiscard": {
+      "en": "The open draft of the {0} {1} does not change the {2} {3}: there is nothing to discard.",
+      "fa": "پیش‌نویس باز {0} {1} چیزی از {2} {3} را تغییر نمی‌دهد: چیزی برای حذف نیست."
+    },
+    "workbench.flatOverContainer": {
+      "en": "The {0} {1} holds other definitions and has no document of its own: a document without its sections would take them all out. Save the whole {0}, or open the definition inside it.",
+      "fa": "{0} {1} تعریف‌های دیگری را در خود دارد و سندی جدا برای خودش ندارد: سند بدون بخش‌هایش همهٔ آن‌ها را حذف می‌کند. {0} را کامل ذخیره کنید یا تعریف درون آن را باز کنید."
+    },
+    "workbench.heldElsewhere": {
+      "en": "The {0} {1} is already in the {2} {3}. A definition has one place: change it there, or take it out there in the same change set.",
+      "fa": "{0} {1} از پیش در {2} {3} است. هر تعریف یک جا دارد: همان‌جا تغییرش دهید، یا در همین بستهٔ تغییر از آن‌جا بیرونش بیاورید."
+    },
+    "workbench.containerDraft": {
+      "en": "The {0} {1} that holds this definition has an open draft; publish or discard it first.",
+      "fa": "{0} {1} که این تعریف در آن است پیش‌نویس باز دارد؛ نخست آن را منتشر کنید یا کنار بگذارید."
+    },
+    "workbench.notInVersion": {
+      "en": "Version {0} of the {1} {2} does not hold the {3} {4}.",
+      "fa": "نسخهٔ {0} از {1} {2}، {3} {4} را ندارد."
     },
 
     "package.refused": { "en": "The package was not accepted: {0}", "fa": "بسته پذیرفته نشد: {0}" },

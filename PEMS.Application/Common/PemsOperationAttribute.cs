@@ -16,3 +16,19 @@ public sealed class PemsOperationAttribute(string model, string action, string? 
     /// <summary>Comma-separated roles; when set, the caller must hold at least one of them (checked by the code, a definition cannot widen it).</summary>
     public string? Roles { get; init; }
 }
+
+/// <summary>
+/// SCRUM-767: what an operation answers when it has a text of its own in both languages: the reason of a refusal, or what a success says instead of the action's standard text. A plain
+/// <c>(bool Success, string? Error)</c> is one with a text in one language (shown as it is in both).
+/// </summary>
+/// <param name="Message">The text in English; null on a success that says nothing more.</param>
+/// <param name="MessageFa">The text in Persian; null when there is only the one text.</param>
+public sealed record OperationAnswer(bool Success, string? Message = null, string? MessageFa = null)
+{
+    /// <summary>The reason of a refusal; null on a success.</summary>
+    public string? Error => Success ? null : Message;
+
+    public void Deconstruct(out bool success, out string? error) => (success, error) = (Success, Error);
+
+    public static implicit operator OperationAnswer((bool Success, string? Error) answer) => new(answer.Success, answer.Success ? null : answer.Error);
+}

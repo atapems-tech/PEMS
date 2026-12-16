@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Primitives;
 using PEMS.Application.Definitions;
 using PEMS.Domain.Entities.Definitions;
 using PEMS.Persistence.Context;
@@ -40,8 +41,30 @@ public sealed class DefinitionStore : IDefinitionStore
 
     private sealed record Entry(long Stamp, PublishedDefinition? Value);
 
+    private const string GenerationKey = "defgeneration";
+    private static readonly object GenerationGate = new();
+
+    /// <summary>
+    /// SCRUM-767: the token of everything this instance caches of the definitions; <see cref="Forget"/> cancels it, which drops every entry made with it. A read takes it before it reads the stamp,
+    /// so an entry that another request was still building while a set was rolled back is dropped too.
+    /// </summary>
+    private CancellationToken Generation()
+    {
+        if (_cache.TryGetValue(GenerationKey, out CancellationTokenSource? now)) return now!.Token;
+        lock (GenerationGate)
+        {
+            if (!_cache.TryGetValue(GenerationKey, out now))
+                _cache.Set(GenerationKey, now = new CancellationTokenSource(), new MemoryCacheEntryOptions { Priority = CacheItemPriority.NeverRemove });
+            return now!.Token;
+        }
+    }
+
+    private void Keep<T>(string key, T value, TimeSpan life, CancellationToken generation)
+        => _cache.Set(key, value, new MemoryCacheEntryOptions { AbsoluteExpirationRelativeToNow = life }.AddExpirationToken(new CancellationChangeToken(generation)));
+
     public async Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
     {
+        var generation = Generation();
         var stamp = await StampAsync(kind, ct);
         var cacheKey = $"def:{appKey}:{kind}:{key}";
         if (_cache.TryGetValue(cacheKey, out Entry? hit) && hit!.Stamp == stamp) { DefinitionCacheStats.Hit(); return hit.Value; }
@@ -57,13 +80,14 @@ public sealed class DefinitionStore : IDefinitionStore
             .FirstOrDefaultAsync(ct);
         if (row is not null && DefinitionSections.IsStoredContainer(row.Kind, row.PayloadJson)) row = null;   // SCRUM-1315: a container is never served as itself
         row = RegisteredDefinitions.Or(row, kind, key, appKey);   // SCRUM-1245: no row: the definition the product registers in code (a row always wins)
-        _cache.Set(cacheKey, new Entry(stamp, row), TimeSpan.FromHours(1));
+        Keep(cacheKey, new Entry(stamp, row), TimeSpan.FromHours(1), generation);
         return row;
     }
 
     /// <summary>All published definitions of a kind, cached by the same per-kind stamp as a single read (the route table and the entity registry read whole kinds).</summary>
     public async Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
     {
+        var generation = Generation();
         var stamp = await StampAsync(kind, ct);
         var cacheKey = $"deflist:{appKey}:{kind}";
         if (_cache.TryGetValue(cacheKey, out ListEntry? hit) && hit!.Stamp == stamp) { DefinitionCacheStats.Hit(); return hit.Value; }
@@ -85,7 +109,7 @@ public sealed class DefinitionStore : IDefinitionStore
         var heldKeys = held.Select(h => h.Key).ToHashSet(StringComparer.Ordinal);
         rows = held.Concat(rows.Where(r => !heldKeys.Contains(r.Key) && !DefinitionSections.IsStoredContainer(r.Kind, r.PayloadJson))).OrderBy(d => d.Key, StringComparer.Ordinal).ToList();
         var all = RegisteredDefinitions.Merge(kind, appKey, rows);   // SCRUM-1245: plus the registered definitions with no row
-        _cache.Set(cacheKey, new ListEntry(stamp, all), TimeSpan.FromHours(1));
+        Keep(cacheKey, new ListEntry(stamp, all), TimeSpan.FromHours(1), generation);
         return all;
     }
 
@@ -108,8 +132,9 @@ public sealed class DefinitionStore : IDefinitionStore
         var stampKey = "defstamp:" + kind;
         if (_cache.TryGetValue(stampKey, out long cached)) return cached;
         DefinitionCacheStats.StampRead();
+        var generation = Generation();
         var value = await _db.DefinitionStamps.AsNoTracking().Where(s => s.Kind == kind).Select(s => s.Value).FirstOrDefaultAsync(ct);
-        _cache.Set(stampKey, value, StampLifetime);
+        Keep(stampKey, value, StampLifetime, generation);
         return value;
     }
 
@@ -120,11 +145,12 @@ public sealed class DefinitionStore : IDefinitionStore
     /// </summary>
     public async Task<DefinitionSectionIndex> SectionsAsync(CancellationToken ct = default)
     {
+        var generation = Generation();
         var stamp = 0L;
         foreach (var container in DefinitionSections.ContainerKinds) stamp += await OwnStampAsync(container, ct);
         if (_cache.TryGetValue(SectionsKey, out SectionsEntry? hit) && hit!.Stamp == stamp) return hit.Value;
         var index = await BuildSectionsAsync(_db, ct);
-        _cache.Set(SectionsKey, new SectionsEntry(stamp, index), TimeSpan.FromHours(1));
+        Keep(SectionsKey, new SectionsEntry(stamp, index), TimeSpan.FromHours(1), generation);
         return index;
     }
 
@@ -167,14 +193,19 @@ public sealed class DefinitionStore : IDefinitionStore
     }
 
     /// <summary>
-    /// SCRUM-1257: forgets what this instance cached of a kind (its stamp, its list and the given keys). After the one transaction of a change set, committed or rolled back, an entry read inside
-    /// it could carry a stamp the database no longer has (a rolled-back stamp comes back with the next publish), so it is dropped, not trusted.
+    /// SCRUM-1257: forgets what this instance cached of the definitions. After the one transaction of a change set, committed or rolled back, an entry read inside it could carry a stamp the
+    /// database no longer has (a rolled-back stamp comes back with the next publish), so it is dropped, not trusted. SCRUM-767: every entry, not the keys of the set alone: a container gives many
+    /// old keys, before and after the draft, and the stamp of any key counts the container kinds, so an entry of a definition outside the set carries the rolled-back stamp too. After a
+    /// commit nothing is lost by it: the moved stamps made every entry stale already.
     /// </summary>
-    public void Forget(string kind, IEnumerable<string> keys, string appKey = "core")
+    public void Forget()
     {
-        Evict(kind);
-        if (DefinitionSections.IsContainerKind(kind)) _cache.Remove(SectionsKey);   // SCRUM-1315
-        _cache.Remove($"deflist:{appKey}:{kind}");
-        foreach (var key in keys) _cache.Remove($"def:{appKey}:{kind}:{key}");
+        DefinitionCacheStats.Evict();
+        lock (GenerationGate)
+        {
+            if (!_cache.TryGetValue(GenerationKey, out CancellationTokenSource? now)) return;
+            _cache.Remove(GenerationKey);
+            now!.Cancel();
+        }
     }
 }

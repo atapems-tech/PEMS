@@ -6,6 +6,9 @@ namespace PEMS.Application.Definitions;
 /// <summary>What <see cref="DefinitionMembers.Upgrade"/> made: the container to publish, and the members that stay the customer's (by old kind and key; the head as its container kind and key).</summary>
 public sealed record MemberUpgrade(string PayloadJson, IReadOnlyList<string> Kept);
 
+/// <summary>SCRUM-767: one definition that differs between two payloads of a row, by old kind and key: <c>Before</c> null when it is added, <c>After</c> null when it is removed.</summary>
+public sealed record ChangedDefinition(string Kind, string Key, SectionedDefinition? Before, SectionedDefinition? After);
+
 /// <summary>
 /// SCRUM-1316 (customization per member, docs/guidelines/14-four-kinds-structure.md section 10): a stored container holds many old definitions, so a customer who changed one of them
 /// must not stop the product upgrades of the others. Customization is told per member: a member (an entry of a member section, keyed by its old key) or the head (the container's
@@ -196,6 +199,94 @@ public static class DefinitionMembers
                 items.AddRange(DefinitionCompatibility.Analyze(now.Kind, old.PayloadJson, now.PayloadJson).Select(i => i with { Path = now.Pointer + i.Path }));
         return items;
     }
+
+    /// <summary>
+    /// SCRUM-767: the definitions (by old kind and key) that differ between two payloads of one row: changed, added (<c>Before</c> null) or removed (<c>After</c> null); an envelope text of a member
+    /// counts too. A flat document over a container that is its own head goes into that head when it is published (the members stay), so only the head is compared; over any other container it has no
+    /// place, so everything the container gives counts as removed. Nothing published (<paramref name="fromJson"/> null): everything the payload gives is added.
+    /// </summary>
+    public static IReadOnlyList<ChangedDefinition> Changed(string kind, string key, string? fromJson, string toJson)
+    {
+        var after = Given(kind, key, toJson);
+        var before = fromJson is null ? new() : Given(kind, key, fromJson);
+        if (fromJson is not null && before.ContainsKey((kind, key)) && Sectioned(kind, fromJson) is not null && Sectioned(kind, toJson) is null)
+            foreach (var member in before.Keys.Where(k => k != (kind, key)).ToList()) before.Remove(member);
+        return before.Keys.Union(after.Keys)
+            .Select(id => new ChangedDefinition(id.Kind, id.Key, before.GetValueOrDefault(id), after.GetValueOrDefault(id)))
+            .Where(c => !Same(c.Before, c.After)).ToList();
+    }
+
+    /// <summary>
+    /// SCRUM-767: the container <paramref name="currentJson"/> with only the definition (<paramref name="kind"/>, <paramref name="key"/>) as <paramref name="sourceJson"/>, another payload of the same
+    /// container, holds it: a member's whole entry (its payload, title, description and version), or the head's sections. Everything else stays as it is, so a discard, a rollback or a reset of one
+    /// form changes only that form, as before the containers. Null when one of them is not sectioned or the source does not hold the definition.
+    /// </summary>
+    public static string? WithMember(string containerKind, string containerKey, string currentJson, string sourceJson, string kind, string key)
+    {
+        if (Sectioned(containerKind, currentJson) is not { } current || Sectioned(containerKind, sourceJson) is not { } source) return null;
+        if (DefinitionSections.Locate(containerKind, containerKey, source, kind, key) is not { } held) return null;
+        if (held.Own)
+        {
+            foreach (var old in current.Select(p => p.Key).Where(n => !IsMemberSection(containerKind, n)).ToList()) current.Remove(old);
+            foreach (var (section, value) in source.Where(p => !IsMemberSection(containerKind, p.Key))) current[section] = value?.DeepClone();
+            return current.ToJsonString();
+        }
+        var name = held.Pointer.Split('/')[1];   // its section
+        if (current[name] is not JsonObject target) current[name] = target = new JsonObject();
+        target[key] = ((JsonObject)source[name]!)[key]!.DeepClone();
+        return current.ToJsonString();
+    }
+
+    /// <summary>SCRUM-767: the definitions the published payload gives and the new one does not (<see cref="Changed"/>).</summary>
+    public static IReadOnlyList<SectionedDefinition> Removed(string kind, string key, string fromJson, string toJson)
+        => Changed(kind, key, fromJson, toJson).Where(c => c.After is null).Select(c => c.Before!).ToList();
+
+    private static Dictionary<(string Kind, string Key), SectionedDefinition> Given(string kind, string key, string payloadJson)
+        => Sectioned(kind, payloadJson) is { } container
+            ? DefinitionSections.Expand(kind, key, container).Definitions.GroupBy(d => (d.Kind, d.Key)).ToDictionary(g => g.Key, g => g.First())
+            : new() { [(kind, key)] = new SectionedDefinition(kind, key, payloadJson, null, null, null, "") };
+
+    private static bool Same(SectionedDefinition? a, SectionedDefinition? b)
+        => a is not null && b is not null && a.Version == b.Version && a.AppKey == b.AppKey && SameJson(a.PayloadJson, b.PayloadJson) && SameJson(a.TitleJson, b.TitleJson) && SameJson(a.DescriptionJson, b.DescriptionJson);
+
+    private static bool SameJson(string? a, string? b)
+    {
+        if (a == b) return true;
+        if (a is null || b is null) return false;
+        try { return JsonNode.DeepEquals(JsonNode.Parse(a), JsonNode.Parse(b)); }
+        catch (System.Text.Json.JsonException) { return false; }
+    }
+
+    /// <summary>
+    /// SCRUM-767: the platform fields (<see cref="FormOwnership.Protect"/>, SCRUM-515) of every form of a container, as before the containers: each form of <paramref name="payloadJson"/> against
+    /// the same form of the shipped container, at its place; a form the product does not ship in it may not declare a platform field, and a shipped form with platform fields may not be taken out.
+    /// None when the payload is not sectioned (a flat document is the head, which holds no form).
+    /// </summary>
+    /// <param name="shippedJson">The shipped container; null for a container of the customer's own, where only <paramref name="elsewhere"/> is protected.</param>
+    /// <param name="elsewhere">The shipped documents, by form key, of the forms the product ships in another place: a form that moved keeps its platform fields.</param>
+    public static IReadOnlyList<DefinitionFieldError> OwnershipErrors(string kind, string? shippedJson, string payloadJson, IReadOnlyDictionary<string, string>? elsewhere = null)
+    {
+        if (Sectioned(kind, payloadJson) is not { } edited) return [];
+        var shipped = shippedJson is null ? new() : FormsIn(kind, shippedJson);
+        var mine = FormsOf(kind, edited);
+        var errors = new List<DefinitionFieldError>();
+        foreach (var (key, form) in mine)
+            if ((shipped.GetValueOrDefault(key)?.PayloadJson ?? elsewhere?.GetValueOrDefault(key) ?? (shippedJson is null ? null : "{}")) is { } product)
+                errors.AddRange(FormOwnership.Protect(product, form.PayloadJson).Select(e => e with { Pointer = form.Pointer + e.Pointer }));
+        foreach (var (key, form) in shipped.Where(f => !mine.ContainsKey(f.Key)))
+            errors.AddRange(FormOwnership.Protect(form.PayloadJson, "{}").Select(e => e with { Pointer = EntryOf(form) }));
+        return errors;
+    }
+
+    /// <summary>The place of a member's entry in its container (its pointer without <c>/payload</c>); the head's is its section.</summary>
+    public static string EntryOf(SectionedDefinition held, string containerKind = "")
+        => held.Own ? "/" + containerKind : held.Pointer[..held.Pointer.LastIndexOf('/')];
+
+    /// <summary>SCRUM-767: the forms a payload holds, by old key; none when it is not a sectioned container.</summary>
+    public static Dictionary<string, SectionedDefinition> FormsIn(string kind, string payloadJson) => Sectioned(kind, payloadJson) is { } container ? FormsOf(kind, container) : new();
+
+    private static Dictionary<string, SectionedDefinition> FormsOf(string kind, JsonObject container)
+        => DefinitionSections.Expand(kind, "", container).Definitions.Where(d => d.Kind == "form").ToDictionary(d => d.Key, StringComparer.Ordinal);
 
     private static JsonObject? Sectioned(string kind, string payloadJson)
     {

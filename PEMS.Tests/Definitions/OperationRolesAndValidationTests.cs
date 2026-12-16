@@ -21,6 +21,9 @@ public interface IRolesTestService
 
     [PemsOperation("RolesTest", "Check")]
     Task<(bool Success, string? Error)> CheckAsync(string name);
+
+    [PemsOperation("RolesTest", "Tell")]
+    Task<OperationAnswer> TellAsync(int id);
 }
 
 public sealed class RolesTestService : IRolesTestService
@@ -28,6 +31,7 @@ public sealed class RolesTestService : IRolesTestService
     public static string? Last;
     public Task<bool> AdminAsync(int id) { Last = "admin " + id; return Task.FromResult(true); }
     public Task<bool> OpenAsync(int id) { Last = "open " + id; return Task.FromResult(true); }
+    public Task<OperationAnswer> TellAsync(int id) => Task.FromResult(id switch { 1 => new OperationAnswer(true, "Done: form a.", "انجام شد: فرم a."), 2 => new OperationAnswer(false, "Not now.", "اکنون نه."), 3 => (false, "One text."), _ => (true, null) });
     public Task<(bool Success, string? Error)> CheckAsync(string name) => Task.FromResult(name == "Bad" ? (false, "The service refuses this name.") : (true, (string?)null));
 }
 
@@ -78,6 +82,20 @@ public sealed class OperationRolesAndValidationTests
         var described = Operations.Describe().Single(o => o.Model == "RolesTest" && o.Action == "Admin");
         Assert.Equal(["SystemAdmin", "Auditor"], described.Roles);
         Assert.Empty(Operations.Describe().Single(o => o.Model == "RolesTest" && o.Action == "Open").Roles!);
+    }
+
+    [Theory]
+    [InlineData("1", true, "Done: form a.", "انجام شد: فرم a.")]
+    [InlineData("2", false, "Not now.", "اکنون نه.")]
+    [InlineData("3", false, "One text.", "One text.")]
+    [InlineData("4", true, null, null)]                  // the action's own success text is shown
+    public async Task An_answer_in_two_languages_is_shown_in_the_one_of_the_user(string id, bool ok, string? en, string? fa)   // SCRUM-767
+    {
+        var (scopes, _) = Setup();
+        var outcome = await new OperationInvokeAction(scopes, Operations).ExecuteAsync(Run("Tell", ["Planner"], null, ("id", id)), CancellationToken.None);
+        Assert.Equal(ok, outcome.Ok);
+        var text = ok ? outcome.Message : outcome.FormError;
+        Assert.Equal((en, fa), (text?.Resolve(new CultureInfo("en")), text?.Resolve(new CultureInfo("fa"))));
     }
 
     private static JsonObject WithValidation(string action)

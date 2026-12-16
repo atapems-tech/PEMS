@@ -290,6 +290,10 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
         return (ok, error, args);
     }
 
+    /// <summary>SCRUM-767: the text of an <see cref="OperationAnswer"/> in both languages; null when it has none.</summary>
+    private static TranslatableText? AnswerText(OperationAnswer answer)
+        => answer.Message is not { } en ? null : answer.MessageFa is { } fa ? TranslatableText.Of(("en", en), ("fa", fa)) : TranslatableText.Literal(en);
+
     /// <summary>SCRUM-1272: a result object with <c>MessageFa</c> (the migrator center's answers) carries the Persian text of its message itself.</summary>
     private static TranslatableText WithFa(TranslatableText text, object answer) =>
         answer.GetType().GetProperty("MessageFa")?.GetValue(answer) is string fa && fa.Length > 0 ? text.With("fa", fa) : text;
@@ -469,9 +473,10 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
             return ActionOutcome.Refused(TranslatableText.Literal(ex.InnerException.Message));
         }
 
-        // (bool Success, string? Error) or bool; anything else is a success
+        // (bool Success, string? Error), an OperationAnswer or bool; anything else is a success
         var outcome = answer switch
         {
+            OperationAnswer told => told.Success ? ActionOutcome.Done(AnswerText(told)) : ActionOutcome.Refused(AnswerText(told) ?? TranslatableText.Of(("en", "The operation was refused."), ("fa", "عملیات پذیرفته نشد."))),
             bool ok => ok ? ActionOutcome.Done() : ActionOutcome.Refused(TranslatableText.Of(("en", "The operation was refused."), ("fa", "عملیات پذیرفته نشد."))),
             ITuple t when t.Length >= 2 && t[0] is bool success => success ? ActionOutcome.Done() : ActionOutcome.Refused(TranslatableText.Literal(t[1] as string ?? "The operation was refused.")),
             int created => ActionOutcome.Done(returned: new Dictionary<string, string?> { ["result"] = created.ToString(System.Globalization.CultureInfo.InvariantCulture) }),   // SCRUM-760: the id a command created is {result} in the redirect

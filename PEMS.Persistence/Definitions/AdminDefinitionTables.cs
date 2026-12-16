@@ -144,16 +144,57 @@ public static class AdminDefinitionTables
         return true;
     }
 
+    /// <summary>
+    /// SCRUM-767: writes only the history of one published definition: its version in <c>[admin].[definition-version]</c> and its references. For a stored container that is not served as itself (a
+    /// screen headed by a page, a model headed by a record type, a module without settings): its kind's table must not get a row (it would be served, and the start would retire it), but its
+    /// change set is undone and exported by its version. False when the key is not a slug address.
+    /// </summary>
+    public static async Task<bool> WriteVersionAsync(PEMSDbContext db, Published d, CancellationToken ct)
+    {
+        if (VersionCommand(d) is not { } command) return false;
+        await AdminDb.ExecuteAsync(db, command.Sql, command.Parameters, ct);
+        return true;
+    }
+
     /// <summary>The batch <see cref="WriteAsync"/> runs, with its parameters (@p0 module, @p1 model, @p2 slug, then the values); null when the key is not a slug address. Pure.</summary>
-    public static (string Sql, IReadOnlyList<object?> Parameters)? WriteCommand(Published d)
+    public static (string Sql, IReadOnlyList<object?> Parameters)? WriteCommand(Published d) => Command(d, withRow: true);
+
+    /// <summary>SCRUM-767: the batch <see cref="WriteVersionAsync"/> runs: the version and reference statements of <see cref="WriteCommand"/> alone. Pure.</summary>
+    public static (string Sql, IReadOnlyList<object?> Parameters)? VersionCommand(Published d) => Command(d, withRow: false);
+
+    private static (string Sql, IReadOnlyList<object?> Parameters)? Command(Published d, bool withRow)
     {
         if (!TryAddress(d.Kind, d.Key, d.PayloadJson, out var module, out var model, out var slug)) return null;
+        var p = new List<object?> { module, model, slug };   // @p0 module, @p1 model, @p2 slug (the names Match uses)
+        string P(object? value) { p.Add(value); return "@p" + (p.Count - 1).ToString(CultureInfo.InvariantCulture); }
+        var sb = new StringBuilder();
+        sb.Append("BEGIN TRY BEGIN TRANSACTION; ");
+        string actor;
+        if (withRow) sb.Append(RowStatements(d, P, out actor));
+        else actor = P(d.Actor);
+
+        var kindParam = P(d.Kind);
+        var version = P(d.Version);
+        var sameItem = "[kind] = " + kindParam + " AND [module] = @p0 AND (([model] IS NULL AND @p1 IS NULL) OR [model] = @p1) AND [slug] = @p2";
+        sb.Append($"UPDATE [admin].[definition-version] SET [status] = N'retired', [updated-at] = SYSUTCDATETIME(), [updated-by] = {actor} WHERE {sameItem} AND [status] = N'published' AND [version] <> {version}; ");
+        sb.Append($"IF NOT EXISTS (SELECT 1 FROM [admin].[definition-version] WHERE {sameItem} AND [version] = {version}) ")
+          .Append($"INSERT INTO [admin].[definition-version] ([kind], [module], [model], [slug], [version], [payload], [hash], [status], [summary], [published-at], [published-by], [created-by]) ")
+          .Append($"VALUES ({kindParam}, @p0, @p1, @p2, {version}, {P(d.PayloadJson)}, {P(d.ContentHash)}, N'published', {P(Cut(d.Summary, 500))}, {P(d.PublishedAtUtc ?? DateTime.UtcNow)}, {actor}, {actor}); ");
+        sb.Append($"ELSE UPDATE [admin].[definition-version] SET [status] = N'published', [updated-at] = SYSUTCDATETIME(), [updated-by] = {actor} WHERE {sameItem} AND [version] = {version}; ");
+        sb.Append($"DELETE FROM [admin].[definition-reference] WHERE {sameItem}; ");
+        foreach (var r in d.References.Distinct().Take(500))
+            sb.Append($"INSERT INTO [admin].[definition-reference] ([kind], [module], [model], [slug], [version], [to-kind], [to-key], [role], [created-by]) VALUES ({kindParam}, @p0, @p1, @p2, {version}, {P(Cut(r.ToKind, 40))}, {P(Cut(r.ToKey, 200))}, {P(Cut(r.Role, 40))}, {actor}); ");
+        sb.Append("COMMIT TRANSACTION; END TRY BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; THROW; END CATCH;");
+        return (sb.ToString(), p);
+    }
+
+    /// <summary>The statements that update or insert the row of the kind's own table; <paramref name="add"/> adds a parameter and gives its name, <paramref name="actor"/> is the one of the writer.</summary>
+    private static string RowStatements(Published d, Func<object?, string> add, out string actor)
+    {
         JsonObject payload;
         try { payload = JsonNode.Parse(d.PayloadJson) as JsonObject ?? []; }
         catch (JsonException) { payload = []; }
-
-        var p = new List<object?> { module, model, slug };   // @p0 module, @p1 model, @p2 slug (the names Match uses)
-        string P(object? value) { p.Add(value); return "@p" + (p.Count - 1).ToString(CultureInfo.InvariantCulture); }
+        string P(object? value) => add(value);
         var columns = new List<(string Column, string Param)>
         {
             ("[title]", P(d.TitleJson ?? "{}")), ("[origin]", P(d.IsSystem ? "system" : "customer")), ("[is-customized]", P(d.IsCustomized)),
@@ -173,7 +214,7 @@ public static class AdminDefinitionTables
                 columns.Add(("[purpose]", P(Str(payload["purpose"]) ?? "custom")));
                 break;
         }
-        var actor = P(d.Actor);
+        var by = actor = P(d.Actor);
         var table = Table(d.Kind);
         var set = string.Join(", ", columns.Select(c => $"{c.Column} = {c.Param}"));
         var insertColumns = new List<string> { "[module]", "[slug]" };
@@ -182,23 +223,8 @@ public static class AdminDefinitionTables
         insertColumns.AddRange(columns.Select(c => c.Column));
         insertValues.AddRange(columns.Select(c => c.Param));
 
-        var kindParam = P(d.Kind);
-        var version = P(d.Version);
-        var sameItem = "[kind] = " + kindParam + " AND [module] = @p0 AND (([model] IS NULL AND @p1 IS NULL) OR [model] = @p1) AND [slug] = @p2";
-        var sb = new StringBuilder();
-        sb.Append("BEGIN TRY BEGIN TRANSACTION; ");
-        sb.Append($"UPDATE {table} SET {set}, [is-active] = 1, [updated-at] = SYSUTCDATETIME(), [updated-by] = {actor} WHERE {Match(d.Kind)}; ");
-        sb.Append($"IF @@ROWCOUNT = 0 INSERT INTO {table} ({string.Join(", ", insertColumns)}, [created-by]) VALUES ({string.Join(", ", insertValues)}, {actor}); ");
-        sb.Append($"UPDATE [admin].[definition-version] SET [status] = N'retired', [updated-at] = SYSUTCDATETIME(), [updated-by] = {actor} WHERE {sameItem} AND [status] = N'published' AND [version] <> {version}; ");
-        sb.Append($"IF NOT EXISTS (SELECT 1 FROM [admin].[definition-version] WHERE {sameItem} AND [version] = {version}) ")
-          .Append($"INSERT INTO [admin].[definition-version] ([kind], [module], [model], [slug], [version], [payload], [hash], [status], [summary], [published-at], [published-by], [created-by]) ")
-          .Append($"VALUES ({kindParam}, @p0, @p1, @p2, {version}, {P(d.PayloadJson)}, {P(d.ContentHash)}, N'published', {P(Cut(d.Summary, 500))}, {P(d.PublishedAtUtc ?? DateTime.UtcNow)}, {actor}, {actor}); ");
-        sb.Append($"ELSE UPDATE [admin].[definition-version] SET [status] = N'published', [updated-at] = SYSUTCDATETIME(), [updated-by] = {actor} WHERE {sameItem} AND [version] = {version}; ");
-        sb.Append($"DELETE FROM [admin].[definition-reference] WHERE {sameItem}; ");
-        foreach (var r in d.References.Distinct().Take(500))
-            sb.Append($"INSERT INTO [admin].[definition-reference] ([kind], [module], [model], [slug], [version], [to-kind], [to-key], [role], [created-by]) VALUES ({kindParam}, @p0, @p1, @p2, {version}, {P(Cut(r.ToKind, 40))}, {P(Cut(r.ToKey, 200))}, {P(Cut(r.Role, 40))}, {actor}); ");
-        sb.Append("COMMIT TRANSACTION; END TRY BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; THROW; END CATCH;");
-        return (sb.ToString(), p);
+        return $"UPDATE {table} SET {set}, [is-active] = 1, [updated-at] = SYSUTCDATETIME(), [updated-by] = {by} WHERE {Match(d.Kind)}; "
+            + $"IF @@ROWCOUNT = 0 INSERT INTO {table} ({string.Join(", ", insertColumns)}, [created-by]) VALUES ({string.Join(", ", insertValues)}, {by}); ";
     }
 
     /// <summary>
@@ -253,8 +279,10 @@ public sealed class AdminDefinitionWriter(PEMSDbContext db, DefinitionStore stor
             var def = await db.Definitions.AsNoTracking().Include(d => d.PublishedVersion).ThenInclude(v => v!.References)
                 .FirstOrDefaultAsync(d => d.AppKey == appKey && d.Kind == rowKind && d.Key == rowKey, ct);
             if (def?.PublishedVersion is not { } v) return;
-            if (held is null && DefinitionSections.IsStoredContainer(kind, v.PayloadJson)) return;
-            await AdminDefinitionTables.WriteAsync(db, held is null ? AdminDefinitionSync.From(def, v, actor) : AdminDefinitionSync.FromHeld(held, def, v, actor), ct);
+            // SCRUM-767: a container that is not served as itself: only its version, so its change set can be undone and exported; its kind's table gets no row
+            if (held is null && DefinitionSections.IsStoredContainer(kind, v.PayloadJson))
+                await AdminDefinitionTables.WriteVersionAsync(db, AdminDefinitionSync.From(def, v, actor), ct);
+            else await AdminDefinitionTables.WriteAsync(db, held is null ? AdminDefinitionSync.From(def, v, actor) : AdminDefinitionSync.FromHeld(held, def, v, actor), ct);
             await AdminDefinitionTables.BumpStampAsync(db, store, kind, ct);
         }
         catch (DbException ex)

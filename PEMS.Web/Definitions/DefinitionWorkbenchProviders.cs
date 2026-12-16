@@ -33,7 +33,11 @@ internal static class WorkbenchRows
         => services.GetService<PEMS.Persistence.Services.DefinitionStore>() is { } store ? await store.SectionsAsync(ct) : await PEMS.Persistence.Services.DefinitionStore.BuildSectionsAsync(db, ct);
 }
 
-/// <summary>The definitions of the store as rows: <c>ref</c> (appKey:kind:key, the id of a row), key, kind, appKey, title, origin, publishedVersion, hasDraft, isCustomized, revision, createdAt. Filters kind and appKey; the search matches key and title.</summary>
+/// <summary>The definitions of the store as rows: <c>ref</c> (appKey:kind:key, the id of a row), key, kind, appKey, title, origin, publishedVersion, hasDraft, isCustomized, revision, createdAt. Filters kind, appKey and ref; the search matches key and title.</summary>
+/// <remarks>
+/// SCRUM-767: a definition a stored container holds is a row under its old kind and key, with the version, the draft and the revision of its container; its archived old row (an upgraded database)
+/// is not a second one. It is customized when it differs from the shipped one itself, not when another part of its container does.
+/// </remarks>
 public sealed class DefinitionsGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
 {
     public string Key => "definitions";
@@ -45,15 +49,50 @@ public sealed class DefinitionsGridProvider(IServiceScopeFactory scopes) : IGrid
         var definitions = scope.ServiceProvider.GetRequiredService<IDefinitionService>();
         var kind = WorkbenchRows.FilterValue(request, "kind");
         var appKey = WorkbenchRows.FilterValue(request, "appKey");
-        var result = await definitions.ListAsync(new DefinitionListQuery(kind.Length == 0 ? null : kind, appKey.Length == 0 ? null : appKey, request.Grid.Search, null, [], Math.Max(1, request.Grid.Page), request.Grid.PageSize), ct);
-        IReadOnlyList<object> rows = result.Items.Select(d => (object)new Dictionary<string, object?>
+        var reference = WorkbenchRows.FilterValue(request, "ref");
+        if (reference.Split(':', 3) is [var refApp, var refKind, { Length: > 0 }] && kind.Length == 0 && appKey.Length == 0) (appKey, kind) = (refApp, refKind);
+        var search = (request.Grid.Search ?? "").Trim();
+
+        Task<DefinitionPageResult> RowsAsync(string? ofKind, string? ofApp, string? text) => definitions.ListAsync(new DefinitionListQuery(ofKind, ofApp, text, null, [], 1, int.MaxValue), ct);
+        var found = (await RowsAsync(kind.Length == 0 ? null : kind, appKey.Length == 0 ? null : appKey, search)).Items.ToDictionary(d => (d.AppKey, d.Kind, d.Key), d => new ServedDefinition(d, null));
+        var index = await WorkbenchRows.SectionsAsync(scope.ServiceProvider, scope.ServiceProvider.GetRequiredService<PEMSDbContext>(), ct);
+        var members = index.All.Where(h => !h.SameRow && (kind.Length == 0 || h.Definition.Kind == kind) && (appKey.Length == 0 || h.Definition.AppKey == appKey)).ToList();
+        if (members.Count > 0)
         {
-            ["ref"] = $"{d.AppKey}:{d.Kind}:{d.Key}", ["key"] = d.Key, ["kind"] = d.Kind, ["appKey"] = d.AppKey, ["title"] = WorkbenchRows.Title(d.TitleJson, request.Culture),
-            ["origin"] = d.Origin.ToString(), ["publishedVersion"] = d.PublishedVersion, ["hasDraft"] = d.HasDraft, ["isCustomized"] = d.IsCustomized, ["revision"] = d.Revision,
-            ["createdAt"] = d.CreatedAtUtc.ToString("s", System.Globalization.CultureInfo.InvariantCulture)
-        }).ToList();
-        return (rows, result.Total);
+            var containers = new Dictionary<(string, string, string), DefinitionSummary>();
+            foreach (var of in members.Select(h => h.ContainerKind).Distinct(StringComparer.Ordinal).ToList())
+                foreach (var c in (await RowsAsync(of, null, null)).Items) containers[(c.AppKey, c.Kind, c.Key)] = c;
+            foreach (var held in members)
+            {
+                var d = held.Definition;
+                var archived = found.Remove((d.AppKey, d.Kind, d.Key), out var own) && own!.Row.HasDraft;
+                if (!containers.TryGetValue((held.ContainerAppKey, held.ContainerKind, held.ContainerKey), out var container)) continue;
+                var served = new ServedDefinition(container with { HasDraft = container.HasDraft || archived }, held);
+                if (search.Length == 0 || d.Key.Contains(search, StringComparison.OrdinalIgnoreCase) || Titles(served.Summary.TitleJson).Any(t => t.Contains(search, StringComparison.OrdinalIgnoreCase)))
+                    found[(d.AppKey, d.Kind, d.Key)] = served;
+            }
+        }
+        var matching = found.Where(f => reference.Length == 0 || $"{f.Key.AppKey}:{f.Key.Kind}:{f.Key.Key}" == reference)
+            .OrderBy(f => f.Key.Kind, StringComparer.Ordinal).ThenBy(f => f.Key.Key, StringComparer.Ordinal).ThenBy(f => f.Key.AppKey, StringComparer.Ordinal).Select(f => f.Value).ToList();
+
+        var rows = new List<object>();
+        foreach (var served in matching.Skip((Math.Max(1, request.Grid.Page) - 1) * request.Grid.PageSize).Take(request.Grid.PageSize))
+        {
+            var d = served.Summary;
+            var customized = d.IsCustomized && (!served.IsMember || await definitions.GetHeldUpstreamAsync(served.Held!, ct) is not { Success: true } own || own.Value!.Customized);
+            rows.Add(new Dictionary<string, object?>
+            {
+                ["ref"] = $"{d.AppKey}:{d.Kind}:{d.Key}", ["key"] = d.Key, ["kind"] = d.Kind, ["appKey"] = d.AppKey, ["title"] = WorkbenchRows.Title(d.TitleJson, request.Culture),
+                ["origin"] = d.Origin.ToString(), ["publishedVersion"] = d.PublishedVersion, ["hasDraft"] = d.HasDraft, ["isCustomized"] = customized, ["revision"] = d.Revision,
+                ["createdAt"] = d.CreatedAtUtc.ToString("s", System.Globalization.CultureInfo.InvariantCulture)
+            });
+        }
+        return (rows, matching.Count);
     }
+
+    /// <summary>The texts of a title in every language it has (a title inside a container may be stored with escapes, so its JSON cannot be searched).</summary>
+    private static IEnumerable<string> Titles(string titleJson)
+        => ServedDefinitions.Parse(titleJson) is { } texts ? texts.Select(t => t.Value is JsonValue v && v.TryGetValue<string>(out var s) ? s : "") : [WorkbenchRows.Title(titleJson, "en")];
 }
 
 /// <summary>
@@ -100,7 +139,8 @@ public sealed class DefinitionKindsGridProvider(IServiceScopeFactory scopes, Def
     }
 }
 
-/// <summary>Where a definition is used (SCRUM-450): the definitions whose published version points at the kind and key of the filters <c>toKind</c> and <c>toKey</c>: <c>fromKind</c>, <c>fromKey</c>, <c>role</c>.</summary>
+/// <summary>Where a definition is used (SCRUM-450): the definitions whose published version points at the kind and key of the filters <c>toKind</c> and <c>toKey</c>, or of <c>ref</c> (appKey:kind:key): <c>fromKind</c>, <c>fromKey</c>, <c>role</c>.</summary>
+/// <remarks>SCRUM-767: asked of <see cref="IDefinitionImpact.UsedByAsync"/>, which names the definition inside a container that points there, not the container.</remarks>
 public sealed class DefinitionUsagesGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
 {
     public string Key => "definition-usages";
@@ -110,16 +150,13 @@ public sealed class DefinitionUsagesGridProvider(IServiceScopeFactory scopes) : 
     {
         var toKind = WorkbenchRows.FilterValue(request, "toKind");
         var toKey = WorkbenchRows.FilterValue(request, "toKey");
+        if (toKind.Length == 0 && toKey.Length == 0 && WorkbenchRows.FilterValue(request, "ref").Split(':', 3) is [_, var refKind, var refKey]) (toKind, toKey) = (refKind, refKey);
         if (toKind.Length == 0 || toKey.Length == 0) return ([], 0);
         using var scope = scopes.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        var query = db.DefinitionReferences.AsNoTracking()
-            .Where(r => r.ToKind == toKind && r.ToKey == toKey && r.FromVersion!.Definition!.PublishedVersionId == r.FromVersionId)
-            .Select(r => new { Kind = r.FromVersion!.Definition!.Kind, Key = r.FromVersion.Definition.Key, r.Role });
-        var total = await query.CountAsync(ct);
+        var users = await scope.ServiceProvider.GetRequiredService<IDefinitionImpact>().UsedByAsync(toKind, toKey, ct);
         var page = Math.Max(1, request.Grid.Page);
-        var rows = await query.OrderBy(x => x.Kind).ThenBy(x => x.Key).Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToListAsync(ct);
-        return (rows.Select(x => (object)new Dictionary<string, object?> { ["fromKind"] = x.Kind, ["fromKey"] = x.Key, ["role"] = x.Role, ["ref"] = x.Kind + ":" + x.Key }).ToList(), total);
+        return (users.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize)
+            .Select(x => (object)new Dictionary<string, object?> { ["fromKind"] = x.Kind, ["fromKey"] = x.Key, ["role"] = x.Role, ["ref"] = x.Kind + ":" + x.Key }).ToList(), users.Count);
     }
 }
 
@@ -283,9 +320,9 @@ public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) :
         var pointer = WorkbenchRows.FilterValue(request, "pointer");
         if (pointer.Length == 0) pointer = "/fields";
         using var scope = scopes.CreateScope();
-        var (found, payload, _) = await DefinitionEditorPayload.LoadServedAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), reference, ct);   // SCRUM-1316
-        if (found is null || DefinitionEditorPayload.Parse(payload) is not { } root) return ([], 0);
-        var problems = await DefinitionEditorProblems.OfAsync(scope.ServiceProvider, found, payload!, ct);
+        var (served, version) = await DefinitionEditorPayload.LoadAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), reference, ct);
+        if (served is null || version?.Document is not { } document || DefinitionEditorPayload.Parse(document) is not { } root) return ([], 0);
+        var problems = await DefinitionEditorProblems.OfAsync(scope.ServiceProvider, served.Summary, document, ct);
         var rows = Rows(reference, pointer, JsonPointer.Resolve(root, pointer), problems);
         var page = Math.Max(1, request.Grid.Page);
         return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);

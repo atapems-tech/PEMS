@@ -182,7 +182,7 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
         if (Clean(titleEn) is null || Clean(titleFa) is null) return (false, "A workflow has its name in English and in Persian.");
         var model = await FindAsync(reference);
         if (model is null || model.Kind != SlugKinds.Model || !Slug.TryParseKey(SlugKinds.Model, model.Key, out _, out _, out var modelSlug)) return (false, $"The model {reference} does not exist.");
-        if ((await FindStoredAsync($"{model.AppKey}:{SlugKinds.Workflow}:{model.Key}")).Found is not null) return (false, "The model already has its workflow (one workflow per model).");
+        if (await ServedDefinitions.FindAsync(definitions, model.AppKey, SlugKinds.Workflow, model.Key) is not null) return (false, "The model already has its workflow (one workflow per model).");
         var s = Clean(slug) ?? Slug.FromName(titleEn);
         var check = Slug.Check(SlugKinds.Workflow, s, []);
         if (!check.Available) return (false, Refusal("workflow", check, "the workflows"));
@@ -319,7 +319,7 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
         var rows = new List<ModuleRow>();
         foreach (var d in modules)
         {
-            var payload = await PayloadOfAsync(d);
+            var payload = await SettingsOfAsync(d);
             var (en, fa) = Texts(ParseOrNull(d.TitleJson));
             rows.Add(new ModuleRow(d.Key, en, fa, payload is null || Bool(payload["enabled"]), payload?["order"] is JsonValue o && o.TryGetValue<int>(out var n) ? n.ToString(CultureInfo.InvariantCulture) : "",
                 Str(payload?["license"]) ?? "", parts[SlugKinds.Model].Count(m => m == d.Key), parts[SlugKinds.Workflow].Count(m => m == d.Key), parts[SlugKinds.Screen].Count(m => m == d.Key),
@@ -352,7 +352,7 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
         var models = only is null ? "" : string.Join(",", await ModelSlugsAsync(only));
         var found = only is null ? null : modules.FirstOrDefault(d => d.Key == only);
         if (found is null) return [new ModuleValues(only ?? "", "", "", "true", "", "", taken, models)];
-        var payload = await PayloadOfAsync(found);
+        var payload = await SettingsOfAsync(found);
         var (en, fa) = Texts(ParseOrNull(found.TitleJson));
         return [new ModuleValues(found.Key, en, fa, payload is null || Bool(payload["enabled"]) ? "true" : "",
             payload?["order"] is JsonValue o && o.TryGetValue<int>(out var n) ? n.ToString(CultureInfo.InvariantCulture) : "", Str(payload?["license"]) ?? "", taken, models)];
@@ -374,11 +374,7 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
     {
         if (Clean(titleEn) is null || Clean(titleFa) is null) return (false, "A module has its name in English and in Persian.");
         var reference = $"core:{SlugKinds.Module}:{Clean(module)}";
-        var saved = await EditAsync(reference, actor, "Designer: module settings", root =>
-        {
-            root["enabled"] = IsOn(enabled);
-            return SetModuleSettings(root, order, license);
-        });
+        var saved = await EditAsync(reference, actor, "Designer: module settings", root => SetSettings(Clean(module)!, root, enabled, order, license));
         if (!saved.Success) return saved;
         var found = await FindAsync(reference);
         if (found is null) return (false, $"The module {module} does not exist.");
@@ -400,6 +396,26 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
         return Answer(await definitions.CreateAsync(new CreateDefinition(SlugKinds.Model, Slug.Address(m, s), "core", title.ToJsonString(), null, payload.ToJsonString(), "Designer: model " + s), actor));
     }
 
+    /// <summary>
+    /// SCRUM-767: the settings of a module in its document. A module container without settings of its own (its <c>module</c> section is the slug alone) is enabled; it gets a head only when a
+    /// setting says something (off, an order or a licence), so saving the settings as they are changes nothing. They never go to the root of a container, where nothing reads them.
+    /// </summary>
+    private static string? SetSettings(string module, JsonObject root, string? enabled, string? order, string? license)
+    {
+        if (!DefinitionSections.IsSectioned(SlugKinds.Module, root))
+        {
+            root["enabled"] = IsOn(enabled);
+            return SetModuleSettings(root, order, license);
+        }
+        var head = DefinitionSections.Head(SlugKinds.Module, module, root);
+        var settings = head is null ? new JsonObject() : ParseOrNull(head.PayloadJson) as JsonObject ?? new JsonObject();
+        if (SetModuleSettings(settings, order, license) is { } bad) return bad;
+        if (head is null && settings.Count == 0 && IsOn(enabled)) return null;
+        settings["enabled"] = IsOn(enabled);
+        if (root[SlugKinds.Module] is not JsonObject) root[SlugKinds.Module] = new JsonObject { ["slug"] = module };
+        return DefinitionSections.Replace(SlugKinds.Module, root, head ?? new SectionedDefinition(SlugKinds.Module, module, "{}", null, null, null, ""), settings);
+    }
+
     /// <summary>The menu order (0 or more) and the licence key (at most 100 characters) of a module; empty removes them.</summary>
     private static string? SetModuleSettings(JsonObject payload, string? order, string? license)
     {
@@ -417,11 +433,12 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
     private async Task<IReadOnlyList<DefinitionSummary>> AllAsync(string kind)
         => (await definitions.ListAsync(new DefinitionListQuery(kind, "core", null, null, [], 1, 5000))).Items.Where(d => d.Kind == kind).ToList();
 
-    /// <summary>The payload of a definition: its draft, else its published version.</summary>
-    private async Task<JsonObject?> PayloadOfAsync(DefinitionSummary d)
+    /// <summary>The settings of a module: its draft, else its published version, as the flat document (SCRUM-767: of a container its head; null when it has none, which means enabled).</summary>
+    private async Task<JsonObject?> SettingsOfAsync(DefinitionSummary d)
     {
-        if (d.HasDraft && await definitions.GetDraftAsync(d.Id) is { Success: true } draft) return ParseOrNull(draft.Value!.PayloadJson) as JsonObject;
-        return d.PublishedVersion is { } v && await definitions.GetVersionAsync(d.Id, v) is { Success: true } p ? ParseOrNull(p.Value!.PayloadJson) as JsonObject : null;
+        var payload = d.HasDraft && await definitions.GetDraftAsync(d.Id) is { Success: true } draft ? draft.Value!.PayloadJson
+            : d.PublishedVersion is { } v && await definitions.GetVersionAsync(d.Id, v) is { Success: true } p ? p.Value!.PayloadJson : null;
+        return payload is null ? null : ParseOrNull(DefinitionSections.FlatOf(d.Kind, d.Key, payload)) as JsonObject;
     }
 
     // ------------------------------------------------------------------ shared parts
@@ -526,33 +543,17 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
         }
     }
 
-    /// <summary>The definition of a reference with its draft (otherwise its published version) and its published version, parsed.</summary>
+    /// <summary>
+    /// The definition of a reference with its draft (otherwise its published version) and its published version, parsed. SCRUM-1315: an old key held by a container reads as its old document; the
+    /// summary is the container's row (its id and revision), under the old kind and key (<see cref="ServedDefinitions"/>).
+    /// </summary>
     internal async Task<(DefinitionSummary? Found, JsonObject? Current, JsonObject? Published)> ReadAsync(string reference)
     {
-        var (found, held) = await FindStoredAsync(reference);
-        if (found is null) return (null, null, null);
-        var draft = await definitions.GetDraftAsync(found.Id);
-        var published = found.PublishedVersion is { } v && await definitions.GetVersionAsync(found.Id, v) is { Success: true } p ? ParseOrNull(p.Value!.PayloadJson) as JsonObject : null;
-        var current = draft.Success ? ParseOrNull(draft.Value!.PayloadJson) as JsonObject : published;
-        if (held is null) return (found, current, published);
-        // SCRUM-1315: an old key held by a container reads as its old document; the summary is the container's row (its id and revision), under the old kind and key
-        return (found with { Kind = held.Definition.Kind, Key = held.Definition.Key }, HeldOf(held, found.Kind, current), HeldOf(held, found.Kind, published));
+        if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served) return (null, null, null);
+        var current = await ServedDefinitions.CurrentAsync(definitions, served);
+        var published = await ServedDefinitions.PublishedAsync(definitions, served.Row) is { } p ? ServedDefinitions.Parse(served.DocumentIn(p.PayloadJson)) : null;
+        return (served.Summary, ServedDefinitions.Parse(current?.Document), published);
     }
-
-    /// <summary>SCRUM-1315: where a reference is stored: the container row that holds its (kind, key) and what it holds, else its own row.</summary>
-    private async Task<(DefinitionSummary? Found, HeldDefinition? Held)> FindStoredAsync(string reference)
-    {
-        var parts = (reference ?? "").Split(':', 3);
-        if (parts.Length == 3 && parts[2].Length > 0 && await definitions.HolderAsync(parts[0], parts[1], parts[2]) is { } held
-            && await FindAsync($"{held.ContainerAppKey}:{held.ContainerKind}:{held.ContainerKey}") is { } container)
-            return (container, held);
-        return (await FindAsync(reference), null);
-    }
-
-    /// <summary>SCRUM-1315: the old document a container payload holds for <paramref name="held"/>; the payload itself when it is not sectioned (a row of today's flat shape).</summary>
-    private static JsonObject? HeldOf(HeldDefinition held, string rowKind, JsonObject? root)
-        => root is null || !DefinitionSections.IsSectioned(rowKind, root) ? root
-            : DefinitionSections.Locate(held.ContainerKind, held.ContainerKey, root, held.Definition.Kind, held.Definition.Key) is { } d ? ParseOrNull(d.PayloadJson) as JsonObject : null;
 
     private async Task<DefinitionSummary?> FindAsync(string reference)
     {
@@ -564,43 +565,13 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
 
     /// <summary>Changes the open draft of a definition (opened from the published version when there is none) and saves it; the change answers the first problem or null.</summary>
     internal Task<(bool Success, string? Error)> EditAsync(string reference, string actor, string summary, Func<JsonObject, string?> change)
-        => EditAsync(reference, actor, summary, (root, _) => change(root), withPublished: false);
+        => EditAsync(reference, actor, summary, (root, _) => change(root));
 
     /// <summary>SCRUM-1265: as above; <paramref name="change"/> also gets the published version (null when there is none), so an item that is not published yet may be renamed.</summary>
-    internal async Task<(bool Success, string? Error)> EditAsync(string reference, string actor, string summary, Func<JsonObject, JsonObject?, string?> change, bool withPublished = true)
-    {
-        var (found, held) = await FindStoredAsync(reference);   // SCRUM-1315: an old key held by a container is edited in its container
-        if (found is null) return (false, $"The definition {reference} does not exist.");
-        var draft = await definitions.GetDraftAsync(found.Id);
-        if (!draft.Success)
-        {
-            var detail = await definitions.GetAsync(found.Id);
-            if (!detail.Success) return Answer(detail);
-            var opened = await definitions.CreateDraftAsync(found.Id, null, detail.Value!.Summary.Revision, actor);
-            if (!opened.Success) return Answer(opened);
-            draft = opened;
-        }
-        if (ParseOrNull(draft.Value!.PayloadJson) is not JsonObject root) return (false, "The draft is not a JSON object.");
-        JsonObject? published = null;
-        if (withPublished && found.PublishedVersion is { } version && await definitions.GetVersionAsync(found.Id, version) is { Success: true } shown)
-            published = ParseOrNull(shown.Value!.PayloadJson) as JsonObject;
-        string? problem;
-        if (held is not null && DefinitionSections.IsSectioned(found.Kind, root))
-        {
-            var shownHeld = HeldOf(held, found.Kind, published);
-            problem = DefinitionSections.Edit(held.ContainerKind, held.ContainerKey, root, held.Definition.Kind, held.Definition.Key, flat => change(flat, shownHeld));
-        }
-        else problem = change(root, published);
-        if (problem != null) return (false, problem);
-        return Answer(await definitions.SaveDraftAsync(found.Id, root.ToJsonString(), summary, draft.Value.Info.Revision, actor));
-    }
+    internal Task<(bool Success, string? Error)> EditAsync(string reference, string actor, string summary, Func<JsonObject, JsonObject?, string?> change)
+        => ServedDefinitions.EditAsync(definitions, reference, actor, summary, change);
 
-    internal static (bool Success, string? Error) Answer<T>(DefinitionOutcome<T> outcome)
-    {
-        if (outcome.Success) return (true, null);
-        var first = outcome.Errors?.FirstOrDefault();
-        return (false, first is null ? outcome.Code ?? "The definition could not be saved." : $"{first.Pointer} {first.Message}".Trim());
-    }
+    internal static (bool Success, string? Error) Answer<T>(DefinitionOutcome<T> outcome) => ServedDefinitions.Answer(outcome);
 
     // ------------------------------------------------------------------ values
 

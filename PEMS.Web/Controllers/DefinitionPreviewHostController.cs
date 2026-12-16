@@ -55,12 +55,14 @@ public sealed class DefinitionPreviewHostController(PageRenderer renderer, Compo
         if (!await MayAsync(ct)) return Forbid();
         var parts = (@ref ?? "").Split(':', 3);
         if (parts.Length != 3 || parts[1] != "page") return BadRequest("Only a page definition can be previewed here (ref = app:page:key).");
-        var page = await definitions.ListAsync(new DefinitionListQuery("page", parts[0], parts[2], null, [], 1, 20), ct);
-        var summary = page.Items.FirstOrDefault(d => d.AppKey == parts[0] && d.Kind == "page" && d.Key == parts[2]);
-        if (summary is null) return NotFound();
-        var payload = version is { } n ? await definitions.GetVersionAsync(summary.Id, n, ct) : await definitions.GetDraftAsync(summary.Id, ct);
-        if (!payload.Success) return NotFound();
-        var root = JsonNode.Parse(payload.Value!.PayloadJson) as JsonObject;
+        // SCRUM-767: a page inside a container is shown from the container's draft or version
+        if (await ServedDefinitions.FindAsync(definitions, @ref, drafts: version is null, ct) is not { } served) return NotFound();
+        var summary = served.Summary;
+        string? document;
+        if (version is { } n) document = await HistoryRows.DocumentAsync(definitions, served, n, ct);
+        else document = await ServedDefinitions.CurrentAsync(definitions, served, ct) is { IsDraft: true } draft ? draft.Document : null;
+        if (document is null) return NotFound();
+        var root = JsonNode.Parse(document) as JsonObject;
         if (root is null) return BadRequest();
         var query = version is null ? "" : "&version=" + version;
         return await RenderAsync("page", summary.Key, root, summary.TitleJson, PreviewOptions.From(culture, dir, theme), $"/preview/definition?ref={Uri.EscapeDataString(@ref!)}{query}".Replace("&&", "&"), ct, parts[0]);

@@ -48,7 +48,7 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
         => Slug.IsValid(module) && !Slug.IsReserved(SlugKinds.Module, module) && Slug.IsValid(model) && !Slug.IsReserved(SlugKinds.Model, model) ? Slug.Address(module, model) : null;
 
     [HttpGet("")]
-    public async Task<IActionResult> List(string module, string model, CancellationToken ct)
+    public async Task<IActionResult> List([FromRoute] string module, [FromRoute] string model, CancellationToken ct)
     {
         if (KeyOf(module, model) is not { } key) return NotFound();
         var query = Request.Query.Select(q => new KeyValuePair<string, string?>(q.Key, q.Value.ToString()));
@@ -56,7 +56,7 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
     }
 
     [HttpGet("{id:int:min(1)}")]
-    public async Task<IActionResult> One(string module, string model, int id, CancellationToken ct)
+    public async Task<IActionResult> One([FromRoute] string module, [FromRoute] string model, [FromRoute] int id, CancellationToken ct)
     {
         if (KeyOf(module, model) is not { } key) return NotFound();
         var query = new[] { new KeyValuePair<string, string?>("f.id", "eq:" + id.ToString(CultureInfo.InvariantCulture)), new KeyValuePair<string, string?>("pageSize", "1") };
@@ -64,7 +64,7 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
     }
 
     [HttpGet("export")]
-    public async Task<IActionResult> Export(string module, string model, CancellationToken ct)
+    public async Task<IActionResult> Export([FromRoute] string module, [FromRoute] string model, CancellationToken ct)
     {
         if (KeyOf(module, model) is not { } key) return NotFound();
         var values = Request.Query.Where(q => q.Key.Length <= 64).Take(100).ToDictionary(q => q.Key, q => (string?)q.Value.ToString(), StringComparer.Ordinal);
@@ -73,7 +73,7 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
 
     [HttpPost("")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(string module, string model, CancellationToken ct)
+    public async Task<IActionResult> Create([FromRoute] string module, [FromRoute] string model, CancellationToken ct)
     {
         if (KeyOf(module, model) is not { } key) return NotFound();
         var values = await ValuesAsync(ct);
@@ -83,7 +83,7 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
 
     [HttpPut("{id:int:min(1)}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Update(string module, string model, int id, CancellationToken ct)
+    public async Task<IActionResult> Update([FromRoute] string module, [FromRoute] string model, [FromRoute] int id, CancellationToken ct)
     {
         if (KeyOf(module, model) is not { } key) return NotFound();
         var values = await ValuesAsync(ct);
@@ -93,7 +93,7 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
 
     [HttpDelete("{id:int:min(1)}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(string module, string model, int id, CancellationToken ct)
+    public async Task<IActionResult> Delete([FromRoute] string module, [FromRoute] string model, [FromRoute] int id, CancellationToken ct)
     {
         if (KeyOf(module, model) is not { } key) return NotFound();
         return await RunAsync(KeyRun(nameof(Delete), key), new Dictionary<string, string?>(StringComparer.Ordinal) { ["id"] = id.ToString(CultureInfo.InvariantCulture) }, ct);
@@ -102,7 +102,7 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
     /// <summary>SCRUM-1264: <c>POST /api/m/x/{id}/{transition}</c> takes a transition of the model's workflow (action <c>m.x.transition</c>); the body may carry a <c>comment</c>.</summary>
     [HttpPost("{id:int:min(1)}/{transition}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Transition(string module, string model, int id, string transition, CancellationToken ct)
+    public async Task<IActionResult> Transition([FromRoute] string module, [FromRoute] string model, [FromRoute] int id, [FromRoute] string transition, CancellationToken ct)
     {
         if (KeyOf(module, model) is not { } key || !Slug.IsValid(transition)) return NotFound();
         var values = await ValuesAsync(ct);
