@@ -4,6 +4,7 @@ using PEMS.Persistence.Identity;
 using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.Assets;
 
 namespace PEMS.Tests.Authorization;
 
@@ -15,7 +16,7 @@ namespace PEMS.Tests.Authorization;
 public class FunctionalLocationImportControllerAuthorizationTests
 {
     private static string PermissionOf(string method)
-        => ((PEMS.Application.Common.PemsOperationAttribute)typeof(IFunctionalLocationImportOperations).GetMethod(method)!
+        => ((PEMS.Application.Common.PemsOperationAttribute)typeof(FunctionalLocationImportFunctions).GetMethod(method)!
             .GetCustomAttributes(typeof(PEMS.Application.Common.PemsOperationAttribute), false)[0]).Permission!;
 
     private static async Task<bool> MayAsync(string dbName, string? role, string method)
@@ -33,7 +34,7 @@ public class FunctionalLocationImportControllerAuthorizationTests
         return await permissionService.HasPermissionAsync(role != null ? new List<string> { role } : new List<string>(), parts[0], parts[1]);
     }
 
-    private static PEMS.Web.Services.FunctionalLocationImportOperations Ops(string dbName)
+    private static FunctionalLocationImportFunctions Ops(string dbName)
         => new(new FunctionalLocationImportService(PemsDbContextFactory.CreateInMemory($"FLImportOpsRun_{dbName}")));
 
     [Fact]

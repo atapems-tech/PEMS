@@ -1,5 +1,5 @@
 using PEMS.Application.DTOs;
-using PEMS.Web.Services;
+using PEMS.Web.Functions.Indicators;
 
 namespace PEMS.Tests.Definitions;
 
@@ -12,5 +12,5 @@ public sealed class KpiTileToneTests
     [InlineData(KpiStatuses.Missed, "danger")]
     [InlineData(KpiStatuses.NoTarget, "")]
     [InlineData(KpiStatuses.NoData, "")]
-    public void A_status_has_the_baseline_tone(string status, string tone) => Assert.Equal(tone, KpiOperations.StatusTone(status));
+    public void A_status_has_the_baseline_tone(string status, string tone) => Assert.Equal(tone, KpiFunctions.StatusTone(status));
 }

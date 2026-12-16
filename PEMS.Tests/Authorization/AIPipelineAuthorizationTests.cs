@@ -120,14 +120,14 @@ public class AIPipelineAuthorizationTests
     // SCRUM-824: BulkConfirm is an operation (permission Relationship.Approve) over a list of text values; only well formed items reach the service.
     [Fact]
     public void Relationship_BulkConfirm_NeedsTheApprovePermission()
-        => Assert.Equal("Relationship.Approve", ((PEMS.Application.Common.PemsOperationAttribute)typeof(PEMS.Application.Interfaces.IRelationshipPagesOperations).GetMethod("BulkConfirmAsync")!
+        => Assert.Equal("Relationship.Approve", ((PEMS.Application.Common.PemsOperationAttribute)typeof(PEMS.Web.Functions.Reliability.RelationshipPagesFunctions).GetMethod("BulkConfirmAsync")!
             .GetCustomAttributes(typeof(PEMS.Application.Common.PemsOperationAttribute), false)[0]).Permission);
 
     [Fact]
     public async Task Relationship_BulkConfirm_ConfirmsTheParsedItems_AndRefusesAnEmptyList()
     {
         var service = new FakeRelationshipService();
-        var ops = new PEMS.Web.Services.RelationshipPagesOperations(service);
+        var ops = new PEMS.Web.Functions.Reliability.RelationshipPagesFunctions(service);
 
         Assert.False((await ops.BulkConfirmAsync(new List<string>())).Success);
         Assert.False(service.BulkConfirmCalled);
@@ -140,12 +140,12 @@ public class AIPipelineAuthorizationTests
     [InlineData("ExploreAsync")]
     [InlineData("GapReportAsync")]
     public void Relationship_Reads_NeedTheViewPermission(string method)
-        => Assert.Equal("Relationship.View", ((PEMS.Application.Common.PemsOperationAttribute)typeof(PEMS.Application.Interfaces.IRelationshipPagesOperations).GetMethod(method)!
+        => Assert.Equal("Relationship.View", ((PEMS.Application.Common.PemsOperationAttribute)typeof(PEMS.Web.Functions.Reliability.RelationshipPagesFunctions).GetMethod(method)!
             .GetCustomAttributes(typeof(PEMS.Application.Common.PemsOperationAttribute), false)[0]).Permission);
 
     [Fact]
     public async Task Relationship_Explore_WithoutAStartPoint_ReturnsNothing()
-        => Assert.Null(await new PEMS.Web.Services.RelationshipPagesOperations(new FakeRelationshipService()).ExploreAsync("search", null, " "));
+        => Assert.Null(await new PEMS.Web.Functions.Reliability.RelationshipPagesFunctions(new FakeRelationshipService()).ExploreAsync("search", null, " "));
 
     // ================= OCRProcessing =================
     // طبق ممیزی: OCRProcessingController.Retry مستقیم Hangfire.BackgroundJob.Enqueue (استاتیک، به

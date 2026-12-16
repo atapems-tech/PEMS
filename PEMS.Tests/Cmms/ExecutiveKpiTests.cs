@@ -4,6 +4,8 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.Indicators;
+using PEMS.Web.Functions.Reliability;
 
 namespace PEMS.Tests.Cmms;
 

@@ -23,7 +23,7 @@ public class SearchProviderUrlTests
 
     public static IEnumerable<object[]> ProviderUrls()
     {
-        foreach (var file in Directory.GetFiles(Path.Combine(Repo(), "PEMS.Persistence", "Servises", "SearchProviders"), "*SearchProvider.cs"))
+        foreach (var file in Directory.GetFiles(Path.Combine(Repo(), "PEMS.Web", "Functions", "Workspace", "SearchProviders"), "*SearchProvider.cs"))
             foreach (Match m in UrlLiteral.Matches(File.ReadAllText(file)))
                 yield return new object[] { Path.GetFileName(file), m.Groups["path"].Value, m.Groups["id"].Success, m.Groups["query"].Value };
     }

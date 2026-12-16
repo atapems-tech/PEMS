@@ -4,6 +4,7 @@ using PEMS.Persistence.Identity;
 using PEMS.Persistence.Seed;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Functions.Assets;
 
 namespace PEMS.Tests.Authorization;
 
@@ -25,12 +26,12 @@ public class EquipmentFunctionalLocationAssignmentControllerAuthorizationTests
         var services = new ServiceCollection();
         services.AddSingleton(ctx);
         await AccessControlSeeder.SeedFromLegacyAsync(services.BuildServiceProvider());
-        var permission = ((PEMS.Application.Common.PemsOperationAttribute)typeof(IEquipmentFunctionalLocationAssignmentOperations).GetMethod(method)!
+        var permission = ((PEMS.Application.Common.PemsOperationAttribute)typeof(EquipmentFunctionalLocationAssignmentFunctions).GetMethod(method)!
             .GetCustomAttributes(typeof(PEMS.Application.Common.PemsOperationAttribute), false)[0]).Permission!.Split('.');
         return await permissionService.HasPermissionAsync(role != null ? new List<string> { role } : new List<string>(), permission[0], permission[1]);
     }
 
-    private static PEMS.Web.Services.EquipmentFunctionalLocationAssignmentOperations Ops(string dbName)
+    private static EquipmentFunctionalLocationAssignmentFunctions Ops(string dbName)
         => new(new EquipmentFunctionalLocationAssignmentService(PemsDbContextFactory.CreateInMemory($"EqFlAssignOpsRun_{dbName}")));
 
     [Fact]

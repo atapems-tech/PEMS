@@ -5,6 +5,7 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Functions.Production;
+using PEMS.Web.Functions.Workspace;
 
 namespace PEMS.Tests.Cmms;
 

@@ -7,6 +7,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
+using PEMS.Web.Functions.Reliability;
 
 namespace PEMS.Web.Functions.Work;
 
