@@ -407,4 +407,91 @@ public class ProductionRunServiceTests
         var loss = ctx.ProductionLosses.Single();
         Assert.Equal("Rework", loss.LossCategory);
     }
+
+    // ================= SCRUM-898: planned against consumed, one row per material and unit =================
+
+    // The variance of a run whose recipe makes 100 of the product the run makes 100 of, so each recipe line plans its own quantity. Every material has the stock unit KG unless the test says otherwise.
+    private static async Task<List<ProductionRunVarianceRow>> VarianceAsync(string dbName, (string Code, decimal Quantity, string Unit)[] recipeLines, (string Code, decimal Quantity, string? Unit)[] inputs, string? stockUnit = "KG")
+    {
+        var ctx = CreateContext(dbName);
+        var (product, wc, _, _) = await SeedBaselineAsync(ctx);
+        var (orderService, runService) = CreateServices(ctx);
+
+        var kg = new MaterialUOM { Code = "KG", Name = "Kilogram", IsActive = true };
+        var litre = new MaterialUOM { Code = "L", Name = "Litre", IsActive = true };
+        ctx.AddRange(kg, litre);
+        await ctx.SaveChangesAsync();
+        int? UnitId(string? code) => code is null ? null : (code == "KG" ? kg : litre).MaterialUOMId;
+
+        var order = new ProductionOrder { OrderNumber = "PO-898", MaterialItemId = product.MaterialItemId, ProductionWorkCenterId = wc.ProductionWorkCenterId, PlannedQuantity = 100m, Status = "InProgress" };
+        ctx.ProductionOrders.Add(order);
+        ctx.ProductionRecipes.Add(new ProductionRecipe
+        {
+            Code = "R-898", Name = "Recipe", ProductCode = product.MaterialCode, BaseOutputQuantity = 100m, BaseOutputUnit = "KG", IsActive = true,
+            Items = recipeLines.Select((line, i) => new ProductionRecipeItem { SequenceNo = (i + 1) * 10, MaterialCode = line.Code, MaterialName = line.Code + " name", StandardQuantityPerBase = line.Quantity, Unit = line.Unit }).ToList(),
+        });
+        foreach (var code in inputs.Select(i => i.Code).Distinct())
+            ctx.MaterialItems.Add(new MaterialItem { MaterialCode = code, Description = code, UomId = UnitId(stockUnit), IsActive = true });
+        await ctx.SaveChangesAsync();
+
+        var run = new ProductionRun { ProductionOrderId = order.ProductionOrderId, RunNumber = "RUN-898", Status = "InProgress" };
+        ctx.ProductionRuns.Add(run);
+        await ctx.SaveChangesAsync();
+        foreach (var input in inputs)
+            ctx.ProductionInputs.Add(new ProductionInput
+            {
+                ProductionRunId = run.ProductionRunId, MaterialItemId = ctx.MaterialItems.Single(m => m.MaterialCode == input.Code).MaterialItemId, Quantity = input.Quantity, UomId = UnitId(input.Unit),
+            });
+        await ctx.SaveChangesAsync();
+
+        return await new ProductionReads(orderService, runService, new ProductionRecipeService(ctx), null!, ctx).RunVarianceAsync(run.ProductionRunId);
+    }
+
+    [Theory]
+    [InlineData(10, 0, 0, "OnTarget")]
+    [InlineData(12, 2, 20, "Over")]
+    [InlineData(9, -1, -10, "Under")]
+    public async Task RunVariance_compares_a_material_on_two_recipe_steps_once(int consumed, int variance, int percent, string status)
+    {
+        var rows = await VarianceAsync(nameof(RunVariance_compares_a_material_on_two_recipe_steps_once) + consumed,
+            [("RM-1", 5m, "KG"), ("rm-1", 5m, "kg")], [("RM-1", 4m, "KG"), ("RM-1", consumed - 4m, "KG")]);
+
+        Assert.Equal(new ProductionRunVarianceRow("RM-1", "RM-1 name", "KG", 10m, consumed, variance, percent, status), Assert.Single(rows));
+    }
+
+    [Fact]
+    public async Task RunVariance_of_a_single_line_and_of_an_unplanned_material_stays_as_it_was()
+    {
+        var rows = await VarianceAsync(nameof(RunVariance_of_a_single_line_and_of_an_unplanned_material_stays_as_it_was), [("RM-1", 5m, "KG")], [("RM-1", 6m, "KG"), ("RM-9", 3m, "KG")]);
+
+        Assert.Equal(2, rows.Count);
+        Assert.Equal(new ProductionRunVarianceRow("RM-1", "RM-1 name", "KG", 5m, 6m, 1m, 20m, "Over"), rows[0]);
+        Assert.Equal(new ProductionRunVarianceRow("RM-9", "RM-9", "KG", 0m, 3m, 3m, null, "Unplanned"), rows[1]);
+    }
+
+    [Fact]
+    public async Task RunVariance_never_adds_two_units_together()
+    {
+        // consumed 5 KG and 3 L of a material planned in KG: not 8 of anything, and no definitive variance
+        var mixed = await VarianceAsync(nameof(RunVariance_never_adds_two_units_together), [("RM-1", 5m, "KG")], [("RM-1", 5m, "KG"), ("RM-1", 3m, "L")]);
+        Assert.Equal(2, mixed.Count);
+        Assert.Equal(new ProductionRunVarianceRow("RM-1", "RM-1 name", "KG", 5m, 5m, null, null, "UnitMismatch"), mixed[0]);
+        Assert.Equal(new ProductionRunVarianceRow("RM-1", "RM-1", "L", 0m, 3m, null, null, "UnitMismatch"), mixed[1]);
+
+        // planned in both units: each unit is compared with its own plan
+        var both = await VarianceAsync(nameof(RunVariance_never_adds_two_units_together) + "_both", [("RM-1", 5m, "KG"), ("RM-1", 2m, "L")], [("RM-1", 5m, "KG"), ("RM-1", 3m, "L")]);
+        Assert.Equal(["KG OnTarget 0", "L Over 1"], both.Select(r => FormattableString.Invariant($"{r.Unit} {r.Status} {r.VarianceQuantity:0}")).ToList());
+    }
+
+    [Fact]
+    public async Task RunVariance_reads_an_input_without_a_unit_in_the_stock_unit_of_its_material()
+    {
+        var stocked = await VarianceAsync(nameof(RunVariance_reads_an_input_without_a_unit_in_the_stock_unit_of_its_material), [("RM-1", 5m, "KG"), ("RM-1", 5m, "KG")], [("RM-1", 10m, null)]);
+        Assert.Equal(new ProductionRunVarianceRow("RM-1", "RM-1 name", "KG", 10m, 10m, 0m, 0m, "OnTarget"), Assert.Single(stocked));
+
+        // no unit on the input and none on the material: the unit is unknown, so nothing is compared
+        var unknown = await VarianceAsync(nameof(RunVariance_reads_an_input_without_a_unit_in_the_stock_unit_of_its_material) + "_unknown", [("RM-1", 10m, "KG")], [("RM-1", 10m, null)], stockUnit: null);
+        Assert.Equal(["KG", ""], unknown.Select(r => r.Unit).ToList());
+        Assert.All(unknown, r => Assert.Equal(("UnitMismatch", (decimal?)null), (r.Status, r.VarianceQuantity)));
+    }
 }

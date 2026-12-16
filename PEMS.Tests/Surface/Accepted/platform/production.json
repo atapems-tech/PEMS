@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "pointer": "/addresses/~1p~1production-run-details/parts/variance/columns/status/labels",
+    "new": {
+      "UnitMismatch": {
+        "en": "Units differ",
+        "fa": "واحد متفاوت"
+      }
+    },
+    "reason": "The variance of a run no longer adds or compares quantities of different units; the new status UnitMismatch has a fa/en label.",
+    "jira": "SCRUM-898",
+    "kind": "change"
+  }
+]
