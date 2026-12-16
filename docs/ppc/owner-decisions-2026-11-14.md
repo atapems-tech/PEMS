@@ -8,6 +8,9 @@
 > - there are no process routes, no fixed plan versions and no frozen zone;
 > - a missing mandatory material stops a run here, while `stage-0-package.md` (D2) recommends only a warning with an override before release.
 >
+> Two more points: the Jira comments of 2026-11-29 on SCRUM-561 to SCRUM-564 record a later gate approval, and the shortage warning on main follows it. Where the two files differ, the one of 2026-11-16 comes first.
+> The numbers OD, F, X and A are explained in documents that are only on the branch (`Owner-Response-Q1-Q19-2026-11-14.md`, `Major-Decision-Register.md`, documents 03 and 06).
+>
 > The owner confirms whether each decision still stands before any of this is built.
 
 > **Historical record:** this was the scope and authorisation boundary on 2026-11-14. It was superseded by the explicit Stage 1 authorisation recorded in `owner-decisions-2026-11-16.md`. The open conditions in this document remain relevant only where the later decision did not settle them.

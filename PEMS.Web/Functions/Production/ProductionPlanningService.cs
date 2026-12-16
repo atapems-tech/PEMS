@@ -258,7 +258,8 @@ public sealed class ProductionPlanningService(PEMSDbContext context, IProduction
                 : 0m;
 
             var totalProduced = goodOutput + totalLoss;
-            decimal? orderAttainment = plannedQty > 0m ? Math.Round((goodOutput / plannedQty) * 100m, 1) : null;
+            var primaryOutput = wcRuns.SelectMany(r => r.Outputs).Where(o => o.OutputClassification == "Primary").Sum(o => o.Quantity);   // the order is for the primary product; by-products do not fill it
+            decimal? orderAttainment = plannedQty > 0m ? Math.Round((primaryOutput / plannedQty) * 100m, 1) : null;
 
             var quality = totalProduced > 0m
                 ? Math.Clamp(Math.Round((goodOutput / totalProduced) * 100m, 1), 0m, 100m)

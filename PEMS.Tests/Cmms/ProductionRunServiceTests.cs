@@ -484,14 +484,11 @@ public class ProductionRunServiceTests
     }
 
     [Fact]
-    public async Task RunVariance_reads_an_input_without_a_unit_in_the_stock_unit_of_its_material()
+    public async Task RunVariance_never_assumes_the_unit_of_an_input_without_one()
     {
-        var stocked = await VarianceAsync(nameof(RunVariance_reads_an_input_without_a_unit_in_the_stock_unit_of_its_material), [("RM-1", 5m, "KG"), ("RM-1", 5m, "KG")], [("RM-1", 10m, null)]);
-        Assert.Equal(new ProductionRunVarianceRow("RM-1", "RM-1 name", "KG", 10m, 10m, 0m, 0m, "OnTarget"), Assert.Single(stocked));
-
-        // no unit on the input and none on the material: the unit is unknown, so nothing is compared
-        var unknown = await VarianceAsync(nameof(RunVariance_reads_an_input_without_a_unit_in_the_stock_unit_of_its_material) + "_unknown", [("RM-1", 10m, "KG")], [("RM-1", 10m, null)], stockUnit: null);
-        Assert.Equal(["KG", ""], unknown.Select(r => r.Unit).ToList());
-        Assert.All(unknown, r => Assert.Equal(("UnitMismatch", (decimal?)null), (r.Status, r.VarianceQuantity)));
+        // 7 KG and 3 without a unit against 10 KG planned: not "on target", also when the material is kept in KG
+        var mixed = await VarianceAsync(nameof(RunVariance_never_assumes_the_unit_of_an_input_without_one), [("RM-1", 10m, "KG")], [("RM-1", 7m, "KG"), ("RM-1", 3m, null)]);
+        Assert.Equal([("KG", 10m, 7m), ("", 0m, 3m)], mixed.Select(r => (r.Unit, r.PlannedGrossQuantity, r.ActualInputQuantity)).ToList());
+        Assert.All(mixed, r => Assert.Equal(("UnitMismatch", (decimal?)null), (r.Status, r.VarianceQuantity)));
     }
 }

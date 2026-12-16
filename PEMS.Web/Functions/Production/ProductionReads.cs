@@ -76,14 +76,9 @@ public sealed class ProductionReads(IProductionOrderService orders, IProductionR
         if (run is null) return [];
 
         var order = await orders.GetByIdAsync(run.ProductionOrderId);
-        var inputMaterialIds = run.Inputs.Select(i => i.MaterialItemId).Distinct().ToList();
-        var stockUnits = (await context.MaterialItems.AsNoTracking()
-                .Where(m => inputMaterialIds.Contains(m.MaterialItemId) && m.Uom != null)
-                .Select(m => new { m.MaterialItemId, m.Uom!.Code })
-                .ToListAsync())
-            .ToDictionary(m => m.MaterialItemId, m => m.Code);
+        // a missing unit is never assumed (docs/ppc/owner-decisions-2026-11-14.md, X2): the input keeps its own row with an empty unit
         var actuals = run.Inputs
-            .Select(i => (i.MaterialCode, Unit: i.UomCode ?? stockUnits.GetValueOrDefault(i.MaterialItemId) ?? "", i.Quantity))
+            .Select(i => (i.MaterialCode, Unit: i.UomCode ?? "", i.Quantity))
             .GroupBy(i => VarianceKey(i.MaterialCode, i.Unit))
             .ToDictionary(g => g.Key, g => (g.First().MaterialCode, g.First().Unit, Quantity: g.Sum(x => x.Quantity)));
 

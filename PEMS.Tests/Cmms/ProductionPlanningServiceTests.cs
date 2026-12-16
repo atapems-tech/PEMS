@@ -143,6 +143,9 @@ public class ProductionPlanningServiceTests
         db.MaterialItems.Add(fg);
         await db.SaveChangesAsync();
         var start = new DateTime(2026, 12, 5, 8, 0, 0);
+        var by = new MaterialItem { MaterialCode = "BY-400", Description = "By-product 400", IsActive = true };
+        db.MaterialItems.Add(by);
+        await db.SaveChangesAsync();
         foreach (var (code, hours) in new[] { ("WC-FAST", 1), ("WC-SLOW", 10) })
         {
             var wc = new ProductionWorkCenter { Code = code, Name = code, FunctionalLocationId = fl.FunctionalLocationId, IsActive = true };
@@ -155,6 +158,7 @@ public class ProductionPlanningServiceTests
             db.ProductionRuns.Add(run);
             await db.SaveChangesAsync();
             db.ProductionOutputs.Add(new ProductionOutput { ProductionRunId = run.ProductionRunId, MaterialItemId = fg.MaterialItemId, Quantity = 100m, OutputClassification = "Primary" });
+            db.ProductionOutputs.Add(new ProductionOutput { ProductionRunId = run.ProductionRunId, MaterialItemId = by.MaterialItemId, Quantity = 20m, OutputClassification = "ByProduct" });   // does not fill the order
         }
         db.ProductionWorkCenters.Add(new ProductionWorkCenter { Code = "WC-IDLE", Name = "Idle", FunctionalLocationId = fl.FunctionalLocationId, IsActive = true });
         await db.SaveChangesAsync();
