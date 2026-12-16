@@ -1,6 +1,8 @@
 using System.Text.Json.Nodes;
+using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
+using PEMS.Application.Grids;
 using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
@@ -54,6 +56,39 @@ public sealed class ModelFieldRuntimeTests
         Assert.Equal(new[] { "unit-price" }, Model().HiddenFrom(["Staff"]));
         Assert.Empty(Model().HiddenFrom(["Finance"]));
         Assert.True(Model().Field("qty")!.CanWrite([]));
+    }
+
+    private sealed class OneModel : IDefinitionStore
+    {
+        public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
+            => Task.FromResult(kind == "model" && key == "shop.order-line" ? new PublishedDefinition(kind, key, appKey, 1, Payload, "h1") : null);
+    }
+
+    private sealed class Open : IDefinitionAccess
+    {
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(true);
+    }
+
+    [Fact]
+    public async Task SCRUM_1301_the_aggregate_gate_refuses_a_hidden_field_as_the_query_does()   // before a row is read
+    {
+        var scopes = new ServiceCollection().AddSingleton<IDefinitionStore>(new OneModel()).AddSingleton(sp => new RecordTypeRegistry(sp.GetRequiredService<IDefinitionStore>()))
+            .AddSingleton<IDefinitionAccess>(new Open()).BuildServiceProvider().GetRequiredService<IServiceScopeFactory>();
+        var aggregate = new RecordAggregateProvider(scopes);
+        GridDataRequest Request(string role, params (string Key, string Value)[] parameters)
+        {
+            var p = new Dictionary<string, string?> { ["recordType"] = "shop.order-line", ["measures"] = """[{"name":"lines","fn":"count"}]""" };
+            foreach (var (k, v) in parameters) p[k] = v;
+            return new(GridRequest.FromQuery([]), "en", [role], "x", p);
+        }
+        (string, string) Sum(string field) => ("measures", $$"""[{"name":"s","fn":"sum","field":"{{field}}"}]""");
+        foreach (var hidden in new[] { Sum("unit-price"), ("groupBy", "unit-price"), ("filterable", """["unit-price"]""") })
+        {
+            Assert.False(await aggregate.MayAsync(Request("Staff", hidden), CancellationToken.None));
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(() => aggregate.QueryAsync(Request("Staff", hidden), CancellationToken.None));
+            Assert.True(await aggregate.MayAsync(Request("Finance", hidden), CancellationToken.None));
+        }
+        Assert.True(await aggregate.MayAsync(Request("Staff", Sum("qty"), ("groupBy", "title")), CancellationToken.None));
     }
 
     [Theory]

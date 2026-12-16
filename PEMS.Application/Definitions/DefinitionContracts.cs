@@ -98,6 +98,11 @@ public interface IDefinitionService
 
     /// <summary>SCRUM-448: the difference between a customised System definition and what the product ships now; NotFound for a definition that is not shipped.</summary>
     Task<DefinitionOutcome<DefinitionUpstream>> GetUpstreamAsync(int id, CancellationToken ct = default);
+    /// <summary>
+    /// SCRUM-1317: the same for an old definition a stored container holds (<paramref name="held"/>, from <see cref="HolderAsync"/>): the difference of that member between the container's
+    /// published and shipped versions, its pointers into the old document; the version numbers are the container's. NotFound when the product does not ship the member. The default: NotFound.
+    /// </summary>
+    Task<DefinitionOutcome<DefinitionUpstream>> GetHeldUpstreamAsync(HeldDefinition held, CancellationToken ct = default) => Task.FromResult(DefinitionOutcome<DefinitionUpstream>.NotFound());
     /// <summary>SCRUM-448: republishes the shipped payload as a new version (the customer's version stays in the history and can be rolled back to). Conflict "not-shipped" for a definition without a shipped version.</summary>
     Task<DefinitionOutcome<DefinitionDetail>> ResetToShippedAsync(int id, long expectedEnvelopeRevision, string actor, CancellationToken ct = default);
 
@@ -174,6 +179,13 @@ public interface IDefinitionShipper
     /// stay, nothing is deleted). Idempotent. A customized or customer row archived this way is added to <paramref name="archivedCustomized"/>. Returns how many were archived.
     /// </summary>
     Task<int> ArchiveHeldAsync(string actor, CancellationToken ct = default, ICollection<string>? archivedCustomized = null) => Task.FromResult(0);
+
+    /// <summary>
+    /// SCRUM-1318 follow-up: archives (Retired, nothing deleted) every container an earlier version of the product shipped that is not in <paramref name="package"/>, the container rows of the
+    /// whole System package (only the seeder has it), while it is untouched (System, not customized) and serves nothing any more, as other published containers hold all its definitions.
+    /// Idempotent. A container no longer shipped that does not pass is added to <paramref name="kept"/>. Returns how many were archived.
+    /// </summary>
+    Task<int> ArchiveUnshippedAsync(IReadOnlyList<ShippedDefinition> package, CancellationToken ct = default, ICollection<string>? kept = null) => Task.FromResult(0);
 }
 
 /// <summary>One reason a product update cannot be applied to a customised form (SCRUM-515, 797): the form, the field, the code and the readable reason.</summary>

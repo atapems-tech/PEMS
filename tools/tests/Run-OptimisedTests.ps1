@@ -300,11 +300,20 @@ function Invoke-NodeStep([string]$tier, [string[]]$files) {
     return $ok
 }
 
+function Test-PythonRuns([string]$exe) {
+    # SCRUM-1282: the Microsoft Store's placeholder under WindowsApps has the name of Python but only prints a hint and exits with an error; a real Python runs the line
+    $ErrorActionPreference = 'Continue'
+    try { $said = & $exe -c "print('pems-python-ok')" 2>$null } catch { return $false }
+    return ($LASTEXITCODE -eq 0) -and ("$said".Trim() -eq 'pems-python-ok')
+}
+
 function Get-Python {
-    foreach ($name in @('python', 'python3', 'py')) {
-        $c = Get-Command $name -ErrorAction SilentlyContinue
-        if ($c -and $c.Source -notmatch 'WindowsApps') { return $c.Source }
-    }
+    $found = @(foreach ($name in @('python', 'python3', 'py')) {
+        Get-Command $name -CommandType Application -All -ErrorAction SilentlyContinue | ForEach-Object { $_.Source }
+    })
+    foreach ($exe in $found) { if ($exe -notmatch 'WindowsApps') { return $exe } }
+    # SCRUM-1282: a Python installed from the Microsoft Store lives under WindowsApps too; its file is empty there like the placeholder's, so only a run tells them apart
+    foreach ($exe in $found) { if ($exe -match 'WindowsApps' -and (Test-PythonRuns $exe)) { return $exe } }
     return $null
 }
 
@@ -321,12 +330,15 @@ function Invoke-GuardStep {
         $logBase = Join-Path $out ('G-' + ($g.Name -replace '[^A-Za-z0-9]+', '-'))
         Write-Host "[G] $command" -ForegroundColor Cyan
         $r = Invoke-Proc $python $argLine $logBase ($TimeoutMinutes * 60000)
-        $tail = @(Get-Content -LiteralPath "$logBase.log", "$logBase.err.log" -Encoding UTF8 -ErrorAction SilentlyContinue | Where-Object { $_.Trim() })
-        $last = if ($tail.Count -gt 0) { $tail[-1].Trim() } else { '(no output)' }
+        # SCRUM-1282: stdout and stderr apart, so a warning on stderr does not hide the check's own last line
+        $stdout = @(Get-Content -LiteralPath "$logBase.log" -Encoding UTF8 -ErrorAction SilentlyContinue | Where-Object { $_.Trim() })
+        $stderr = @(Get-Content -LiteralPath "$logBase.err.log" -Encoding UTF8 -ErrorAction SilentlyContinue | Where-Object { $_.Trim() })
+        $last = if ($stdout.Count -gt 0) { $stdout[-1].Trim() } else { '(no output)' }
         $ok = (-not $r.TimedOut) -and ($r.Code -eq 0)
         if ($ok) { $passed++ }
         $detail = "exit $($r.Code), $($r.Minutes) min: $last"
-        if (-not $ok -and $tail.Count -gt 1) { $detail += " ($($tail.Count) lines, see $(Split-Path -Leaf $logBase).log)" }
+        if (-not $ok -and $stdout.Count -gt 1) { $detail += " ($($stdout.Count) lines, see $(Split-Path -Leaf $logBase).log)" }
+        if ($stderr.Count -gt 0) { $detail += "; stderr: $($stderr[-1].Trim())" + $(if ($stderr.Count -gt 1) { " ($($stderr.Count) lines, see $(Split-Path -Leaf $logBase).err.log)" } else { '' }) }
         Add-Row 'G' $g.Name $(if ($ok) { 'passed' } else { 'failed' }) $detail $command
         Write-Host "    $detail" -ForegroundColor $(if ($ok) { 'Green' } else { 'Red' })
     }

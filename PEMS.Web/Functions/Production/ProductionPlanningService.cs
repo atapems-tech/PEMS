@@ -227,7 +227,7 @@ public sealed class ProductionPlanningService(PEMSDbContext context, IProduction
             var wcRuns = runs.Where(r => (r.ProductionWorkCenterId ?? r.ProductionOrder?.ProductionWorkCenterId) == wc.ProductionWorkCenterId).ToList();
             if (wcRuns.Count == 0)
             {
-                rows.Add(new WorkCenterOeeRowDto(wc.ProductionWorkCenterId, wc.Code, wc.Name, 0, 0m, 0m, 0m, 0m, 0m, 0m, 0m, 0m, "NoData"));
+                rows.Add(new WorkCenterOeeRowDto(wc.ProductionWorkCenterId, wc.Code, wc.Name, 0, 0m, 0m, 0m, 0m, null, 0m, null, 0m, null, "NoData"));
                 continue;
             }
 
@@ -258,17 +258,15 @@ public sealed class ProductionPlanningService(PEMSDbContext context, IProduction
                 : 0m;
 
             var totalProduced = goodOutput + totalLoss;
-            var performance = plannedQty > 0m
-                ? Math.Clamp(Math.Round((totalProduced / plannedQty) * 100m, 1), 0m, 100m)
-                : (totalProduced > 0m ? 100m : 0m);
+            var primaryOutput = wcRuns.SelectMany(r => r.Outputs).Where(o => o.OutputClassification == "Primary").Sum(o => o.Quantity);   // the order is for the primary product; by-products do not fill it
+            decimal? orderAttainment = plannedQty > 0m ? Math.Round((primaryOutput / plannedQty) * 100m, 1) : null;
 
             var quality = totalProduced > 0m
                 ? Math.Clamp(Math.Round((goodOutput / totalProduced) * 100m, 1), 0m, 100m)
                 : 0m;
 
-            var oee = Math.Round((availability * performance * quality) / 10000m, 1);
-            var band = oee >= 85m ? "WorldClass" : (oee >= 65m ? "Good" : "NeedsAttention");
-
+            // SCRUM-899: Performance is the actual rate against an approved theoretical rate (architecture spec, section AG). Neither the recipe nor the work center stores one, so Performance
+            // and OEE are unavailable; the share of the order that was made says nothing about the rate and is reported on its own.
             rows.Add(new WorkCenterOeeRowDto(
                 wc.ProductionWorkCenterId,
                 wc.Code,
@@ -278,11 +276,12 @@ public sealed class ProductionPlanningService(PEMSDbContext context, IProduction
                 Math.Round(downtimeMinutes, 1),
                 Math.Round(goodOutput, 2),
                 Math.Round(totalLoss, 2),
+                orderAttainment,
                 availability,
-                performance,
+                null,
                 quality,
-                oee,
-                band));
+                null,
+                "Unavailable"));
         }
 
         return rows;

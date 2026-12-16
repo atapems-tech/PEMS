@@ -77,4 +77,23 @@ public sealed class SidebarComponentTests
         Assert.Contains("'باز یا بسته کردن: ' : 'Expand or collapse: '", js);   // fa + en tooltip and aria-label
         Assert.Contains("pems.sidenav.collapsed", js);   // the remembered open/closed state
     }
+
+    [Theory]   // SCRUM-1282: the two labels of the rail toggle are data attributes of its template, the script holds no text of them
+    [InlineData("en", "Collapse side panel", "Expand side panel")]
+    [InlineData("fa", "جمع کردن منوی کارتابل", "باز کردن منوی کارتابل")]
+    public void The_rail_toggle_template_carries_its_labels_in_the_language_of_the_page(string culture, string collapse, string expand)
+    {
+        var html = System.Net.WebUtility.HtmlDecode(UiTestRenderer.Instance.RenderAsync("script-templates",
+            new Dictionary<string, object?> { ["Options"] = new ScriptTemplatesOptions { Set = ScriptTemplateSet.Shell } }, new CultureInfo(culture)).GetAwaiter().GetResult());
+        var button = System.Text.RegularExpressions.Regex.Match(html, "<template data-pems-template=\"mailbox-rail-toggle\">(<button[^>]*>)").Groups[1].Value;
+        Assert.Contains($"data-label-collapse=\"{collapse}\"", button);
+        Assert.Contains($"data-label-expand=\"{expand}\"", button);
+
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "PEMS.UI", "wwwroot", "pems-sidebar.js"))) dir = dir.Parent;
+        var js = File.ReadAllText(Path.Combine(dir!.FullName, "PEMS.UI", "wwwroot", "pems-sidebar.js"));
+        Assert.DoesNotContain(collapse, js);
+        Assert.DoesNotContain(expand, js);
+        Assert.Contains("btn.getAttribute(collapsed ? 'data-label-expand' : 'data-label-collapse')", js);
+    }
 }

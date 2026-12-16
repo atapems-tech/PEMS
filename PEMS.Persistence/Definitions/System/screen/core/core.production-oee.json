@@ -87,6 +87,14 @@
                         "en": "Recipes & BOM",
                         "fa": "فرمول‌ها و BOM"
                       }
+                    },
+                    {
+                      "type": "alert",
+                      "tone": "info",
+                      "text": {
+                        "en": "Performance and OEE are unavailable: they compare the actual rate with an approved theoretical rate (output per hour), and no such rate is recorded yet. Order attainment is the good output of the ordered product against the ordered quantity, counted from the runs of this work center in the chosen period; it is not Performance.",
+                        "fa": "عملکرد و OEE در دسترس نیست: این دو شاخص نرخ واقعی را با یک نرخ نظری مصوب (تولید در ساعت) می‌سنجند و هنوز چنین نرخی ثبت نشده است. تحقق سفارش یعنی تولید سالم محصول سفارش نسبت به مقدار سفارش، بر پایه‌ی اجراهای همین مرکز کار در بازه‌ی انتخاب‌شده؛ این شاخص با شاخص عملکرد یکی نیست."
+                      }
                     }
                   ]
                 }
@@ -167,6 +175,15 @@
                       "type": "number"
                     },
                     {
+                      "key": "orderAttainmentPercent",
+                      "header": {
+                        "en": "Order attainment %",
+                        "fa": "تحقق سفارش ٪"
+                      },
+                      "width": 140,
+                      "type": "number"
+                    },
+                    {
                       "key": "availabilityPercent",
                       "header": {
                         "en": "Availability %",
@@ -208,7 +225,13 @@
                         "en": "Band",
                         "fa": "سطح"
                       },
-                      "width": 120
+                      "width": 120,
+                      "labels": {
+                        "Unavailable": {
+                          "en": "Unavailable",
+                          "fa": "در دسترس نیست"
+                        }
+                      }
                     }
                   ]
                 }

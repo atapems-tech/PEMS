@@ -52,14 +52,20 @@ public static class DefinitionEditorPayload
     /// </summary>
     public static async Task<(DefinitionSummary? Definition, string? Payload, bool IsDraft)> LoadServedAsync(IDefinitionService definitions, string reference, CancellationToken ct)
     {
-        var parts = reference.Split(':', 3);
-        if (parts.Length == 3 && parts[2].Length > 0 && await definitions.HolderAsync(parts[0], parts[1], parts[2], ct) is { SameRow: false } held)
+        if (await HeldAsync(definitions, reference, ct) is { } held)
         {
             var (container, payload, isDraft) = await LoadAsync(definitions, $"{held.ContainerAppKey}:{held.ContainerKind}:{held.ContainerKey}", ct);
             if (container is not null)
                 return (container with { Kind = held.Definition.Kind, Key = held.Definition.Key }, MemberOf(held, payload), isDraft);
         }
         return await LoadAsync(definitions, reference, ct);
+    }
+
+    /// <summary>SCRUM-1316: the old definition <c>appKey:kind:key</c> when a stored container holds it under another key or as a member; null for a row of its own.</summary>
+    public static async Task<HeldDefinition?> HeldAsync(IDefinitionService definitions, string reference, CancellationToken ct)
+    {
+        var parts = reference.Split(':', 3);
+        return parts.Length == 3 && parts[2].Length > 0 && await definitions.HolderAsync(parts[0], parts[1], parts[2], ct) is { SameRow: false } held ? held : null;
     }
 
     /// <summary>SCRUM-1316: the old document <paramref name="held"/> inside the container payload <paramref name="payload"/>; the payload itself when it is not sectioned.</summary>
@@ -174,26 +180,36 @@ public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes, Co
     }
 }
 
-/// <summary>Every finding of the kind's validator for a payload (SCRUM-1200), with its JSON Pointer; a kind that is not registered or a validator that fails answers one finding at the root.</summary>
+/// <summary>
+/// Every finding of the kind's validator for a payload (SCRUM-1200), with its JSON Pointer; a kind that is not registered or a validator that fails answers one finding at the root.
+/// SCRUM-1317: a stored container (model, flow, screen, module) is checked as the store checks it on publish (<see cref="DefinitionMembers.ContainerErrors"/>), not by its kind's flat shape.
+/// </summary>
 public static class DefinitionEditorProblems
 {
     public static IReadOnlyList<DefinitionFieldError> Of(IServiceProvider services, string kind, string payload)
     {
-        var validator = services.GetServices<IDefinitionKind>().FirstOrDefault(k => k.Key == kind);
-        if (validator is null) return [new DefinitionFieldError("/", "unknown-kind", "Def_Err_UnknownKind", $"The kind '{kind}' is not registered.")];
-        try { return validator.Validate(payload, services.GetService<DefinitionLimits>() ?? new DefinitionLimits()); }
+        var kinds = services.GetServices<IDefinitionKind>().ToDictionary(k => k.Key, StringComparer.Ordinal);
+        var limits = services.GetService<DefinitionLimits>() ?? new DefinitionLimits();
+        try
+        {
+            if (DefinitionMembers.ContainerErrors(kind, payload, kinds, limits) is { } errors) return errors;
+            return kinds.TryGetValue(kind, out var validator) ? validator.Validate(payload, limits)
+                : [new DefinitionFieldError("/", "unknown-kind", "Def_Err_UnknownKind", $"The kind '{kind}' is not registered.")];
+        }
         catch (Exception e) when (e is JsonException or InvalidOperationException or ArgumentException or FormatException)
         {
             return [new DefinitionFieldError("/", "invalid", "Def_Err_Invalid", e.Message)];
         }
     }
 
-    /// <summary>SCRUM-1259: the findings of the kind's validator, then those of the keyed checks of the kind (<see cref="IDefinitionKeyedCheck"/>: the fields of a screen against its model).</summary>
+    /// <summary>
+    /// SCRUM-1259: the findings of the kind's validator, then those of the keyed checks of the kind (<see cref="IDefinitionKeyedCheck"/>: the fields of a screen against its model);
+    /// SCRUM-1317: of every definition a container gives, as the store asks them (<see cref="DefinitionMembers.KeyedErrorsAsync"/>).
+    /// </summary>
     public static async Task<IReadOnlyList<DefinitionFieldError>> OfAsync(IServiceProvider services, DefinitionSummary definition, string payload, CancellationToken ct)
     {
         var problems = Of(services, definition.Kind, payload).ToList();
-        foreach (var check in services.GetServices<IDefinitionKeyedCheck>().Where(c => c.Kind == definition.Kind))
-            problems.AddRange(await check.CheckAsync(definition.AppKey, definition.Key, payload, ct));
+        problems.AddRange(await DefinitionMembers.KeyedErrorsAsync(definition.AppKey, definition.Kind, definition.Key, payload, services.GetServices<IDefinitionKeyedCheck>().ToList(), ct));
         return problems;
     }
 
@@ -238,7 +254,8 @@ public sealed class DefinitionProblemsGridProvider(IServiceScopeFactory scopes) 
 /// <summary>
 /// The difference between the published version of a shipped definition and the payload the product ships (SCRUM-1201, over <see cref="IDefinitionService.GetUpstreamAsync"/>, SCRUM-448), filter <c>ref</c>.
 /// Rows: rowId, pointer, change, published, shipped, and for the definition customized, upstreamChanged, shippedVersion, basedOnShippedVersion, publishedVersion, truncated, openUrl. A definition the product
-/// does not ship, or one with nothing different, has no rows.
+/// does not ship, or one with nothing different, has no rows. SCRUM-1317: an old definition a stored container holds shows the difference of that member between the container's published
+/// and shipped versions (<see cref="IDefinitionService.GetHeldUpstreamAsync"/>; its own row is archived), with pointers into the old document, which the editor opens by the same reference.
 /// </summary>
 public sealed class DefinitionUpstreamGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
 {
@@ -250,9 +267,14 @@ public sealed class DefinitionUpstreamGridProvider(IServiceScopeFactory scopes) 
         var reference = WorkbenchRows.FilterValue(request, "ref");
         using var scope = scopes.CreateScope();
         var definitions = scope.ServiceProvider.GetRequiredService<IDefinitionService>();
-        var (found, _, _) = await DefinitionEditorPayload.LoadAsync(definitions, reference, ct);
-        if (found is null) return ([], 0);
-        var upstream = await definitions.GetUpstreamAsync(found.Id, ct);
+        DefinitionOutcome<DefinitionUpstream> upstream;
+        if (await DefinitionEditorPayload.HeldAsync(definitions, reference, ct) is { } held) upstream = await definitions.GetHeldUpstreamAsync(held, ct);
+        else
+        {
+            var (found, _, _) = await DefinitionEditorPayload.LoadAsync(definitions, reference, ct);
+            if (found is null) return ([], 0);
+            upstream = await definitions.GetUpstreamAsync(found.Id, ct);
+        }
         if (!upstream.Success) return ([], 0);
         var rows = Rows(reference, upstream.Value!);
         var page = Math.Max(1, request.Grid.Page);

@@ -11,7 +11,7 @@ namespace PEMS.Application.Common;
 /// </summary>
 public static class LetterAccessRules
 {
-    public static readonly string[] PreSendStatuses = { "Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected" };
+    public static readonly string[] PreSendStatuses = { LetterStatuses.Draft, LetterStatuses.PendingApproval, LetterStatuses.ReturnedForRevision, LetterStatuses.Approved, LetterStatuses.Rejected };
 
     public static bool IsPreSend(string status) => PreSendStatuses.Contains(status);
 

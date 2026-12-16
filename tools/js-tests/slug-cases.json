@@ -1,5 +1,5 @@
 {
-  "note": "SCRUM-1251: the slug made from a name (design 3.4d). Run by PEMS.UI.Tests SlugInputTests (SlugRule.Make) and tools/js-tests/pems-slug.test.js (PemsSlug.make), so the page and the server make the same slug.",
+  "note": "SCRUM-1251: the slug made from a name (design 3.4d). Run by PEMS.UI.Tests SlugInputTests (SlugRule.Make), PEMS.Tests SlugTests (Slug.FromName, the server, SCRUM-1253) and tools/js-tests/pems-slug.test.js (PemsSlug.make), so the page and the server make the same slug.",
   "cases": [
     {
       "name": "Work Orders",
@@ -64,6 +64,18 @@
     {
       "name": "Café Menu",
       "slug": "caf-menu"
+    },
+    {
+      "name": "\u212Aelvin Scale",
+      "slug": "elvin-scale"
+    },
+    {
+      "name": "\u0130stanbul Yard",
+      "slug": "stanbul-yard"
+    },
+    {
+      "name": "Da\u0130ly \u212A Log",
+      "slug": "da-ly-log"
     },
     {
       "name": "Rocket 🚀 Launch",

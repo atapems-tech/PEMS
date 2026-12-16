@@ -1062,15 +1062,31 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
     private async Task<bool> ToggleOfferedAsync(ModelInfo model, string appKey, CancellationToken ct)
     {
         var index = await OfferIndexAsync(appKey, ct);
-        if (index.Faults.TryGetValue(model.Key, out var fault)) fault.Throw();
+        if (index.Faults.TryGetValue(model.Key, out var fault)) throw Unreadable(model.Key, fault);
         return index.Named.Contains(model.Key + "." + ModelDefaults.ToggleSuffix)
             || index.Lists.TryGetValue(model.Key, out var lists) && lists.Any(l => l.Arrangement.Page is null && l.Arrangement.Offers(ModelDefaults.ToggleSuffix));
+    }
+
+    /// <summary>
+    /// SCRUM-1282: a new exception for each lookup of a model whose screen could not be read, with the stored fault inside (rethrowing the one stored exception would write each request's stack into
+    /// it). It is of the fault's base kind, so whoever catches a bad definition by kind catches it as before.
+    /// </summary>
+    private static Exception Unreadable(string modelKey, Exception fault)
+    {
+        var message = $"A screen of the model {modelKey} could not be read: {fault.Message}";
+        return fault switch
+        {
+            JsonException => new JsonException(message, fault),
+            ArgumentException => new ArgumentException(message, fault),
+            FormatException => new FormatException(message, fault),
+            _ => new InvalidOperationException(message, fault),
+        };
     }
 
     private async Task<bool> OfferedAsync(ModelInfo model, string verb, string appKey, CancellationToken ct)
     {
         var index = await OfferIndexAsync(appKey, ct);
-        if (index.Faults.TryGetValue(model.Key, out var fault)) fault.Throw();   // a screen of the model that could not be read fails the lookup, as it did before the index
+        if (index.Faults.TryGetValue(model.Key, out var fault)) throw Unreadable(model.Key, fault);   // a screen of the model that could not be read fails the lookup, as it did before the index
         if (!index.Own.Contains(model.Key)) return true;   // no screen of its own: the derived list offers every button (the admin models, a model just added)
 
         // a derived list that offers the button
@@ -1102,7 +1118,7 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
         string Signature,
         IReadOnlySet<string> Own,
         IReadOnlyDictionary<string, List<(string Key, ScreenArrangement Arrangement)>> Lists,
-        IReadOnlyDictionary<string, System.Runtime.ExceptionServices.ExceptionDispatchInfo> Faults,
+        IReadOnlyDictionary<string, Exception> Faults,
         IReadOnlySet<string> Named,
         IReadOnlySet<string> Exports)
     {
@@ -1114,7 +1130,7 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
         {
             var own = new HashSet<string>(StringComparer.Ordinal);
             var lists = new Dictionary<string, List<(string Key, ScreenArrangement Arrangement)>>(StringComparer.Ordinal);
-            var faults = new Dictionary<string, System.Runtime.ExceptionServices.ExceptionDispatchInfo>(StringComparer.Ordinal);
+            var faults = new Dictionary<string, Exception>(StringComparer.Ordinal);
             foreach (var s in screens)
             {
                 // the screen m.x.s belongs to the model m.x: its key up to the last dot
@@ -1131,7 +1147,7 @@ public sealed class DerivedModelStore(IDefinitionStore inner, Func<string, strin
                     if (!lists.TryGetValue(modelKey, out var of)) lists[modelKey] = of = [];
                     of.Add((s.Key, ScreenArrangement.From(payload)));
                 }
-                catch (Exception e) { faults[modelKey] = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e); }
+                catch (Exception e) { faults[modelKey] = e; }
             }
 
             var named = new HashSet<string>(StringComparer.Ordinal);

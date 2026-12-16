@@ -364,6 +364,16 @@ public sealed class DefinitionSectionsTests : IDisposable
     }
 
     [Fact]
+    public void SCRUM_1317_the_preflight_report_checks_the_containers_the_seeder_ships()
+    {
+        var (container, _) = AdminContainer();
+        Write("model", "admin.change-set", Envelope("model", "admin.change-set", container));
+        var shipped = Assert.Single(OwnershipPreflightReport.Shipped(Kinds(), new DefinitionLimits(), _folder));   // the container itself, not the definitions it holds
+        Assert.Equal(("model", "admin.change-set"), (shipped.Kind, shipped.Key));
+        Assert.True(DefinitionSections.IsStoredContainer(shipped.Kind, shipped.PayloadJson));
+    }
+
+    [Fact]
     public void The_shipped_file_reader_finds_a_held_definition_and_a_flat_file_alike()
     {
         var (container, _) = AdminContainer();

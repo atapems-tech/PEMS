@@ -68,10 +68,9 @@
     "/p/home": {
       "key": "home",
       "kind": "page",
-      "layout": "detail-page",
+      "layout": "dashboard-page",
       "partOrder": [
-        "h-attention",
-        "attention",
+        "bklit-host",
         "t-projects",
         "t-documents",
         "t-pending",
@@ -84,6 +83,8 @@
         "t-ai",
         "t-equipment",
         "t-transmittals",
+        "h-attention",
+        "attention",
         "h-status",
         "chart-status",
         "chart-status.chart",
@@ -168,6 +169,13 @@
           "component": "data-grid",
           "links": {
             "url": "/d/home-attention"
+          }
+        },
+        "bklit-host": {
+          "component": "script-island",
+          "links": {
+            "module": "/dist/dashboards/dashboards.js",
+            "styles[0]": "/dist/dashboards/dashboards.css"
           }
         },
         "chart-status": {
@@ -502,6 +510,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -543,6 +552,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -584,6 +594,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -625,6 +636,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -666,6 +678,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -707,6 +720,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -748,6 +762,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -789,6 +804,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -830,6 +846,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -871,6 +888,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -912,6 +930,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -953,6 +972,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -994,6 +1014,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1035,6 +1056,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1076,6 +1098,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1117,6 +1140,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1158,6 +1182,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1199,6 +1224,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1240,6 +1266,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1281,6 +1308,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1322,6 +1350,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1363,6 +1392,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1404,6 +1434,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1445,6 +1476,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1486,6 +1518,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1527,6 +1560,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1568,6 +1602,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1609,6 +1644,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1650,6 +1686,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1691,6 +1728,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1732,6 +1770,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1773,6 +1812,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1814,6 +1854,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1855,6 +1896,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1896,6 +1938,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1937,6 +1980,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -1978,6 +2022,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2019,6 +2064,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2060,6 +2106,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2101,6 +2148,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2142,6 +2190,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2183,6 +2232,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2224,6 +2274,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2265,6 +2316,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2306,6 +2358,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2347,6 +2400,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2388,6 +2442,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2429,6 +2484,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2470,6 +2526,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2511,6 +2568,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2552,6 +2610,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2593,6 +2652,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2634,6 +2694,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2675,6 +2736,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2716,6 +2778,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2757,6 +2820,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2798,6 +2862,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2839,6 +2904,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2880,6 +2946,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2921,6 +2988,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -2962,6 +3030,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -3003,6 +3072,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -3044,6 +3114,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -3085,6 +3156,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -3126,6 +3198,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -3167,6 +3240,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -3208,6 +3282,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -3249,6 +3324,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -3290,6 +3366,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -3331,6 +3408,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -3372,6 +3450,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -3413,6 +3492,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -3454,6 +3534,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -3495,6 +3576,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -3536,6 +3618,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -3577,6 +3660,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -3618,6 +3702,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -3659,6 +3744,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -3700,6 +3786,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -3741,6 +3828,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -3782,6 +3870,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -3823,6 +3912,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,
@@ -3864,6 +3954,7 @@
           "attention": {
             "open": true
           },
+          "bklit-host": true,
           "chart-status": true,
           "chart-status.chart": true,
           "customize": true,

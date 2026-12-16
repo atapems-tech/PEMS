@@ -64,8 +64,9 @@ The module-guard check turned red on main twice because pull requests were merge
 | g3 literals | `python tools/module-guard/g3_literals.py` |
 | rest-inventory classification | `python tools/rest-inventory/classify.py --check` |
 
-- Each line is a row of `summary.md` (tier `G`) with its exit code and the last line it printed; the header says `G module guard (must pass): passed (5/5 checks, base origin/main)` or `FAILED`. The output of each line is in `G-<line>.log`.
+- Each line is a row of `summary.md` (tier `G`) with its exit code and the last line it printed (a line on stderr is named apart, `; stderr: ...`; its output is in `G-<line>.err.log`); the header says `G module guard (must pass): passed (5/5 checks, base origin/main)` or `FAILED`. The output of each line is in `G-<line>.log`.
 - A failed line, or Python missing from the PATH (`not done`), fails the run (exit 1). Without `-ContinueOnFailure` the tiers after it are written as `not done`; with it they run, and the run still exits 1.
+- A Python installed from the Microsoft Store (under `WindowsApps`) is used when it really runs and no other Python is on the PATH; the Store's placeholder is skipped. Self-test of this and of the G row: `powershell -File tools/tests/Test-RunOptimisedTests.ps1` (no build).
 - The guard compares with the local `origin/main`: fetch first (`git -c http.version=HTTP/1.1 fetch origin`), or pass `-GuardBase <ref>`.
 - G needs no build, so it runs even when the build failed.
 

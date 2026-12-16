@@ -40,7 +40,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
 {
     /// <summary>
     /// SCRUM-1283: the rights checks of the query that need no row: the properties the user may read (the full read or a read grant; null: nothing), and with <c>through</c> the full read of the
-    /// parent (the query checks that again where it uses it). Null when the user may not read.
+    /// parent (the query checks that again where it uses it). Null when the user may not read. What the definition reads is held to that set by <see cref="Covered"/>.
     /// </summary>
     private async Task<IReadOnlySet<string>?> GateAsync(IServiceProvider services, EntityRegistration entity, GridDataRequest request, CancellationToken ct)
     {
@@ -55,8 +55,32 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
     {
         if (catalog.Get(request.Parameters.GetValueOrDefault("entity")) is not { } entity) return true;
         using var scope = ActionScope.Open(scopes);
-        return await GateAsync(scope.ServiceProvider, entity, request, ct) is not null;
+        if (await GateAsync(scope.ServiceProvider, entity, request, ct) is not { } readable) return false;
+        try { return Covered(readable, entity, Read(request.Parameters)); }   // SCRUM-1301: the query's own check
+        catch (System.Text.Json.JsonException) { return true; }   // a malformed definition: refused for that, not for the user
     }
+
+    /// <summary>What the query reads, from its parameters: the group, the measures and the properties they read, the fixed where, and its plain entries (the filter forms left out).</summary>
+    private sealed record Reads(string? GroupBy, IReadOnlyList<JsonObject> Measures, List<string> ValueProperties, JsonObject? WhereObject, Dictionary<string, string?> Where);
+
+    private static Reads Read(IReadOnlyDictionary<string, string?> parameters)
+    {
+        var groupBy = parameters.GetValueOrDefault("groupBy");
+        if (string.IsNullOrEmpty(groupBy)) groupBy = null;
+        var measureNodes = (JsonNode.Parse(parameters.GetValueOrDefault("measures") ?? "[]") as JsonArray ?? []).OfType<JsonObject>().ToList();
+        var valueProperties = measureNodes.SelectMany(m => ValueNames(m)).Distinct(StringComparer.Ordinal).ToList();
+        var whereObject = JsonNode.Parse(parameters.GetValueOrDefault("where") ?? "{}") as JsonObject;
+        var where = whereObject?.Where(w => !EntityFilters.IsFilterForm(w.Key, w.Value))
+            .ToDictionary(w => w.Key, w => w.Value is JsonValue jv && jv.TryGetValue<string>(out var text) ? text : w.Value?.ToJsonString(), StringComparer.Ordinal) ?? new Dictionary<string, string?>(StringComparer.Ordinal);
+        return new Reads(groupBy, measureNodes, valueProperties, whereObject, where);
+    }
+
+    /// <summary>
+    /// SCRUM-1171: under a read grant the group, the measured values and the plain where are granted fields; the filters are checked against the same set (EntityFilters.Fields).
+    /// SCRUM-1301: one check, asked by the query and by <see cref="MayAsync"/>.
+    /// </summary>
+    private static bool Covered(IReadOnlySet<string> readable, EntityRegistration entity, Reads reads)
+        => EntityAccess.Covers(readable, entity, reads.ValueProperties.Concat(reads.Where.Keys).Concat(reads.GroupBy is null ? Array.Empty<string>() : [reads.GroupBy]));
 
     public const int DefaultMaxRows = 50000;
     public const int AbsoluteMaxRows = 200000;
@@ -151,19 +175,14 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var visible = await EntityRows.VisibleAsync(scope.ServiceProvider, db, entity, request.Roles, request.UserName, ct, purpose: request.Parameters.GetValueOrDefault("rows"));   // SCRUM-1154: the rows the user may see, as in the grid; SCRUM-1184: a named scope
 
-        var groupBy = request.Parameters.GetValueOrDefault("groupBy");
-        if (string.IsNullOrEmpty(groupBy)) groupBy = null;
-        var measureNodes = (JsonNode.Parse(request.Parameters.GetValueOrDefault("measures") ?? "[]") as JsonArray ?? []).OfType<JsonObject>().ToList();
-        var valueProperties = measureNodes.SelectMany(m => ValueNames(m)).Distinct(StringComparer.Ordinal).ToList();
+        var reads = Read(request.Parameters);
+        var (groupBy, measureNodes, valueProperties, whereObject, where) = reads;
         // a filtered measure reads one yes/no column after the value columns: the rows of the group it counts
         var measureFilters = measureNodes.Select(m => m["where"] as JsonObject).Where(w => w is not null).Select(w => w!.ToJsonString()).Distinct(StringComparer.Ordinal).ToList();
         var measures = measureNodes.Select(m => new AggregateMeasure(EntityJson.Str(m["name"])!, EntityJson.Str(m["fn"])!,
             EntityJson.Str(m["fn"]) == "count" ? null : valueProperties.IndexOf(DaysEnd(m, "to") ?? EntityJson.Str(m["property"])!) + 1,
             m["where"] is JsonObject w ? 1 + valueProperties.Count + measureFilters.IndexOf(w.ToJsonString()) : null,
             EntityJson.Str(m["fn"]) != "count" && DaysEnd(m, "from") is { } start ? valueProperties.IndexOf(start) + 1 : null)).ToList();
-        var whereObject = JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject;
-        var where = whereObject?.Where(w => !EntityFilters.IsFilterForm(w.Key, w.Value))
-            .ToDictionary(w => w.Key, w => w.Value is JsonValue jv && jv.TryGetValue<string>(out var text) ? text : w.Value?.ToJsonString(), StringComparer.Ordinal) ?? new Dictionary<string, string?>(StringComparer.Ordinal);
         var user = SignedInUser.From(scope.ServiceProvider, request.UserName);   // SCRUM-1177: "$user.employeeId" and "$user.name" of the fixed where and the measure where, never from the address
         // SCRUM-1158: with "through" the page's filters are on the parent: the reader needs its full read, and its row scope keeps only the rows of parents the reader may see
         IReadOnlyList<GridFilter> pageFilters = request.Grid.Filters;
@@ -177,8 +196,7 @@ public sealed class EntityAggregateProvider(IServiceScopeFactory scopes, EntityC
             pageFilters = pageFilters.Select(f => f with { Field = throughNavigation!.Name + "." + f.Field }).ToList();
         }
         var filters = EntityFilters.FromWhere(whereObject, user).Concat(pageFilters).ToList();
-        // SCRUM-1171: under a read grant the group, the measured values and the plain where are granted fields; the filters are checked against the same set (EntityFilters.Fields)
-        if (!EntityAccess.Covers(readable, entity, valueProperties.Concat(where.Keys).Concat(groupBy is null ? Array.Empty<string>() : [groupBy]))) throw new UnauthorizedAccessException();
+        if (!Covered(readable, entity, reads)) throw new UnauthorizedAccessException();   // SCRUM-1171, SCRUM-1301: the check MayAsync asks
         var maxRows = int.TryParse(request.Parameters.GetValueOrDefault("maxRows"), CultureInfo.InvariantCulture, out var configured) ? Math.Clamp(configured, 1, AbsoluteMaxRows) : DefaultMaxRows;
 
         var load = typeof(EntityAggregateProvider).GetMethod(nameof(Load), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);

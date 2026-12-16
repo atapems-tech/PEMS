@@ -208,6 +208,44 @@ public sealed class EntityDefinitionsTests
         Assert.Empty(await Labels(options, ("orderBy", "-CreatedDate")));
     }
 
+    [Fact]
+    public async Task SCRUM_1301_the_options_gate_answers_for_the_where_and_its_lookups_as_the_load_does()
+    {
+        var (scopes, db) = Setup(permission => permission != "Units.View");   // Orders.Create grants Name and IsActive only
+        SeedUnits(db);
+        var options = new EntityOptionsProvider(scopes, Granted);
+        var full = new EntityOptionsProvider(Setup().Scopes, Granted);
+        Task<bool> May(EntityOptionsProvider provider, string where, string? unit = null)
+            => provider.MayAsync(UnitOptions(("where", where)) with { Query = unit is null ? null : new Dictionary<string, string?> { ["unit"] = unit } }, CancellationToken.None);
+
+        Assert.True(await May(options, """{ "IsActive": true }"""));
+        Assert.False(await May(options, """{ "Code": "M" }"""));                                         // Code is not granted
+        Assert.False(await May(options, """{ "$or": [ { "Name": "Metre" }, { "Code": "KG" } ] }"""));   // nor in a branch of an OR group
+        Assert.True(await May(full, """{ "Code": "M" }"""));
+
+        // a parameter the request does not give yet: no value of it would open an ungranted field; an optional one is dropped with its condition until it is given
+        Assert.True(await May(options, """{ "Name": "param:unit" }"""));
+        Assert.False(await May(options, """{ "Code": "param:unit" }"""));
+        Assert.True(await May(options, """{ "Code": "param:unit?" }"""));
+        Assert.False(await May(options, """{ "Code": "param:unit?" }""", "M"));
+
+        // a lookup of the where: its entity must be readable for the property it gives
+        const string ofCode = """{ "Name": { "eq": { "entity": "MaterialUOM", "key": "param:unit", "property": "Code" } } }""";
+        const string ofName = """{ "Name": { "eq": { "entity": "MaterialUOM", "key": "param:unit", "property": "Name" } } }""";
+        int metre; using (var ctx = PemsDbContextFactory.CreateInMemory(db)) metre = ctx.MaterialUOMs.Single(u => u.Code == "M").MaterialUOMId;
+        var key = metre.ToString(CultureInfo.InvariantCulture);
+        Assert.True(await May(options, ofName, key));
+        Assert.True(await May(options, ofName));
+        Assert.False(await May(options, ofCode, key));
+        Assert.False(await May(options, ofCode));
+        Assert.True(await May(full, ofCode, key));
+        async Task<string[]> Loaded(string where) => (await options.LoadAsync(UnitOptions(("where", where)) with { Query = new Dictionary<string, string?> { ["unit"] = key } }, CancellationToken.None))
+            .Select(o => o.Label.Resolve(new CultureInfo("en"))).ToArray();
+        Assert.Equal(["Metre"], await Loaded(ofName));
+        Assert.Empty(await Loaded(ofCode));
+        Assert.Empty(await Loaded("""{ "Code": "param:unit" }"""));
+    }
+
     // ---- create
 
     private const string UomParameters = """{"entity":"MaterialUOM","map":{"code":"Code","name":"Name","conversionFactor":"ConversionFactor"},"required":["Code","Name"],"defaults":{"IsActive":true,"CreatedDate":"$now"},"unique":[{"fields":["Code"],"message":{"en":"Code taken.","fa":"کد تکراری است."}}]}""";
@@ -710,6 +748,15 @@ public sealed class EntityDefinitionsTests
             new Dictionary<string, string?> { ["entity"] = "MaterialUOM", ["groupBy"] = groupBy, ["measures"] = """[{"name":"units","fn":"count"}]""" });
         Assert.Equal(3, (await aggregate.QueryAsync(Count("Name"), CancellationToken.None)).Items.Count);
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => aggregate.QueryAsync(Count("Code"), CancellationToken.None));
+        // SCRUM-1301: the gate covers the group, the measured values and the plain where as the query does
+        Assert.True(await aggregate.MayAsync(Count("Name"), CancellationToken.None));
+        Assert.False(await aggregate.MayAsync(Count("Code"), CancellationToken.None));
+        GridDataRequest Where(string where) => new(GridRequest.FromQuery([]), "en", ["x"], "x",
+            new Dictionary<string, string?> { ["entity"] = "MaterialUOM", ["groupBy"] = "Name", ["measures"] = """[{"name":"units","fn":"count"}]""", ["where"] = where });
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => aggregate.QueryAsync(Where("""{ "Code": "KG" }"""), CancellationToken.None));
+        Assert.False(await aggregate.MayAsync(Where("""{ "Code": "KG" }"""), CancellationToken.None));
+        Assert.True(await aggregate.MayAsync(Where("""{ "IsActive": true }"""), CancellationToken.None));
+        Assert.True(await new EntityAggregateProvider(Setup().Scopes, Granted).MayAsync(Where("""{ "Code": "KG" }"""), CancellationToken.None));   // the full read
 
         int kg; using (var ctx = PemsDbContextFactory.CreateInMemory(db)) kg = ctx.MaterialUOMs.Single(u => u.Code == "KG").MaterialUOMId;
         var loader = new EntityRecordLoader(scopes, Granted);
@@ -1661,6 +1708,12 @@ public sealed class EntityDefinitionsTests
         // a read grant (Members.Pick, not Members.View): the path is refused; a crew the user may not read: unauthorized
         await Assert.ThrowsAsync<GridQueryException>(() => new EntityGridProvider(Share(p => p is "Members.Pick" or "Crews.View", db), Related).QueryAsync(Request("""["Crew.Name"]"""), CancellationToken.None));
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => new EntityGridProvider(Share(p => p != "Crews.View" && p != "Crews.Pick", db), Related).QueryAsync(Request("""["Crew.Name"]"""), CancellationToken.None));
+
+        // SCRUM-1301: the gate refuses both, as the query does
+        Assert.False(await new EntityGridProvider(Share(p => p is "Members.Pick" or "Crews.View", db), Related).MayAsync(Request("""["Crew.Name"]"""), CancellationToken.None));
+        Assert.True(await new EntityGridProvider(Share(p => p is "Members.Pick" or "Crews.View", db), Related).MayAsync(Request("""["CrewId"]"""), CancellationToken.None));
+        Assert.False(await new EntityGridProvider(Share(p => p != "Crews.View" && p != "Crews.Pick", db), Related).MayAsync(Request("""["Crew.Name"]"""), CancellationToken.None));
+        Assert.True(await new EntityGridProvider(scopes, Related).MayAsync(Request("""["Crew.Name"]"""), CancellationToken.None));
 
         string[] Codes(string sort) => new EntityGridProvider(null!, Related).ValidateParameters(JsonNode.Parse($$"""{ "entity": "CrewMember", "fields": ["CrewId"], "sort": {{sort}} }""")!.AsObject())
             .Select(e => e.Pointer + " " + e.Code).ToArray();

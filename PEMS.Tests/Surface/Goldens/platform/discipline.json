@@ -592,26 +592,22 @@
     "/p/discipline-workspace": {
       "key": "discipline-workspace",
       "kind": "page",
-      "layout": "detail-page",
+      "layout": "dashboard-page",
       "partOrder": [
+        "hero",
         "filters",
-        "t-title",
+        "back",
         "t-documents",
         "t-pending",
         "t-equipment",
         "t-vdr",
         "t-open-tasks",
         "t-overdue",
-        "h-tasks",
         "add-task",
         "tasks",
-        "h-docs",
         "documents",
-        "h-equipment",
         "equipment",
-        "h-vdr",
         "vdr",
-        "h-mr",
         "mrs"
       ],
       "parts": {
@@ -619,6 +615,16 @@
           "component": "content-blocks",
           "links": {
             "blocks[0].href": "/f/discipline-task?disciplineId={{params.id|url}}"
+          }
+        },
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Workspaces",
+            "fa": "فضاهای کاری"
+          },
+          "links": {
+            "href": "/p/discipline-workspaces"
           }
         },
         "documents": {
@@ -667,6 +673,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/eng-doc-details?id={id}",
               "inlineActions": 1,
               "key": "documentNo",
               "revealOnHover": false,
@@ -689,7 +696,7 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "type": "badge",
               "width": 140
             },
             "title": {
@@ -777,6 +784,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/equipment-passport?id={id}",
               "inlineActions": 1,
               "key": "tagNumber",
               "revealOnHover": false,
@@ -823,20 +831,10 @@
             "resetUrl": "/p/discipline-workspaces"
           }
         },
-        "h-docs": {
-          "component": "content-blocks"
-        },
-        "h-equipment": {
-          "component": "content-blocks"
-        },
-        "h-mr": {
-          "component": "content-blocks"
-        },
-        "h-tasks": {
-          "component": "content-blocks"
-        },
-        "h-vdr": {
-          "component": "content-blocks"
+        "hero": {
+          "component": "record-view",
+          "fieldOrder": [],
+          "fields": {}
         },
         "mrs": {
           "columnOrder": [
@@ -875,7 +873,7 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "type": "badge",
               "width": 140
             }
           },
@@ -917,13 +915,6 @@
           "label": {
             "en": "Pending",
             "fa": "در انتظار"
-          }
-        },
-        "t-title": {
-          "component": "kpi-tile",
-          "label": {
-            "en": "Workspace",
-            "fa": "فضای کاری"
           }
         },
         "t-vdr": {
@@ -1078,7 +1069,7 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "type": "badge",
               "width": 120
             },
             "title": {
@@ -1112,7 +1103,7 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "type": "badge",
               "width": 120
             }
           },
@@ -1167,6 +1158,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/p/vdr-details?id={id}",
               "inlineActions": 1,
               "key": "documentNumber",
               "revealOnHover": false,
@@ -1189,7 +1181,7 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
+              "type": "badge",
               "width": 140
             },
             "vendor": {
@@ -1219,12 +1211,12 @@
       "permission": "DisciplineWorkspace.View",
       "problems": {
         "Instance \"filters\": the filter choices cannot be read here.": true,
+        "Instance \"hero\": the record cannot be read here.": true,
         "Instance \"t-documents\": the record cannot be read here.": true,
         "Instance \"t-equipment\": the record cannot be read here.": true,
         "Instance \"t-open-tasks\": the record cannot be read here.": true,
         "Instance \"t-overdue\": the record cannot be read here.": true,
         "Instance \"t-pending\": the record cannot be read here.": true,
-        "Instance \"t-title\": the record cannot be read here.": true,
         "Instance \"t-vdr\": the record cannot be read here.": true
       },
       "route": "discipline-workspace",
@@ -1620,6 +1612,7 @@
       "shows": {
         "/p/discipline-workspace": {
           "add-task": true,
+          "back": true,
           "documents": {
             "open": true
           },
@@ -1627,18 +1620,13 @@
             "open": true
           },
           "filters": true,
-          "h-docs": true,
-          "h-equipment": true,
-          "h-mr": true,
-          "h-tasks": true,
-          "h-vdr": true,
+          "hero": true,
           "mrs": true,
           "t-documents": true,
           "t-equipment": true,
           "t-open-tasks": true,
           "t-overdue": true,
           "t-pending": true,
-          "t-title": true,
           "t-vdr": true,
           "tasks": {
             "done": true,
@@ -1670,6 +1658,7 @@
       "shows": {
         "/p/discipline-workspace": {
           "add-task": true,
+          "back": true,
           "documents": {
             "open": true
           },
@@ -1677,18 +1666,13 @@
             "open": true
           },
           "filters": true,
-          "h-docs": true,
-          "h-equipment": true,
-          "h-mr": true,
-          "h-tasks": true,
-          "h-vdr": true,
+          "hero": true,
           "mrs": true,
           "t-documents": true,
           "t-equipment": true,
           "t-open-tasks": true,
           "t-overdue": true,
           "t-pending": true,
-          "t-title": true,
           "t-vdr": true,
           "tasks": {
             "done": true,
@@ -1724,6 +1708,7 @@
       "shows": {
         "/p/discipline-workspace": {
           "add-task": true,
+          "back": true,
           "documents": {
             "open": true
           },
@@ -1731,18 +1716,13 @@
             "open": true
           },
           "filters": true,
-          "h-docs": true,
-          "h-equipment": true,
-          "h-mr": true,
-          "h-tasks": true,
-          "h-vdr": true,
+          "hero": true,
           "mrs": true,
           "t-documents": true,
           "t-equipment": true,
           "t-open-tasks": true,
           "t-overdue": true,
           "t-pending": true,
-          "t-title": true,
           "t-vdr": true,
           "tasks": {
             "done": true,
@@ -1778,6 +1758,7 @@
       "shows": {
         "/p/discipline-workspace": {
           "add-task": true,
+          "back": true,
           "documents": {
             "open": true
           },
@@ -1785,18 +1766,13 @@
             "open": true
           },
           "filters": true,
-          "h-docs": true,
-          "h-equipment": true,
-          "h-mr": true,
-          "h-tasks": true,
-          "h-vdr": true,
+          "hero": true,
           "mrs": true,
           "t-documents": true,
           "t-equipment": true,
           "t-open-tasks": true,
           "t-overdue": true,
           "t-pending": true,
-          "t-title": true,
           "t-vdr": true,
           "tasks": {
             "done": true,
@@ -2328,6 +2304,7 @@
       "shows": {
         "/p/discipline-workspace": {
           "add-task": true,
+          "back": true,
           "documents": {
             "open": true
           },
@@ -2335,18 +2312,13 @@
             "open": true
           },
           "filters": true,
-          "h-docs": true,
-          "h-equipment": true,
-          "h-mr": true,
-          "h-tasks": true,
-          "h-vdr": true,
+          "hero": true,
           "mrs": true,
           "t-documents": true,
           "t-equipment": true,
           "t-open-tasks": true,
           "t-overdue": true,
           "t-pending": true,
-          "t-title": true,
           "t-vdr": true,
           "tasks": {
             "done": true,
@@ -2378,6 +2350,7 @@
       "shows": {
         "/p/discipline-workspace": {
           "add-task": true,
+          "back": true,
           "documents": {
             "open": true
           },
@@ -2385,18 +2358,13 @@
             "open": true
           },
           "filters": true,
-          "h-docs": true,
-          "h-equipment": true,
-          "h-mr": true,
-          "h-tasks": true,
-          "h-vdr": true,
+          "hero": true,
           "mrs": true,
           "t-documents": true,
           "t-equipment": true,
           "t-open-tasks": true,
           "t-overdue": true,
           "t-pending": true,
-          "t-title": true,
           "t-vdr": true,
           "tasks": {
             "done": true,

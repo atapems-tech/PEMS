@@ -322,6 +322,22 @@ public sealed class ModelDefaultsTests
         Assert.Equal(2, cache.Builds);
     }
 
+    [Fact]
+    public async Task A_screen_that_cannot_be_read_fails_each_lookup_with_its_own_exception()   // SCRUM-1282
+    {
+        // a property written twice: the payload parses, reading it fails
+        var broken = new PublishedDefinition("screen", "survey.question.list", "core", 1, """{ "purpose": "list", "purpose": "list" }""", "b1");
+        var cache = new DerivedModelStore.OfferCache();
+        var store = new DerivedModelStore(new Store(Model(), broken), offers: cache);
+        var first = await Assert.ThrowsAnyAsync<ArgumentException>(() => store.GetPublishedAsync("action", "survey.question.delete"));
+        var second = await Assert.ThrowsAnyAsync<ArgumentException>(() => store.GetPublishedAsync("action", "survey.question.delete"));
+        Assert.NotSame(first, second);   // never the one stored exception, whose stack every request would write into
+        Assert.Contains("survey.question", first.Message, StringComparison.Ordinal);
+        Assert.NotNull(first.InnerException);
+        Assert.Same(first.InnerException, second.InnerException);   // the fault itself, kept once in the index
+        Assert.Equal(1, cache.Builds);
+    }
+
     private sealed class AllowAll : IDefinitionAccess
     {
         public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(true);
