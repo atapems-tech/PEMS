@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.Definitions;
@@ -118,6 +119,31 @@ public sealed class RecordViewTests : IDisposable
         var noId = await _renderer.RenderAsync(Page(), Request(null), En);
         Assert.Contains("The record was not found.", noId.Html);
         Assert.Single(_rows.Requests);                                   // only the first request read; no id, no read
+    }
+
+    // SCRUM-767: eight shipped pages name a list of options (as a form field does) for a filter; the filter bar was hidden, because only grid rows were read
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task SCRUM_767_a_filter_takes_its_choices_from_a_list_of_options_and_is_hidden_without_the_right(bool open)
+    {
+        const string page = "{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"filters\",\"component\":\"page-filters\",\"inputs\":{\"id\":\"things-filters\",\"resetUrl\":\"/p/things\"," +
+            "\"fields\":[{\"name\":\"unitId\",\"label\":{\"en\":\"Unit\",\"fa\":\"واحد\"},\"kind\":\"select\"}]},\"bindings\":{\"filterOptions\":[{\"field\":\"unitId\",\"source\":\"/d/unit-options\",\"valueField\":\"value\",\"labelField\":\"label\"}]}}]}}";
+        _store["data-source/unit-options"] = "{\"kind\":\"static\",\"items\":[{\"value\":\"u1\",\"label\":{\"en\":\"North unit\",\"fa\":\"واحد شمال\"}}]}";
+        var ui = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
+        var store = new Overlay(_files, _store);
+        var access = new Allow(open);
+        var renderer = new PageRenderer(ui.GetRequiredService<IPemsComponentRenderer>(), ui.GetRequiredService<ComponentManifestCatalog>(), store, new DataSourceExecutor(store, access, [_rows]),
+            optionLists: new FormOptionsHydrator(store, access, []));
+
+        var english = await renderer.RenderAsync(Page(page), Request(null), En);
+        var persian = await renderer.RenderAsync(Page(page), Request(null) with { Culture = "fa" }, new CultureInfo("fa"));
+
+        if (!open) { Assert.DoesNotContain("North unit", english.Html); Assert.NotEmpty(english.Problems); return; }
+        Assert.Empty(english.Problems);
+        Assert.Contains("North unit", english.Html);
+        Assert.Contains("value=\"u1\"", english.Html);
+        Assert.Contains("واحد شمال", WebUtility.HtmlDecode(persian.Html));
     }
 
     private const string ChartPage = "{\"layout\":\"list-page\",\"regions\":{\"content\":[{\"id\":\"c\",\"component\":\"def:entity-chart\",\"inputs\":{\"url\":\"/d/things-grid\",\"labelField\":\"code\"," +

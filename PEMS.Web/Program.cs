@@ -138,7 +138,8 @@ builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionGrantStore, P
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionAccess, PEMS.Persistence.Definitions.PermissionDefinitionAccess>();
 builder.Services.AddScoped<PEMS.Application.Definitions.DefinitionPipeline>();
 builder.Services.AddScoped<PEMS.Web.Definitions.PageRenderer>();
-builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionHydrator, PEMS.Web.Definitions.FormOptionsHydrator>();   // SCRUM-437: options of a form field from its data source
+builder.Services.AddScoped<PEMS.Web.Definitions.FormOptionsHydrator>();   // SCRUM-767: also the option lists of page filters
+builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionHydrator>(sp => sp.GetRequiredService<PEMS.Web.Definitions.FormOptionsHydrator>());   // SCRUM-437: options of a form field from its data source
 builder.Services.AddScoped<PEMS.Web.Definitions.ActionExecutor>();
 // SCRUM-437/578 pilot: the registered providers and handlers a definition may name
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.WorkflowExecuteAction>();
@@ -830,7 +831,7 @@ using (var scope = app.Services.CreateScope())
     await PEMS.Persistence.Seed.SystemDefinitionSeeder.SeedAsync(scope.ServiceProvider);
 
     // ADR-0017: the module-as-data appliers (record tables, permission sets, reference data, workflows, help articles) in their one order; a publish of those kinds runs the same (SCRUM-1272, before: the migrator, SCRUM-767)
-    await PEMS.Web.Definitions.ModuleDataAppliers.ApplyAsync(scope.ServiceProvider);
+    await PEMS.Web.Definitions.ModuleDataAppliers.StartAsync(scope.ServiceProvider, app.Logger);
 
     // طبق «PEMS Phase 6B Closure Validation» بند ۳: مکانیزم Development-only برای بازنشانی
     // رمز کاربر admin به مقدار پیش‌فرض مستندشده - فقط وقتی IsDevelopment() و

@@ -46,8 +46,8 @@ Status: implemented behind a feature flag, **off by default**. The migration exi
 
 1. Back up the target database.
 2. Apply the migration (`dotnet ef database update` or the deployment kit's idempotent script). It creates one table and two indexes; `Down` drops the table.
-3. Set `Features:DynamicSidebar:Enabled=true` and restart. The catalog is seeded at startup.
-4. To roll back the UI, set the flag back to `false`; the legacy sidebar returns immediately. The table can stay.
+3. Restart. The catalog is synced at every start; there is no flag (the legacy sidebar is gone).
+4. A system row that no administrator changed (`ModifiedDate` is empty) follows the shipped parent, order, icon and titles. A changed row keeps them.
 
 ## Behaviour change versus the legacy sidebar
 

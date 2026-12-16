@@ -52,6 +52,14 @@ public class DatabaseInitializerTests
     }
 
     [Fact]
+    public void SCRUM_767_only_a_database_with_unknown_and_missing_migrations_is_mixed()
+    {
+        Assert.True(new DatabaseUpdateStatusDto { UnknownMigrations = ["M99"], PendingMigrations = ["M3"] }.IsMixed);
+        Assert.False(new DatabaseUpdateStatusDto { UnknownMigrations = ["M99"] }.IsMixed);      // an older application on a newer database starts, as before
+        Assert.False(new DatabaseUpdateStatusDto { PendingMigrations = ["M3"] }.IsMixed);
+    }
+
+    [Fact]
     public void Options_default_to_a_fully_automatic_bootstrap()
     {
         var options = new DatabaseInitializationOptions();

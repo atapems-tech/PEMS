@@ -8,6 +8,14 @@ namespace PEMS.Web.Definitions;
 /// </summary>
 public static class ModuleDataAppliers
 {
+    /// <summary>SCRUM-767: the start runs every applier and ends with one line that says whether everything was updated (each problem is logged by its own applier above it).</summary>
+    public static async Task StartAsync(IServiceProvider services, ILogger logger, CancellationToken ct = default)
+    {
+        var problems = await ApplyAsync(services, ct);
+        if (problems.Count == 0) logger.LogInformation("Module data: everything of this version is applied.");
+        else logger.LogWarning("Module data: {Count} problem(s); these parts were NOT updated: {Problems}", problems.Count, string.Join(" | ", problems.Take(10)));
+    }
+
     /// <summary>Runs every applier; returns the problems they reported (each applier also logs its own).</summary>
     public static async Task<IReadOnlyList<string>> ApplyAsync(IServiceProvider services, CancellationToken ct = default)
     {

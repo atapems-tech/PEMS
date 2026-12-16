@@ -63,6 +63,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
 
         var appliedSet = new HashSet<string>(applied, StringComparer.Ordinal);
         dto.PendingMigrations = known.Where(k => !appliedSet.Contains(k)).ToList();
+        dto.UnknownMigrations = applied.Except(known, StringComparer.Ordinal).ToList();
         dto.Summary = Describe(dto);
 
         if (applied.Count > 0)
@@ -187,6 +188,9 @@ public class DatabaseUpdateService : IDatabaseUpdateService
             "The database is up to date with this application version.",
         DatabaseSetupState.UnmanagedSchema =>
             "The database has tables but no migration history (it was not created by this migrator). It is never changed automatically; restore it into an empty database or baseline it manually.",
+        DatabaseSetupState.DatabaseNewerThanApplication when s.IsMixed =>
+            $"The database is mixed: it has {s.UnknownMigrations.Count} migration(s) this version does not contain ({string.Join(", ", s.UnknownMigrations.Take(3))}) and misses {s.PendingMigrations.Count} of this version ({string.Join(", ", s.PendingMigrations.Take(3))}). " +
+            "It was probably used by another branch. Use one database per branch: give this one a new Database= name in env/local.secrets.env, or restore a backup taken before the other branch ran.",
         DatabaseSetupState.DatabaseNewerThanApplication =>
             "The database has migrations this application version does not contain. Deploy the matching or newer application version.",
         _ => "Unknown."

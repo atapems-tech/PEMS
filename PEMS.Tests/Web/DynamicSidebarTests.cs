@@ -68,7 +68,7 @@ public class DynamicSidebarTests
     public void Catalog_KeepsEveryLinkOfTheFormerSidebar_WithTheSameTargetIconTitleRuleAndOrder()
     {
         var pinned = File.ReadAllLines(Path.Combine(Root(), "PEMS.Tests", "Web", "Snapshots", "sidebar-menu.txt")).Where(l => l.Length > 0).ToList();
-        Assert.Equal(122, pinned.Count);
+        Assert.Equal(126, pinned.Count);   // 122 of the former sidebar and the four of the vendor list (SCRUM-1197)
         Assert.Equal(pinned, CatalogLines());
     }
 
@@ -477,6 +477,7 @@ public class DynamicSidebarTests
         var env = await EnvAsync(nameof(Sync_IsAdditive_UpdatesCodeOwnedFields_AndNeverOverwritesAdminChanges));
         var row = env.Ctx.NavigationMenuItems.Single(x => x.Key == "eng.vdr");
         row.TitleFa = "مدارک فروشنده"; row.Icon = "bi-star"; row.SortOrder = 5; row.IsActive = false; row.BadgeKey = NavigationBadges.TasksOpen;
+        row.ModifiedDate = DateTime.Now;                            // what UpdateAsync and MoveAsync write: the administrator's mark
         await env.Ctx.SaveChangesAsync();
 
         var changedDefs = NavigationMenuDefaults.All.Select(d => d.Key == "eng.vdr" ? d with { VisibilityRule = "Perm:VDR.View", Icon = "bi-x" } : d).ToList();
@@ -491,6 +492,29 @@ public class DynamicSidebarTests
         Assert.False(row.IsActive);
         Assert.Equal(NavigationBadges.TasksOpen, row.BadgeKey);
         Assert.Equal(0, await env.Menu.SyncDefaultsAsync(changedDefs));   // Idempotent
+    }
+
+    [Fact]
+    public async Task SCRUM_767_a_row_no_administrator_changed_takes_the_shipped_place_icon_and_titles_and_a_changed_one_keeps_them()
+    {
+        NavigationMenuItemDefinition Link(string key, int order, string icon, string parent) =>
+            NavigationMenuDefaults.All.First(d => d.ParentKey != null) with { Key = key, ParentKey = parent, SortOrder = order, Icon = icon, TitleEn = key + icon, TitleFa = key + icon };
+        var ctx = PEMS.Tests.TestSupport.PemsDbContextFactory.CreateInMemory("MenuFollow_" + Guid.NewGuid());
+        var menu = new NavigationMenuService(ctx, new MemoryCache(new MemoryCacheOptions()));
+        await menu.SyncDefaultsAsync([Link("a", 1, "bi-1", "p"), Link("b", 2, "bi-1", "p"), Link("c", 1, "bi-1", "q"), Link("d", 2, "bi-1", "q")]);
+        var off = ctx.NavigationMenuItems.Single(x => x.Key == "b"); off.IsActive = false;                           // switched off, whoever did it
+        var kept = ctx.NavigationMenuItems.Single(x => x.Key == "d"); kept.TitleEn = "Mine"; kept.ModifiedDate = DateTime.Now;
+        await ctx.SaveChangesAsync();
+
+        NavigationMenuItemDefinition[] next = [Link("a", 2, "bi-2", "p"), Link("b", 1, "bi-2", "p"), Link("c", 9, "bi-2", "q"), Link("d", 1, "bi-2", "q")];
+        Assert.Equal(3, await menu.SyncDefaultsAsync(next));
+        var rows = ctx.NavigationMenuItems.ToDictionary(x => x.Key);
+        Assert.Equal((2, "bi-2", "abi-2"), (rows["a"].SortOrder, rows["a"].Icon, rows["a"].TitleEn));
+        Assert.Equal((1, false), (rows["b"].SortOrder, rows["b"].IsActive));                                         // moved, and still off
+        Assert.Equal((1, "bi-2"), (rows["c"].SortOrder, rows["c"].Icon));                                            // the administrator arranged this parent: the order stays
+        Assert.Equal((2, "bi-1", "Mine"), (rows["d"].SortOrder, rows["d"].Icon, rows["d"].TitleEn));
+        Assert.Null(rows["a"].ModifiedDate);                                                                         // the sync leaves no administrator mark, so the next release works too
+        Assert.Equal(0, await menu.SyncDefaultsAsync(next));
     }
 
     [Fact]

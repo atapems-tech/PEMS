@@ -58,6 +58,8 @@ public class NavigationMenuService : INavigationMenuService
     {
         var existing = await _ctx.NavigationMenuItems.ToDictionaryAsync(x => x.Key, StringComparer.OrdinalIgnoreCase, ct);
         var changed = 0;
+        // SCRUM-767: ModifiedDate is the administrator's mark. The order is one thing for all children of a parent, so one moved row keeps the order of its siblings too.
+        var ordered = existing.Values.Where(x => x.ModifiedDate is not null).Select(x => x.ParentKey ?? "").ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         foreach (var d in definitions)
         {
@@ -79,6 +81,7 @@ public class NavigationMenuService : INavigationMenuService
             if (!row.IsSystem) continue;   // کلید سفارشی هم‌نام هرگز تصاحب نمی‌شود
 
             // فقط فیلدهای مالکیت کد؛ ترتیب/والد/آیکون/عنوان/نمایان‌بودن/شمارنده‌ی مدیر دست نمی‌خورد
+            // SCRUM-767: a row no administrator changed (no ModifiedDate) also takes the shipped parent, order, icon and titles, so an old database shows the sidebar of a new one; never IsActive
             var dirty = false;
             void Set<T>(T current, T value, Action<T> apply) { if (!EqualityComparer<T>.Default.Equals(current, value)) { apply(value); dirty = true; } }
             Set(row.Kind, d.Kind, v => row.Kind = v);
@@ -92,14 +95,22 @@ public class NavigationMenuService : INavigationMenuService
             Set(row.IsDefaultForController, d.IsDefaultForController, v => row.IsDefaultForController = v);
             Set(row.ExtraActiveControllers, d.ExtraActiveControllers, v => row.ExtraActiveControllers = v);
             Set(row.ActiveArea, d.ActiveArea, v => row.ActiveArea = v);
-            if (dirty) { row.ModifiedDate = DateTime.Now; changed++; }
+            if (row.ModifiedDate is null)
+            {
+                if (!ordered.Contains(d.ParentKey ?? "") && !ordered.Contains(row.ParentKey ?? "")) Set(row.SortOrder, d.SortOrder, v => row.SortOrder = v);
+                Set(row.ParentKey, d.ParentKey, v => row.ParentKey = v);
+                Set(row.Icon, d.Icon, v => row.Icon = v);
+                Set(row.TitleEn, d.TitleEn, v => row.TitleEn = v);
+                Set(row.TitleFa, d.TitleFa, v => row.TitleFa = v);
+            }
+            if (dirty) changed++;   // no ModifiedDate: the sync is not an administrator
         }
 
         // کلیدهای بازنشسته: ردیف سیستمیِ قدیمی غیرفعال می‌شود (حذف نه)
         foreach (var key in retiredKeys ?? Array.Empty<string>())
             if (existing.TryGetValue(key, out var old) && old.IsSystem && old.IsActive)
             {
-                old.IsActive = false; old.ModifiedDate = DateTime.Now; changed++;
+                old.IsActive = false; changed++;
             }
 
         if (changed > 0)
