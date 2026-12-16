@@ -36,7 +36,7 @@
         "order": 1,
         "stageType": "Sequential",
         "responsibleRole": "Erm.RiskExpert",
-        "approvalStrategy": "AnyApproval",
+        "approvalStrategy": "FirstResponse",
         "isMandatory": true
       }
     ],

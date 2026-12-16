@@ -99,8 +99,8 @@ The table `mod.tool_loans_loan` with the system columns (`Id`, `RecordKey`, `IsA
   "context": "LoanApproval",
   "name": "Tool loan approval",
   "stages": [
-    { "key": "requested", "name": "Requested", "nameFa": "درخواست شده", "order": 1, "stageType": "Sequential", "responsibleRole": "ToolLoans.StoreKeeper", "approvalStrategy": "AnyApproval", "isMandatory": true },
-    { "key": "on-loan",   "name": "On loan",   "nameFa": "در امانت",    "order": 2, "stageType": "Sequential", "responsibleRole": "ToolLoans.StoreKeeper", "approvalStrategy": "AnyApproval", "isMandatory": true }
+    { "key": "requested", "name": "Requested", "nameFa": "درخواست شده", "order": 1, "stageType": "Sequential", "responsibleRole": "ToolLoans.StoreKeeper", "approvalStrategy": "FirstResponse", "isMandatory": true },
+    { "key": "on-loan",   "name": "On loan",   "nameFa": "در امانت",    "order": 2, "stageType": "Sequential", "responsibleRole": "ToolLoans.StoreKeeper", "approvalStrategy": "FirstResponse", "isMandatory": true }
   ],
   "transitions": [
     { "from": null,        "to": "requested", "action": "Start",   "priority": 0 },

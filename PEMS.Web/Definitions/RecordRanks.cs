@@ -347,11 +347,13 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
     protected static async Task WriteAsync(PEMSDbContext db, RecordType type, RecordField field, IReadOnlyList<RankWrite> writes, string? userName, CancellationToken ct)
     {
         if (writes.Count == 0) return;
-        await using var own = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null;
-        foreach (var write in writes)
-            await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {Column(type, field.Name)} = @p0{ModelAdoptions.Stamp(type, "@p1")} WHERE {RecordSql.Sys(type, "id")} = @p2;",   // SCRUM-1323 (G-WA)
-                [write.Rank, userName, write.Id], ct);
-        if (own is not null) await own.CommitAsync(ct);
+        await RecordTransaction.RunAsync(db, async () =>
+        {
+            foreach (var write in writes)
+                await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {Column(type, field.Name)} = @p0{ModelAdoptions.Stamp(type, "@p1")} WHERE {RecordSql.Sys(type, "id")} = @p2;",   // SCRUM-1323 (G-WA)
+                    [write.Rank, userName, write.Id], ct);
+            return true;
+        }, _ => true, ct);
     }
 
     /// <summary>The row of the posted id, when it exists and the user may see it.</summary>

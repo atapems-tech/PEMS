@@ -32,7 +32,7 @@
         "order": 1,
         "stageType": "Sequential",
         "responsibleRole": "Supply.Manager",
-        "approvalStrategy": "AnyApproval",
+        "approvalStrategy": "FirstResponse",
         "isMandatory": true
       },
       {
@@ -42,7 +42,7 @@
         "order": 2,
         "stageType": "Sequential",
         "responsibleRole": "Supply.ProcessOwner",
-        "approvalStrategy": "AnyApproval",
+        "approvalStrategy": "FirstResponse",
         "isMandatory": true
       }
     ],

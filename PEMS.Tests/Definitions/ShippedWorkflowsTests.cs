@@ -23,6 +23,16 @@ public sealed class ShippedWorkflowsTests
         public Task<WorkflowValidationResult> ValidateAsync(int workflowVersionId, CancellationToken ct = default) => Task.FromResult(new WorkflowValidationResult());
     }
 
+    private sealed class AlwaysRefuses : IWorkflowVersionValidator
+    {
+        public Task<WorkflowValidationResult> ValidateAsync(int workflowVersionId, CancellationToken ct = default)
+        {
+            var result = new WorkflowValidationResult();
+            result.Issues.Add(new WorkflowValidationIssue("APPROVAL_STRATEGY_INVALID", WorkflowValidationSeverity.Error, "test"));
+            return Task.FromResult(result);
+        }
+    }
+
     private static (WorkflowShipper Shipper, PEMSDbContext Db) Setup()
     {
         var db = PemsDbContextFactory.CreateInMemory("ship-" + Guid.NewGuid());
@@ -58,6 +68,27 @@ public sealed class ShippedWorkflowsTests
         var again = await shipper.ShipAsync(Doc(V1), new WorkflowActor(null, "test"));
         Assert.Equal((ShipOutcome.Created, ShipOutcome.Unchanged), (first.Outcome, again.Outcome));
         Assert.Equal(("Published", 2, 3), ((await db.WorkflowVersions.SingleAsync()).Status, await db.WorkflowStages.CountAsync(), await db.WorkflowTransitions.CountAsync()));
+    }
+
+    /// <summary>A database that met a faulty shipped document keeps an unpublished draft of it; the corrected document of the next start is installed and published, and an edited draft stays.</summary>
+    [Theory]
+    [InlineData(false, ShipOutcome.Created)]
+    [InlineData(true, ShipOutcome.DraftOpen)]
+    public async Task SCRUM_767_a_refused_first_install_is_repaired_by_the_next_start(bool edited, ShipOutcome expected)
+    {
+        var (_, db) = Setup();
+        var actor = new WorkflowActor(null, "test");
+        var refusing = new WorkflowShipper(db, new WorkflowDefinitionService(db, new AlwaysRefuses()));
+        var faulty = V1.Replace("\"key\": \"sub\",", "\"key\": \"sub\", \"approvalStrategy\": \"AnyApproval\",");
+        await Assert.ThrowsAsync<InvalidOperationException>(() => refusing.ShipAsync(Doc(faulty), actor));
+        if (edited) { (await db.WorkflowStages.FirstAsync(s => s.Name == "Review")).ResponsibleRole = "Manager"; await db.SaveChangesAsync(); }
+
+        var shipper = new WorkflowShipper(db, new WorkflowDefinitionService(db, new AlwaysValid()));
+        Assert.Equal(expected, (await shipper.ShipAsync(Doc(V1), actor)).Outcome);
+
+        Assert.Equal(1, await db.WorkflowDefinitions.CountAsync());
+        Assert.Equal(edited ? ["Draft"] : ["Discarded", "Published"], await db.WorkflowVersions.OrderBy(v => v.VersionNumber).Select(v => v.Status).ToListAsync());
+        if (!edited) Assert.Equal(ShipOutcome.Unchanged, (await shipper.ShipAsync(Doc(V1), actor)).Outcome);
     }
 
     [Fact]

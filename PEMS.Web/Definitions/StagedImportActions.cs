@@ -714,72 +714,75 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : IAct
         var flow = await ModelFlows.ForAsync(services, target, ct);   // SCRUM-1305 (IA6): a model with a workflow starts its rows in the initial status, as a form does
         var splitField = EntityJson.Str((p["split"] as JsonObject)?["field"]);
 
-        await using var own = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null;
-        var tx = db.Database.CurrentTransaction!;
         var total = new StagedImportCommit.Unit(null);
         var unit = total;
         var targetIds = new Dictionary<int, int>();   // staged row id to the target row it wrote (a child finds its new parent)
         var rolledUp = false;
+        var commit = false;   // the plan's last step
 
-        foreach (var step in plan.Steps)
+        return await RecordTransaction.RunAsync(db, async () =>
         {
-            switch (step.Kind)
+            var tx = db.Database.CurrentTransaction!;
+            foreach (var step in plan.Steps)
             {
-                case StagedImportCommit.Steps.Unit:
-                    total.Close(unit, keys, targetIds);
-                    unit = new StagedImportCommit.Unit("imp" + step.Unit);
-                    await tx.CreateSavepointAsync(unit.Savepoint!, ct);
-                    break;
-                case StagedImportCommit.Steps.Create or StagedImportCommit.Steps.Update:
-                    unit.Rows++;
-                    if (unit.Failed) break;
-                    var row = byId[step.RowId!.Value];
-                    var reason = step.Kind == StagedImportCommit.Steps.Create ? await CreateAsync(row, step) : await UpdateAsync(row);
-                    if (reason is null) break;
-                    var numbered = StagedImportCommit.RowReason(row, reason);
-                    if (plan.UndoAllOnRefusal) return StagedImportCommit.Result.Refused(numbered);   // all or nothing: the transaction is not committed
-                    if (unit.Savepoint is not null)
-                    {
-                        await tx.RollbackToSavepointAsync(unit.Savepoint, ct);   // a group is committed whole or not at all
-                        unit.Failed = true;
-                        unit.Reason = numbered;
-                    }
-                    else
-                    {
-                        unit.Refused++;
-                        unit.Reasons.Add(numbered);
-                    }
-                    break;
-                case StagedImportCommit.Steps.Hook:
-                    total.Close(unit, keys, targetIds);
-                    unit = total;
-                    await RollupsAsync();
-                    var (hooked, hookRefusal) = await StagedImportSteps.RunAsync(services, options.Hook!,
-                        new ImportStepCall("commit", target.Key, batchId, total.Committed, p, options.Flush, user, invocation.Roles, invocation.Culture, services), ct);
-                    if (hookRefusal is not null) return StagedImportCommit.Result.Refused(hookRefusal);
-                    if (hooked!.Errors.Count > 0)
-                        return StagedImportCommit.Result.Refused(Msg("The commit step found errors in some rows; nothing was committed.", "گام ثبت نهایی در برخی ردیف‌ها خطا یافت؛ چیزی ثبت نشد."), hooked.Errors);
-                    break;
-                case StagedImportCommit.Steps.Batch:
-                    total.Close(unit, keys, targetIds);
-                    unit = total;
-                    await RollupsAsync();
-                    // the batch stays InReview while a partial commit leaves rows that are neither committed nor rejected (MRS)
-                    var pending = options.Partial
-                        ? Convert.ToInt32(await RecordDb.ScalarAsync(db,
-                            $"SELECT COUNT(*) FROM {RecordSql.Quoted(StagedImportStageAction.RowRecordType)} WHERE [BatchId] = @p0 AND [CommittedRecordId] IS NULL AND ([Decision] IS NULL OR [Decision] <> 'Rejected');",
-                            [batchId], ct) ?? 0, CultureInfo.InvariantCulture)
-                        : 0;
-                    await RecordDb.ExecuteAsync(db,
-                        $"UPDATE {RecordSql.Quoted(StagedImportStageAction.BatchRecordType)} SET [Status] = @p0, [CommittedRows] = ISNULL([CommittedRows], 0) + @p1, [CreatedRows] = ISNULL([CreatedRows], 0) + @p2, [UpdatedRows] = ISNULL([UpdatedRows], 0) + @p3, [SkippedRows] = ISNULL([SkippedRows], 0) + @p4, [CommittedBy] = @p5, [CommittedAt] = SYSUTCDATETIME(), [UpdatedAtUtc] = SYSUTCDATETIME(), [UpdatedBy] = @p5 WHERE [Id] = @p6;",
-                        [pending > 0 ? StagedImportCommit.InReview : "Committed", total.Created + total.Updated, total.Created, total.Updated, total.Skipped + total.Refused, user, batchId], ct);
-                    break;
-                case StagedImportCommit.Steps.Commit:
-                    if (own is not null) await own.CommitAsync(ct);
-                    break;
+                switch (step.Kind)
+                {
+                    case StagedImportCommit.Steps.Unit:
+                        total.Close(unit, keys, targetIds);
+                        unit = new StagedImportCommit.Unit("imp" + step.Unit);
+                        await tx.CreateSavepointAsync(unit.Savepoint!, ct);
+                        break;
+                    case StagedImportCommit.Steps.Create or StagedImportCommit.Steps.Update:
+                        unit.Rows++;
+                        if (unit.Failed) break;
+                        var row = byId[step.RowId!.Value];
+                        var reason = step.Kind == StagedImportCommit.Steps.Create ? await CreateAsync(row, step) : await UpdateAsync(row);
+                        if (reason is null) break;
+                        var numbered = StagedImportCommit.RowReason(row, reason);
+                        if (plan.UndoAllOnRefusal) return StagedImportCommit.Result.Refused(numbered);   // all or nothing: the transaction is not committed
+                        if (unit.Savepoint is not null)
+                        {
+                            await tx.RollbackToSavepointAsync(unit.Savepoint, ct);   // a group is committed whole or not at all
+                            unit.Failed = true;
+                            unit.Reason = numbered;
+                        }
+                        else
+                        {
+                            unit.Refused++;
+                            unit.Reasons.Add(numbered);
+                        }
+                        break;
+                    case StagedImportCommit.Steps.Hook:
+                        total.Close(unit, keys, targetIds);
+                        unit = total;
+                        await RollupsAsync();
+                        var (hooked, hookRefusal) = await StagedImportSteps.RunAsync(services, options.Hook!,
+                            new ImportStepCall("commit", target.Key, batchId, total.Committed, p, options.Flush, user, invocation.Roles, invocation.Culture, services), ct);
+                        if (hookRefusal is not null) return StagedImportCommit.Result.Refused(hookRefusal);
+                        if (hooked!.Errors.Count > 0)
+                            return StagedImportCommit.Result.Refused(Msg("The commit step found errors in some rows; nothing was committed.", "گام ثبت نهایی در برخی ردیف‌ها خطا یافت؛ چیزی ثبت نشد."), hooked.Errors);
+                        break;
+                    case StagedImportCommit.Steps.Batch:
+                        total.Close(unit, keys, targetIds);
+                        unit = total;
+                        await RollupsAsync();
+                        // the batch stays InReview while a partial commit leaves rows that are neither committed nor rejected (MRS)
+                        var pending = options.Partial
+                            ? Convert.ToInt32(await RecordDb.ScalarAsync(db,
+                                $"SELECT COUNT(*) FROM {RecordSql.Quoted(StagedImportStageAction.RowRecordType)} WHERE [BatchId] = @p0 AND [CommittedRecordId] IS NULL AND ([Decision] IS NULL OR [Decision] <> 'Rejected');",
+                                [batchId], ct) ?? 0, CultureInfo.InvariantCulture)
+                            : 0;
+                        await RecordDb.ExecuteAsync(db,
+                            $"UPDATE {RecordSql.Quoted(StagedImportStageAction.BatchRecordType)} SET [Status] = @p0, [CommittedRows] = ISNULL([CommittedRows], 0) + @p1, [CreatedRows] = ISNULL([CreatedRows], 0) + @p2, [UpdatedRows] = ISNULL([UpdatedRows], 0) + @p3, [SkippedRows] = ISNULL([SkippedRows], 0) + @p4, [CommittedBy] = @p5, [CommittedAt] = SYSUTCDATETIME(), [UpdatedAtUtc] = SYSUTCDATETIME(), [UpdatedBy] = @p5 WHERE [Id] = @p6;",
+                            [pending > 0 ? StagedImportCommit.InReview : "Committed", total.Created + total.Updated, total.Created, total.Updated, total.Skipped + total.Refused, user, batchId], ct);
+                        break;
+                    case StagedImportCommit.Steps.Commit:
+                        commit = true;
+                        break;
+                }
             }
-        }
-        return new StagedImportCommit.Result(total.Created, total.Updated, total.Skipped, total.Refused, total.Reasons, null, []);
+            return new StagedImportCommit.Result(total.Created, total.Updated, total.Skipped, total.Refused, total.Reasons, null, []);
+        }, _ => commit, ct);
 
         async Task RollupsAsync()
         {

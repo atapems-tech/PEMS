@@ -38,7 +38,7 @@
         "order": 1,
         "stageType": "Sequential",
         "responsibleRole": "Knowledge.UnitManager",
-        "approvalStrategy": "AnyApproval",
+        "approvalStrategy": "FirstResponse",
         "isMandatory": true
       },
       {
@@ -48,7 +48,7 @@
         "order": 2,
         "stageType": "Sequential",
         "responsibleRole": "Knowledge.ProcessOwner",
-        "approvalStrategy": "AnyApproval",
+        "approvalStrategy": "FirstResponse",
         "isMandatory": true
       }
     ],

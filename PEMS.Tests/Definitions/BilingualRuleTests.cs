@@ -40,7 +40,7 @@ public sealed class BilingualRuleTests
     {
         const string wf = """
             { "module": "ToolLoans", "context": "LoanApproval", "name": "Tool loan approval",
-              "stages": [ { "key": "requested", "name": "Requested", "nameFa": "درخواست شده", "order": 1, "stageType": "Sequential", "responsibleRole": "ToolLoans.StoreKeeper", "approvalStrategy": "AnyApproval", "isMandatory": true } ],
+              "stages": [ { "key": "requested", "name": "Requested", "nameFa": "درخواست شده", "order": 1, "stageType": "Sequential", "responsibleRole": "ToolLoans.StoreKeeper", "approvalStrategy": "FirstResponse", "isMandatory": true } ],
               "transitions": [ { "from": null, "to": "requested", "action": "Start", "priority": 0 }, { "from": "requested", "to": null, "action": "Approve", "priority": 0, "label": "Approve" } ] }
             """;
         Assert.Contains(new WorkflowDefinitionKind().Validate(wf, new DefinitionLimits()), e => e.Pointer == "/transitions/1/labelFa");

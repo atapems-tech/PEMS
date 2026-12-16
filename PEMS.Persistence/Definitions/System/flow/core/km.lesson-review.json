@@ -38,7 +38,7 @@
         "order": 1,
         "stageType": "Sequential",
         "responsibleRole": "Knowledge.Specialist",
-        "approvalStrategy": "AnyApproval",
+        "approvalStrategy": "FirstResponse",
         "isMandatory": true,
         "timeoutHours": 120,
         "escalationRole": "Knowledge.ProcessOwner"
@@ -50,7 +50,7 @@
         "order": 2,
         "stageType": "Sequential",
         "responsibleRole": "Knowledge.ExpertReviewer",
-        "approvalStrategy": "AnyApproval",
+        "approvalStrategy": "FirstResponse",
         "isMandatory": true
       },
       {
@@ -60,7 +60,7 @@
         "order": 3,
         "stageType": "Sequential",
         "responsibleRole": "Knowledge.Specialist",
-        "approvalStrategy": "AnyApproval",
+        "approvalStrategy": "FirstResponse",
         "isMandatory": true
       },
       {
@@ -70,7 +70,7 @@
         "order": 4,
         "stageType": "Sequential",
         "responsibleRole": "Knowledge.Specialist",
-        "approvalStrategy": "AnyApproval",
+        "approvalStrategy": "FirstResponse",
         "isMandatory": true
       }
     ],

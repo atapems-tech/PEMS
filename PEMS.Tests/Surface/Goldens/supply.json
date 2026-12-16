@@ -22841,7 +22841,7 @@
       "name": "Award approval",
       "statuses": {
         "approval": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "Supply.Manager",
           "title": {
@@ -22851,7 +22851,7 @@
           "type": "Sequential"
         },
         "notification": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 3,
           "role": "Supply.Buyer",
           "title": {
@@ -22861,7 +22861,7 @@
           "type": "Sequential"
         },
         "proposed": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "Supply.Committee",
           "title": {
@@ -22888,7 +22888,7 @@
       "name": "Supplier blocking",
       "statuses": {
         "active": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "Supply.ProcessOwner",
           "title": {
@@ -22898,7 +22898,7 @@
           "type": "Sequential"
         },
         "proposed": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "Supply.ProcessOwner",
           "title": {
@@ -22923,7 +22923,7 @@
       "name": "Supplier evaluation approval",
       "statuses": {
         "submitted": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "Supply.Manager",
           "title": {
@@ -22946,7 +22946,7 @@
       "name": "Opening minutes sign-off",
       "statuses": {
         "opened": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "Supply.Committee",
           "title": {
@@ -22969,7 +22969,7 @@
       "name": "Annual plan approval",
       "statuses": {
         "approval": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "Supply.ProcessOwner",
           "title": {
@@ -22979,7 +22979,7 @@
           "type": "Sequential"
         },
         "draft": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "Supply.Manager",
           "title": {
@@ -23004,7 +23004,7 @@
       "name": "Purchase route review",
       "statuses": {
         "review": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "Supply.Manager",
           "title": {

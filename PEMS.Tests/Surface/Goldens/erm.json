@@ -54405,7 +54405,7 @@
       "name": "Committee approval",
       "statuses": {
         "draft": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "Erm.RiskManager",
           "title": {
@@ -54415,7 +54415,7 @@
           "type": "Sequential"
         },
         "review": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "Erm.Committee",
           "title": {
@@ -54463,7 +54463,7 @@
       "name": "Risk audit",
       "statuses": {
         "in-progress": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "Erm.Auditor",
           "title": {
@@ -54473,7 +54473,7 @@
           "type": "Sequential"
         },
         "planned": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "Erm.Auditor",
           "title": {
@@ -54483,7 +54483,7 @@
           "type": "Sequential"
         },
         "reported": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 3,
           "role": "Erm.RiskManager",
           "title": {
@@ -54537,7 +54537,7 @@
       "name": "Risk event review",
       "statuses": {
         "reported": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "Erm.RiskExpert",
           "title": {
@@ -54577,7 +54577,7 @@
       "name": "Risk identification review",
       "statuses": {
         "active": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "Erm.RiskOwner",
           "title": {
@@ -54587,7 +54587,7 @@
           "type": "Sequential"
         },
         "submitted": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "Erm.RiskExpert",
           "title": {

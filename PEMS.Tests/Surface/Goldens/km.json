@@ -48593,7 +48593,7 @@
       "name": "Tacit knowledge interview",
       "statuses": {
         "draft-approval": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "escalationRole": "Knowledge.ProcessOwner",
           "order": 2,
           "role": "Knowledge.UnitManager",
@@ -48605,7 +48605,7 @@
           "type": "Sequential"
         },
         "held": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "Knowledge.Specialist",
           "title": {
@@ -48644,7 +48644,7 @@
       "name": "Lesson learned review",
       "statuses": {
         "completeness-check": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "escalationRole": "Knowledge.ProcessOwner",
           "order": 1,
           "role": "Knowledge.Specialist",
@@ -48656,7 +48656,7 @@
           "type": "Sequential"
         },
         "expert-review": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "Knowledge.ExpertReviewer",
           "title": {
@@ -48666,7 +48666,7 @@
           "type": "Sequential"
         },
         "in-action": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 4,
           "role": "Knowledge.Specialist",
           "title": {
@@ -48676,7 +48676,7 @@
           "type": "Sequential"
         },
         "publication": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 3,
           "role": "Knowledge.Specialist",
           "title": {
@@ -48739,7 +48739,7 @@
       "name": "Critical knowledge identification round",
       "statuses": {
         "owner-approval": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "Knowledge.ProcessOwner",
           "title": {
@@ -48749,7 +48749,7 @@
           "type": "Sequential"
         },
         "unit-review": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "Knowledge.UnitManager",
           "title": {
@@ -48788,7 +48788,7 @@
       "name": "Suggestion and critique review",
       "statuses": {
         "acknowledgement": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "escalationRole": "Knowledge.ProcessOwner",
           "order": 1,
           "role": "Knowledge.SuggestionSecretary",
@@ -48800,7 +48800,7 @@
           "type": "Sequential"
         },
         "committee": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 4,
           "role": "Knowledge.SuggestionCommittee",
           "title": {
@@ -48810,7 +48810,7 @@
           "type": "Sequential"
         },
         "expert-review": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "escalationRole": "Knowledge.ProcessOwner",
           "order": 3,
           "role": "Knowledge.ExpertReviewer",
@@ -48822,7 +48822,7 @@
           "type": "Sequential"
         },
         "implementation": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 5,
           "role": "Knowledge.SuggestionSecretary",
           "title": {
@@ -48832,7 +48832,7 @@
           "type": "Sequential"
         },
         "reward": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 6,
           "role": "Knowledge.Hr",
           "title": {
@@ -48842,7 +48842,7 @@
           "type": "Sequential"
         },
         "screening": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "Knowledge.SuggestionSecretary",
           "title": {

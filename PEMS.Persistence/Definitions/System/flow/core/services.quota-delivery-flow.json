@@ -36,7 +36,7 @@
         "order": 1,
         "stageType": "Sequential",
         "responsibleRole": "Services.AccommodationOfficer",
-        "approvalStrategy": "AnyApproval",
+        "approvalStrategy": "FirstResponse",
         "isMandatory": true,
         "businessStatus": "delivery"
       },
@@ -46,7 +46,7 @@
         "nameFa": "تأیید تحویل‌گیرنده",
         "order": 2,
         "stageType": "Sequential",
-        "approvalStrategy": "AnyApproval",
+        "approvalStrategy": "FirstResponse",
         "isMandatory": true,
         "businessStatus": "receipt",
         "responsible": {

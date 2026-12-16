@@ -42,6 +42,9 @@ public sealed class WorkflowDefinitionKind : IDefinitionKind
             if (!StageKey.IsMatch(EntityJson.Str(s["key"]) ?? "")) errors.Add(new($"/stages/{i}/key", "invalid-key", "Def_Err_Key", "A stage key is small letters, digits and - (it becomes the record's status)."));
             if (string.IsNullOrWhiteSpace(EntityJson.Str(s["name"]))) errors.Add(new($"/stages/{i}/name", "missing-translation", "Def_Err_Translation", "A stage has its English name (name) as well as nameFa."));
             if (string.IsNullOrWhiteSpace(EntityJson.Str(s["nameFa"]))) errors.Add(new($"/stages/{i}/nameFa", "missing-translation", "Def_Err_Translation", "A stage has its Persian name (nameFa) as well as name."));
+            // SCRUM-767: a strategy the engine does not know was found only when the workflow was installed on SQL Server, and the workflow was then left out
+            if (s.ContainsKey("approvalStrategy") && !PEMS.WorkflowPlatform.Services.ApprovalOutcome.Strategies.Contains(EntityJson.Str(s["approvalStrategy"]) ?? ""))
+                errors.Add(new($"/stages/{i}/approvalStrategy", "unknown-value", "Def_Err_Type", "approvalStrategy is one of " + string.Join(", ", PEMS.WorkflowPlatform.Services.ApprovalOutcome.Strategies.Order(StringComparer.Ordinal)) + "."));
         }
         var transitions = root["transitions"] as JsonArray ?? [];
         for (var i = 0; i < transitions.Count; i++)

@@ -60,10 +60,8 @@ public static class RecordWrites
         Func<ActionOutcome?>? gate, CancellationToken ct, JsonObject? parameters = null)
     {
         var flow = await ModelFlows.ForAsync(services, type, ct);
-        await using var own = flow is not null && db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null;   // SCRUM-1264: the row and its start in the history together
-        if (await CreateRowAsync(services, db, type, row, userName, roles, gate, flow, parameters, rollups: true, ct) is { } refused) return refused;
-        if (own is not null) await own.CommitAsync(ct);
-        return null;
+        Task<ActionOutcome?> Create() => CreateRowAsync(services, db, type, row, userName, roles, gate, flow, parameters, rollups: true, ct);
+        return flow is null ? await Create() : await RecordTransaction.RunAsync(db, Create, refused => refused is null, ct);   // SCRUM-1264: the row and its start in the history together
     }
 
     /// <summary>

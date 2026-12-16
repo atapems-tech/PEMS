@@ -5122,7 +5122,7 @@
       "name": "Maturity assessment",
       "statuses": {
         "approval": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "Maturity.ProcessOwner",
           "title": {

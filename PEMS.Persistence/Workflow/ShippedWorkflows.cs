@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Persistence.Context;
+using PEMS.WorkflowPlatform.Entities;
 using PEMS.WorkflowPlatform.Interfaces;
 
 namespace PEMS.Persistence.Workflow;
@@ -159,15 +160,15 @@ public sealed class WorkflowShipper(PEMSDbContext db, IWorkflowDefinitionService
         if (definition is null)
         {
             definition = await defs.CreateDefinitionAsync(shipped.Name, shipped.Context, shipped.Module, shipped.Description, actor, ct);
-            var first = await defs.CreateDraftVersionAsync(definition.WorkflowDefinitionId, actor, shipped.Marker, ct);
-            await FillAsync(first.WorkflowVersionId, shipped, actor, ct);
-            var result = await defs.ValidateVersionAsync(first.WorkflowVersionId, actor, ct);
-            if (!result.IsValid) throw new InvalidOperationException($"The shipped workflow '{shipped.Name}' is not valid: " + string.Join("; ", result.Errors.Select(e => $"{e.Code}: {e.Message}")));
-            await defs.PublishVersionAsync(first.WorkflowVersionId, actor, null, ct);
-            return new ShipResult(ShipOutcome.Created, [], first.WorkflowVersionId);
+            return await PublishFirstAsync(definition.WorkflowDefinitionId, shipped, actor, ct);
         }
 
         var versions = await db.WorkflowVersions.Where(v => v.WorkflowDefinitionId == definition.WorkflowDefinitionId).ToListAsync(ct);
+        if (await FailedInstallAsync(versions, shipped, ct) is { } failed)
+        {
+            await defs.DiscardDraftAsync(failed.WorkflowVersionId, actor, ct);
+            return await PublishFirstAsync(definition.WorkflowDefinitionId, shipped, actor, ct);
+        }
         if (versions.Any(v => v.ChangeSummary != null && v.ChangeSummary.StartsWith(shipped.Marker, StringComparison.Ordinal))) return new ShipResult(ShipOutcome.Unchanged, []);
         if (versions.Any(v => v.Status is "Draft" or "Validated")) return new ShipResult(ShipOutcome.DraftOpen, []);
 
@@ -177,6 +178,27 @@ public sealed class WorkflowShipper(PEMSDbContext db, IWorkflowDefinitionService
         var draft = await defs.CreateDraftVersionAsync(definition.WorkflowDefinitionId, actor, shipped.Marker + UpstreamNote, ct);
         await FillAsync(draft.WorkflowVersionId, shipped, actor, ct);
         return new ShipResult(ShipOutcome.UpstreamStored, changes, draft.WorkflowVersionId);
+    }
+
+    private async Task<ShipResult> PublishFirstAsync(int definitionId, ShippedWorkflow shipped, WorkflowActor actor, CancellationToken ct)
+    {
+        var first = await defs.CreateDraftVersionAsync(definitionId, actor, shipped.Marker, ct);
+        await FillAsync(first.WorkflowVersionId, shipped, actor, ct);
+        var result = await defs.ValidateVersionAsync(first.WorkflowVersionId, actor, ct);
+        if (!result.IsValid) throw new InvalidOperationException($"The shipped workflow '{shipped.Name}' is not valid: " + string.Join("; ", result.Errors.Select(e => $"{e.Code}: {e.Message}")));
+        await defs.PublishVersionAsync(first.WorkflowVersionId, actor, null, ct);
+        return new ShipResult(ShipOutcome.Created, [], first.WorkflowVersionId);
+    }
+
+    /// <summary>
+    /// SCRUM-767: the draft a refused first install left behind: the workflow never had a published version, its one open version is the shipper's own draft, and nobody changed its structure. It is
+    /// installed again at the next start, so a database that met a faulty shipped document repairs itself. Null when there is none; a draft an administrator changed is theirs and stays.
+    /// </summary>
+    private async Task<WorkflowVersion?> FailedInstallAsync(List<WorkflowVersion> versions, ShippedWorkflow shipped, CancellationToken ct)
+    {
+        if (versions.Any(v => v.Status is not ("Draft" or "Discarded")) || versions.Where(v => v.Status == "Draft").ToList() is not [var draft]) return null;
+        if (draft.ChangeSummary?.StartsWith("shipped:", StringComparison.Ordinal) != true || draft.ChangeSummary.EndsWith(UpstreamNote, StringComparison.Ordinal)) return null;
+        return Diff(shipped, await StructureOfAsync(draft.WorkflowVersionId, ct)).Count == 0 ? draft : null;
     }
 
     private async Task FillAsync(int versionId, ShippedWorkflow shipped, WorkflowActor actor, CancellationToken ct)

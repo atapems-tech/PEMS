@@ -82577,7 +82577,7 @@
       "name": "Day-labour request approval",
       "statuses": {
         "attendance": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 3,
           "role": "Services.GeneralServicesOfficer",
           "status": "attendance",
@@ -82588,7 +82588,7 @@
           "type": "Sequential"
         },
         "security-approval": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "Services.Security",
           "status": "security-approval",
@@ -82599,7 +82599,7 @@
           "type": "Sequential"
         },
         "services-approval": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "Services.Manager",
           "status": "services-approval",
@@ -82656,7 +82656,7 @@
       "name": "Monthly quota delivery",
       "statuses": {
         "delivery": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "Services.AccommodationOfficer",
           "status": "delivery",
@@ -82667,7 +82667,7 @@
           "type": "Sequential"
         },
         "receipt": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "responsible": "record-field.receiver",
           "status": "receipt",
@@ -82712,7 +82712,7 @@
       "name": "Sport activity plan and log",
       "statuses": {
         "plan-approval": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "Services.Manager",
           "status": "plan-approval",
@@ -82723,7 +82723,7 @@
           "type": "Sequential"
         },
         "planned": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "Services.SportOfficer",
           "status": "planned",
@@ -82774,7 +82774,7 @@
       "name": "Service-staff evaluation approval",
       "statuses": {
         "manager-approval": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "Services.Manager",
           "status": "manager-approval",
@@ -82785,7 +82785,7 @@
           "type": "Sequential"
         },
         "scoring": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "Services.GeneralServicesOfficer",
           "status": "scoring",
@@ -82830,7 +82830,7 @@
       "name": "Taxi request approval",
       "statuses": {
         "head-approval": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "Services.Manager",
           "status": "head-approval",
@@ -82841,7 +82841,7 @@
           "type": "Sequential"
         },
         "manager-approval": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "responsible": "requester-manager-1",
           "status": "manager-approval",
@@ -82892,7 +82892,7 @@
       "name": "Travel cost claim approval",
       "statuses": {
         "finance-handoff": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 4,
           "role": "Services.Manager",
           "status": "finance-handoff",
@@ -82903,7 +82903,7 @@
           "type": "Sequential"
         },
         "head-approval": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 3,
           "role": "Services.Manager",
           "status": "head-approval",
@@ -82914,7 +82914,7 @@
           "type": "Sequential"
         },
         "manager-approval": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "responsible": "requester-manager-1",
           "status": "manager-approval",
@@ -82925,7 +82925,7 @@
           "type": "Sequential"
         },
         "travel-check": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "Services.TravelOfficer",
           "status": "travel-check",
@@ -82994,7 +82994,7 @@
       "name": "Vehicle request approval",
       "statuses": {
         "allocation": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 3,
           "role": "Services.VehicleOfficer",
           "status": "allocation",
@@ -83005,7 +83005,7 @@
           "type": "Sequential"
         },
         "head-approval": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "Services.Manager",
           "status": "head-approval",
@@ -83016,7 +83016,7 @@
           "type": "Sequential"
         },
         "in-use": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 4,
           "role": "Services.VehicleOfficer",
           "status": "in-use",
@@ -83027,7 +83027,7 @@
           "type": "Sequential"
         },
         "manager-approval": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "responsible": "requester-manager-1",
           "status": "manager-approval",
