@@ -8665,6 +8665,7 @@
         "comments",
         "comments.grid",
         "h-history",
+        "workflow-timeline",
         "history",
         "history.grid",
         "h-holds",
@@ -12057,6 +12058,9 @@
             "annotationsUrl": "/d/eng-doc-pins?f.id={{params.id|url}}",
             "saveUrl": "/a/eng-doc-comment-pin"
           }
+        },
+        "workflow-timeline": {
+          "component": "workflow-history"
         }
       },
       "permission": "EngineeringDocuments.View",
@@ -12064,7 +12068,8 @@
         "Instance \"head\": the record cannot be read here.": true,
         "Instance \"op-summary\": the record cannot be read here.": true,
         "Instance \"stepper\": the steps cannot be read here.": true,
-        "Instance \"viewer\": the record cannot be read here.": true
+        "Instance \"viewer\": the record cannot be read here.": true,
+        "Instance \"workflow-timeline\": the workflow history cannot be read here.": true
       },
       "route": "eng-doc-details",
       "title": {
@@ -15965,7 +15970,8 @@
           "summary-quick-actions": true,
           "transmittals": true,
           "transmittals.grid": true,
-          "viewer": true
+          "viewer": true,
+          "workflow-timeline": true
         },
         "/p/eng-docs": {
           "eng-docs-counts": true,
@@ -16254,7 +16260,8 @@
           "summary-quick-actions": true,
           "transmittals": true,
           "transmittals.grid": true,
-          "viewer": true
+          "viewer": true,
+          "workflow-timeline": true
         },
         "/p/eng-docs": {
           "eng-docs-counts": true,
@@ -16548,7 +16555,8 @@
           "summary-quick-actions": true,
           "transmittals": true,
           "transmittals.grid": true,
-          "viewer": true
+          "viewer": true,
+          "workflow-timeline": true
         },
         "/p/eng-docs": {
           "eng-docs-counts": true,
@@ -16838,7 +16846,8 @@
           "summary-quick-actions": true,
           "transmittals": true,
           "transmittals.grid": true,
-          "viewer": true
+          "viewer": true,
+          "workflow-timeline": true
         },
         "/p/eng-docs": {
           "eng-docs-counts": true,
@@ -22092,7 +22101,8 @@
           "summary-quick-actions": true,
           "transmittals": true,
           "transmittals.grid": true,
-          "viewer": true
+          "viewer": true,
+          "workflow-timeline": true
         },
         "/p/eng-docs": {
           "eng-docs-counts": true,
@@ -22364,7 +22374,8 @@
           "summary-quick-actions": true,
           "transmittals": true,
           "transmittals.grid": true,
-          "viewer": true
+          "viewer": true,
+          "workflow-timeline": true
         },
         "/p/eng-docs": {
           "eng-docs-counts": true,

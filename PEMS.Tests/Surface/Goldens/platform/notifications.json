@@ -18,11 +18,11 @@
     "/p/notifications": {
       "key": "notifications",
       "kind": "page",
-      "layout": "detail-page",
+      "layout": "list-page",
       "partOrder": [
-        "filters",
         "mark-all",
         "dismiss-all",
+        "filter-pills",
         "inbox"
       ],
       "parts": {
@@ -33,47 +33,17 @@
             "fa": "رد کردن همه"
           }
         },
-        "filters": {
-          "component": "page-filters",
-          "fieldOrder": [
-            "filter"
-          ],
-          "fields": {
-            "filter": {
-              "kind": "select",
-              "label": {
-                "en": "Show",
-                "fa": "نمایش"
-              },
-              "name": "filter",
-              "options": [
-                {
-                  "label": {
-                    "en": "Unread",
-                    "fa": "خوانده‌نشده"
-                  },
-                  "value": "unread"
-                },
-                {
-                  "label": {
-                    "en": "Read",
-                    "fa": "خوانده‌شده"
-                  },
-                  "value": "read"
-                },
-                {
-                  "label": {
-                    "en": "Dismissed",
-                    "fa": "ردشده"
-                  },
-                  "value": "dismissed"
-                }
-              ],
-              "value": "{{params.filter}}"
-            }
+        "filter-pills": {
+          "component": "side-panel-nav",
+          "label": {
+            "en": "Filter notifications",
+            "fa": "فیلتر اعلان‌ها"
           },
           "links": {
-            "resetUrl": "/p/notifications"
+            "items[all].href": "/p/notifications?filter=all",
+            "items[dismissed].href": "/p/notifications?filter=dismissed",
+            "items[read].href": "/p/notifications?filter=read",
+            "items[unread].href": "/p/notifications?filter=unread"
           }
         },
         "inbox": {
@@ -105,6 +75,7 @@
                     "fa": "خوانده شد"
                   },
                   "method": "post",
+                  "showWhen": "row.status == 'Unread'",
                   "tone": "secondary",
                   "url": "/a/notification-mark-read",
                   "values": {}
@@ -120,6 +91,7 @@
                     "fa": "رد کردن"
                   },
                   "method": "post",
+                  "showWhen": "row.status != 'Dismissed'",
                   "tone": "secondary",
                   "url": "/a/notification-dismiss",
                   "values": {}
@@ -138,7 +110,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 220
+              "width": 140
             },
             "createdDate": {
               "actions": [],
@@ -154,8 +126,8 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 160
+              "type": "date",
+              "width": 150
             },
             "message": {
               "actions": [],
@@ -188,8 +160,13 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
-              "type": "text",
-              "width": 110
+              "tones": {
+                "Dismissed": "muted",
+                "Read": "secondary",
+                "Unread": "primary"
+              },
+              "type": "badge",
+              "width": 135
             },
             "title": {
               "actions": [],
@@ -200,6 +177,7 @@
               },
               "hidden": false,
               "hideZero": false,
+              "href": "/x/notification-open?id={id}",
               "inlineActions": 1,
               "key": "title",
               "revealOnHover": false,
@@ -261,7 +239,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -280,7 +258,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -299,7 +277,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -318,7 +296,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -337,7 +315,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -356,7 +334,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -375,7 +353,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -394,7 +372,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -413,7 +391,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -432,7 +410,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -451,7 +429,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -470,7 +448,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -489,7 +467,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -508,7 +486,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -527,7 +505,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -546,7 +524,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -565,7 +543,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -584,7 +562,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -603,7 +581,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -622,7 +600,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -641,7 +619,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -660,7 +638,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -679,7 +657,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -698,7 +676,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -717,7 +695,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -736,7 +714,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -755,7 +733,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -774,7 +752,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -793,7 +771,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -812,7 +790,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -831,7 +809,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -850,7 +828,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -869,7 +847,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -888,7 +866,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -907,7 +885,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -926,7 +904,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -945,7 +923,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -964,7 +942,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -983,7 +961,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1002,7 +980,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1021,7 +999,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1040,7 +1018,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1059,7 +1037,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1078,7 +1056,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1097,7 +1075,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1116,7 +1094,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1135,7 +1113,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1154,7 +1132,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1173,7 +1151,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1192,7 +1170,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1211,7 +1189,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1230,7 +1208,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1249,7 +1227,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1268,7 +1246,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1287,7 +1265,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1306,7 +1284,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1325,7 +1303,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1344,7 +1322,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1363,7 +1341,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1382,7 +1360,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1401,7 +1379,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1420,7 +1398,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1439,7 +1417,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1458,7 +1436,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1477,7 +1455,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1496,7 +1474,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1515,7 +1493,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1534,7 +1512,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1553,7 +1531,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1572,7 +1550,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1591,7 +1569,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1610,7 +1588,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1629,7 +1607,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1648,7 +1626,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1667,7 +1645,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1686,7 +1664,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1705,7 +1683,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1724,7 +1702,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1743,7 +1721,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1762,7 +1740,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1781,7 +1759,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1800,7 +1778,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
@@ -1819,7 +1797,7 @@
       "shows": {
         "/p/notifications": {
           "dismiss-all": true,
-          "filters": true,
+          "filter-pills": true,
           "inbox": {
             "dismiss": true,
             "open": true,
