@@ -1,6 +1,6 @@
 # 10. Robust Flexible DEC - the development pattern of PEMS (a module is data)
 
-Status: v2.0 - 2026-12-03 (owner decisions 2026-11-19, 2026-11-28/29, 2026-12-02 and 2026-12-03; [ADR-0017](../../plan/adr/0017-module-as-data.md), SCRUM-997, SCRUM-1038). **Section 0 is the one pattern every change follows**, a screen, a bug fix, a module, an engine or a component change; sections 1 to 8 apply it to a module. Read it before any task that changes product behaviour.
+Status: v2.1 - 2026-12-16 (owner decisions 2026-11-19, 2026-11-28/29, 2026-12-02, 2026-12-03 and 2026-12-16 (section 0.2a); [ADR-0017](../../plan/adr/0017-module-as-data.md), SCRUM-997, SCRUM-1038). **Section 0 is the one pattern every change follows**, a screen, a bug fix, a module, an engine or a component change; sections 1 to 8 apply it to a module. Read it before any task that changes product behaviour.
 
 ## 0. Robust Flexible DEC: the one pattern (owner 2026-12-03, SCRUM-1038)
 
@@ -19,7 +19,7 @@ Database (definitions + records)  ->  Engines (page, form, data, action, workflo
 ### 0.2 The seven rules
 
 1. **The database holds everything**: page, form, dashboard, workflow, menu, route, data-source, action, permission and reference-data definitions, record types and their fields, access rules, and the records. JSON files are only the **install package**: `SystemDefinitionSeeder` writes `PEMS.Persistence/Definitions/System/{kind}/{appKey}/{key}.json` into the definition tables at every start, the migrator package does the same for a customer (section 5).
-2. **The engines read only the database and know no module.** No module key, screen key, route or entity name in engine code; a module differs from another only by its definitions.
+2. **The engines read only the database and know no module.** No module key, screen key, route or entity name in engine code; a module differs from another only by its definitions. The one exception is a special behaviour switched on by the slug of a definition, under the conditions of section 0.2a.
 3. **The engines build the page, form, dashboard or flow by choosing a registered component** from the library and passing it the inputs the definition gives.
 4. **Nothing is hard-coded.** A list, menu item, label, threshold, role, status, workflow stage or layout that a user or a customer could want different is data. A change is a change of data, not of code.
 5. **The ladder, in this order, for every need** (robust flexibility):
@@ -29,14 +29,35 @@ Database (definitions + records)  ->  Engines (page, form, data, action, workflo
 6. **Code grows only in the engines and the component library**, generically, with tests, registry row and documentation (`engine-change: SCRUM-n` in the PR). A module, a screen or a customer never gets its own code.
 7. **Every text is in fa and en**: definition texts `{ "fa", "en" }`, record texts `x`/`xFa`, engine messages `TranslatableText` (section 7a). A text with one language stops the start and fails the module guard.
 
+### 0.2a Model first, and nothing outside the engines (owner 2026-12-16, SCRUM-1250)
+
+**Why this section exists.** On 2026-12-16 the code was measured. Controllers and views had fallen by 96% since 5 November, but module logic (services, module functions, their interfaces and DTOs) had grown from 76,895 to 97,226 lines. Each round had converted one layer for all modules, the last waves had moved module code into `PEMS.Web/Functions` without turning it into definitions, and none of the 22 older modules was finished. Sections 0.2 and 3 already forbade module code, but section 4a, chapter 2 and chapter 4 still offered a home for it. These rules close that gap. Where another chapter says something else, this section wins.
+
+1. **The architecture is based on the model and its workflow.** Every part that can be inside the model definition is inside it.
+
+   | Definition | What belongs in it |
+   |---|---|
+   | **model** | storage, fields, choices, rules, access and row access, forms, lists, detail page, actions, numbering, reminders, search, print layout, import, measures over this model, texts |
+   | **flow** (workflow) | the life cycle of the model: statuses, transitions, conditions, approvers, timers, effects |
+   | **screen** | only a page that joins several models or none (home, dashboards). It refers to parts of the models and never repeats them |
+   | **module** | only what belongs to no single model: menu, roles and grants, module settings |
+
+2. **Only engines, components and controllers stay in code**, with what they need. They take the definition as their input, nothing more. No module code lives outside them: `PEMS.Web/Functions/<Module>` is emptied module by module and then deleted.
+3. **Calculations, file parsers, stock posting and calls to outside services are parts of an engine**, which a definition names. Their limits, weights and thresholds are data.
+4. **A special behaviour is kept, inside the engine.** It is not dropped and not simplified during the conversion; making it standard is a later step. When several definitions need it, it is a generic engine input. When only one needs it, the engine may be conditional by the slug of that definition. Keep all slug conditions of an engine in one place, each with its Jira key and a test, so they can be counted and later removed. A slug condition anywhere else is still a Bug.
+5. **An accepted page may keep its definition in code**, but it uses our engines and components ([accepted views](../design/ACCEPTED_HAND_WRITTEN_VIEWS.md)).
+6. **Work goes module by module, and a module is finished before the next one starts.** It is finished when its tables are models, its life cycles are flows, its menu, roles, lists of values and texts are definitions, and its module functions, services, interfaces, seeders and entity classes are deleted.
+7. **Moving code is not progress.** Report only finished modules and the lines of module code left, never waves, pull requests or files.
+
 ### 0.3 Where a need goes
 
 | The need | The layer | How |
 |---|---|---|
-| A new screen, form, dashboard, list, report or menu entry | data | `page`, `form`, `layout`, `menu`, `route` definitions over existing components |
+| A form, list, detail page, print layout or report of one model | data | a section of that **model** definition (chapter 14 section 2), over existing components |
+| A dashboard or a page that joins several models, a menu entry | data | a **screen** definition; the menu is a section of the **module** definition |
 | A new read or write | data | `data-source` (`record`, `record-options`, `record-aggregate`, `entity`, ...) and `action` (`record.*`, `action.steps`, `workflow.*`, `file.*`) definitions |
 | A table of records, a value list, demo rows | data | `record-type`, `reference-data` (section 2) |
-| A process, an approval, a state | data | `workflow` definition and `workflow.start` / `workflow.execute` steps |
+| A process, an approval, a state | data | the **flow** (workflow) definition of the model |
 | Who sees or does what | data | `permission-set`, `DefinitionGrants`, record-type `rowAccess`, menu `rule` |
 | A rule over values, thresholds, counts | data | record-type `rules`; thresholds in a settings record type the customer edits |
 | A screen that must look different | component, Extend | `variant` / `size` on the instance (Typed Baseline); a new general-named variant if none fits |
@@ -68,7 +89,7 @@ Database (definitions + records)  ->  Engines (page, form, data, action, workflo
 
 ### 0.5 Never (there is no fallback)
 
-A controller, Razor view, script, style or handler written for one screen; `if (key == "...")` or a route, controller or screen check inside an engine or component; a definition workaround for a missing engine feature; a copy or fork of a near-fit component; a module entity, DbSet, migration, seeder, service or provider; a list, menu item, label, threshold or role written in code; a text in one language. Each of these is a Bug of the layer that should have carried it (chapter 0 section 3a step 2a).
+A controller, Razor view, script, style or handler written for one screen; `if (key == "...")` or a route, controller or screen check inside an engine or component (except a special behaviour by definition slug, section 0.2a rule 4); a definition workaround for a missing engine feature; a copy or fork of a near-fit component; a module entity, DbSet, migration, seeder, service or provider; a list, menu item, label, threshold or role written in code; a text in one language. Each of these is a Bug of the layer that should have carried it (chapter 0 section 3a step 2a).
 
 ### 0.6 The development loop (improvement for development)
 
@@ -116,7 +137,7 @@ The how-to with a worked example: [docs/how-to/build-a-module-as-data.md](../how
 
 ## 3. What a module must never contain
 
-A controller, a Razor view or page, a static script or style, a domain entity class or DbSet, an EF migration for a module table, a C# seeder, a module service, handler or provider, a resx key for a definition text, a hard-coded menu item, a key-based branch inside an engine (`if (key == "my-module")`), or a copy of a component. The CI guard (section 6) refuses these files.
+A controller, a Razor view or page, a static script or style, a domain entity class or DbSet, an EF migration for a module table, a C# seeder, a module service, handler or provider, a resx key for a definition text, a hard-coded menu item, a key-based branch inside an engine (`if (key == "my-module")`; section 0.2a rule 4 names the one exception), or a copy of a component. The CI guard (section 6) refuses these files.
 
 ## 4. When the engines or the library cannot express what you need
 
@@ -126,7 +147,9 @@ A controller, a Razor view or page, a static script or style, a domain entity cl
 4. **Close the gap yourself** (owner decision 2026-12-09, SCRUM-1205): a limitation is not a stopping point and not a reason to leave the module poorer. The module builder climbs the ladder itself: extend the engine or component with a generic, optional, backwards-compatible input (or create the generic capability), in its own engine slice (point 5), then use it in the module the same day. Hand it to the engine owner only when it collides with engine work in flight (an engine lock) or needs a domain decision; then continue with everything that can already be expressed. Never wait idle, never leave a known gap without its Jira issue, and never work around the gap with module code or a module-specific branch in an engine (chapter 0, dependency rule).
 5. The engine or library change is its own branch and pull request, declared with `engine-change: SCRUM-n` in the description, with tests (run at the owner's go) and a registry/manifest row where the library requires one.
 
-## 4a. Named functions: the one home of module code (SCRUM-1318)
+## 4a. Named functions: a temporary home of module code (SCRUM-1318)
+
+> **Closed to new code (owner 2026-12-16, section 0.2a).** This home was made to bring the old module code together. It is not the target. Add no new function, query, operation or service to `PEMS.Web/Functions/<Module>`. When a module is converted, each of its members becomes a definition or a part of an engine, and the folder is deleted. The text below describes how the code that is still there runs.
 
 What a model rule, a formula or a flow effect cannot say is a named function (`INamedFunction`, `{ "kind": "call", "function": "<module>.<slug>" }`), written in `PEMS.Web/Functions/<Module>/` (the module key in PascalCase, namespace `PEMS.Web.Functions.<Module>`), named with its module first; the engines register every function there by one scan (`EngineRegistrations.Functions.cs`, no Program.cs line), the module guard classifies the folder as "module function" (module names allowed there only; the folder is a module, the names start with it) and the pull request declares `engine-change: SCRUM-n`.
 

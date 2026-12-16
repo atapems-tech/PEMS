@@ -2,6 +2,8 @@
 
 Owner decision, 2026-12-09 (SCRUM-1218, SCRUM-1013; answers SCRUM-833). The sprint goal is that forms and pages change by definitions only. The views and controllers below are **accepted as code**. An audit of that goal, a definition-ratchet review and the final cutover (SCRUM-766) **do not count them as gaps**.
 
+> **Owner, 2026-12-16:** being accepted means that the **definition** of such a page may stay in code. It does not mean hand-written markup: the page should be built by our engines from our components, with a definition held in code. So it still works when the definition store is broken. The views below are still hand-written Razor over our components. Moving them to a definition in code is part of the new module-by-module plan.
+
 ## The rule for every accepted view
 
 1. **Library pieces only.** The view and its form stay hand-written Razor. Every visible piece is a registered PEMS.UI component (`pems-field`, `pems-button`, `pems-link`, `pems-icon`, `pems-image`, `pems-heading`, `pems-text`, `pems-card`, `pems-form`, `pems-validation-summary`, ...). The adoption ratchet holds these views at 0.

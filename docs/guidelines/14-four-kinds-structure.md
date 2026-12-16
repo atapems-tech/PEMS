@@ -6,6 +6,11 @@ chapter is its spec, and every later agent reads and writes definitions by it.
 
 ## 1. Rules
 
+- **Model first** (owner 2026-12-16, [chapter 10 section 0.2a](10-module-development-pattern.md)): the architecture is based on the model and its flow. Forms, lists, the
+  detail page, actions, rules, access, print layout, import and texts are sections of the model. A screen is only for a page that joins several
+  models or none. The member sections `pages`, `forms`, `sources` and `actions` hold old payloads; they are a step on the way, not a target:
+  a finished module has none left. New work fills `list`, `form`, `detail`, `views`, `pdf`, `rules` and `access`, and adds no new old-style member.
+
 - **Envelope:** each file keeps the envelope `kind`, `key`, `appKey`, `version`, `title`, `description`, `payload`, at
   `PEMS.Persistence/Definitions/System/{kind}/{appKey}/{key}.json` (the module guard's path rule). The key of a model, flow or screen is
   `<module>.<slug>`; the key of a module is its slug.
