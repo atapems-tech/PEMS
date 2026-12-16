@@ -138,7 +138,8 @@ builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionGrantStore, P
 builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionAccess, PEMS.Persistence.Definitions.PermissionDefinitionAccess>();
 builder.Services.AddScoped<PEMS.Application.Definitions.DefinitionPipeline>();
 builder.Services.AddScoped<PEMS.Web.Definitions.PageRenderer>();
-builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionHydrator, PEMS.Web.Definitions.FormOptionsHydrator>();   // SCRUM-437: options of a form field from its data source
+builder.Services.AddScoped<PEMS.Web.Definitions.FormOptionsHydrator>();   // SCRUM-767: also the option lists of page filters
+builder.Services.AddScoped<PEMS.Application.Definitions.IDefinitionHydrator>(sp => sp.GetRequiredService<PEMS.Web.Definitions.FormOptionsHydrator>());   // SCRUM-437: options of a form field from its data source
 builder.Services.AddScoped<PEMS.Web.Definitions.ActionExecutor>();
 // SCRUM-437/578 pilot: the registered providers and handlers a definition may name
 builder.Services.AddSingleton<PEMS.Web.Definitions.IActionHandler, PEMS.Web.Definitions.WorkflowExecuteAction>();
