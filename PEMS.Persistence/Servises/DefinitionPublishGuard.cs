@@ -67,17 +67,9 @@ public sealed class DefinitionPublishGuard(IDefinitionService definitions, IDefi
         return await AutoRollbackAsync(id, outcome, report, actor, failure, ct);
     }
 
-    /// <summary>The reason a protected definition may not be published by this person (they made the draft), or null (SCRUM-808).</summary>
+    /// <summary>The reason a protected definition, or a container whose draft changes a protected one (SCRUM-767), may not be published by this person (they made the draft), or null (SCRUM-808).</summary>
     public async Task<string?> SecondApproverAsync(int id, string actor, CancellationToken ct = default)
-    {
-        var setting = configuration["Definitions:ProtectedDefinitions"];
-        if (string.IsNullOrWhiteSpace(setting)) return null;
-        var detail = await definitions.GetAsync(id, ct);
-        if (!detail.Success) return null;
-        var draft = await definitions.GetDraftAsync(id, ct);
-        if (!draft.Success) return null;
-        return TwoPersonPublish.NeedsSecondApprover(setting, detail.Value!.Summary.Kind, detail.Value.Summary.Key, draft.Value!.Info.CreatedBy, actor) ? TwoPersonPublish.Message : null;
-    }
+        => await TwoPersonPublish.WaitsForAsync(definitions, configuration["Definitions:ProtectedDefinitions"], id, actor, ct: ct) is null ? null : TwoPersonPublish.Message;
 
     /// <summary>
     /// The smoke check of the published version: its references against today's definitions, through the same impact check the precheck uses, inside the timeout. A finding that blocks, an exception or the timeout is a failure

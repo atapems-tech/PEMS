@@ -25,7 +25,7 @@ namespace PEMS.Web.Definitions;
 /// and <c>is-active</c>), <c>success</c> with the model's title, <c>redirect</c> to its list <c>/{module}/{model}</c>. The derived <c>m.x.save</c>, <c>m.x.delete</c> and <c>m.x.export</c> stay the
 /// model defaults'.
 /// </summary>
-public sealed class ActionConventions(IDefinitionStore store)
+public sealed class ActionConventions(IDefinitionStore store, ActionConventions.UsageCache? usages = null)
 {
     public const string Kind = "convention";
 
@@ -140,8 +140,16 @@ public sealed class ActionConventions(IDefinitionStore store)
 
     // ------------------------------------------------------------------ the forms and pages that use an action
 
-    private sealed record UsageIndex(string Signature, IReadOnlyDictionary<string, IReadOnlyList<string>> Fields, IReadOnlySet<string> Referenced);
-    private static volatile UsageIndex _index = new("", new Dictionary<string, IReadOnlyList<string>>(), new HashSet<string>());
+    internal sealed record UsageIndex(string Signature, IReadOnlyDictionary<string, IReadOnlyList<string>> Fields, IReadOnlySet<string> Referenced);
+
+    /// <summary>SCRUM-767: the last usage index. The process shares one (<see cref="Shared"/>); the impact check, which reads drafts over the published definitions, has its own, so it does not make the runtime build its index again.</summary>
+    public sealed class UsageCache
+    {
+        internal static readonly UsageCache Shared = new();
+        internal volatile UsageIndex Index = new("", new Dictionary<string, IReadOnlyList<string>>(), new HashSet<string>());
+    }
+
+    private readonly UsageCache _usages = usages ?? UsageCache.Shared;
     private static readonly Regex ActionAddress = new(@"/a/(?<key>[a-z0-9][a-z0-9._-]*)", RegexOptions.Compiled);
 
     /// <summary>The field names, in form order, of every form (and form mode) whose <c>actionKey</c> is <paramref name="actionKey"/>.</summary>
@@ -157,14 +165,14 @@ public sealed class ActionConventions(IDefinitionStore store)
         var forms = await store.ListPublishedAsync("form", appKey, ct);
         var pages = await store.ListPublishedAsync("page", appKey, ct);
         var signature = Signature(appKey, forms, pages);
-        var index = _index;
+        var index = _usages.Index;
         if (index.Signature == signature) return index;
         var fields = Build(forms);
         var referenced = new HashSet<string>(fields.Keys, StringComparer.Ordinal);
         foreach (var d in forms.Concat(pages))
             foreach (Match m in ActionAddress.Matches(d.PayloadJson)) referenced.Add(m.Groups["key"].Value);
         index = new UsageIndex(signature, fields, referenced);
-        _index = index;
+        _usages.Index = index;
         return index;
     }
 

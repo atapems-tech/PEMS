@@ -201,15 +201,33 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         var (def, draft, miss) = await LoadDraftAsync<DefinitionVersionPayload>(id, ct);
         if (miss != null) return miss;
         if (draft!.Revision != expectedDraftRevision) return DefinitionOutcome<DefinitionVersionPayload>.Stale();
-        var errors = Check(def!.Kind, draft.PayloadJson).Concat(OwnershipErrors(def, draft.PayloadJson)).ToList();
-        if (errors.Count == 0) errors.AddRange(await KeyedErrorsAsync(def, draft.PayloadJson, ct));   // SCRUM-1262
+        var errors = await DraftErrorsAsync(def!, draft.PayloadJson, ct);
         if (errors.Count > 0) return DefinitionOutcome<DefinitionVersionPayload>.Invalid(errors);
 
         Touch(draft, expectedDraftRevision);
         MarkValidated(draft, actor);
-        await ReplaceReferencesAsync(draft, def.Kind, ct);
+        await ReplaceReferencesAsync(draft, def!.Kind, ct);
         if (!await SaveAsync(ct)) return DefinitionOutcome<DefinitionVersionPayload>.Stale();
         return DefinitionOutcome<DefinitionVersionPayload>.Ok(Payload(def, draft));
+    }
+
+    /// <inheritdoc />
+    public async Task<DefinitionOutcome<DefinitionVersionPayload>> CheckDraftAsync(int id, CancellationToken ct = default)
+    {
+        var def = await LoadAsync(id, tracking: false, ct);
+        if (def == null) return DefinitionOutcome<DefinitionVersionPayload>.NotFound();
+        if (OpenDraft(def) is not { } draft) return DefinitionOutcome<DefinitionVersionPayload>.Fail(DefinitionFailure.NotFound, "no-draft");
+        var errors = (await DraftErrorsAsync(def, draft.PayloadJson, ct)).ToList();
+        if (errors.Count == 0 && (await FoldAsync(def, draft.PayloadJson, ct)).Problem is { } fold) errors.Add(fold);
+        if (errors.Count == 0 && IntoContainer(def, draft.PayloadJson).Problem is { } head) errors.Add(head);
+        return errors.Count > 0 ? DefinitionOutcome<DefinitionVersionPayload>.Invalid(errors) : DefinitionOutcome<DefinitionVersionPayload>.Ok(Payload(def, draft));
+    }
+
+    /// <summary>SCRUM-767: what validate, publish and the check of a change set refuse a draft for: the kind's rules (a container's member by member), the platform fields, then the keyed checks (SCRUM-1262).</summary>
+    private async Task<IReadOnlyList<DefinitionFieldError>> DraftErrorsAsync(Definition def, string payloadJson, CancellationToken ct)
+    {
+        var errors = Check(def.Kind, payloadJson).Concat(OwnershipErrors(def, payloadJson)).ToList();
+        return errors.Count > 0 ? errors : await KeyedErrorsAsync(def, payloadJson, ct);
     }
 
     public async Task<DefinitionOutcome<DefinitionDetail>> PublishAsync(int id, long expectedDraftRevision, string actor, CancellationToken ct = default)
@@ -217,10 +235,9 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         var (def, draft, miss) = await LoadDraftAsync<DefinitionDetail>(id, ct);
         if (miss != null) return miss;
         if (draft!.Revision != expectedDraftRevision) return DefinitionOutcome<DefinitionDetail>.Stale();
-        var errors = Check(def!.Kind, draft.PayloadJson).Concat(OwnershipErrors(def, draft.PayloadJson)).ToList();
-        if (errors.Count == 0) errors.AddRange(await KeyedErrorsAsync(def, draft.PayloadJson, ct));   // SCRUM-1262
+        var errors = await DraftErrorsAsync(def!, draft.PayloadJson, ct);
         if (errors.Count > 0) return DefinitionOutcome<DefinitionDetail>.Invalid(errors);
-        var (fold, foldProblem) = await FoldAsync(def, draft.PayloadJson, ct);   // SCRUM-1315
+        var (fold, foldProblem) = await FoldAsync(def!, draft.PayloadJson, ct);   // SCRUM-1315
         if (foldProblem != null) return DefinitionOutcome<DefinitionDetail>.Invalid(new[] { foldProblem });
         var (sectioned, headProblem) = IntoContainer(def, draft.PayloadJson);   // SCRUM-1316
         if (headProblem != null) return DefinitionOutcome<DefinitionDetail>.Invalid(new[] { headProblem });
@@ -320,12 +337,13 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         return await RollbackAsync(id, shipped.VersionNumber, expectedEnvelopeRevision, actor, ct);
     }
 
-    /// <summary>SCRUM-515: a customer's edit of a shipped form may not touch its platform fields (see <see cref="FormOwnership"/>).</summary>
+    /// <summary>SCRUM-515: a customer's edit of a shipped form may not touch its platform fields (see <see cref="FormOwnership"/>); SCRUM-767: nor those of a form a shipped container holds.</summary>
     private static IReadOnlyList<DefinitionFieldError> OwnershipErrors(Definition def, string payloadJson)
     {
-        if (def.Kind != "form" || def.Origin != DefinitionOrigin.System) return [];
+        if (def.Origin != DefinitionOrigin.System || def.Kind != "form" && !DefinitionSections.IsContainerKind(def.Kind)) return [];
         var shipped = def.Versions.FirstOrDefault(v => v.DefinitionVersionId == def.ShippedVersionId);
-        return shipped == null ? [] : FormOwnership.Protect(shipped.PayloadJson, payloadJson);
+        if (shipped == null) return [];
+        return def.Kind == "form" ? FormOwnership.Protect(shipped.PayloadJson, payloadJson) : DefinitionMembers.OwnershipErrors(def.Kind, shipped.PayloadJson, payloadJson);
     }
 
     /// <inheritdoc />
@@ -715,7 +733,8 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         if (DefinitionSections.Replace(container.Kind, payload, place, flat) is { } problem) return (null, Err("", "container", "Def_Err_Type", problem));
         var canonical = Canonicalize(payload.ToJsonString(), out var error);
         if (error != null) return (null, error);
-        var invalid = Check(container.Kind, canonical!);
+        // SCRUM-767: the platform fields too: an old-key row that was imported is a customer's row, so its own check does not know the shipped form
+        var invalid = Check(container.Kind, canonical!).Concat(OwnershipErrors(container, canonical!)).ToList();
         return invalid.Count > 0 ? (null, invalid[0]) : (new Fold(container, canonical!), null);
     }
 

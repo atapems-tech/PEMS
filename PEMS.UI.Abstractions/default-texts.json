@@ -102,6 +102,23 @@
       "fa": "بررسی {0} مشکل یافت که مانع انتشار است؛ نخستین: {1} {2}"
     },
 
+    "changeSet.secondPerson": {
+      "en": "{0}: the {1} is protected. Another person with the permission to publish must publish it, not the person who made the draft.",
+      "fa": "{0}: {1} محافظت‌شده است. کس دیگری که اجازهٔ انتشار دارد باید آن را منتشر کند، نه سازندهٔ پیش‌نویس."
+    },
+    "impact.memberUsed": {
+      "en": "The {0} '{1}' was removed, but it is still used by: {2}.",
+      "fa": "{0} «{1}» حذف شده، اما هنوز به کار رفته است در: {2}."
+    },
+    "impact.formRemoved": {
+      "en": "The form '{0}' was removed; values stored under it would be lost.",
+      "fa": "فرم «{0}» حذف شده است؛ مقدارهای ذخیره‌شدهٔ آن از دست می‌رود."
+    },
+    "impact.memberRemoved": {
+      "en": "The {0} '{1}' was removed; nothing published uses it.",
+      "fa": "{0} «{1}» حذف شده است؛ هیچ تعریف منتشرشده‌ای آن را به کار نمی‌برد."
+    },
+
     "stagedImport.staged": {
       "en": "Staged {0} rows: {1} valid, {2} invalid, {3} duplicate. Review before commit.",
       "fa": "{0} ردیف مرحله‌ای ثبت شد: {1} معتبر، {2} نامعتبر، {3} تکراری. پیش از ثبت نهایی بازبینی کنید."

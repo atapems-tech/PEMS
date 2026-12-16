@@ -288,6 +288,10 @@ Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file
   the shipped version is that of the member inside the container (`GetHeldUpstreamAsync`, SCRUM-1317). A container's references
   are its members' (`DefinitionMembers.References`): the impact check names the member that uses a target, and compares a container draft
   with the published container member by member (`DefinitionMembers.Compatibility`), each finding at the member's place.
+  SCRUM-767: what the engines derive at run time counts as there (`IDerivedDefinitions`), so does what the draft or another draft of its set gives, and a member the draft takes out is
+  reported: refused while something outside the draft uses it or when it is a form, else a warning.
+- **One check for validate, publish and the change set (SCRUM-767).** `IDefinitionService.CheckDraftAsync` says what a publish of the draft would refuse and writes nothing; the check of a
+  change set asks it and has no rules of its own. The platform fields of a held form and the two-person rule of a held definition hold as for a row of their own.
 
 ## 11. Adopted tables and two lifecycles (SCRUM-1323, fast wave W2-M)
 

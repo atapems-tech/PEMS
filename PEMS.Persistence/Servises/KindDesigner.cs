@@ -319,7 +319,7 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
         var rows = new List<ModuleRow>();
         foreach (var d in modules)
         {
-            var payload = await PayloadOfAsync(d);
+            var payload = await SettingsOfAsync(d);
             var (en, fa) = Texts(ParseOrNull(d.TitleJson));
             rows.Add(new ModuleRow(d.Key, en, fa, payload is null || Bool(payload["enabled"]), payload?["order"] is JsonValue o && o.TryGetValue<int>(out var n) ? n.ToString(CultureInfo.InvariantCulture) : "",
                 Str(payload?["license"]) ?? "", parts[SlugKinds.Model].Count(m => m == d.Key), parts[SlugKinds.Workflow].Count(m => m == d.Key), parts[SlugKinds.Screen].Count(m => m == d.Key),
@@ -352,7 +352,7 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
         var models = only is null ? "" : string.Join(",", await ModelSlugsAsync(only));
         var found = only is null ? null : modules.FirstOrDefault(d => d.Key == only);
         if (found is null) return [new ModuleValues(only ?? "", "", "", "true", "", "", taken, models)];
-        var payload = await PayloadOfAsync(found);
+        var payload = await SettingsOfAsync(found);
         var (en, fa) = Texts(ParseOrNull(found.TitleJson));
         return [new ModuleValues(found.Key, en, fa, payload is null || Bool(payload["enabled"]) ? "true" : "",
             payload?["order"] is JsonValue o && o.TryGetValue<int>(out var n) ? n.ToString(CultureInfo.InvariantCulture) : "", Str(payload?["license"]) ?? "", taken, models)];
@@ -374,11 +374,7 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
     {
         if (Clean(titleEn) is null || Clean(titleFa) is null) return (false, "A module has its name in English and in Persian.");
         var reference = $"core:{SlugKinds.Module}:{Clean(module)}";
-        var saved = await EditAsync(reference, actor, "Designer: module settings", root =>
-        {
-            root["enabled"] = IsOn(enabled);
-            return SetModuleSettings(root, order, license);
-        });
+        var saved = await EditAsync(reference, actor, "Designer: module settings", root => SetSettings(Clean(module)!, root, enabled, order, license));
         if (!saved.Success) return saved;
         var found = await FindAsync(reference);
         if (found is null) return (false, $"The module {module} does not exist.");
@@ -400,6 +396,26 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
         return Answer(await definitions.CreateAsync(new CreateDefinition(SlugKinds.Model, Slug.Address(m, s), "core", title.ToJsonString(), null, payload.ToJsonString(), "Designer: model " + s), actor));
     }
 
+    /// <summary>
+    /// SCRUM-767: the settings of a module in its document. A module container without settings of its own (its <c>module</c> section is the slug alone) is enabled; it gets a head only when a
+    /// setting says something (off, an order or a licence), so saving the settings as they are changes nothing. They never go to the root of a container, where nothing reads them.
+    /// </summary>
+    private static string? SetSettings(string module, JsonObject root, string? enabled, string? order, string? license)
+    {
+        if (!DefinitionSections.IsSectioned(SlugKinds.Module, root))
+        {
+            root["enabled"] = IsOn(enabled);
+            return SetModuleSettings(root, order, license);
+        }
+        var head = DefinitionSections.Head(SlugKinds.Module, module, root);
+        var settings = head is null ? new JsonObject() : ParseOrNull(head.PayloadJson) as JsonObject ?? new JsonObject();
+        if (SetModuleSettings(settings, order, license) is { } bad) return bad;
+        if (head is null && settings.Count == 0 && IsOn(enabled)) return null;
+        settings["enabled"] = IsOn(enabled);
+        if (root[SlugKinds.Module] is not JsonObject) root[SlugKinds.Module] = new JsonObject { ["slug"] = module };
+        return DefinitionSections.Replace(SlugKinds.Module, root, head ?? new SectionedDefinition(SlugKinds.Module, module, "{}", null, null, null, ""), settings);
+    }
+
     /// <summary>The menu order (0 or more) and the licence key (at most 100 characters) of a module; empty removes them.</summary>
     private static string? SetModuleSettings(JsonObject payload, string? order, string? license)
     {
@@ -417,11 +433,12 @@ public sealed class KindDesigner(IDefinitionService definitions) : IKindDesigner
     private async Task<IReadOnlyList<DefinitionSummary>> AllAsync(string kind)
         => (await definitions.ListAsync(new DefinitionListQuery(kind, "core", null, null, [], 1, 5000))).Items.Where(d => d.Kind == kind).ToList();
 
-    /// <summary>The payload of a definition: its draft, else its published version.</summary>
-    private async Task<JsonObject?> PayloadOfAsync(DefinitionSummary d)
+    /// <summary>The settings of a module: its draft, else its published version, as the flat document (SCRUM-767: of a container its head; null when it has none, which means enabled).</summary>
+    private async Task<JsonObject?> SettingsOfAsync(DefinitionSummary d)
     {
-        if (d.HasDraft && await definitions.GetDraftAsync(d.Id) is { Success: true } draft) return ParseOrNull(draft.Value!.PayloadJson) as JsonObject;
-        return d.PublishedVersion is { } v && await definitions.GetVersionAsync(d.Id, v) is { Success: true } p ? ParseOrNull(p.Value!.PayloadJson) as JsonObject : null;
+        var payload = d.HasDraft && await definitions.GetDraftAsync(d.Id) is { Success: true } draft ? draft.Value!.PayloadJson
+            : d.PublishedVersion is { } v && await definitions.GetVersionAsync(d.Id, v) is { Success: true } p ? p.Value!.PayloadJson : null;
+        return payload is null ? null : ParseOrNull(DefinitionSections.FlatOf(d.Kind, d.Key, payload)) as JsonObject;
     }
 
     // ------------------------------------------------------------------ shared parts

@@ -666,6 +666,66 @@ public class DefinitionServiceTests
         Assert.True((await editor.PublishAsync(id, saved.Value!.Info.Revision, User)).Success);
     }
 
+    private static PEMS.Persistence.Services.DefinitionImpactService ImpactOf(DefinitionTestWorld w)
+        => new(w.NewContext(), new IDefinitionKind[] { new PEMS.Web.Definitions.FormDefinitionKind(), new AnyKind("screen") });
+
+    [Fact]
+    public async Task SCRUM_767_a_publish_that_added_a_form_to_a_container_can_be_rolled_back_but_a_draft_may_not_take_a_form_out()
+    {
+        var w = new DefinitionTestWorld();
+        var (s, _, db) = WithScreens(w);
+        Assert.True((await s.ShipAsync([Screen("items.screen", OneForm("items.new", FormTitled("New")))], "system")).Ok);
+        await CustomizeItemsAsync(w, TwoForms(FormTitled("New"), FormTitled("Edit")));   // version 2 adds items.edit
+        var id = (await db.Definitions.AsNoTracking().SingleAsync(d => d.Kind == "screen" && d.Key == "items.screen")).DefinitionId;
+
+        var back = await ImpactOf(w).PrecheckRollbackAsync(id, 1);
+        Assert.False(back.Blocked, back.Text());
+        var told = Assert.Single(back.Items, i => i.Severity == "warning");
+        Assert.Equal("/forms/items.edit", told.Path);
+        Assert.Contains("items.edit", told.MessageFa!, StringComparison.Ordinal);
+
+        var (editor, _, _) = WithScreens(w);
+        var draft = await editor.CreateDraftAsync(id, null, (await editor.GetAsync(id)).Value!.Summary.Revision, User);
+        await editor.SaveDraftAsync(id, OneForm("items.new", FormTitled("New")), "out", draft.Value!.Info.Revision, User);
+        var publish = await ImpactOf(w).PrecheckPublishAsync(id);
+        Assert.Contains(publish.Items, i => i.Severity == "blocked" && i.Path == "/forms/items.edit");
+
+        var (fresh, _, _) = WithScreens(w);
+        var rolled = await fresh.RollbackAsync(id, 1, (await fresh.GetAsync(id)).Value!.Summary.Revision, User);
+        Assert.True(rolled.Success, rolled.Code);
+        Assert.Null(await WithScreens(w).Store.GetPublishedAsync("form", "items.edit"));
+    }
+
+    [Fact]
+    public async Task SCRUM_767_an_old_key_draft_cannot_change_the_platform_fields_of_the_form_its_container_ships()
+    {
+        var w = new DefinitionTestWorld();
+        var code = FieldOf("code", "text", platform: true);
+        var note = FieldOf("note", "text", platform: false);
+        var (s, _, db) = w.NewService();
+        Assert.True((await s.CreateAsync(DefinitionTestWorld.CreateForm("items.new", FormWith(code, note)), User)).Success);   // a customer's own row of the key, published before the move
+        var row = (await db.Definitions.AsNoTracking().SingleAsync(d => d.Kind == "form")).DefinitionId;
+        Assert.True((await s.PublishAsync(row, (await s.GetDraftAsync(row)).Value!.Info.Revision, User)).Success);
+        Assert.True((await WithScreens(w).Service.ShipAsync([Screen("items.screen", OneForm("items.new", FormWith(code, note)))], "system")).Ok);
+
+        async Task<DefinitionOutcome<DefinitionDetail>> PublishAsync(string form)
+        {
+            var (editor, _, _) = WithScreens(w);
+            if (!(await editor.GetDraftAsync(row)).Success) Assert.True((await editor.CreateDraftAsync(row, null, (await editor.GetAsync(row)).Value!.Summary.Revision, User)).Success);
+            var saved = await editor.SaveDraftAsync(row, form, "edit", (await editor.GetDraftAsync(row)).Value!.Info.Revision, User);
+            Assert.True(saved.Success, saved.Code);
+            var check = await editor.CheckDraftAsync(row);
+            var done = await editor.PublishAsync(row, saved.Value!.Info.Revision, User);
+            Assert.Equal(done.Success, check.Success);
+            if (!done.Success) Assert.Equal(done.Errors!, check.Errors!);
+            return done;
+        }
+
+        var refused = await PublishAsync(FormWith(note));
+        Assert.Contains(refused.Errors!, e => e.Code == "platform-field-removed");
+        Assert.True((await PublishAsync(FormWith(code, note.Replace("\"en\":\"note\"", "\"en\":\"My note\"", StringComparison.Ordinal)))).Success);
+    }
+
     private sealed class FirstFieldCheck : IDefinitionKeyedCheck
     {
         public string Kind => "form";

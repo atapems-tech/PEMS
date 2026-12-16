@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using PEMS.Application.Definitions;
 using PEMS.Persistence.Definitions;
 using PEMS.Web.Definitions;
 
@@ -18,6 +19,15 @@ public sealed class ChangeSetServiceTests
         Assert.Equal(new[] { ("module", "survey"), ("model", "survey.question") }, ChangeSetService.Parents(Item("screen", "survey", "question", "board")));
         Assert.Equal(new[] { ("module", "survey") }, ChangeSetService.Parents(Item("screen", "survey", null, "home")));
         Assert.Equal(new[] { ("module", "survey"), ("model", "survey.question") }, ChangeSetService.Parents(Item("workflow", "survey", "question", "question-flow")));
+    }
+
+    [Fact]
+    public void The_preview_also_names_the_pages_and_forms_a_draft_changes()
+    {
+        static ChangedDefinition Changed(string kind, string key, bool there) => new(kind, key, null, there ? new SectionedDefinition(kind, key, "{}", null, null, null, "/x/y/payload") : null);
+        ChangedDefinition[] changed = [Changed("page", "items", true), Changed("form", "items", true), Changed("action", "items-save", true), Changed("page", "gone", false)];
+        Assert.Equal(["/survey/home", "/p/items", "/f/items"], ChangeSetService.Addresses(Item("screen", "survey", null, "home"), true, changed));
+        Assert.Equal(["/p/items", "/f/items"], ChangeSetService.Addresses(Item("screen", "survey", null, "home"), false, changed));   // a container headed by a page has no address of its own
     }
 
     [Fact]

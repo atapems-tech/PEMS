@@ -53,7 +53,13 @@ public sealed record ChangeSetCheck(ChangeSetRow Set, IReadOnlyList<ChangeSetIte
     public IReadOnlyList<ChangeSetItem> Drafts => Items.Where(i => i.Status == ChangeSetItemStatus.Draft).ToList();
 
     public bool Blocked => Findings.Any(f => f.Severity == ChangeSetSeverities.Blocked);
+
+    /// <summary>SCRUM-767: the modules whose schema the set touches (the plan and the publish apply the same ones).</summary>
+    public IReadOnlyCollection<string> Modules { get; init; } = [];
 }
+
+/// <summary>SCRUM-767: what the check found in the drafts themselves, and what the schema plan needs of them: the modules they touch and the models as the schema reads them.</summary>
+public sealed record DraftsCheck(IReadOnlyList<ChangeSetFinding> Findings, IReadOnlyCollection<string> Modules, IReadOnlyList<PublishedDefinition> Models);
 
 /// <summary>What an action on a set did, in both languages.</summary>
 public sealed record ChangeSetOutcome(bool Ok, ChangeSetText Message)
@@ -70,10 +76,11 @@ public sealed record ChangeSetOutcome(bool Ok, ChangeSetText Message)
 }
 
 /// <summary>Check, send, publish and undo of one change set; see the note at the top of the file. Scoped: it shares the request's database context (and so its transaction).</summary>
-public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db, IDefinitionService definitions, IDefinitionImpact impact, IEnumerable<IDefinitionKind> kinds, DefinitionLimits limits,
-    PEMS.Persistence.Services.DefinitionStore cache, ILogger<ChangeSetService> log, IEnumerable<IDefinitionKeyedCheck> keyedChecks) : IDefinitionSetPublisher
+public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db, IDefinitionService definitions, IDefinitionImpact impact, PEMS.Persistence.Services.DefinitionStore cache,
+    ILogger<ChangeSetService> log, IConfiguration? configuration = null) : IDefinitionSetPublisher
 {
-    private readonly IReadOnlyDictionary<string, IDefinitionKind> _kinds = kinds.GroupBy(k => k.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+    /// <summary>How many users and addresses of one draft the check page lists.</summary>
+    private const int Listed = 20;
 
     private static readonly ChangeSetOutcome Missing = ChangeSetOutcome.Refused("The change set does not exist.", "بستهٔ تغییر وجود ندارد.");
     private static readonly ChangeSetOutcome Nothing = ChangeSetOutcome.Refused("The change set holds no draft: there is nothing to publish.", "این بسته پیش‌نویسی ندارد؛ چیزی برای انتشار نیست.");
@@ -89,13 +96,40 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
         var drafts = items.Where(i => i.Status == ChangeSetItemStatus.Draft).ToList();
         var findings = new List<ChangeSetFinding>();
         if (drafts.Count == 0) findings.Add(new(ChangeSetSections.Validation, "", ChangeSetSeverities.Info, Nothing.Message));
+        var found = await CheckDraftsAsync(drafts, ct);
+        findings.AddRange(found.Findings);
+
+        // 4. the planned SQL: the applier's plan for every module the set touches, nothing is run
+        if (found.Modules.Count > 0)
+        {
+            var plan = await ModelSchemaApplier.PlanAsync(services, found.Modules, found.Models, ct);
+            foreach (var change in plan.Planned)
+                findings.Add(new(ChangeSetSections.Sql, change.Target, ChangeSetSeverities.Info, SqlNote(change.Change), Sql: change.Sql));
+            foreach (var problem in plan.Problems)
+                findings.Add(new(ChangeSetSections.Sql, "", ChangeSetSeverities.Warning, new($"Not done live: {problem}", $"به‌صورت زنده انجام نمی‌شود: {problem}")));
+            if (plan.Planned.Count == 0) findings.Add(new(ChangeSetSections.Sql, "", ChangeSetSeverities.Ok, new("No schema change.", "تغییری در شِما نیست.")));
+        }
+        return new ChangeSetCheck(set, items, findings) { Modules = found.Modules };
+    }
+
+    /// <summary>
+    /// SCRUM-767: the check of some drafts as one set, without the tables of the change sets and without the schema plan: validation, impact and preview. It asks the definition service what a
+    /// publish of each draft would say (<see cref="IDefinitionService.CheckDraftAsync"/>), so a container is checked member by member and the check and the publish never disagree.
+    /// </summary>
+    public async Task<DraftsCheck> CheckDraftsAsync(IReadOnlyList<ChangeSetItem> drafts, CancellationToken ct = default)
+    {
+        var findings = new List<ChangeSetFinding>();
         var members = drafts.Select(d => (d.Kind, d.Key)).ToHashSet();
         var modules = new HashSet<string>(StringComparer.Ordinal);
         var draftModels = new List<PublishedDefinition>();
+        var ids = new Dictionary<(string Kind, string Key), int>();
+        foreach (var d in drafts)
+            if (await FindAsync(d.Kind, d.Key, ct) is { } known) ids[(d.Kind, d.Key)] = known;
+        var together = await impact.DraftsOfAsync(ids.Values.ToList(), ct);
         foreach (var d in drafts)
         {
             var item = $"{d.Kind} {d.Key}";
-            var defId = await FindAsync(d.Kind, d.Key, ct);
+            int? defId = ids.TryGetValue((d.Kind, d.Key), out var stored) ? stored : null;
             var draft = defId is null ? null : await definitions.GetDraftAsync(defId.Value, ct);
             if (draft is not { Success: true })
             {
@@ -104,58 +138,62 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
             }
             var payload = draft.Value!.PayloadJson;
 
-            // 1. validation: the kind's rules, then the keyed checks of the kind (SCRUM-1262: the fields of a screen against its model, whose draft in this set counts, as the definition service
-            //    reads a model's open draft first; a module screen holds a page or form), and a parent that is neither published nor in the set
-            var errors = new List<DefinitionFieldError>();
-            if (_kinds.TryGetValue(d.Kind, out var kind)) errors.AddRange(kind.Validate(payload, limits));
-            else errors.Add(new DefinitionFieldError("/kind", "unknown-kind", "Def_Err_UnknownKind", $"'{d.Kind}' is not a registered definition kind."));
-            if (errors.Count == 0)
-                foreach (var check in keyedChecks.Where(c => c.Kind == d.Kind))
-                    errors.AddRange(await check.CheckAsync("core", d.Key, payload, ct));
+            // 1. validation: what the publish itself would refuse (SCRUM-767: the kind's rules, a container's member by member, the platform fields and the keyed checks, SCRUM-1262, for which a
+            //    model's open draft counts), and a parent that is neither published nor in the set; a stored container is never served as itself, so it is looked up as a container too
+            var answer = await definitions.CheckDraftAsync(defId!.Value, ct);
+            IReadOnlyList<DefinitionFieldError> errors = answer.Success ? [] : answer.Errors is { Count: > 0 } told ? told : [new DefinitionFieldError("", "refused", "Def_Err_Type", answer.Code ?? "The draft could not be checked.")];
             foreach (var e in errors)
             {
                 var invalid = ChangeSetText.Of("changeSet.invalid", e.Pointer, e.Message);
                 findings.Add(new(ChangeSetSections.Validation, item, ChangeSetSeverities.Blocked, invalid with { En = invalid.En.Trim() }));
             }
             foreach (var (parentKind, parentKey) in Parents(d))
-                if (!members.Contains((parentKind, parentKey)) && await cache.GetPublishedAsync(parentKind, parentKey, "core", ct) is null)
+                if (!members.Contains((parentKind, parentKey)) && await cache.GetPublishedAsync(parentKind, parentKey, "core", ct) is null && !(await cache.SectionsAsync(ct)).IsContainer(parentKind, parentKey))
                     findings.Add(new(ChangeSetSections.Validation, item, ChangeSetSeverities.Blocked, ChangeSetText.Of("changeSet.parentMissing", parentKind, parentKey)));
             if (errors.Count == 0) findings.Add(new(ChangeSetSections.Validation, item, ChangeSetSeverities.Ok, new("The draft is valid.", "پیش‌نویس معتبر است.")));
 
-            // 2. impact: the publish precheck (a reference to another draft of the set counts as there), a field taken out of a model, and who uses the definition
-            var report = await impact.PrecheckPublishAsync(defId!.Value, ct);
+            // 2. impact: the publish precheck (what another draft of the set gives counts as there), a field taken out of a model, and who uses the definition and the members the draft changes
+            var flat = DefinitionSections.FlatOf(d.Kind, d.Key, payload);   // SCRUM-767: the container's own old document; null when it only holds others
+            var changed = await ChangedAsync(d, defId.Value, payload, ct);
+            var report = await impact.PrecheckPublishAsync(defId.Value, together, ct);
             foreach (var i in report.Items.Where(i => i.Severity != "safe" && !InSet(i.Path, members)))
-                findings.Add(new(ChangeSetSections.Impact, item, i.Severity == "blocked" ? ChangeSetSeverities.Blocked : ChangeSetSeverities.Warning, new($"{i.Path}: {i.Message}", $"{i.Path}: {i.Message}")));
-            foreach (var field in await RemovedFieldsAsync(d, payload, ct))
-                findings.Add(new(ChangeSetSections.Impact, item, ChangeSetSeverities.Warning, ChangeSetText.Of("changeSet.fieldRemoved", field)));
-            var users = await impact.UsedByAsync(d.Kind, d.Key, ct);
-            foreach (var u in users.Take(20))
+                findings.Add(new(ChangeSetSections.Impact, item, i.Severity == "blocked" ? ChangeSetSeverities.Blocked : ChangeSetSeverities.Warning, new($"{i.Path}: {i.Message}", $"{i.Path}: {i.MessageFa ?? i.Message}")));
+            if (flat is not null)
+                foreach (var field in await RemovedFieldsAsync(d, flat, ct))
+                    findings.Add(new(ChangeSetSections.Impact, item, ChangeSetSeverities.Warning, ChangeSetText.Of("changeSet.fieldRemoved", field)));
+            var users = new List<DefinitionUsage>(await impact.UsedByAsync(d.Kind, d.Key, ct));
+            foreach (var c in changed.Where(c => (c.Kind, c.Key) != (d.Kind, d.Key))) users.AddRange(await impact.UsedByAsync(c.Kind, c.Key, ct));
+            users = users.Distinct().ToList();
+            foreach (var u in users.Take(Listed))
                 findings.Add(new(ChangeSetSections.Impact, item, ChangeSetSeverities.Info, new($"Used by {u.Kind} {u.Key} ({u.Role}).", $"به کار رفته در {u.Kind} {u.Key} ({u.Role}).")));
-            if (users.Count > 20)
-                findings.Add(new(ChangeSetSections.Impact, item, ChangeSetSeverities.Info, new($"And {users.Count - 20} more users.", $"و {users.Count - 20} مورد دیگر.")));
+            if (users.Count > Listed)
+                findings.Add(new(ChangeSetSections.Impact, item, ChangeSetSeverities.Info, new($"And {users.Count - Listed} more users.", $"و {users.Count - Listed} مورد دیگر.")));
 
             // 3. preview: the draft in the editor, and its address once published
             findings.Add(new(ChangeSetSections.Preview, item, ChangeSetSeverities.Info, new("Open the draft in the editor.", "باز کردن پیش‌نویس در ویرایشگر."),
                 $"/p/definition-editor?ref={Uri.EscapeDataString(d.Reference)}&pointer=%2F"));
-            if (Address(d) is { } address)
+            foreach (var address in Addresses(d, flat is not null, changed).Take(Listed))
                 findings.Add(new(ChangeSetSections.Preview, item, ChangeSetSeverities.Info, new($"Its address once published: {address}", $"نشانی آن پس از انتشار: {address}"), address));
 
-            if (d.Kind is SlugKinds.Module or SlugKinds.Model) modules.Add(d.Module);
-            if (d.Kind == SlugKinds.Model) draftModels.Add(new PublishedDefinition(d.Kind, d.Key, "core", d.Version, payload, draft.Value.Info.ContentHash));
+            // the schema reads a module or a model as its own old document: a container that has none (headed by a record type or a page, or a module without settings) plans nothing, as its rows did
+            if (flat is not null && d.Kind is (SlugKinds.Module or SlugKinds.Model)) modules.Add(d.Module);
+            if (flat is not null && d.Kind == SlugKinds.Model) draftModels.Add(new PublishedDefinition(d.Kind, d.Key, "core", d.Version, flat, draft.Value.Info.ContentHash));
         }
-
-        // 4. the planned SQL: the applier's plan for every module the set touches, nothing is run
-        if (modules.Count > 0)
-        {
-            var plan = await ModelSchemaApplier.PlanAsync(services, modules, draftModels, ct);
-            foreach (var change in plan.Planned)
-                findings.Add(new(ChangeSetSections.Sql, change.Target, ChangeSetSeverities.Info, SqlNote(change.Change), Sql: change.Sql));
-            foreach (var problem in plan.Problems)
-                findings.Add(new(ChangeSetSections.Sql, "", ChangeSetSeverities.Warning, new($"Not done live: {problem}", $"به‌صورت زنده انجام نمی‌شود: {problem}")));
-            if (plan.Planned.Count == 0) findings.Add(new(ChangeSetSections.Sql, "", ChangeSetSeverities.Ok, new("No schema change.", "تغییری در شِما نیست.")));
-        }
-        return new ChangeSetCheck(set, items, findings);
+        return new DraftsCheck(findings, modules, draftModels);
     }
+
+    /// <summary>SCRUM-767: the definitions the draft changes, adds or removes, by old kind and key, against the published version of its row.</summary>
+    private async Task<IReadOnlyList<ChangedDefinition>> ChangedAsync(ChangeSetItem d, int defId, string payload, CancellationToken ct)
+    {
+        var detail = await definitions.GetAsync(defId, ct);
+        var published = detail.Success && detail.Value!.Summary.PublishedVersion is { } v && await definitions.GetVersionAsync(defId, v, ct) is { Success: true } now ? now.Value!.PayloadJson : null;
+        return DefinitionMembers.Changed(d.Kind, d.Key, published, payload);
+    }
+
+    /// <summary>SCRUM-767: the addresses of a draft once published: its own when it is served as itself, then those of the pages and forms it changes or adds in its container.</summary>
+    public static IEnumerable<string> Addresses(ChangeSetItem d, bool served, IEnumerable<ChangedDefinition> changed)
+        => (served && Address(d) is { } own ? new[] { own } : [])
+            .Concat(changed.Where(c => c.After is not null && (c.Kind is "page" or "form")).Select(c => (c.Kind == "page" ? "/p/" : "/f/") + c.Key)).Distinct(StringComparer.Ordinal);
 
     /// <summary>The definitions a draft hangs on: a module for every model, screen and workflow, and the model of a model screen and of a workflow.</summary>
     public static IEnumerable<(string Kind, string Key)> Parents(ChangeSetItem d)
@@ -246,7 +284,8 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
         var drafts = check.Drafts.OrderBy(d => ChangeSetTables.Order(d.Kind)).ToList();
         if (drafts.Count == 0) return Nothing;
         if (check.Blocked) return BlockedBy(check);
-        var modules = drafts.Where(d => d.Kind is SlugKinds.Module or SlugKinds.Model).Select(d => d.Module).Distinct(StringComparer.Ordinal).ToList();
+        if (await SecondPersonAsync(drafts, actor, ct) is { } waits) return waits;
+        var modules = check.Modules;
 
         var failure = await InTransactionAsync(id, actor, drafts, async (scope, rolledBack) =>
         {
@@ -268,6 +307,20 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
             return await ChangeSetTables.SetStatusAsync(db, id, [ChangeSetStatus.Open, ChangeSetStatus.Ready], ChangeSetStatus.Published, actor, ct) ? null : Moved;
         }, ct);
         return failure ?? ChangeSetOutcome.Done(ChangeSetText.Of("changeSet.published", drafts.Count, modules.Count));
+    }
+
+    /// <summary>
+    /// SCRUM-767: the two-person rule (SCRUM-808) of the definitions a container holds: a protected form, page, action, permission set and so on that a draft of the set changes is published by
+    /// another person than the one who made the draft, as before it moved into its container. The module, model, screen or workflow itself has no such rule in a change set.
+    /// </summary>
+    public async Task<ChangeSetOutcome?> SecondPersonAsync(IReadOnlyList<ChangeSetItem> drafts, string actor, CancellationToken ct = default)
+    {
+        var setting = configuration?["Definitions:ProtectedDefinitions"];
+        if (string.IsNullOrWhiteSpace(setting)) return null;
+        foreach (var d in drafts)
+            if (await FindAsync(d.Kind, d.Key, ct) is { } defId && await TwoPersonPublish.WaitsForAsync(definitions, setting, defId, actor, membersOnly: true, ct) is { } waits)
+                return ChangeSetOutcome.Refused(ChangeSetText.Of("changeSet.secondPerson", d.Reference, waits));
+        return null;
     }
 
     // ------------------------------------------------------------------ one definition (SCRUM-1261)

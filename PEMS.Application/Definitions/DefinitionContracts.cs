@@ -92,6 +92,11 @@ public interface IDefinitionService
     Task<DefinitionOutcome<DefinitionVersionPayload>> SaveDraftAsync(int id, string payloadJson, string? changeSummary, long expectedDraftRevision, string actor, CancellationToken ct = default);
     Task<DefinitionOutcome<DefinitionVersionPayload>> ValidateAsync(int id, long expectedDraftRevision, string actor, CancellationToken ct = default);
     Task<DefinitionOutcome<DefinitionDetail>> PublishAsync(int id, long expectedDraftRevision, string actor, CancellationToken ct = default);
+    /// <summary>
+    /// SCRUM-767: the open draft with the findings a publish of it would be refused for (Invalid, each at its place; a container's at its member), or the draft when there are none. Reads only:
+    /// the status, the revision and the references of the draft stay. The check of a change set asks it, so it shows what the publish says and nothing else.
+    /// </summary>
+    Task<DefinitionOutcome<DefinitionVersionPayload>> CheckDraftAsync(int id, CancellationToken ct = default);
     /// <param name="changeSummary">The change summary of the new version; default "Rollback to version N" (the smoke check writes "auto-rollback: reason", SCRUM-788).</param>
     Task<DefinitionOutcome<DefinitionDetail>> RollbackAsync(int id, int toVersion, long expectedEnvelopeRevision, string actor, CancellationToken ct = default, string? changeSummary = null);
     Task<DefinitionOutcome<DefinitionDetail>> DiscardDraftAsync(int id, long expectedDraftRevision, string actor, CancellationToken ct = default);

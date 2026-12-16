@@ -52,9 +52,8 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         if (id is null) return (false, error);
         var draft = await definitions.GetDraftAsync(id.Value);
         if (!draft.Success) return (false, "There is no draft to publish.");
-        // SCRUM-808: a protected definition is published by a second person, as in the REST API
-        var detail = await definitions.GetAsync(id.Value);
-        if (detail.Success && TwoPersonPublish.NeedsSecondApprover(configuration?["Definitions:ProtectedDefinitions"], detail.Value!.Summary.Kind, detail.Value.Summary.Key, draft.Value!.Info.CreatedBy, actor))
+        // SCRUM-808: a protected definition is published by a second person, as in the REST API; SCRUM-767: also one that a container holds
+        if (await TwoPersonPublish.WaitsForAsync(definitions, configuration?["Definitions:ProtectedDefinitions"], id.Value, actor) is not null)
             return (false, TwoPersonPublish.Message);
         // SCRUM-450, 457: a draft whose references are missing or unpublished, or that would drop stored data, is stopped with the report; changes that only warn go on
         var report = await impact.PrecheckPublishAsync(id.Value);
