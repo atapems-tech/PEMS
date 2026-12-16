@@ -199,6 +199,93 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.DoesNotContain(check.Findings, f => f.Link is "/p/departments" or "/core/departments");
     }
 
+    [Theory]
+    [InlineData("module", "warehouse", "warehouses")]
+    [InlineData("screen", "core.departments", "departments")]
+    public async Task A_flat_document_never_replaces_a_container_that_has_no_document_of_its_own(string kind, string key, string form)
+    {
+        var shipped = world.Package.Single(p => p.Kind == kind && p.Key == key).PayloadJson;
+        Assert.Null(DefinitionSections.FlatOf(kind, key, shipped));
+        // a valid flat document of the kind: the own document of another shipped container
+        var flat = kind == "module" ? """{"enabled":true}""" : world.Package.Where(p => p.Kind == kind).Select(p => DefinitionSections.FlatOf(p.Kind, p.Key, p.PayloadJson)).First(f => f is not null)!;
+        Assert.Contains(DefinitionMembers.Removed(kind, key, shipped, flat), d => (d.Kind, d.Key) == ("form", form));   // what it would take out is said
+
+        async Task RefusedAsync(ShippedPackageWorld.Editor e, int id, long revision)
+        {
+            var found = Assert.Single((await e.Definitions.CheckDraftAsync(id)).Errors!);
+            Assert.Equal("flat-over-container", found.Code);
+            Assert.NotEqual(found.Message, found.MessageFa);
+            Assert.Equal(found, Assert.Single((await e.Definitions.ValidateAsync(id, revision, ShippedPackageWorld.User)).Errors!));
+            Assert.Equal(found, Assert.Single((await e.Definitions.PublishAsync(id, revision, ShippedPackageWorld.User)).Errors!));
+            var blocked = (await e.Sets.CheckDraftsAsync([ShippedPackageWorld.Item(kind, key)])).Findings.Where(f => f.Severity == ChangeSetSeverities.Blocked).ToList();
+            Assert.Contains(blocked, f => f.Section == ChangeSetSections.Validation && f.Message.Fa == found.MessageFa);
+            Assert.Contains(blocked, f => f.Message.En.StartsWith($"/forms/{form}:", StringComparison.Ordinal));
+            var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Definitions:ProtectedDefinitions"] = "form:" + form }).Build();
+            var guard = new DefinitionPublishGuard(e.Definitions, e.Impact, configuration, NullLogger<DefinitionPublishGuard>.Instance);
+            Assert.Equal(TwoPersonPublish.Message, await guard.SecondApproverAsync(id, ShippedPackageWorld.User));   // the protected form it would take out waits too
+            Assert.NotEqual(PublishStages.Published, (await guard.PublishAsync(id, revision, "someone-else", acknowledge: true)).Stage);
+            Assert.False((await new DefinitionWorkbench(e.Definitions, e.Impact).PublishAsync($"core:{kind}:{key}", ShippedPackageWorld.User)).Success);
+            Assert.NotNull(await e.Store.GetPublishedAsync("form", form));
+            await ShippedPackageWorld.DiscardAsync(e, id);
+        }
+
+        // REST: the draft is saved as it is given
+        var rest = world.NewEditor();
+        var (row, opened) = await ShippedPackageWorld.OpenAsync(rest, kind, key);
+        var saved = await rest.Definitions.SaveDraftAsync(row, flat, "flat", opened, ShippedPackageWorld.User);
+        Assert.True(saved.Success);
+        await RefusedAsync(rest, row, saved.Value!.Info.Revision);
+
+        // an import: the same item under this key
+        var import = world.NewEditor();
+        var made = await import.Definitions.CreateAsync(new CreateDefinition(kind, "draft-module" + (kind == "screen" ? ".flat" : "-flat"), "core", """{"en":"Flat","fa":"تخت"}""", null, flat, null), ShippedPackageWorld.User);
+        var draft = (await import.Definitions.GetDraftAsync(made.Value!.Summary.Id)).Value!;
+        var imported = await import.Definitions.ImportAsync(new DefinitionPackage(DefinitionPackage.CurrentFormat, DateTime.UtcNow,
+            [new DefinitionPackageItem(kind, key, "core", """{"en":"Flat","fa":"تخت"}""", null, draft.PayloadJson, draft.Info.ContentHash, 1)]), ShippedPackageWorld.User);
+        Assert.True(imported.Success, imported.Errors?.FirstOrDefault()?.Message ?? imported.Code);
+        await RefusedAsync(import, row, (await import.Definitions.GetDraftAsync(row)).Value!.Info.Revision);
+
+        // the workbench does not even save it
+        var bench = world.NewEditor();
+        var told = await new DefinitionWorkbench(bench.Definitions, bench.Impact).SaveDraftAsync(kind, key, "core", flat, "flat", ShippedPackageWorld.User);
+        Assert.False(told.Success);
+        Assert.NotEqual(told.Message, told.MessageFa);
+        Assert.False((await bench.Definitions.GetDraftAsync(row)).Success);
+    }
+
+    [Fact]
+    public async Task A_shipped_form_cannot_be_taken_over_by_another_container()
+    {
+        var departments = JsonNode.Parse(world.Package.Single(p => p.Kind == "screen" && p.Key == "core.departments").PayloadJson)!["forms"]!;
+        var e = world.NewEditor();
+        var (id, revision) = await ShippedPackageWorld.OpenAsync(e, "module", "ai", c =>
+        {
+            var form = departments["departments"]!.DeepClone();
+            var fields = (JsonArray)form["payload"]!["fields"]!;
+            fields.Remove(fields.OfType<JsonObject>().Single(f => (string?)f["name"] == "code"));
+            if (c["forms"] is not JsonObject forms) c["forms"] = forms = new JsonObject();
+            forms["departments"] = form;
+        });
+        var found = (await e.Definitions.CheckDraftAsync(id)).Errors!;
+        Assert.Contains(found, x => x.Code == "duplicate-key" && x.Pointer == "/forms/departments");
+        Assert.Contains(found, x => x.Code == "platform-field-removed" && x.Pointer == "/forms/departments/payload/fields");
+        Assert.Equal(found, (await e.Definitions.PublishAsync(id, revision, ShippedPackageWorld.User)).Errors!);
+        Assert.Contains(Blocked((await e.Sets.CheckDraftsAsync([ShippedPackageWorld.Item("module", "ai")])).Findings), b => b.Contains("screen core.departments", StringComparison.Ordinal));
+        await ShippedPackageWorld.DiscardAsync(e, id);
+
+        // a form without platform fields may move, when the same set takes it out of its place
+        var set = world.NewEditor();
+        var (there, _) = await ShippedPackageWorld.OpenAsync(set, "screen", "core.departments", c => ((JsonObject)c["forms"]!).Remove("departments-import"));
+        var (here, _) = await ShippedPackageWorld.OpenAsync(set, "module", "ai", c =>
+        {
+            if (c["forms"] is not JsonObject forms) c["forms"] = forms = new JsonObject();
+            forms["departments-import"] = departments["departments-import"]!.DeepClone();
+        });
+        Assert.NotEmpty(Blocked((await set.Sets.CheckDraftsAsync([ShippedPackageWorld.Item("module", "ai")])).Findings));
+        Assert.Empty(Blocked((await set.Sets.CheckDraftsAsync([ShippedPackageWorld.Item("module", "ai"), ShippedPackageWorld.Item("screen", "core.departments")])).Findings));
+        await ShippedPackageWorld.DiscardAsync(set, there, here);
+    }
+
     [Fact]
     public async Task What_a_draft_takes_out_is_refused_while_it_is_used_and_told_when_it_is_not()
     {

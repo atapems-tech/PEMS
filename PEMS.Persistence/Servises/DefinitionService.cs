@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Domain.Entities.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Persistence.Services;
 
@@ -204,7 +205,7 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         var (def, draft, miss) = await LoadDraftAsync<DefinitionVersionPayload>(id, ct);
         if (miss != null) return miss;
         if (draft!.Revision != expectedDraftRevision) return DefinitionOutcome<DefinitionVersionPayload>.Stale();
-        var errors = await DraftErrorsAsync(def!, draft.PayloadJson, ct);
+        var errors = await DraftErrorsAsync(def!, draft.PayloadJson, null, ct);
         if (errors.Count > 0) return DefinitionOutcome<DefinitionVersionPayload>.Invalid(errors);
 
         Touch(draft, expectedDraftRevision);
@@ -215,21 +216,24 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
     }
 
     /// <inheritdoc />
-    public async Task<DefinitionOutcome<DefinitionVersionPayload>> CheckDraftAsync(int id, CancellationToken ct = default)
+    public async Task<DefinitionOutcome<DefinitionVersionPayload>> CheckDraftAsync(int id, IReadOnlyCollection<int>? together = null, CancellationToken ct = default)
     {
         var def = await LoadAsync(id, tracking: false, ct);
         if (def == null) return DefinitionOutcome<DefinitionVersionPayload>.NotFound();
         if (OpenDraft(def) is not { } draft) return DefinitionOutcome<DefinitionVersionPayload>.Fail(DefinitionFailure.NotFound, "no-draft");
-        var errors = (await DraftErrorsAsync(def, draft.PayloadJson, ct)).ToList();
+        var errors = (await DraftErrorsAsync(def, draft.PayloadJson, together, ct)).ToList();
         if (errors.Count == 0 && (await FoldAsync(def, draft.PayloadJson, ct)).Problem is { } fold) errors.Add(fold);
         if (errors.Count == 0 && IntoContainer(def, draft.PayloadJson).Problem is { } head) errors.Add(head);
         return errors.Count > 0 ? DefinitionOutcome<DefinitionVersionPayload>.Invalid(errors) : DefinitionOutcome<DefinitionVersionPayload>.Ok(Payload(def, draft));
     }
 
-    /// <summary>SCRUM-767: what validate, publish and the check of a change set refuse a draft for: the kind's rules (a container's member by member), the platform fields, then the keyed checks (SCRUM-1262).</summary>
-    private async Task<IReadOnlyList<DefinitionFieldError>> DraftErrorsAsync(Definition def, string payloadJson, CancellationToken ct)
+    /// <summary>SCRUM-767: what validate, publish and the check of a change set refuse a draft for: the kind's rules (a container's member by member), the platform fields, a definition another container holds, then the keyed checks (SCRUM-1262).</summary>
+    private async Task<IReadOnlyList<DefinitionFieldError>> DraftErrorsAsync(Definition def, string payloadJson, IReadOnlyCollection<int>? together, CancellationToken ct)
     {
-        var errors = Check(def.Kind, payloadJson).Concat(OwnershipErrors(def, payloadJson)).ToList();
+        var undoing = DefinitionPublishScope.Current is { Undoing: true };   // what comes back was published before
+        if (!undoing && FlatOverContainer(def, payloadJson) is { } flat) return [flat];
+        var errors = Check(def.Kind, payloadJson).Concat(await OwnershipErrorsAsync(def, payloadJson, ct)).ToList();
+        if (!undoing) errors.AddRange(await HeldElsewhereAsync(def, payloadJson, together ?? [], ct));
         return errors.Count > 0 ? errors : await KeyedErrorsAsync(def, payloadJson, ct);
     }
 
@@ -238,7 +242,7 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         var (def, draft, miss) = await LoadDraftAsync<DefinitionDetail>(id, ct);
         if (miss != null) return miss;
         if (draft!.Revision != expectedDraftRevision) return DefinitionOutcome<DefinitionDetail>.Stale();
-        var errors = await DraftErrorsAsync(def!, draft.PayloadJson, ct);
+        var errors = await DraftErrorsAsync(def!, draft.PayloadJson, DefinitionPublishScope.Current?.Drafts, ct);
         if (errors.Count > 0) return DefinitionOutcome<DefinitionDetail>.Invalid(errors);
         var (fold, foldProblem) = await FoldAsync(def!, draft.PayloadJson, ct);   // SCRUM-1315
         if (foldProblem != null) return DefinitionOutcome<DefinitionDetail>.Invalid(new[] { foldProblem });
@@ -270,6 +274,10 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         if (target.DefinitionVersionId == def.PublishedVersionId) return DefinitionOutcome<DefinitionDetail>.Fail(DefinitionFailure.Conflict, "already-published");
         var errors = Check(def.Kind, target.PayloadJson);
         if (errors.Count > 0) return DefinitionOutcome<DefinitionDetail>.Invalid(errors);
+        // SCRUM-767: a version of before the move has no place in a container the product ships without a document of its own; a container of the customer's own goes back to what it was
+        if (DefinitionPublishScope.Current is not { Undoing: true } && def.Versions.FirstOrDefault(v => v.DefinitionVersionId == def.ShippedVersionId) is { } product
+            && DefinitionSections.IsStoredContainer(def.Kind, product.PayloadJson) && FlatOverContainer(def, target.PayloadJson) is { } flat)
+            return DefinitionOutcome<DefinitionDetail>.Invalid(new[] { flat });
         var (fold, foldProblem) = await FoldAsync(def, target.PayloadJson, ct);   // SCRUM-1315
         if (foldProblem != null) return DefinitionOutcome<DefinitionDetail>.Invalid(new[] { foldProblem });
         var (restored, headProblem) = IntoContainer(def, target.PayloadJson);   // SCRUM-1316
@@ -377,7 +385,7 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         var canonical = Canonicalize(payload, out var error);
         if (error != null) return DefinitionOutcome<DefinitionDetail>.Invalid(new[] { error });
         if (DefinitionMembers.Changed(def.Kind, def.Key, current.PayloadJson, canonical!).Count == 0) return DefinitionOutcome<DefinitionDetail>.Fail(DefinitionFailure.Conflict, "already-published");
-        var errors = Check(def.Kind, canonical!).Concat(OwnershipErrors(def, canonical!)).ToList();   // as an old-key publish that goes into the container (FoldAsync)
+        var errors = Check(def.Kind, canonical!).Concat(await OwnershipErrorsAsync(def, canonical!, ct)).ToList();   // as an old-key publish that goes into the container (FoldAsync)
         if (errors.Count > 0) return DefinitionOutcome<DefinitionDetail>.Invalid(errors);
 
         Touch(def, expectedEnvelopeRevision);
@@ -455,13 +463,87 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         return await RollbackAsync(id, shipped.VersionNumber, expectedEnvelopeRevision, actor, ct);
     }
 
-    /// <summary>SCRUM-515: a customer's edit of a shipped form may not touch its platform fields (see <see cref="FormOwnership"/>); SCRUM-767: nor those of a form a shipped container holds.</summary>
-    private static IReadOnlyList<DefinitionFieldError> OwnershipErrors(Definition def, string payloadJson)
+    /// <summary>SCRUM-515: a customer's edit of a shipped form may not touch its platform fields (see <see cref="FormOwnership"/>); SCRUM-767: nor those of a form a shipped container holds, wherever it is put.</summary>
+    private async Task<IReadOnlyList<DefinitionFieldError>> OwnershipErrorsAsync(Definition def, string payloadJson, CancellationToken ct)
     {
-        if (def.Origin != DefinitionOrigin.System || def.Kind != "form" && !DefinitionSections.IsContainerKind(def.Kind)) return [];
-        var shipped = def.Versions.FirstOrDefault(v => v.DefinitionVersionId == def.ShippedVersionId);
-        if (shipped == null) return [];
-        return def.Kind == "form" ? FormOwnership.Protect(shipped.PayloadJson, payloadJson) : DefinitionMembers.OwnershipErrors(def.Kind, shipped.PayloadJson, payloadJson);
+        var shipped = def.Origin == DefinitionOrigin.System ? def.Versions.FirstOrDefault(v => v.DefinitionVersionId == def.ShippedVersionId)?.PayloadJson : null;
+        if (DefinitionSections.IsContainerKind(def.Kind)) return DefinitionMembers.OwnershipErrors(def.Kind, shipped, payloadJson, await ShippedElsewhereAsync(def, shipped, payloadJson, ct));
+        return def.Kind == "form" && shipped != null ? FormOwnership.Protect(shipped, payloadJson) : [];
+    }
+
+    /// <summary>
+    /// SCRUM-767: the shipped documents, by form key, of the forms <paramref name="payloadJson"/> holds and the product ships in another container or as a row of its own. Asked for a form that comes
+    /// in now, or that came in with its platform fields (only the product declares one); a form of the customer's own whose key the product ships later is left alone.
+    /// </summary>
+    private async Task<IReadOnlyDictionary<string, string>> ShippedElsewhereAsync(Definition def, string? shippedJson, string payloadJson, CancellationToken ct)
+    {
+        var found = new Dictionary<string, string>(StringComparer.Ordinal);
+        var own = shippedJson is null ? new() : DefinitionMembers.FormsIn(def.Kind, shippedJson);
+        var published = def.PublishedVersion is { } now ? DefinitionMembers.FormsIn(def.Kind, now.PayloadJson) : new();
+        var containers = DefinitionSections.ContainerKinds.ToList();
+        foreach (var (key, form) in DefinitionMembers.FormsIn(def.Kind, payloadJson).Where(f => !own.ContainsKey(f.Key)))
+        {
+            if (published.GetValueOrDefault(key) is { } was && FormOwnership.Protect("{}", was.PayloadJson).Count == 0) continue;
+            var appKey = form.AppKey ?? def.AppKey;
+            var named = "\"" + key + "\":";   // a stored payload has no white space
+            var shipped = await _db.DefinitionVersions.AsNoTracking()
+                .Where(v => v.DefinitionId != def.DefinitionId && v.Definition!.Origin == DefinitionOrigin.System && v.Definition.ShippedVersionId == v.DefinitionVersionId
+                    && ((v.Definition.Kind == "form" && v.Definition.Key == key && v.Definition.AppKey == appKey) || (containers.Contains(v.Definition.Kind) && v.PayloadJson.Contains(named))))
+                .OrderByDescending(v => v.DefinitionVersionId).Select(v => new { v.Definition!.Kind, v.Definition.AppKey, v.PayloadJson }).ToListAsync(ct);   // the one shipped last comes first
+            var product = shipped.Select(v => v.Kind == "form" ? v.PayloadJson : DefinitionMembers.FormsIn(v.Kind, v.PayloadJson).GetValueOrDefault(key) is { } held && (held.AppKey ?? v.AppKey) == appKey ? held.PayloadJson : null)
+                .FirstOrDefault(p => p != null);
+            if (product != null) found[key] = product;
+        }
+        return found;
+    }
+
+    /// <summary>
+    /// SCRUM-767 (one owner per definition): a definition a container's payload brings in while another container holds it, at its place there: only one of the two would be served, and which one
+    /// would depend on their order (<see cref="DefinitionSectionIndex"/>). Not when the draft of <paramref name="together"/> that holds it takes it out (it moves), and not for one the published
+    /// version already gives.
+    /// </summary>
+    private async Task<IReadOnlyList<DefinitionFieldError>> HeldElsewhereAsync(Definition def, string payloadJson, IReadOnlyCollection<int> together, CancellationToken ct)
+    {
+        if (ContainerOf(def.Kind, payloadJson) is not { } container) return [];
+        var had = def.PublishedVersion is { } now ? GivenBy(def, now.PayloadJson) : [];
+        var added = DefinitionSections.Expand(def.Kind, def.Key, container).Definitions.Where(d => !had.Contains((d.AppKey ?? def.AppKey, d.Kind, d.Key))).ToList();
+        if (added.Count == 0) return [];
+
+        var others = together.Where(id => id != def.DefinitionId).Distinct().ToList();
+        var given = new Dictionary<(string AppKey, string Kind, string Key), (string Kind, string Key)>();
+        var drafted = new HashSet<(string AppKey, string Kind, string Key)>();
+        foreach (var id in others)
+        {
+            if (await LoadAsync(id, tracking: false, ct) is not { } row || OpenDraft(row) is not { } draft) continue;   // published already in this set: the index has it
+            drafted.Add((row.AppKey, row.Kind, row.Key));
+            foreach (var d in GivenBy(row, draft.PayloadJson)) given.TryAdd(d, (row.Kind, row.Key));
+        }
+        var index = await _store.SectionsAsync(ct);
+        var errors = new List<DefinitionFieldError>();
+        foreach (var d in added)
+        {
+            var appKey = d.AppKey ?? def.AppKey;
+            (string Kind, string Key)? holder = given.TryGetValue((appKey, d.Kind, d.Key), out var other) ? other
+                : index.Find(d.Kind, d.Key, appKey) is { } held && (held.ContainerAppKey, held.ContainerKind, held.ContainerKey) is var place
+                    && place != (def.AppKey, def.Kind, def.Key) && !drafted.Contains(place) ? (held.ContainerKind, held.ContainerKey) : null;
+            if (holder is { } h) errors.Add(Told(DefinitionMembers.EntryOf(d, def.Kind), "duplicate-key", "Def_Err_Duplicate", "workbench.heldElsewhere", d.Kind, d.Key, h.Kind, h.Key));
+        }
+        return errors;
+    }
+
+    /// <summary>What a row gives with <paramref name="payloadJson"/>: a container's definitions; a flat payload itself, and what the published container still holds (it goes into the head).</summary>
+    private static HashSet<(string AppKey, string Kind, string Key)> GivenBy(Definition row, string payloadJson)
+    {
+        var ids = new HashSet<(string AppKey, string Kind, string Key)>();
+        var container = ContainerOf(row.Kind, payloadJson);
+        if (container is null)
+        {
+            ids.Add((row.AppKey, row.Kind, row.Key));
+            container = row.PublishedVersion is { } now ? ContainerOf(row.Kind, now.PayloadJson) : null;
+        }
+        if (container is not null)
+            foreach (var d in DefinitionSections.Expand(row.Kind, row.Key, container).Definitions) ids.Add((d.AppKey ?? row.AppKey, d.Kind, d.Key));
+        return ids;
     }
 
     /// <inheritdoc />
@@ -852,7 +934,7 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         var canonical = Canonicalize(payload.ToJsonString(), out var error);
         if (error != null) return (null, error);
         // SCRUM-767: the platform fields too: an old-key row that was imported is a customer's row, so its own check does not know the shipped form
-        var invalid = Check(container.Kind, canonical!).Concat(OwnershipErrors(container, canonical!)).ToList();
+        var invalid = Check(container.Kind, canonical!).Concat(await OwnershipErrorsAsync(container, canonical!, ct)).ToList();
         return invalid.Count > 0 ? (null, invalid[0]) : (new Fold(container, canonical!), null);
     }
 
@@ -870,7 +952,8 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
     /// <summary>
     /// SCRUM-1316: a same-key row (a model, screen or module that is its own container) gets a payload of the old flat shape (a rollback to a version of before the move, a flat draft):
     /// the flat document goes into the head of the row's container (its published version, else its shipped one; <see cref="DefinitionSections.Replace"/>), so the container's members
-    /// stay served from it and never fall back to their archived old rows. (null, null) when the row is not such a row or the payload is already sectioned.
+    /// stay served from it and never fall back to their archived old rows. (null, null) when the row is not such a row or the payload is already sectioned; a container without such a head is
+    /// refused before (<see cref="FlatOverContainer"/>).
     /// </summary>
     private (string? Canonical, DefinitionFieldError? Problem) IntoContainer(Definition def, string payloadJson)
     {
@@ -885,6 +968,19 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         if (error != null) return (null, error);
         var invalid = Check(def.Kind, canonical!);
         return invalid.Count > 0 ? (null, invalid[0]) : (canonical, null);
+    }
+
+    /// <summary>
+    /// SCRUM-767: the refusal of a flat payload for a container that is not its own head (a module without settings, a screen headed by a page, a model headed by a record type): it has no place there,
+    /// and published as it is it would take out every definition the container holds. Against the published version, else the shipped one; null for a row that is published flat or has neither.
+    /// </summary>
+    private static DefinitionFieldError? FlatOverContainer(Definition def, string payloadJson)
+    {
+        if (!DefinitionSections.IsContainerKind(def.Kind) || DefinitionSections.IsStoredContainer(def.Kind, payloadJson)) return null;
+        var basis = def.PublishedVersion ?? def.Versions.FirstOrDefault(v => v.DefinitionVersionId == def.ShippedVersionId);
+        if (basis is null || ContainerOf(def.Kind, basis.PayloadJson) is not { } container) return null;
+        if (DefinitionSections.Head(def.Kind, def.Key, container) is { } head && head.Kind == def.Kind && head.Key == def.Key) return null;   // it goes into the head (IntoContainer)
+        return Told("", "flat-over-container", "Def_Err_FlatOverContainer", "workbench.flatOverContainer", def.Kind, def.Key);
     }
 
     /// <summary>The old kinds a container may hold (members and heads): their rows are archived once a stored container holds them (SCRUM-1315).</summary>
@@ -1082,6 +1178,13 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
     private static string? Trim(string? s, int max) => s == null ? null : (s.Length <= max ? s : s[..max]);
 
     private static DefinitionFieldError Err(string pointer, string code, string key, string message) => new(pointer, code, key, message);
+
+    /// <summary>An error with a text of default-texts.json, in both languages.</summary>
+    private static DefinitionFieldError Told(string pointer, string code, string key, string text, params object?[] args)
+    {
+        var message = DefaultTexts.Format(text, args);
+        return new(pointer, code, key, DefaultTexts.In(message, "en"), DefaultTexts.In(message, "fa"));
+    }
 
     private static bool IsJsonValue(string? json)
     {

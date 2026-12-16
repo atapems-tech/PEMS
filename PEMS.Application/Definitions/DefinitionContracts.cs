@@ -10,7 +10,8 @@ public sealed class DefinitionLimits
     public int MaxJsonDepth { get; init; } = 32;
 }
 
-public sealed record DefinitionFieldError(string Pointer, string Code, string MessageKey, string Message);
+/// <param name="MessageFa">SCRUM-767: the same text in fa, where the check has one (the workbench and the change sets show it); null: only <paramref name="Message"/>.</param>
+public sealed record DefinitionFieldError(string Pointer, string Code, string MessageKey, string Message, string? MessageFa = null);
 
 /// <summary>What a registered kind knows about its payload. A kind that is not registered cannot be stored.</summary>
 public interface IDefinitionKind
@@ -96,7 +97,8 @@ public interface IDefinitionService
     /// SCRUM-767: the open draft with the findings a publish of it would be refused for (Invalid, each at its place; a container's at its member), or the draft when there are none. Reads only:
     /// the status, the revision and the references of the draft stay. The check of a change set asks it, so it shows what the publish says and nothing else.
     /// </summary>
-    Task<DefinitionOutcome<DefinitionVersionPayload>> CheckDraftAsync(int id, CancellationToken ct = default);
+    /// <param name="together">The rows whose drafts are published with it (the change set): a definition one of them takes out of its container may come into another one.</param>
+    Task<DefinitionOutcome<DefinitionVersionPayload>> CheckDraftAsync(int id, IReadOnlyCollection<int>? together = null, CancellationToken ct = default);
     /// <param name="changeSummary">The change summary of the new version; default "Rollback to version N" (the smoke check writes "auto-rollback: reason", SCRUM-788).</param>
     Task<DefinitionOutcome<DefinitionDetail>> RollbackAsync(int id, int toVersion, long expectedEnvelopeRevision, string actor, CancellationToken ct = default, string? changeSummary = null);
     Task<DefinitionOutcome<DefinitionDetail>> DiscardDraftAsync(int id, long expectedDraftRevision, string actor, CancellationToken ct = default);

@@ -140,12 +140,13 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
 
             // 1. validation: what the publish itself would refuse (SCRUM-767: the kind's rules, a container's member by member, the platform fields and the keyed checks, SCRUM-1262, for which a
             //    model's open draft counts), and a parent that is neither published nor in the set; a stored container is never served as itself, so it is looked up as a container too
-            var answer = await definitions.CheckDraftAsync(defId!.Value, ct);
+            var answer = await definitions.CheckDraftAsync(defId!.Value, ids.Values, ct);
             IReadOnlyList<DefinitionFieldError> errors = answer.Success ? [] : answer.Errors is { Count: > 0 } told ? told : [new DefinitionFieldError("", "refused", "Def_Err_Type", answer.Code ?? "The draft could not be checked.")];
             foreach (var e in errors)
             {
                 var invalid = ChangeSetText.Of("changeSet.invalid", e.Pointer, e.Message);
-                findings.Add(new(ChangeSetSections.Validation, item, ChangeSetSeverities.Blocked, invalid with { En = invalid.En.Trim() }));
+                var fa = e.MessageFa is null ? invalid.Fa : e.Pointer.Length == 0 ? e.MessageFa : ChangeSetText.Of("changeSet.invalid", e.Pointer, e.MessageFa).Fa;
+                findings.Add(new(ChangeSetSections.Validation, item, ChangeSetSeverities.Blocked, invalid with { En = invalid.En.Trim(), Fa = fa }));
             }
             foreach (var (parentKind, parentKey) in Parents(d))
                 if (!members.Contains((parentKind, parentKey)) && await cache.GetPublishedAsync(parentKind, parentKey, "core", ct) is null && !(await cache.SectionsAsync(ct)).IsContainer(parentKind, parentKey))
@@ -308,6 +309,10 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
     /// <summary>Publishes the open draft of each item in the running transaction, and collects what each of them changes; the first refusal, or null.</summary>
     public async Task<ChangeSetOutcome?> PublishDraftsAsync(IReadOnlyList<ChangeSetItem> drafts, string actor, DefinitionPublishScope scope, List<ChangedDefinition> changed, CancellationToken ct = default)
     {
+        var rows = new List<int>();
+        foreach (var d in drafts)
+            if (await FindAsync(d.Kind, d.Key, ct) is { } row) rows.Add(row);
+        scope.Drafts = rows;   // as the check saw them: a definition may move from one draft of the set to another
         foreach (var d in drafts)
         {
             var defId = await FindAsync(d.Kind, d.Key, ct);
@@ -412,6 +417,7 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
         var note = $"Undo of change set {id}";
         var failure = await InTransactionAsync(id, actor, async (scope, _, changed) =>
         {
+            scope.Undoing = true;
             foreach (var (item, defId, revision, previous) in steps)
             {
                 ChangeSetOutcome? refused;
@@ -547,7 +553,8 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
         if (outcome.Success) return null;
         var first = outcome.Errors?.FirstOrDefault();
         var reason = first is null ? outcome.Code ?? "refused" : $"{first.Pointer} {first.Message}".Trim();
-        return ChangeSetOutcome.Refused($"{item.Reference}: {reason}; nothing was changed.", $"{item.Reference}: {reason}؛ چیزی تغییر نکرد.");
+        var fa = first?.MessageFa is { } told ? $"{first.Pointer} {told}".Trim() : reason;
+        return ChangeSetOutcome.Refused($"{item.Reference}: {reason}; nothing was changed.", $"{item.Reference}: {fa}؛ چیزی تغییر نکرد.");
     }
 
     private static ChangeSetOutcome? ScopeRefusal(DefinitionPublishScope scope)

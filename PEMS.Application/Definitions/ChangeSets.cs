@@ -68,6 +68,12 @@ public sealed class DefinitionPublishScope : IDisposable
     /// <summary>The id of the change set in <c>[admin].[change-set]</c>.</summary>
     public int ChangeSet { get; }
 
+    /// <summary>SCRUM-767: the rows whose drafts the set publishes: a definition one of them takes out of its container may come into another one (the order of the publishes does not matter).</summary>
+    public IReadOnlyCollection<int> Drafts { get; set; } = [];
+
+    /// <summary>SCRUM-767: the set is being undone: every version that comes back was published before, so a definition that moved inside the set may stand in two containers until the last one is back.</summary>
+    public bool Undoing { get; set; }
+
     /// <summary>What went wrong in a hook; any problem fails the whole set.</summary>
     public IReadOnlyList<string> Problems { get { lock (_problems) return _problems.ToList(); } }
 

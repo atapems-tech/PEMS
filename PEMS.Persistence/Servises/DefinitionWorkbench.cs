@@ -42,6 +42,10 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
                 return null;
             });
         }
+        // a container without a document of its own has no place for a flat one: saved as it is, it would take out everything the container holds
+        if (served.Held is null && ServedDefinitions.Parse(payloadJson) is not null && !DefinitionSections.IsStoredContainer(kind, payloadJson)
+            && await ServedDefinitions.PublishedAsync(definitions, served.Row) is { } now && DefinitionSections.IsStoredContainer(kind, now.PayloadJson))
+            return Told(false, "workbench.flatOverContainer", kind, key);
         var id = served.Row.Id;
         var draft = await definitions.GetDraftAsync(id);
         if (!draft.Success)
@@ -171,5 +175,9 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
 
     private static string NotFound(string kind, string key) => $"The definition {kind}/{key} does not exist.";
 
-    private static OperationAnswer Answer<T>(DefinitionOutcome<T> outcome) => ServedDefinitions.Answer(outcome);
+    private static OperationAnswer Answer<T>(DefinitionOutcome<T> outcome)
+    {
+        var (success, error) = ServedDefinitions.Answer(outcome);
+        return new(success, error, success || outcome.Errors?.FirstOrDefault() is not { MessageFa: { } fa } first ? null : $"{first.Pointer} {fa}".Trim());
+    }
 }

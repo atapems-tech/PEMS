@@ -140,6 +140,14 @@
       "en": "The open draft of the {0} {1} does not change the {2} {3}: there is nothing to discard.",
       "fa": "پیش‌نویس باز {0} {1} چیزی از {2} {3} را تغییر نمی‌دهد: چیزی برای حذف نیست."
     },
+    "workbench.flatOverContainer": {
+      "en": "The {0} {1} holds other definitions and has no document of its own: a document without its sections would take them all out. Save the whole {0}, or open the definition inside it.",
+      "fa": "{0} {1} تعریف‌های دیگری را در خود دارد و سندی جدا برای خودش ندارد: سند بدون بخش‌هایش همهٔ آن‌ها را حذف می‌کند. {0} را کامل ذخیره کنید یا تعریف درون آن را باز کنید."
+    },
+    "workbench.heldElsewhere": {
+      "en": "The {0} {1} is already in the {2} {3}. A definition has one place: change it there, or take it out there in the same change set.",
+      "fa": "{0} {1} از پیش در {2} {3} است. هر تعریف یک جا دارد: همان‌جا تغییرش دهید، یا در همین بستهٔ تغییر از آن‌جا بیرونش بیاورید."
+    },
     "workbench.containerDraft": {
       "en": "The {0} {1} that holds this definition has an open draft; publish or discard it first.",
       "fa": "{0} {1} که این تعریف در آن است پیش‌نویس باز دارد؛ نخست آن را منتشر کنید یا کنار بگذارید."
