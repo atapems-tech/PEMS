@@ -85,6 +85,16 @@ The schema is built and upgraded only from code. No hand-run SQL is needed.
 - Settings (`Database__*` in the env files): `CreateIfMissing`, `MigrateOnStartup`. Set `Database__MigrateOnStartup=false` for
   environments that want reviewed scripts (`deploy/deploy.ps1 -Action MigrationScript`).
 
+### After a pull
+
+Pull `main`, build and run `PEMS.Web`. The start updates your existing database by itself and keeps your data: migrations, definitions, module tables, permissions, reference data, workflows, help
+and the sidebar. The first start after a big pull takes 2 to 4 minutes; the site answers when it ends.
+
+- The log says `Module data: everything of this version is applied.` A warning in its place names each part that was not updated.
+- Use one database per branch with its own migrations. A database that another branch changed stops the start with a "mixed" message: set another `Database=` name in `env/local.secrets.env`, or restore a backup.
+- A definition reported in two files: delete `PEMS.Web/bin` and build again (old files stayed there).
+- A form conflict stops the update before it changes anything; Admin > Database Update lists the form, field and reason.
+
 Add a migration after changing the model; never edit an applied one:
 
 ```bash

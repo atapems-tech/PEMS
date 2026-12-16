@@ -406,7 +406,7 @@
                 "Avl.Manager",
                 "Avl.Specialist",
                 "Avl.Viewer",
-                "Admin"
+                "SystemAdmin"
               ]
             },
             {
@@ -414,7 +414,7 @@
               "roles": [
                 "Avl.Manager",
                 "Avl.Specialist",
-                "Admin"
+                "SystemAdmin"
               ]
             },
             {
@@ -422,7 +422,7 @@
               "roles": [
                 "Avl.Manager",
                 "Avl.Specialist",
-                "Admin"
+                "SystemAdmin"
               ]
             }
           ]

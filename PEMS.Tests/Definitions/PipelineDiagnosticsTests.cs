@@ -84,7 +84,7 @@ public sealed class PipelineDiagnosticsTests
     public void The_settings_defaults_match_the_budgets_in_every_env_file()
     {
         var defaults = new PipelineBudgets();
-        foreach (var file in Directory.GetFiles(Path.Combine(PEMS.Tests.TestSupport.SupportedReleases.RepoRoot(), "env"), "*.env"))
+        foreach (var file in Directory.GetFiles(Path.Combine(PEMS.Tests.TestSupport.SupportedReleases.RepoRoot(), "env"), "*.env").Where(f => !f.EndsWith(".secrets.env", StringComparison.Ordinal)))   // a developer's own git-ignored secrets file is no shipped settings file
         {
             var text = File.ReadAllText(file);
             Assert.Contains($"Definitions__Budgets__ResolveMs={defaults.ResolveMs}", text);

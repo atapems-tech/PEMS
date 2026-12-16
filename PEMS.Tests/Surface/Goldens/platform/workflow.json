@@ -4750,10 +4750,320 @@
       "kind": "page",
       "layout": "list-page",
       "partOrder": [
-        "grid"
+        "bindings-link",
+        "list",
+        "list.grid"
       ],
       "parts": {
-        "grid": {
+        "bindings-link": {
+          "component": "content-blocks",
+          "links": {
+            "blocks[0].href": "/p/workflow-bindings"
+          }
+        },
+        "list": {
+          "columnOrder": [
+            "name",
+            "module",
+            "category",
+            "isActive",
+            "publishedVersion",
+            "openDraftStatus",
+            "activeBindings",
+            "editable",
+            "openDraftVersion",
+            "bindingSummary",
+            "lastModified",
+            "lastPublished",
+            "createdBy",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "details",
+                  "label": {
+                    "en": "Details",
+                    "fa": "جزئیات"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/workflow-details?id={id}",
+                  "values": {}
+                },
+                {
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "showWhen": "row.editable == true",
+                  "tone": "secondary",
+                  "url": "/f/workflow-definition-edit/{id}",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Archive this definition?",
+                    "fa": "این تعریف بایگانی شود؟"
+                  },
+                  "key": "archive",
+                  "label": {
+                    "en": "Archive",
+                    "fa": "بایگانی"
+                  },
+                  "method": "post",
+                  "showWhen": "row.isActive == true",
+                  "tone": "danger",
+                  "url": "/a/workflow-archive",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 520
+            },
+            "activeBindings": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Bindings",
+                "fa": "اتصال‌ها"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "activeBindings",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "number",
+              "width": 100
+            },
+            "bindingSummary": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Binding",
+                "fa": "اتصال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "bindingSummary",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 200
+            },
+            "category": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Category",
+                "fa": "دسته"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "category",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
+            },
+            "createdBy": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Created by",
+                "fa": "ایجادکننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "createdBy",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 130
+            },
+            "editable": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Editable",
+                "fa": "قابل ویرایش"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "editable",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "bool",
+              "width": 110
+            },
+            "isActive": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Active",
+                "fa": "فعال"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "isActive",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "bool",
+              "width": 90
+            },
+            "lastModified": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Last modified",
+                "fa": "آخرین تغییر"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "lastModified",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 150
+            },
+            "lastPublished": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Last published",
+                "fa": "آخرین انتشار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "lastPublished",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "datetime",
+              "width": 150
+            },
+            "module": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "module",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
+            },
+            "name": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Name",
+                "fa": "نام"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 260
+            },
+            "openDraftStatus": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Draft",
+                "fa": "پیش‌نویس"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "openDraftStatus",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 120
+            },
+            "openDraftVersion": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Draft version",
+                "fa": "نسخه پیش‌نویس"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "openDraftVersion",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 110
+            },
+            "publishedVersion": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Published",
+                "fa": "منتشرشده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "publishedVersion",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "number",
+              "width": 110
+            }
+          },
+          "component": "def:entity-list",
+          "links": {
+            "url": "/d/workflow-definitions-rows"
+          }
+        },
+        "list.grid": {
           "columnOrder": [
             "name",
             "module",
@@ -5057,7 +5367,6 @@
         }
       },
       "route": "workflow-management",
-      "template": "entity-list",
       "title": {
         "en": "Workflow management",
         "fa": "مدیریت گردش‌کار"
@@ -5265,7 +5574,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -5336,7 +5651,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -5407,7 +5728,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -5478,7 +5805,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -5549,7 +5882,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -5620,7 +5959,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -5691,7 +6036,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -5762,7 +6113,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -5833,7 +6190,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -5904,7 +6267,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -5975,7 +6344,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -6046,7 +6421,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -6117,7 +6498,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -6188,7 +6575,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -6259,7 +6652,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -6330,7 +6729,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -6401,7 +6806,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -6472,7 +6883,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -6543,7 +6960,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -6614,7 +7037,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -6685,7 +7114,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -6756,7 +7191,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -6827,7 +7268,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -6898,7 +7345,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -6969,7 +7422,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -7040,7 +7499,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -7111,7 +7576,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -7182,7 +7653,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -7253,7 +7730,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -7324,7 +7807,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -7395,7 +7884,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -7466,7 +7961,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -7537,7 +8038,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -7608,7 +8115,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -7679,7 +8192,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -7750,7 +8269,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -7821,7 +8346,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -7892,7 +8423,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -7963,7 +8500,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -8034,7 +8577,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -8105,7 +8654,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -8176,7 +8731,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -8247,7 +8808,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -8318,7 +8885,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -8389,7 +8962,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -8460,7 +9039,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -8531,7 +9116,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -8602,7 +9193,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -8673,7 +9270,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -8744,7 +9347,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -8815,7 +9424,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -8886,7 +9501,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -8957,7 +9578,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -9028,7 +9655,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -9099,7 +9732,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -9170,7 +9809,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -9241,7 +9886,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -9312,7 +9963,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -9383,7 +10040,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -9454,7 +10117,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -9525,7 +10194,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -9596,7 +10271,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -9667,7 +10348,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -9738,7 +10425,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -9809,7 +10502,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -9880,7 +10579,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -9951,7 +10656,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -10022,7 +10733,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -10093,7 +10810,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -10164,7 +10887,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -10235,7 +10964,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -10306,7 +11041,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -10377,7 +11118,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -10448,7 +11195,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -10519,7 +11272,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -10590,7 +11349,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -10661,7 +11426,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -10732,7 +11503,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -10803,7 +11580,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -10902,7 +11685,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -10973,7 +11762,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -11044,7 +11839,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true
@@ -11115,7 +11916,13 @@
           }
         },
         "/p/workflow-management": {
-          "grid": {
+          "bindings-link": true,
+          "list": {
+            "archive": true,
+            "details": true,
+            "edit": true
+          },
+          "list.grid": {
             "archive": true,
             "details": true,
             "edit": true

@@ -30,6 +30,10 @@ sec.quality | section |  | bi-patch-check | QualityControl | Module:QualityContr
   quality.moc | link | /p/mocs | bi-arrow-repeat | MOC | Always
 sec.procurement | section |  | bi-cart3 | Nav_ProcurementSupplyChain | Module:EngineeringManagement|Module:ContractManagement|Module:Inventory|Flag:PartCatalogue|Flag:PartCatalogueReports
   proc.vendors | link | /p/vendors | bi-building | Vendors | Module:ContractManagement&Perm:Vendors.View
+  proc.sub.avl | subheading |  |  | Nav_Proc_Avl | Perm:Avl.View
+    proc.avl.entries | link | /p/avl | bi-patch-check | Nav_Proc_AvlEntries | Perm:Avl.View
+    proc.avl.versions | link | /p/avl-versions | bi-file-earmark-pdf | Nav_Proc_AvlVersions | Perm:Avl.View
+    proc.avl.imports | link | /p/avl-imports | bi-cloud-upload | Nav_Proc_AvlImports | Perm:Avl.View
   proc.sub.purchasing | subheading |  |  | Nav_Proc_Purchasing | Always
     proc.preprocurement | link | /p/pre-procurement | bi-inbox | Ppr_Title | Perm:PreProcurement.View
     proc.mr | link | /p/material-requisitions | bi-cart-check | Material Requisition | Module:EngineeringManagement&Perm:MaterialRequisition.View

@@ -53,6 +53,15 @@ public class DatabaseUpdateStatusDto
     public string? LastAppliedMigration { get; set; }
     public string? LatestKnownMigration { get; set; }
     public List<string> PendingMigrations { get; set; } = new();
+
+    /// <summary>SCRUM-767: migrations in the database that this application does not contain (a feature branch, or a newer version).</summary>
+    public List<string> UnknownMigrations { get; set; } = new();
+
+    /// <summary>
+    /// SCRUM-767: the database came from another branch: it has migrations this version does not know, and this version has some it never got. Nothing can be applied safely, and a start would meet missing
+    /// tables. A newer database with nothing pending (a roll-back of the application) is not this case.
+    /// </summary>
+    public bool IsMixed => UnknownMigrations.Count > 0 && PendingMigrations.Count > 0;
     public List<DatabaseUpdateRunDto> RecentRuns { get; set; } = new();
 
     /// <summary>SCRUM-280: setting Database:BackupBeforeUpdate - an update first takes a COPY_ONLY backup and stops if it fails.</summary>

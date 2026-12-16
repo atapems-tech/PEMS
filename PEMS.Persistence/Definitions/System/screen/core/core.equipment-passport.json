@@ -613,6 +613,24 @@
                       },
                       "width": 90,
                       "type": "number"
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 170,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "passport",
+                          "label": {
+                            "en": "Full mechanical passport",
+                            "fa": "شناسنامه‌ی کامل مکانیکال"
+                          },
+                          "url": "/p/mechanical-equipment-passport?id={mechanicalEquipmentId}",
+                          "method": "get"
+                        }
+                      ]
                     }
                   ]
                 },

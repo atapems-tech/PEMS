@@ -3317,11 +3317,7 @@
       "sample": "/avl-versions"
     }
   },
-  "appliers": {
-    "permission-set avl-access: the role 'Admin' does not exist; 'Avl.Import' is not granted to it.": true,
-    "permission-set avl-access: the role 'Admin' does not exist; 'Avl.Manage' is not granted to it.": true,
-    "permission-set avl-access: the role 'Admin' does not exist; 'Avl.View' is not granted to it.": true
-  },
+  "appliers": {},
   "definitions": {
     "action": [
       "avl-import-commit",

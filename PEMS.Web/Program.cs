@@ -829,7 +829,7 @@ using (var scope = app.Services.CreateScope())
     await PEMS.Persistence.Seed.SystemDefinitionSeeder.SeedAsync(scope.ServiceProvider);
 
     // ADR-0017: the module-as-data appliers (record tables, permission sets, reference data, workflows, help articles) in their one order; a publish of those kinds runs the same (SCRUM-1272, before: the migrator, SCRUM-767)
-    await PEMS.Web.Definitions.ModuleDataAppliers.ApplyAsync(scope.ServiceProvider);
+    await PEMS.Web.Definitions.ModuleDataAppliers.StartAsync(scope.ServiceProvider, app.Logger);
 
     // طبق «PEMS Phase 6B Closure Validation» بند ۳: مکانیزم Development-only برای بازنشانی
     // رمز کاربر admin به مقدار پیش‌فرض مستندشده - فقط وقتی IsDevelopment() و
