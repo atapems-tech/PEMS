@@ -251,10 +251,10 @@ Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file
   (`DefinitionService.ArchiveHeldAsync`). `Retired` already means "kept, not served". The rows, their history and their grants stay.
   A second run finds nothing. A customized or customer row archived this way is logged by name; its version stays in the history.
   Deleting them is SCRUM-1314, only on the owner's go.
-- **Containers the product no longer ships are archived too (SCRUM-1318 follow-up).** A container row an earlier version shipped and the package no A row with an open draft stays published too.
+- **Containers the product no longer ships are archived too (SCRUM-1318 follow-up).** A container row an earlier version shipped and the package no
   longer has (the shared screens of `core`, whose members the module containers took over) is archived the same way
   (`DefinitionService.ArchiveUnshippedAsync`), only when it is the product's (`Origin` System), not customized, and serves nothing any more: other
-  published containers serve every definition it holds. Any other one stays published, and the seeder logs its name.
+  published containers serve every definition it holds. Any other one stays published, and the seeder logs its name. A row with an open draft stays published too.
 - **Customization per member (SCRUM-1316).** A container holds many old definitions, so a customer's change of one of them does not stop
   the product upgrades of the others. A unit of a container is a member (an entry of a member section, by its old key) or the head (every
   section that is not a member section). A unit is customized when the published container differs in it from the version shipped before.
