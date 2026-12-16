@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.Extensions.DependencyInjection;
 using PEMS.UI.Components;
 using PEMS.UI.Manifest;
@@ -25,6 +27,69 @@ public sealed class ContentBlocksTests
         Assert.Contains("<hr", en);
         Assert.Contains("یادداشت‌ها", fa);
         Assert.Contains("<li>دوم</li>", fa);
+    }
+
+    private static string Here([System.Runtime.CompilerServices.CallerFilePath] string p = "") => p;
+
+    /// <summary>Every content-blocks part of the shipped definitions: the name of its file and its blocks.</summary>
+    private static IEnumerable<(string FileName, JsonArray Blocks)> Shipped()
+    {
+        var root = Path.Combine(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Here())!, "..")), "PEMS.Persistence", "Definitions", "System");
+        return Directory.EnumerateFiles(root, "*.json", SearchOption.AllDirectories)
+            .SelectMany(path => BlocksIn(JsonNode.Parse(File.ReadAllText(path))).Select(blocks => (Path.GetFileName(path), blocks)));
+    }
+
+    private static IEnumerable<JsonArray> BlocksIn(JsonNode? node)
+    {
+        if (node is JsonArray items) return items.SelectMany(i => BlocksIn(i));
+        if (node is not JsonObject part) return [];
+        var below = part.SelectMany(p => BlocksIn(p.Value));
+        return part["component"] is JsonValue component && component.TryGetValue<string>(out var key) && key == "content-blocks" && part["inputs"] is JsonObject inputs && inputs["blocks"] is JsonArray blocks
+            ? below.Prepend(blocks) : below;
+    }
+
+    /// <summary>Whether the component draws a block of the type: one it does not know leaves no trace, so it renders like a type that cannot exist.</summary>
+    private static bool Draws(string type)
+    {
+        string Drawn(string t) => Render(new ContentBlocksOptions
+        {
+            Blocks = [new ContentBlock { Type = t, Text = "x", Items = ["x"], Href = "/p/x", Command = "back", Cards = [new ContentCard { Title = "x" }] }],
+        });
+        return Drawn(type) != Drawn("no such type");
+    }
+
+    [Fact]
+    public void Every_block_type_a_shipped_definition_uses_is_one_the_component_draws()
+    {
+        // SCRUM-902: twelve bodies had the type "paragraph", which the component does not know, so their text was missing without an error
+        Assert.True(Draws("text"));
+        Assert.False(Draws("paragraph"));
+
+        var used = Shipped().SelectMany(s => s.Blocks.Select(b => (s.FileName, Type: (string?)b!["type"] ?? ""))).Distinct().ToList();
+        Assert.Contains(used, u => u.Type == "text");
+        var known = used.Select(u => u.Type).Distinct().Where(Draws).ToHashSet();
+        Assert.Empty(used.Where(u => !known.Contains(u.Type)));
+    }
+
+    [Theory]
+    [InlineData("en")]
+    [InlineData("fa")]
+    public void The_work_center_guide_shows_each_body_after_its_heading_and_then_its_links(string culture)
+    {
+        var blocks = Assert.Single(Shipped(), s => s.FileName == "core.production-work-center-help.json").Blocks;
+        var options = new JsonObject { ["blocks"] = blocks.DeepClone() }.Deserialize<ContentBlocksOptions>(PEMS.UI.Abstractions.PemsJson.Options)!;
+        Assert.Equal(new[] { "heading", "text", "heading", "text", "heading", "text", "link", "link" }, options.Blocks.Select(b => b.Type).ToArray());
+
+        var html = System.Net.WebUtility.HtmlDecode(Render(options, culture));
+        var from = 0;
+        foreach (var block in blocks)
+        {
+            var text = (string)block!["text"]![culture]!;
+            var at = html.IndexOf(text, from, StringComparison.Ordinal);
+            Assert.True(at >= 0, $"Missing, or before the block above it: {text}");
+            from = at + text.Length;
+        }
+        Assert.Contains("href=\"/p/production-work-centers\"", html);
     }
 
     [Fact]
