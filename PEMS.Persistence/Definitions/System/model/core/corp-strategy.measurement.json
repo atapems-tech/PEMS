@@ -474,7 +474,7 @@
                   "id": "scorecard-guide",
                   "blocks": [
                     {
-                      "type": "paragraph",
+                      "type": "text",
                       "text": {
                         "fa": "محقق: ۱۰۰٪ یا بیشتر؛ نزدیک به هدف: ۹۰٪ تا کمتر از ۱۰۰٪؛ کمتر از آن: اقدام اصلاحی (آستانه‌ها در تنظیمات استراتژی). اقدام اصلاحی از صفحه‌ی جزئیات همان مقدار شاخص ثبت می‌شود.",
                         "en": "Achieved: 100% or more; near target: 90% to under 100%; under that: a corrective action (thresholds in Strategy settings). Raise the corrective action from the indicator value's detail page."

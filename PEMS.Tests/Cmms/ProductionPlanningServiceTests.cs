@@ -92,7 +92,7 @@ public class ProductionPlanningServiceTests
     }
 
     [Fact]
-    public async Task GetOeeSummary_computes_availability_performance_quality_and_oee()
+    public async Task GetOeeSummary_computes_availability_and_quality_and_leaves_performance_and_oee_unavailable_without_a_rate()
     {
         await using var db = NewDb();
         var fl = new FunctionalLocation { Code = "FL-3", Name = "Plant 3" };
@@ -124,9 +124,47 @@ public class ProductionPlanningServiceTests
 
         var row = Assert.Single(rows);
         Assert.Equal(90.0m, row.AvailabilityPercent);   // (100 - 10) / 100
-        Assert.Equal(100.0m, row.PerformancePercent);   // (80 + 20) / 100
         Assert.Equal(80.0m, row.QualityPercent);        // 80 / (80 + 20)
-        Assert.Equal(72.0m, row.OeePercent);            // 90 * 100 * 80 / 10000
-        Assert.Equal("Good", row.OeeBand);
+        Assert.Equal(80.0m, row.OrderAttainmentPercent); // 80 good of 100 ordered
+        // SCRUM-899: no approved theoretical rate is stored, so neither number and no tier
+        Assert.Null(row.PerformancePercent);
+        Assert.Null(row.OeePercent);
+        Assert.Equal("Unavailable", row.OeeBand);
+    }
+
+    [Fact]
+    public async Task GetOeeSummary_does_not_call_two_runs_equal_in_performance_when_one_took_ten_times_as_long()
+    {
+        // SCRUM-899: the same order quantity and good output, once in 1 hour and once in 10 hours
+        await using var db = NewDb();
+        var fl = new FunctionalLocation { Code = "FL-4", Name = "Plant 4" };
+        var fg = new MaterialItem { MaterialCode = "FG-400", Description = "Product 400", IsActive = true };
+        db.FunctionalLocations.Add(fl);
+        db.MaterialItems.Add(fg);
+        await db.SaveChangesAsync();
+        var start = new DateTime(2026, 12, 5, 8, 0, 0);
+        foreach (var (code, hours) in new[] { ("WC-FAST", 1), ("WC-SLOW", 10) })
+        {
+            var wc = new ProductionWorkCenter { Code = code, Name = code, FunctionalLocationId = fl.FunctionalLocationId, IsActive = true };
+            db.ProductionWorkCenters.Add(wc);
+            await db.SaveChangesAsync();
+            var order = new ProductionOrder { OrderNumber = "PO-" + code, MaterialItemId = fg.MaterialItemId, ProductionWorkCenterId = wc.ProductionWorkCenterId, PlannedQuantity = 100m, Status = "Completed" };
+            db.ProductionOrders.Add(order);
+            await db.SaveChangesAsync();
+            var run = new ProductionRun { ProductionOrderId = order.ProductionOrderId, ProductionWorkCenterId = wc.ProductionWorkCenterId, RunNumber = "RUN-" + code, Status = "Completed", StartDate = start, EndDate = start.AddHours(hours) };
+            db.ProductionRuns.Add(run);
+            await db.SaveChangesAsync();
+            db.ProductionOutputs.Add(new ProductionOutput { ProductionRunId = run.ProductionRunId, MaterialItemId = fg.MaterialItemId, Quantity = 100m, OutputClassification = "Primary" });
+        }
+        db.ProductionWorkCenters.Add(new ProductionWorkCenter { Code = "WC-IDLE", Name = "Idle", FunctionalLocationId = fl.FunctionalLocationId, IsActive = true });
+        await db.SaveChangesAsync();
+
+        var rows = await new ProductionPlanningService(db, new ProductionRecipeService(db)).GetOeeSummaryAsync(start.Date, start.Date);
+
+        Assert.Equal(["WC-FAST", "WC-IDLE", "WC-SLOW"], rows.Select(r => r.WorkCenterCode));
+        Assert.All(rows, r => Assert.Equal(((decimal?)null, (decimal?)null), (r.PerformancePercent, r.OeePercent)));   // unavailable: not 0, not 100
+        Assert.Equal(["Unavailable", "NoData", "Unavailable"], rows.Select(r => r.OeeBand));
+        Assert.Equal(new decimal?[] { 100m, null, 100m }, rows.Select(r => r.OrderAttainmentPercent));
+        Assert.Equal([60m, 0m, 600m], rows.Select(r => r.PlannedRunMinutes));
     }
 }

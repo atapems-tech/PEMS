@@ -178,7 +178,7 @@
                       }
                     },
                     {
-                      "type": "paragraph",
+                      "type": "text",
                       "text": {
                         "en": "Explicit members. Leads manage sprints, ranking, assignment and archiving in this space.",
                         "fa": "اعضای صریح. سرپرست‌ها اسپرینت، رتبه‌بندی، ارجاع و بایگانی را در این فضا مدیریت می‌کنند."
@@ -330,7 +330,7 @@
                       }
                     },
                     {
-                      "type": "paragraph",
+                      "type": "text",
                       "text": {
                         "en": "Status category drives My Work counters and the Done state. A status in use cannot be deactivated or change category.",
                         "fa": "دسته‌ی وضعیت شمارنده‌های کارهای من و حالت انجام‌شده را تعیین می‌کند. وضعیتی که در حال استفاده است غیرفعال نمی‌شود و دسته‌اش تغییر نمی‌کند."
@@ -418,7 +418,7 @@
                       }
                     },
                     {
-                      "type": "paragraph",
+                      "type": "text",
                       "text": {
                         "en": "Plain status changes only. Formal approvals use the workflow platform.",
                         "fa": "فقط تغییر وضعیت عادی. تأیید رسمی از سکوی گردش‌کار انجام می‌شود."

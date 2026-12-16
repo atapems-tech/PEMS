@@ -134,6 +134,72 @@ public sealed class ProductionCreateDefinitionsTests
         Assert.Empty(await db.ProductionRecipes.ToListAsync());
     }
 
+    // SCRUM-901: the columns hold 30 and 150 characters; the entity actions are run without the form, so the form cannot be what refuses
+    [Fact]
+    public async Task Work_center_create_saves_the_longest_code_and_name_unchanged_and_refuses_one_character_more_on_its_field()
+    {
+        using var host = NewHost();
+        using var scope = host.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        string code = new('C', 30), name = new('ن', 150);
+
+        AssertTooLong(await CreateWorkCenter(host, ("code", code + "C"), ("name", name), ("functionalLocationId", "1")), "code", 30);
+        AssertTooLong(await CreateWorkCenter(host, ("code", code), ("name", name + "ن"), ("functionalLocationId", "1")), "name", 150);
+        Assert.Empty(await db.ProductionWorkCenters.AsNoTracking().ToListAsync());
+
+        var created = await CreateWorkCenter(host, ("code", code), ("name", name), ("functionalLocationId", "1"));
+        Assert.True(created.Ok, created.FormError?.ToString());
+        var saved = await db.ProductionWorkCenters.AsNoTracking().SingleAsync();
+        Assert.Equal((code, name), (saved.Code, saved.Name));
+    }
+
+    [Fact]
+    public async Task Work_center_update_refuses_a_code_or_name_longer_than_its_column_and_keeps_the_row()
+    {
+        using var host = NewHost();
+        using var scope = host.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        var center = new ProductionWorkCenter { Code = "WC-1", Name = "Line 1", IsActive = true };
+        db.Add(center);
+        await db.SaveChangesAsync();
+        var parameters = JsonNode.Parse("""{ "entity": "ProductionWorkCenter", "map": { "code": "Code", "name": "Name" } }""")!.AsObject();
+        Task<ActionOutcome> Update(string code, string name) => new EntityUpdateAction(host.GetRequiredService<IServiceScopeFactory>(), Entities).ExecuteAsync(new ActionInvocation(
+            new Dictionary<string, string?> { ["id"] = Id(center.ProductionWorkCenterId), ["code"] = code, ["name"] = name }, "en", [], null, parameters), CancellationToken.None);
+
+        AssertTooLong(await Update(new string('C', 31), "Line 2"), "code", 30);
+        AssertTooLong(await Update("WC-2", new string('N', 151)), "name", 150);
+        var kept = await db.ProductionWorkCenters.AsNoTracking().SingleAsync();
+        Assert.Equal(("WC-1", "Line 1"), (kept.Code, kept.Name));
+    }
+
+    [Fact]
+    public void Work_center_form_takes_as_many_characters_as_the_columns_hold()
+    {
+        using var db = PemsDbContextFactory.CreateInMemory("production-create-model");
+        var columns = db.Model.FindEntityType(typeof(ProductionWorkCenter))!;
+        var fields = Payload("form", "production-work-center-create")["fields"]!.AsArray();
+        int? Limit(string field) => (int?)fields.Single(f => (string?)f!["name"] == field)!["maxLength"];
+        Assert.Equal<(int?, int?)>((30, 150), (Limit("code"), Limit("name")));
+        Assert.Equal((columns.FindProperty("Code")!.GetMaxLength(), columns.FindProperty("Name")!.GetMaxLength()), (Limit("code"), Limit("name")));
+    }
+
+    private static void AssertTooLong(ActionOutcome outcome, string field, int max)
+    {
+        Assert.False(outcome.Ok);
+        var (refused, message) = Assert.Single(outcome.FieldErrors!);
+        Assert.Equal(field, refused);
+        Assert.Equal($"At most {max} characters.", message.Resolve(new CultureInfo("en")));
+        Assert.Equal($"حداکثر {max} نویسه مجاز است.", message.Resolve(new CultureInfo("fa")));
+    }
+
+    private static async Task<ActionOutcome> CreateWorkCenter(ServiceProvider host, params (string Name, string? Value)[] fields)
+    {
+        var action = Payload("action", "production-work-center-create");
+        Assert.Equal("entity.create", (string?)action["handler"]);
+        return await new EntityCreateAction(host.GetRequiredService<IServiceScopeFactory>(), Entities).ExecuteAsync(new ActionInvocation(fields.ToDictionary(x => x.Name, x => x.Value),
+            "en", [], null, action["parameters"]!.AsObject()), CancellationToken.None);
+    }
+
     private static ServiceProvider NewHost()
     {
         var dbName = "production-create-" + Guid.NewGuid();
