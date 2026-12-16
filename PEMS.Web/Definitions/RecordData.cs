@@ -500,7 +500,30 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : IDataSo
 /// </summary>
 public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
 {
-    public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);   // SCRUM-1283
+    /// <summary>SCRUM-1283: the read of the type, as the query asks it first; SCRUM-1301: and no field hidden from the reader in what the definition reads (<see cref="ReadsHidden"/>).</summary>
+    public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)
+    {
+        using var scope = ActionScope.Open(scopes);
+        var (type, may) = await RecordAccess.ReadGateAsync(scope.ServiceProvider, request.Parameters, request.Roles, ct);
+        if (type is null || !may) return may;
+        try { return !ReadsHidden(type, request.Roles, Read(request.Parameters)); }
+        catch (System.Text.Json.JsonException) { return true; }   // a malformed definition: refused for that, not for the user
+    }
+
+    /// <summary>What the query reads, from its parameters: the group fields, the measures (the derived ones included), the fields the plain measures read and the fields a page may filter.</summary>
+    private sealed record Reads(IReadOnlyList<string> Groups, IReadOnlyList<JsonObject> Measures, List<string> ValueFields, List<string> Filterable);
+
+    private static Reads Read(IReadOnlyDictionary<string, string?> parameters)
+    {
+        var allNodes = (JsonNode.Parse(parameters.GetValueOrDefault("measures") ?? "[]") as JsonArray ?? []).OfType<JsonObject>().ToList();
+        return new Reads(GroupNames(parameters.GetValueOrDefault("groupBy")), allNodes,
+            allNodes.Where(m => !Derived.Contains(EntityJson.Str(m["fn"]) ?? "") && EntityJson.Str(m["fn"]) != "count").Select(m => EntityJson.Str(m["field"])!).Distinct(StringComparer.Ordinal).ToList(),
+            EntityJson.Names(JsonNode.Parse(parameters.GetValueOrDefault("filterable") ?? "[]")).Where(n => n.Length > 0).ToList());
+    }
+
+    /// <summary>SCRUM-1263: whether a total, group or filter is over a field the reader may not read, which would show its values. SCRUM-1301: one check, asked by the query and by <see cref="MayAsync"/>.</summary>
+    private static bool ReadsHidden(RecordType type, IReadOnlyCollection<string> roles, Reads reads)
+        => type.HiddenFrom(roles) is { Count: > 0 } hidden && reads.Groups.Concat(reads.ValueFields).Concat(reads.Filterable).Any(hidden.Contains);
 
     private static readonly HashSet<string> Functions = new(StringComparer.Ordinal) { "count", "sum", "avg", "min", "max" };
     private static readonly HashSet<string> Derived = new(StringComparer.Ordinal) { "share", "ratio", "expr" };
@@ -654,12 +677,11 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         var (gated, may) = await RecordAccess.ReadGateAsync(scope.ServiceProvider, request.Parameters, request.Roles, ct);   // SCRUM-1283: the gate MayAsync asks
         var type = gated ?? throw new GridQueryException("unknown record type");
         if (!may) throw new UnauthorizedAccessException();
-        var groups = GroupNames(request.Parameters.GetValueOrDefault("groupBy"));
+        var reads = Read(request.Parameters);
+        var (groups, allNodes, valueFields, filterable) = reads;
         if (groups.Count > 2) throw new GridQueryException("groupBy names at most two fields");
-        var allNodes = (JsonNode.Parse(request.Parameters.GetValueOrDefault("measures") ?? "[]") as JsonArray ?? []).OfType<JsonObject>().ToList();
         var measureNodes = allNodes.Where(m => !Derived.Contains(EntityJson.Str(m["fn"]) ?? "")).ToList();
         var derived = allNodes.Where(m => Derived.Contains(EntityJson.Str(m["fn"]) ?? "")).Select(m => new DerivedMeasure(EntityJson.Str(m["name"])!, EntityJson.Str(m["fn"])!, EntityJson.Str(m["of"]) ?? "", EntityJson.Str(m["by"]), EntityJson.Str(m["expr"]), EntityJson.Str(m["settings"]))).ToList();
-        var valueFields = measureNodes.Where(m => EntityJson.Str(m["fn"]) != "count").Select(m => EntityJson.Str(m["field"])!).Distinct(StringComparer.Ordinal).ToList();
         if (RecordFields.Unknown(type, groups.Concat(valueFields)) is { } unknown) throw new GridQueryException($"'{unknown}' is not a field of {type.Key}.");
         if (valueFields.FirstOrDefault(v => RecordFields.Of(type, v)!.Type is not ("number" or "decimal")) is { } notNumber) throw new GridQueryException($"'{notNumber}' is not a number field.");
         var measures = measureNodes.Select(m => new AggregateMeasure(EntityJson.Str(m["name"])!, EntityJson.Str(m["fn"])!, EntityJson.Str(m["fn"]) == "count" ? null : valueFields.IndexOf(EntityJson.Str(m["field"])!) + groups.Count)).ToList();
@@ -670,11 +692,9 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);   // SCRUM-1005: a count never includes a row the user may not see
         filter.Fixed(JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject, request.UserName);
         // SCRUM-1204: the page filters (f.{field}) on the fields named in filterable, so a detail page totals the children of its own record; without filterable they are not applied
-        var filterable = EntityJson.Names(JsonNode.Parse(request.Parameters.GetValueOrDefault("filterable") ?? "[]")).Where(n => n.Length > 0).ToList();
         if (RecordFields.Unknown(type, filterable) is { } notField) throw new GridQueryException($"'{notField}' is not a field of {type.Key}.");
         if (filterable.Count > 0) foreach (var f in request.Grid.Filters) filter.Column(f, filterable);
-        // SCRUM-1263: a total, group or filter over a field the reader may not read would show its values
-        if (type.HiddenFrom(request.Roles) is { Count: > 0 } hidden && groups.Concat(valueFields).Concat(filterable).Any(hidden.Contains)) throw new UnauthorizedAccessException();
+        if (ReadsHidden(type, request.Roles, reads)) throw new UnauthorizedAccessException();   // SCRUM-1263, SCRUM-1301: the check MayAsync asks
         var columns = groups.Concat(valueFields).ToList();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var sql = $"SELECT TOP (@p0) {string.Join(", ", columns.Select(c => RecordSql.Column(type, c)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};";

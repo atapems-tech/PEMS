@@ -656,12 +656,30 @@ internal static class EntityLookups
     public static Task<JsonObject?> ResolveAsync(JsonObject where, IServiceProvider services, IReadOnlyCollection<string> roles, string? userName, EntityCatalog catalog, CancellationToken ct)
         => EntityFilters.ResolveLookupsAsync(where, (entityName, key, property) => ReadAsync(services, roles, userName, catalog, entityName, key, property, ct));
 
+    /// <summary>
+    /// SCRUM-1301: the rights part of <see cref="ResolveAsync"/>, no row read: false when the reader may not read a lookup of the where (<see cref="MayReadAsync"/>, the check the read makes). A lookup
+    /// that is not set up (an unknown entity or property) is refused by the read for that reason, not here.
+    /// </summary>
+    public static async Task<bool> MayResolveAsync(JsonObject where, IServiceProvider services, IReadOnlyCollection<string> roles, EntityCatalog catalog, CancellationToken ct)
+    {
+        var may = true;
+        await EntityFilters.ResolveLookupsAsync(where, async (entityName, _, property) =>
+        {
+            if (may && catalog.Get(entityName) is { } entity && entity.Readable.Contains(property)) may = await MayReadAsync(services, roles, entity, property, ct);
+            return null;
+        });
+        return may;
+    }
+
+    /// <summary>Whether the reader may read the property of a lookup's entity: its full read, or a read grant that covers the key and the property.</summary>
+    private static async Task<bool> MayReadAsync(IServiceProvider services, IReadOnlyCollection<string> roles, EntityRegistration entity, string property, CancellationToken ct)
+        => await EntityAccess.ReadableAsync(services, entity, roles, ct) is { } readable && EntityAccess.Covers(readable, entity, [entity.KeyProperty, property]);
+
     private static async Task<string?> ReadAsync(IServiceProvider services, IReadOnlyCollection<string> roles, string? userName, EntityCatalog catalog, string entityName, string key, string property, CancellationToken ct)
     {
         var entity = catalog.Get(entityName);
         if (entity is null || !entity.Readable.Contains(property)) return null;
-        var readable = await EntityAccess.ReadableAsync(services, entity, roles, ct);
-        if (readable is null || !EntityAccess.Covers(readable, entity, [entity.KeyProperty, property])) return null;
+        if (!await MayReadAsync(services, roles, entity, property, ct)) return null;
         var id = EntityJson.Convert(entity.ClrType.GetProperty(entity.KeyProperty)!.PropertyType, key);
         if (id is null or EntityJson.NotConvertible) return null;
         var db = services.GetRequiredService<PEMSDbContext>();
@@ -934,7 +952,8 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
 
     /// <summary>
     /// SCRUM-1283: the rights checks of the query before a row is read: the properties the user may read (SCRUM-1171: the full read or a read grant), which must cover what the definition reads,
-    /// and the related entity of a default sort through a reference (SCRUM-1190). Null when the user may not read; a malformed definition throws as the query does.
+    /// and the related entity of a default sort through a reference (SCRUM-1190). Null when the user may not read; a sort through a reference under a read grant throws
+    /// <see cref="GridQueryException"/>, the answer the query gives for it.
     /// </summary>
     private async Task<IReadOnlySet<string>?> GateAsync(IServiceProvider services, EntityRegistration entity, GridDataRequest request, CancellationToken ct)
     {
@@ -956,7 +975,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         if (catalog.Get(request.Parameters.GetValueOrDefault("entity")) is not { } entity) return true;
         using var scope = scopes.CreateScope();
         try { return await GateAsync(scope.ServiceProvider, entity, request, ct) is not null; }
-        catch (GridQueryException) { return true; }   // refused for the definition, not for the user
+        catch (GridQueryException) { return false; }   // SCRUM-1301: the gate throws it only for a sort the reader's rights refuse (the full read would serve it), and the query then refuses
     }
 
     public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
@@ -1525,25 +1544,31 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
 public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : IDataSourceProvider, IAccessGate<DataSourceRequest>
 {
     /// <summary>
-    /// SCRUM-1283: the rights part of the load that needs no row: a full read or a read grant that covers the value, the plain placeholders of the label, the keys of its related placeholders,
-    /// the fallback, active and the order (a part of what the load checks, so a refusal here is a refusal there).
+    /// SCRUM-1283: the rights part of the load that needs no row: a full read or a read grant that covers every property read (SCRUM-1054): the value, the plain placeholders of the label, the keys of
+    /// its related placeholders, the fallback, active, a plain <paramref name="where"/> (its parameters bound) and the order; a path and a computed where are held by <see cref="EntityFilters"/>.
+    /// SCRUM-1301: and the read of every lookup of the where (<see cref="EntityLookups.MayResolveAsync"/>). The load and <see cref="MayAsync"/> ask this one check.
     /// </summary>
-    private bool Gate(IReadOnlySet<string>? readable, EntityRegistration entity, IReadOnlyDictionary<string, string?> p)
+    private async Task<bool> GateAsync(IServiceProvider services, IReadOnlySet<string> readable, EntityRegistration entity, DataSourceRequest request, JsonObject? where, CancellationToken ct)
     {
-        if (readable is null) return false;
+        var p = request.Parameters;
         var label = p.GetValueOrDefault("label") ?? "";
         var related = EntityLabel.Fields(label).Where(EntityLabel.IsRelated).Select(f => Related(entity, f, catalog)).ToList();
         if (related.Any(r => r is null)) return true;   // not set up: refused for the definition, not for the user
         IEnumerable<string?> used = [p.GetValueOrDefault("value"), .. EntityLabel.Fields(label).Where(f => !EntityLabel.IsRelated(f)), .. related.Select(r => r!.Value.Key), p.GetValueOrDefault("labelFallback"),
-            p.GetValueOrDefault("active"), .. OrderBy(p.GetValueOrDefault("orderBy")).Select(o => o.TrimStart('-'))];
-        return EntityAccess.Covers(readable, entity, used.OfType<string>().Where(u => u.Length > 0));
+            p.GetValueOrDefault("active"), .. EntityFilters.EntryNames(where).Where(k => k != EntityFilters.ComputedKey && !k.Contains('.')), .. OrderBy(p.GetValueOrDefault("orderBy")).Select(o => o.TrimStart('-'))];
+        if (!EntityAccess.Covers(readable, entity, used.OfType<string>().Where(u => u.Length > 0))) return false;
+        return where is null || !EntityFilters.HasLookup(where) || await EntityLookups.MayResolveAsync(where, services, request.Roles, catalog, ct);
     }
+
+    private static JsonObject? WhereOf(DataSourceRequest request) => JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject;
 
     public async Task<bool> MayAsync(DataSourceRequest request, CancellationToken ct)
     {
         if (catalog.Get(request.Parameters.GetValueOrDefault("entity")) is not { } entity) return true;
         using var scope = scopes.CreateScope();
-        return Gate(await EntityAccess.ReadableAsync(scope.ServiceProvider, entity, request.Roles, ct), entity, request.Parameters);
+        if (await EntityAccess.ReadableAsync(scope.ServiceProvider, entity, request.Roles, ct) is not { } readable) return false;
+        try { return await GateAsync(scope.ServiceProvider, readable, entity, request, EntityFilters.BindForRights(WhereOf(request), name => request.Query?.GetValueOrDefault(name)), ct); }
+        catch (System.Text.Json.JsonException) { return true; }   // a malformed definition: refused for that, not for the user
     }
 
     public string Key => "entity-options";
@@ -1586,23 +1611,20 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         var entity = catalog.Get(request.Parameters.GetValueOrDefault("entity")) ?? throw new InvalidOperationException("unknown entity");
         using var scope = scopes.CreateScope();
         var readable = await EntityAccess.ReadableAsync(scope.ServiceProvider, entity, request.Roles, ct);   // SCRUM-1171: the full read or a read grant that covers value, label and active
-        if (!Gate(readable, entity, request.Parameters)) return [];   // SCRUM-1283: the gate MayAsync asks (the full check below covers the where as well)
+        if (readable is null) return [];
         var p = request.Parameters;
         var label = p.GetValueOrDefault("label") ?? "";
         // SCRUM-1177 (B9): a related placeholder ({Discipline.Name}) reads the reference's key here (a read grant must hold it, like any other property) and the related property under the
         // related entity's own rights (its full read or a grant); a part the reader may not see is left empty and drops with the text that joins it
         var related = EntityLabel.Fields(label).Where(EntityLabel.IsRelated).Select(f => (Field: f, Reference: Related(entity, f, catalog))).ToList();
         if (related.Any(r => r.Reference is null)) return [];   // the catalog no longer has the reference the definition was checked with
-        var where = JsonNode.Parse(p.GetValueOrDefault("where") ?? "{}") as JsonObject;
+        var where = WhereOf(request);
         // SCRUM-1191 (E1): a parameter of the where comes from the request's query (the form field's optionsArgs, as operation-options reads param:); a missing one gives no option
         if (EntityFilters.HasParam(where) && (where = EntityFilters.BindParams(where, name => request.Query?.GetValueOrDefault(name))) is null) return [];
+        if (!await GateAsync(scope.ServiceProvider, readable, entity, request, where, ct)) return [];   // SCRUM-1054, SCRUM-1283: the gate MayAsync asks, with the where this request binds
         if (EntityFilters.HasLookup(where) && (where = await EntityLookups.ResolveAsync(where!, scope.ServiceProvider, request.Roles, request.UserName, catalog, ct)) is null) return [];   // SCRUM-1194
         var orderBy = OrderBy(p.GetValueOrDefault("orderBy"));
         var limit = int.TryParse(p.GetValueOrDefault("limit"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var cap) && cap is >= 1 and <= MaxRows ? cap : DefaultRows;
-        // SCRUM-1054: every property read (value, the label's placeholders and fallback, active, a plain where, the order) must be covered; a path and a computed where are held by EntityFilters
-        IEnumerable<string?> used = [p.GetValueOrDefault("value"), .. EntityLabel.Fields(label).Where(f => !EntityLabel.IsRelated(f)), .. related.Select(r => r.Reference!.Value.Key), p.GetValueOrDefault("labelFallback"), p.GetValueOrDefault("active"),
-            .. EntityFilters.EntryNames(where).Where(k => k != EntityFilters.ComputedKey && !k.Contains('.')), .. orderBy.Select(o => o.TrimStart('-'))];
-        if (readable is null || !EntityAccess.Covers(readable, entity, used.OfType<string>().Where(u => u.Length > 0))) return [];
         var shown = new Dictionary<string, (PropertyInfo Navigation, PropertyInfo Property)>(StringComparer.Ordinal);
         foreach (var (field, reference) in related)
         {

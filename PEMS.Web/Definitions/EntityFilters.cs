@@ -307,6 +307,24 @@ public static class EntityFilters
         return missing ? null : bound;
     }
 
+    /// <summary>
+    /// SCRUM-1301: <paramref name="where"/> as the run reads it once the request gives every required parameter, for a rights check that has no request yet: a missing required parameter keeps its
+    /// condition (with its own name as the value, which no check of rights reads), a missing optional one drops it as <see cref="BindParams"/> does. With every required parameter given it is
+    /// what <see cref="BindParams"/> gives. Never read rows with it.
+    /// </summary>
+    public static JsonObject? BindForRights(JsonObject? where, Func<string, string?> value)
+    {
+        var required = RequiredParams(where).ToHashSet(StringComparer.Ordinal);
+        return BindParams(where, name => value(name) is { } given && !string.IsNullOrWhiteSpace(given) ? given : required.Contains(name) ? name : null);
+    }
+
+    private static IEnumerable<string> RequiredParams(JsonNode? node) => node switch
+    {
+        JsonObject o => o.SelectMany(e => RequiredParams(e.Value)),
+        JsonArray a => a.SelectMany(n => RequiredParams(n)),
+        _ => ParamOf(node) is { } param && !param.Optional ? new[] { param.Name } : Array.Empty<string>(),
+    };
+
     private static bool IsPath(string name) => name.Contains('.');
 
     // "$expr", or a path to it ("Crew.$expr": a computed comparison of the related row)

@@ -98,6 +98,11 @@ public interface IDefinitionService
 
     /// <summary>SCRUM-448: the difference between a customised System definition and what the product ships now; NotFound for a definition that is not shipped.</summary>
     Task<DefinitionOutcome<DefinitionUpstream>> GetUpstreamAsync(int id, CancellationToken ct = default);
+    /// <summary>
+    /// SCRUM-1317: the same for an old definition a stored container holds (<paramref name="held"/>, from <see cref="HolderAsync"/>): the difference of that member between the container's
+    /// published and shipped versions, its pointers into the old document; the version numbers are the container's. NotFound when the product does not ship the member. The default: NotFound.
+    /// </summary>
+    Task<DefinitionOutcome<DefinitionUpstream>> GetHeldUpstreamAsync(HeldDefinition held, CancellationToken ct = default) => Task.FromResult(DefinitionOutcome<DefinitionUpstream>.NotFound());
     /// <summary>SCRUM-448: republishes the shipped payload as a new version (the customer's version stays in the history and can be rolled back to). Conflict "not-shipped" for a definition without a shipped version.</summary>
     Task<DefinitionOutcome<DefinitionDetail>> ResetToShippedAsync(int id, long expectedEnvelopeRevision, string actor, CancellationToken ct = default);
 
