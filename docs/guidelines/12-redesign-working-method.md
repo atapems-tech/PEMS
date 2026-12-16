@@ -43,3 +43,13 @@ Spend the effort on writing it right the first time, not on testing and fixing a
 - Every known bug class is written down in [chapter 13](13-known-pitfalls.md), numbered. **Check your work against every pitfall before you push**; briefs cite "pitfall N".
 - After every train failure or review finding, the main session adds **one line** to chapter 13, so the same bug class is not produced again. Do not renumber: add new lines at the end of their group with the next free number.
 - A new bug class is acceptable only in a genuinely new situation.
+
+## 5. Module by module (owner 2026-12-16)
+
+The redesign no longer runs in waves over one layer of all modules. It goes module by module ([chapter 10 section 0.2a](10-module-development-pattern.md)):
+
+- **Plan first, then do.** No module is converted before the owner has approved the plan.
+- **One builder takes one module from start to finish**: model, flow, menu, roles, texts, and the deletion of its old code, in one branch.
+- **An engine part is built with the first module that needs it**, only as far as that module needs it, and shaped so that the next ones can use it.
+- **The pull request says what it deleted**: the module code lines before and after. A pull request that only moves module code is not accepted.
+- Merge trains, the one fix round and the light tests of the sections above stay as they are. The heavy tests still run once at the end, on the owner's go.

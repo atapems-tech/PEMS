@@ -281,6 +281,8 @@ Write a generic engine or component request (chapter 10 section 4), keep going w
 
 ## 5. Converting a legacy family to Robust Flexible DEC: approach (a) (SCRUM-1096)
 
+> **Replaced as a working order (owner 2026-12-16, [chapter 10 section 0.2a](../guidelines/10-module-development-pattern.md)).** Approach (a) changes one layer (where the data comes from) and leaves the rest. A module is now converted completely in one go: its tables become models with their forms and lists, its life cycles become flows, and its old code is deleted. The mapping tables below are still useful for that.
+
 A **legacy family** is a definition-key prefix under `PEMS.Persistence/Definitions/System` (`meeting`, `letter`, `work`, ...) whose screens are already definitions, but whose reads and writes still call hand-written `[PemsOperation]` methods: provider `operation` / `operation-options` / `operation-file`, handler `operation.invoke` (audit SCRUM-1038, gap G1). Approach (a) changes **only where the data comes from**: the same tables, the same rights, the same behaviour, no data move. It is technical only: a domain question (an overlap, a better rule) becomes a backlog issue labelled `domain-decision`, and the conversion goes on as is.
 
 ### 5.1 The steps, per family

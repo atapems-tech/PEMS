@@ -5,6 +5,12 @@ description: How to add or change a PEMS page, form, action, data source, menu o
 
 # PEMS definition engineer
 
+**Model first (owner 2026-12-16, [chapter 10 section 0.2a](../../../docs/guidelines/10-module-development-pattern.md)). Read this before the rest; it wins.**
+- Put forms, lists, detail page, actions, rules, access, print layout, import and texts **inside the model definition**, and the life cycle into its **flow**. A screen definition is only for a page that joins several models or none. Sections: [chapter 14](../../../docs/guidelines/14-four-kinds-structure.md).
+- Write **no new** `[PemsOperation]`, named function, service, entity class or `EntityCatalogDefaults` row, and do not move old module code to another folder. A missing capability is an engine input; a special behaviour of one definition is a slug condition inside the engine, in its one place.
+- A module is finished completely before the next one starts. Moved code is not progress.
+- The `operation.invoke` text below explains the old code that is still running.
+
 Files: `PEMS.Persistence/Definitions/System/{action,form,page,data-source,layout}/<app>/<key>.json` (fed to the database by the migrator; hot reload in dev). Hosts: `/a/{key}` action, `/f/{key}` form, `/p/{key}` page, `/d/{key}` data.
 
 **Action** = `{kind:"action", key, appKey, version, title, payload:{kind:"handler", handler:"operation.invoke", parameters:{model, action, args, guard?, sectionGuard?}, success:{en,fa}, redirect:"/X/Details/{id}"}}`.
@@ -14,7 +20,7 @@ Files: `PEMS.Persistence/Definitions/System/{action,form,page,data-source,layout
 - `guard {resource, action, resourceId, mode:"sod"|"strict", message?}` = access control plus denial record; `sectionGuard {section, action, workOrderId, reason, recordRef, audit, recordRefFromResult, beforeFromResult}` = Work Order section x phase x permission plus change log.
 - Redirect placeholders `{name}` come from posted values; a new id from a result needs the result-binding step (SCRUM-594).
 
-**Procedure for a controller issue**: inventory its actions (`plan/sheets/definition-inventory.md`); if it uses `PEMSDbContext` inline, extract a service first (Model + Action, keep every message and rule); write the definitions; point the view forms at `/a/<key>`; delete the controller action, view and inline script; test through the real handler; add the feed; list browser QA lines. Never add a handler per entity: if the generic one cannot express it, the issue is an engine issue (guideline 04 section 7), not a special case.
+**Procedure for a controller issue**: inventory its actions (`plan/sheets/definition-inventory.md`); read every message, rule and access check; write them into the model and its flow (do not extract a new service); point the view forms at `/a/<key>`; delete the controller action, view and inline script; test through the real handler; add the feed; list browser QA lines. Never add a handler per entity: if the generic one cannot express it, the issue is an engine issue (guideline 04 section 7), not a special case.
 
 UI uses `pems-*` components only (guideline 02); text is `TranslatableText` fa and en.
 
