@@ -238,7 +238,9 @@ Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file
 - **One store, four kinds.** The definition tables (`Definitions`, `DefinitionVersions`, `DefinitionReferences`) keep their shape. The
   seeder stores every file as it is: one row per container, of kind `model`, `flow`, `screen` or `module`, with its sections as the
   payload (`SystemDefinitionSeeder.LoadContainers`). A container is checked as its file is: its sections, then each definition it gives
-  by its old kind (`DefinitionService.CheckContainer`); its references are those of the definitions it gives.
+  by its old kind (`DefinitionMembers.ContainerErrors`, and the keyed checks in `DefinitionMembers.KeyedErrorsAsync`), each finding at the
+  member's place; the store and the definition editor's problems ask this one check (SCRUM-1317). Its references are those of the definitions
+  it gives.
 - **Old keys answer from the containers.** `DefinitionSectionIndex` is built from the published container rows by the section loader
   (`DefinitionSections.Expand`). The database store answers every old (kind, key) from it first (`DefinitionStore.SectionsAsync`), then
   the `[admin]` tables, then a row of its own; a container is never served as itself. The index is rebuilt when a container kind's
@@ -256,6 +258,8 @@ Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file
   them (a member the customer removed stays removed; a customized form member still gets the product's platform fields,
   `FormOwnership.Merge`); a change the product now ships the same is not customized any more (`DefinitionMembers.Upgrade`). The new shipped
   version stays in the history beside it, and the seeder logs each kept member. With no unit kept, the upgrade is an ordinary one.
+  SCRUM-1317: a platform-field conflict (`FormOwnership`) in a customized form member that the update changes stops the ship before anything
+  is written, as for a form with its own row (`DefinitionMembers.OwnershipConflicts`).
 - **Same-key rows.** A model, screen or module whose head kept its old key is the same row as its container: the shipped container is a
   new version of it, and the old flat version stays in its history. A customized one keeps its flat version published (the shipped
   container waits beside it as a retired version) until it is reset to the shipped version.
@@ -271,7 +275,8 @@ Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file
 - **The tools read through the index (SCRUM-1316).** The workbench's translations grid and kind counts, the definition editor (its payload,
   problems and schema grids, and the schema's examples) and the impact check enumerate definitions as the engines are served them
   (`DefinitionStore.PublishedOfKindsAsync`): the ones the stored containers give, by their old kind and key, then the rows of their own. An
-  old key held by a container opens in the editor from its container (`DefinitionEditorPayload.LoadServedAsync`). A container's references
+  old key held by a container opens in the editor from its container (`DefinitionEditorPayload.LoadServedAsync`), and its difference from
+  the shipped version is that of the member inside the container (`GetHeldUpstreamAsync`, SCRUM-1317). A container's references
   are its members' (`DefinitionMembers.References`): the impact check names the member that uses a target, and compares a container draft
   with the published container member by member (`DefinitionMembers.Compatibility`), each finding at the member's place.
 

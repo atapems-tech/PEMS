@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
@@ -89,9 +90,7 @@ public static class DefinitionMembers
                 kept.Add(kind + " " + key);
                 continue;
             }
-            if (value is JsonObject entry && unit.Section == "forms" && (result[unit.Section] as JsonObject)?[unit.Key] is JsonObject shipped
-                && entry["payload"] is JsonObject form && shipped["payload"] is JsonObject shippedForm
-                && FormOwnership.Merge(form.ToJsonString(), shippedForm.ToJsonString()) is { Ok: true, MergedJson: { } merged })
+            if (value is JsonObject entry && FormMerge(unit, entry, result) is { Ok: true, MergedJson: { } merged })
                 entry["payload"] = JsonNode.Parse(merged);   // SCRUM-515: the product's platform fields reach a customized form, as before the move
             if (result[unit.Section] is not JsonObject target)
             {
@@ -104,6 +103,71 @@ public static class DefinitionMembers
             kept.Add(DefinitionSections.Contained[unit.Section] + " " + unit.Key);
         }
         return new(result.ToJsonString(), kept);
+    }
+
+    /// <summary>SCRUM-515: the customer's form member <paramref name="customer"/> with the platform fields of the same member of <paramref name="shippedNow"/>; null when the unit is not a form both hold.</summary>
+    private static OwnershipMerge? FormMerge(Unit unit, JsonNode? customer, JsonObject shippedNow)
+        => unit.Section == "forms" && customer is JsonObject entry && (shippedNow[unit.Section] as JsonObject)?[unit.Key] is JsonObject shipped
+            && entry["payload"] is JsonObject form && shipped["payload"] is JsonObject shippedForm
+            ? FormOwnership.Merge(form.ToJsonString(), shippedForm.ToJsonString()) : null;
+
+    /// <summary>
+    /// SCRUM-1317: the conflicts (<see cref="FormOwnership.Merge"/>) that stop the product upgrade of a customized container: those of every form member the customer changed and the product
+    /// changes now, by the form's old key. A form the customer did not change is the product's, and one the product ships as before gets no update, so neither can conflict. None when a
+    /// version is not sectioned (a flat row is the head, which holds no form).
+    /// </summary>
+    public static IReadOnlyList<(string? AppKey, string Form, OwnershipConflict Conflict)> OwnershipConflicts(string kind, JsonObject? shippedBefore, JsonObject published, JsonObject shippedNow)
+    {
+        var found = new List<(string?, string, OwnershipConflict)>();
+        if (!DefinitionSections.IsContainerKind(kind) || !DefinitionSections.IsSectioned(kind, published) || !DefinitionSections.IsSectioned(kind, shippedNow)) return found;
+        var before = shippedBefore is not null && DefinitionSections.IsSectioned(kind, shippedBefore) ? Units(kind, shippedBefore) : null;
+        var mine = Units(kind, published);
+        var now = Units(kind, shippedNow);
+        foreach (var unit in Customized(kind, shippedBefore, published, shippedNow))
+        {
+            if (before is not null && JsonNode.DeepEquals(before.GetValueOrDefault(unit), now.GetValueOrDefault(unit))) continue;
+            var customer = mine.GetValueOrDefault(unit);
+            var appKey = (customer as JsonObject)?["appKey"] is JsonValue v && v.TryGetValue<string>(out var own) ? own : null;
+            found.AddRange((FormMerge(unit, customer, shippedNow)?.Conflicts ?? []).Select(c => (appKey, unit.Key, c)));
+        }
+        return found;
+    }
+
+    /// <summary>
+    /// SCRUM-1315: the findings of a sectioned container, checked as the loader checks its file: its sections, then every definition it gives by its old kind, each problem at its place in the
+    /// container. Null when the payload is not a sectioned container (its kind's own check is the one to ask). SCRUM-1317: the store (validate, publish, ship) and the definition editor ask it.
+    /// </summary>
+    public static IReadOnlyList<DefinitionFieldError>? ContainerErrors(string kind, string payloadJson, IReadOnlyDictionary<string, IDefinitionKind> kinds, DefinitionLimits limits)
+    {
+        if (Sectioned(kind, payloadJson) is not { } payload) return null;
+        var container = DefinitionSections.Expand(kind, "", payload);
+        var errors = container.Problems.ToList();
+        foreach (var held in container.Definitions)
+        {
+            if (!kinds.TryGetValue(held.Kind, out var handler)) { errors.Add(new(held.Pointer, "unknown-kind", "Def_Err_UnknownKind", $"'{held.Kind}' is not a registered definition kind.")); continue; }
+            if (Encoding.UTF8.GetByteCount(held.PayloadJson) > limits.MaxPayloadBytes) { errors.Add(new(held.Pointer, "too-large", "Def_Err_TooLarge", $"The payload is larger than {limits.MaxPayloadBytes} bytes.")); continue; }
+            errors.AddRange(handler.Validate(held.PayloadJson, limits).Select(e => e with { Pointer = held.Pointer + e.Pointer }));
+        }
+        return errors;
+    }
+
+    /// <summary>
+    /// SCRUM-1262: the findings of the keyed checks (<see cref="IDefinitionKeyedCheck"/>) on a payload; SCRUM-1315: a container's are those of every definition it gives, each at its place.
+    /// SCRUM-1317: the store and the definition editor ask it.
+    /// </summary>
+    public static async Task<IReadOnlyList<DefinitionFieldError>> KeyedErrorsAsync(string appKey, string kind, string key, string payloadJson, IReadOnlyCollection<IDefinitionKeyedCheck> checks, CancellationToken ct)
+    {
+        var found = new List<DefinitionFieldError>();
+        if (Sectioned(kind, payloadJson) is { } container)
+        {
+            foreach (var held in DefinitionSections.Expand(kind, key, container).Definitions)
+                foreach (var check in checks.Where(c => c.Kind == held.Kind))
+                    found.AddRange((await check.CheckAsync(held.AppKey ?? appKey, held.Key, held.PayloadJson, ct)).Select(e => e with { Pointer = held.Pointer + e.Pointer }));
+            return found;
+        }
+        foreach (var check in checks.Where(c => c.Kind == kind))
+            found.AddRange(await check.CheckAsync(appKey, key, payloadJson, ct));
+        return found;
     }
 
     /// <summary>
