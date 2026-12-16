@@ -7061,9 +7061,39 @@
             "flowRate",
             "speedRPM",
             "rotatingPowerKW",
-            "volume"
+            "volume",
+            "_actions"
           ],
           "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "key": "passport",
+                  "label": {
+                    "en": "Full mechanical passport",
+                    "fa": "شناسنامه‌ی کامل مکانیکال"
+                  },
+                  "method": "get",
+                  "tone": "secondary",
+                  "url": "/p/mechanical-equipment-passport?id={mechanicalEquipmentId}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 170
+            },
             "designPressure": {
               "actions": [],
               "filterable": true,
@@ -10582,7 +10612,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -10735,7 +10767,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -10888,7 +10922,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -11041,7 +11077,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -11194,7 +11232,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -11347,7 +11387,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -11500,7 +11542,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -11653,7 +11697,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -11806,7 +11852,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -11959,7 +12007,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -12112,7 +12162,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -12265,7 +12317,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -12418,7 +12472,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -12473,8 +12529,6 @@
         "/d/equipment-classification-suggestion": true,
         "/d/equipment-condition-monitoring": true,
         "/d/equipment-condition-points": true,
-        "/d/equipment-count-active": true,
-        "/d/equipment-count-inactive": true,
         "/d/equipment-count-total": true,
         "/d/equipment-discipline-counts": true,
         "/d/equipment-discipline-options": true,
@@ -12575,7 +12629,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -12630,8 +12686,6 @@
         "/d/equipment-classification-suggestion": true,
         "/d/equipment-condition-monitoring": true,
         "/d/equipment-condition-points": true,
-        "/d/equipment-count-active": true,
-        "/d/equipment-count-inactive": true,
         "/d/equipment-count-total": true,
         "/d/equipment-discipline-counts": true,
         "/d/equipment-discipline-options": true,
@@ -12732,7 +12786,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -12795,8 +12851,6 @@
         "/d/equipment-classification-suggestion": true,
         "/d/equipment-condition-monitoring": true,
         "/d/equipment-condition-points": true,
-        "/d/equipment-count-active": true,
-        "/d/equipment-count-inactive": true,
         "/d/equipment-count-total": true,
         "/d/equipment-criticality-counts": true,
         "/d/equipment-criticality-list": true,
@@ -12940,7 +12994,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -12997,8 +13053,6 @@
         "/d/equipment-classification-suggestion": true,
         "/d/equipment-condition-monitoring": true,
         "/d/equipment-condition-points": true,
-        "/d/equipment-count-active": true,
-        "/d/equipment-count-inactive": true,
         "/d/equipment-count-total": true,
         "/d/equipment-criticality-counts": true,
         "/d/equipment-criticality-list": true,
@@ -13110,7 +13164,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -13263,7 +13319,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -13416,7 +13474,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -13569,7 +13629,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -13722,7 +13784,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -13875,7 +13939,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -14028,7 +14094,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -14181,7 +14249,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -14334,7 +14404,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -14487,7 +14559,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -14640,7 +14714,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -14793,7 +14869,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -14946,7 +15024,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -15099,7 +15179,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -15252,7 +15334,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -15405,7 +15489,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -15558,7 +15644,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -15711,7 +15799,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -15864,7 +15954,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -16017,7 +16109,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -16072,9 +16166,6 @@
         "/d/equipment-classification-suggestion": true,
         "/d/equipment-condition-monitoring": true,
         "/d/equipment-condition-points": true,
-        "/d/equipment-count-active": true,
-        "/d/equipment-count-inactive": true,
-        "/d/equipment-count-total": true,
         "/d/equipment-discipline-counts": true,
         "/d/equipment-discipline-options": true,
         "/d/equipment-documents": true,
@@ -16174,7 +16265,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -16229,9 +16322,6 @@
         "/d/equipment-classification-suggestion": true,
         "/d/equipment-condition-monitoring": true,
         "/d/equipment-condition-points": true,
-        "/d/equipment-count-active": true,
-        "/d/equipment-count-inactive": true,
-        "/d/equipment-count-total": true,
         "/d/equipment-discipline-counts": true,
         "/d/equipment-discipline-options": true,
         "/d/equipment-documents": true,
@@ -16331,7 +16421,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -16386,9 +16478,6 @@
         "/d/equipment-classification-suggestion": true,
         "/d/equipment-condition-monitoring": true,
         "/d/equipment-condition-points": true,
-        "/d/equipment-count-active": true,
-        "/d/equipment-count-inactive": true,
-        "/d/equipment-count-total": true,
         "/d/equipment-discipline-counts": true,
         "/d/equipment-discipline-options": true,
         "/d/equipment-documents": true,
@@ -16488,7 +16577,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -16543,9 +16634,6 @@
         "/d/equipment-classification-suggestion": true,
         "/d/equipment-condition-monitoring": true,
         "/d/equipment-condition-points": true,
-        "/d/equipment-count-active": true,
-        "/d/equipment-count-inactive": true,
-        "/d/equipment-count-total": true,
         "/d/equipment-discipline-counts": true,
         "/d/equipment-discipline-options": true,
         "/d/equipment-documents": true,
@@ -16645,7 +16733,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -16700,9 +16790,6 @@
         "/d/equipment-classification-suggestion": true,
         "/d/equipment-condition-monitoring": true,
         "/d/equipment-condition-points": true,
-        "/d/equipment-count-active": true,
-        "/d/equipment-count-inactive": true,
-        "/d/equipment-count-total": true,
         "/d/equipment-discipline-counts": true,
         "/d/equipment-discipline-options": true,
         "/d/equipment-documents": true,
@@ -16802,7 +16889,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -16857,9 +16946,6 @@
         "/d/equipment-classification-suggestion": true,
         "/d/equipment-condition-monitoring": true,
         "/d/equipment-condition-points": true,
-        "/d/equipment-count-active": true,
-        "/d/equipment-count-inactive": true,
-        "/d/equipment-count-total": true,
         "/d/equipment-discipline-counts": true,
         "/d/equipment-discipline-options": true,
         "/d/equipment-documents": true,
@@ -16959,7 +17045,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -17170,7 +17258,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -17323,7 +17413,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -17476,7 +17568,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -17531,9 +17625,6 @@
         "/d/equipment-classification-suggestion": true,
         "/d/equipment-condition-monitoring": true,
         "/d/equipment-condition-points": true,
-        "/d/equipment-count-active": true,
-        "/d/equipment-count-inactive": true,
-        "/d/equipment-count-total": true,
         "/d/equipment-discipline-counts": true,
         "/d/equipment-discipline-options": true,
         "/d/equipment-documents": true,
@@ -17633,7 +17724,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -17786,7 +17879,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -17939,7 +18034,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -18092,7 +18189,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -18245,7 +18344,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -18398,7 +18499,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -18551,7 +18654,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -18704,7 +18809,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -18857,7 +18964,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -19010,7 +19119,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -19066,8 +19177,6 @@
         "/d/equipment-classification-suggestion": true,
         "/d/equipment-condition-monitoring": true,
         "/d/equipment-condition-points": true,
-        "/d/equipment-count-active": true,
-        "/d/equipment-count-inactive": true,
         "/d/equipment-count-total": true,
         "/d/equipment-criticality-counts": true,
         "/d/equipment-criticality-list": true,
@@ -19177,7 +19286,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -19330,7 +19441,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -19483,7 +19596,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -19636,7 +19751,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -19789,7 +19906,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -19942,7 +20061,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -20095,7 +20216,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -20248,7 +20371,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -20401,7 +20526,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -20554,7 +20681,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -20707,7 +20836,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -20860,7 +20991,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -21013,7 +21146,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -21166,7 +21301,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -21319,7 +21456,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -21472,7 +21611,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -21625,7 +21766,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -21778,7 +21921,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -21931,7 +22076,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -22084,7 +22231,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -22237,7 +22386,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -22390,7 +22541,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -22543,7 +22696,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -22696,7 +22851,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -22907,7 +23064,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -22963,8 +23122,6 @@
         "/d/equipment-classification-suggestion": true,
         "/d/equipment-condition-monitoring": true,
         "/d/equipment-condition-points": true,
-        "/d/equipment-count-active": true,
-        "/d/equipment-count-inactive": true,
         "/d/equipment-count-total": true,
         "/d/equipment-criticality-counts": true,
         "/d/equipment-criticality-list": true,
@@ -23099,7 +23256,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -23252,7 +23411,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
@@ -23405,7 +23566,9 @@
           "intelligence.grid": true,
           "intelligence.title": true,
           "maintenance-actions": true,
-          "mechanical": true,
+          "mechanical": {
+            "passport": true
+          },
           "mocs": true,
           "mocs.grid": true,
           "mocs.title": true,
