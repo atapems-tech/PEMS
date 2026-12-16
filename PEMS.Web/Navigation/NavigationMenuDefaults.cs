@@ -17,6 +17,7 @@ public static class NavigationMenuDefaults
     public static readonly IReadOnlyList<string> RetiredKeys = new[]
     {
         "proj.tags",
+        "admin.projectintel",   // SCRUM-642 removed the page; old databases kept a link to "not found"
         // SCRUM-423: تدارکات، قرارداد و انبار زیر بخش واحد «تدارکات و زنجیره‌ی تأمین» (sec.procurement) رفتند. والدِ ردیف موجود را
         // همگام‌سازی عوض نمی‌کند (مالکیت مدیر)، پس کلیدها تازه‌اند و ردیف‌های قدیمی غیرفعال می‌شوند.
         "eng.package", "eng.tender", "eng.mr",

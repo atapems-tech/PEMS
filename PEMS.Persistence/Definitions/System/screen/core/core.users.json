@@ -943,6 +943,32 @@
                     }
                   },
                   {
+                    "id": "sod-link",
+                    "component": "content-blocks",
+                    "inputs": {
+                      "id": "sod-link",
+                      "blocks": [
+                        {
+                          "type": "link",
+                          "href": "/p/sod-policies",
+                          "text": {
+                            "en": "Manage separation of duties policies",
+                            "fa": "مدیریت سیاست‌های تفکیک وظایف"
+                          }
+                        }
+                      ]
+                    },
+                    "tab": {
+                      "key": "access",
+                      "label": {
+                        "en": "Access & Authorization",
+                        "fa": "دسترسی و مجوز"
+                      },
+                      "icon": "bi-shield-lock",
+                      "showCount": false
+                    }
+                  },
+                  {
                     "id": "navigation-title",
                     "component": "content-blocks",
                     "inputs": {
@@ -1036,6 +1062,32 @@
                     "settings": {
                       "variant": "embedded",
                       "density": "compact"
+                    }
+                  },
+                  {
+                    "id": "navigation-link",
+                    "component": "content-blocks",
+                    "inputs": {
+                      "id": "navigation-link",
+                      "blocks": [
+                        {
+                          "type": "link",
+                          "href": "/p/navigation-visibility",
+                          "text": {
+                            "en": "Manage navigation visibility by role",
+                            "fa": "مدیریت نمایش ناوبری بر اساس نقش"
+                          }
+                        }
+                      ]
+                    },
+                    "tab": {
+                      "key": "access",
+                      "label": {
+                        "en": "Access & Authorization",
+                        "fa": "دسترسی و مجوز"
+                      },
+                      "icon": "bi-shield-lock",
+                      "showCount": false
                     }
                   },
                   {

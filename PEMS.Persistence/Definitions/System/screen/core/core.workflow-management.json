@@ -34,243 +34,268 @@
         "payload": {
           "layout": "list-page",
           "route": "workflow-management",
-          "template": "entity-list",
-          "args": {
-            "url": "/d/workflow-definitions-rows",
-            "idField": "definitionId",
-            "columns": [
+          "regions": {
+            "content": [
               {
-                "key": "name",
-                "width": 260,
-                "sortable": false,
-                "filterable": false
+                "id": "bindings-link",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "workflow-bindings-link",
+                  "blocks": [
+                    {
+                      "type": "link",
+                      "href": "/p/workflow-bindings",
+                      "text": {
+                        "en": "Workflow bindings",
+                        "fa": "اتصال‌های گردش‌کار"
+                      }
+                    }
+                  ]
+                }
               },
               {
-                "key": "module",
-                "header": {
-                  "en": "Module",
-                  "fa": "ماژول"
-                },
-                "width": 140,
-                "sortable": false,
-                "filterable": false
-              },
-              {
-                "key": "category",
-                "header": {
-                  "en": "Category",
-                  "fa": "دسته"
-                },
-                "width": 140,
-                "sortable": false,
-                "filterable": false
-              },
-              {
-                "key": "isActive",
-                "width": 90,
-                "sortable": false,
-                "filterable": false,
-                "type": "bool"
-              },
-              {
-                "key": "publishedVersion",
-                "header": {
-                  "en": "Published",
-                  "fa": "منتشرشده"
-                },
-                "width": 110,
-                "sortable": false,
-                "filterable": false,
-                "type": "number"
-              },
-              {
-                "key": "openDraftStatus",
-                "header": {
-                  "en": "Draft",
-                  "fa": "پیش‌نویس"
-                },
-                "width": 120,
-                "sortable": false,
-                "filterable": false
-              },
-              {
-                "key": "activeBindings",
-                "header": {
-                  "en": "Bindings",
-                  "fa": "اتصال‌ها"
-                },
-                "width": 100,
-                "sortable": false,
-                "filterable": false,
-                "type": "number"
-              },
-              {
-                "key": "editable",
-                "header": {
-                  "en": "Editable",
-                  "fa": "قابل ویرایش"
-                },
-                "width": 110,
-                "sortable": false,
-                "filterable": false,
-                "type": "bool"
-              },
-              {
-                "key": "openDraftVersion",
-                "header": {
-                  "en": "Draft version",
-                  "fa": "نسخه پیش‌نویس"
-                },
-                "width": 110,
-                "type": "number"
-              },
-              {
-                "key": "bindingSummary",
-                "header": {
-                  "en": "Binding",
-                  "fa": "اتصال"
-                },
-                "width": 200
-              },
-              {
-                "key": "lastModified",
-                "header": {
-                  "en": "Last modified",
-                  "fa": "آخرین تغییر"
-                },
-                "width": 150,
-                "type": "datetime"
-              },
-              {
-                "key": "lastPublished",
-                "header": {
-                  "en": "Last published",
-                  "fa": "آخرین انتشار"
-                },
-                "width": 150,
-                "type": "datetime"
-              },
-              {
-                "key": "createdBy",
-                "header": {
-                  "en": "Created by",
-                  "fa": "ایجادکننده"
-                },
-                "width": 130
-              },
-              {
-                "key": "_actions",
-                "type": "actions",
-                "width": 520,
-                "sortable": false,
-                "filterable": false,
-                "actions": [
-                  {
-                    "key": "details",
-                    "url": "/p/workflow-details?id={id}",
-                    "method": "get"
-                  },
-                  {
-                    "key": "edit",
-                    "url": "/f/workflow-definition-edit/{id}",
-                    "method": "get",
-                    "showWhen": "row.editable == true"
-                  },
-                  {
-                    "key": "archive",
-                    "label": {
-                      "en": "Archive",
-                      "fa": "بایگانی"
+                "id": "list",
+                "component": "def:entity-list",
+                "inputs": {
+                  "id": "workflow-management",
+                  "url": "/d/workflow-definitions-rows",
+                  "idField": "definitionId",
+                  "columns": [
+                    {
+                      "key": "name",
+                      "width": 260,
+                      "sortable": false,
+                      "filterable": false
                     },
-                    "url": "/a/workflow-archive",
-                    "method": "post",
-                    "tone": "danger",
-                    "confirm": {
-                      "en": "Archive this definition?",
-                      "fa": "این تعریف بایگانی شود؟"
+                    {
+                      "key": "module",
+                      "header": {
+                        "en": "Module",
+                        "fa": "ماژول"
+                      },
+                      "width": 140,
+                      "sortable": false,
+                      "filterable": false
                     },
-                    "showWhen": "row.isActive == true"
-                  }
-                ]
+                    {
+                      "key": "category",
+                      "header": {
+                        "en": "Category",
+                        "fa": "دسته"
+                      },
+                      "width": 140,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "isActive",
+                      "width": 90,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "publishedVersion",
+                      "header": {
+                        "en": "Published",
+                        "fa": "منتشرشده"
+                      },
+                      "width": 110,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "number"
+                    },
+                    {
+                      "key": "openDraftStatus",
+                      "header": {
+                        "en": "Draft",
+                        "fa": "پیش‌نویس"
+                      },
+                      "width": 120,
+                      "sortable": false,
+                      "filterable": false
+                    },
+                    {
+                      "key": "activeBindings",
+                      "header": {
+                        "en": "Bindings",
+                        "fa": "اتصال‌ها"
+                      },
+                      "width": 100,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "number"
+                    },
+                    {
+                      "key": "editable",
+                      "header": {
+                        "en": "Editable",
+                        "fa": "قابل ویرایش"
+                      },
+                      "width": 110,
+                      "sortable": false,
+                      "filterable": false,
+                      "type": "bool"
+                    },
+                    {
+                      "key": "openDraftVersion",
+                      "header": {
+                        "en": "Draft version",
+                        "fa": "نسخه پیش‌نویس"
+                      },
+                      "width": 110,
+                      "type": "number"
+                    },
+                    {
+                      "key": "bindingSummary",
+                      "header": {
+                        "en": "Binding",
+                        "fa": "اتصال"
+                      },
+                      "width": 200
+                    },
+                    {
+                      "key": "lastModified",
+                      "header": {
+                        "en": "Last modified",
+                        "fa": "آخرین تغییر"
+                      },
+                      "width": 150,
+                      "type": "datetime"
+                    },
+                    {
+                      "key": "lastPublished",
+                      "header": {
+                        "en": "Last published",
+                        "fa": "آخرین انتشار"
+                      },
+                      "width": 150,
+                      "type": "datetime"
+                    },
+                    {
+                      "key": "createdBy",
+                      "header": {
+                        "en": "Created by",
+                        "fa": "ایجادکننده"
+                      },
+                      "width": 130
+                    },
+                    {
+                      "key": "_actions",
+                      "type": "actions",
+                      "width": 520,
+                      "sortable": false,
+                      "filterable": false,
+                      "actions": [
+                        {
+                          "key": "details",
+                          "url": "/p/workflow-details?id={id}",
+                          "method": "get"
+                        },
+                        {
+                          "key": "edit",
+                          "url": "/f/workflow-definition-edit/{id}",
+                          "method": "get",
+                          "showWhen": "row.editable == true"
+                        },
+                        {
+                          "key": "archive",
+                          "label": {
+                            "en": "Archive",
+                            "fa": "بایگانی"
+                          },
+                          "url": "/a/workflow-archive",
+                          "method": "post",
+                          "tone": "danger",
+                          "confirm": {
+                            "en": "Archive this definition?",
+                            "fa": "این تعریف بایگانی شود؟"
+                          },
+                          "showWhen": "row.isActive == true"
+                        }
+                      ]
+                    }
+                  ],
+                  "texts": {
+                    "search": {
+                      "en": "Search",
+                      "fa": "جستجو"
+                    },
+                    "columns": {
+                      "en": "Columns",
+                      "fa": "ستون‌ها"
+                    },
+                    "density": {
+                      "en": "Density",
+                      "fa": "تراکم"
+                    },
+                    "compact": {
+                      "en": "Compact",
+                      "fa": "فشرده"
+                    },
+                    "comfortable": {
+                      "en": "Comfortable",
+                      "fa": "راحت"
+                    },
+                    "export": {
+                      "en": "Export",
+                      "fa": "خروجی"
+                    },
+                    "views": {
+                      "en": "Views",
+                      "fa": "نماها"
+                    },
+                    "saveView": {
+                      "en": "Save view",
+                      "fa": "ذخیره نما"
+                    },
+                    "viewName": {
+                      "en": "View name",
+                      "fa": "نام نما"
+                    },
+                    "loading": {
+                      "en": "Loading",
+                      "fa": "در حال بارگذاری"
+                    },
+                    "empty": {
+                      "en": "No workflow definitions.",
+                      "fa": "تعریف گردش کاری وجود ندارد."
+                    },
+                    "error": {
+                      "en": "Could not load",
+                      "fa": "بارگذاری نشد"
+                    },
+                    "rows": {
+                      "en": "{0} rows",
+                      "fa": "{0} ردیف"
+                    },
+                    "selected": {
+                      "en": "{0} selected",
+                      "fa": "{0} انتخاب شد"
+                    },
+                    "selectAllMatching": {
+                      "en": "Select all {0}",
+                      "fa": "انتخاب همه {0}"
+                    },
+                    "clearSelection": {
+                      "en": "Clear",
+                      "fa": "پاک کردن"
+                    },
+                    "filter": {
+                      "en": "Filter",
+                      "fa": "فیلتر"
+                    },
+                    "delete": {
+                      "en": "Delete",
+                      "fa": "حذف"
+                    }
+                  },
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
+                }
               }
-            ],
-            "texts": {
-              "search": {
-                "en": "Search",
-                "fa": "جستجو"
-              },
-              "columns": {
-                "en": "Columns",
-                "fa": "ستون‌ها"
-              },
-              "density": {
-                "en": "Density",
-                "fa": "تراکم"
-              },
-              "compact": {
-                "en": "Compact",
-                "fa": "فشرده"
-              },
-              "comfortable": {
-                "en": "Comfortable",
-                "fa": "راحت"
-              },
-              "export": {
-                "en": "Export",
-                "fa": "خروجی"
-              },
-              "views": {
-                "en": "Views",
-                "fa": "نماها"
-              },
-              "saveView": {
-                "en": "Save view",
-                "fa": "ذخیره نما"
-              },
-              "viewName": {
-                "en": "View name",
-                "fa": "نام نما"
-              },
-              "loading": {
-                "en": "Loading",
-                "fa": "در حال بارگذاری"
-              },
-              "empty": {
-                "en": "No workflow definitions.",
-                "fa": "تعریف گردش کاری وجود ندارد."
-              },
-              "error": {
-                "en": "Could not load",
-                "fa": "بارگذاری نشد"
-              },
-              "rows": {
-                "en": "{0} rows",
-                "fa": "{0} ردیف"
-              },
-              "selected": {
-                "en": "{0} selected",
-                "fa": "{0} انتخاب شد"
-              },
-              "selectAllMatching": {
-                "en": "Select all {0}",
-                "fa": "انتخاب همه {0}"
-              },
-              "clearSelection": {
-                "en": "Clear",
-                "fa": "پاک کردن"
-              },
-              "filter": {
-                "en": "Filter",
-                "fa": "فیلتر"
-              },
-              "delete": {
-                "en": "Delete",
-                "fa": "حذف"
-              }
-            },
-            "variant": "minimal",
-            "fit": "viewport",
-            "density": "compact"
+            ]
           }
         }
       }
