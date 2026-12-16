@@ -8,7 +8,8 @@ Checks a branch against its base:
                        `engine-change: SCRUM-n` (or `library-change: SCRUM-n`) in the PR description.
      module function - (SCRUM-1318) a NEW file in PEMS.Web/Functions/<Module>/ is a named function of that module, the one place where code
                        may name a module: the folder is a module key in PascalCase (a module/<appKey>/<key>.json exists), every function name
-                       in the file starts with that module key, and the PR declares `engine-change: SCRUM-n`.
+                       in the file starts with that module key, and the PR declares `engine-change: SCRUM-n`. Since 2026-12-16 module_code.py
+                       refuses every new file there (SCRUM-1250).
   3. definitions     - every file under PEMS.Persistence/Definitions/System has the ADR-0014 envelope, the path kind/appKey/key.json,
                        a registered kind (tools/module-guard/kinds.txt), fa and en in every translatable text; changed files also carry
                        no script, event handler, inline style or external address.
