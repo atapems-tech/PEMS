@@ -55,16 +55,22 @@ internal static class HistoryRows
     public static async Task<int?> FindAsync(IDefinitionService definitions, string reference, CancellationToken ct)
     {
         var parts = (reference ?? "").Split(':', 3);
-        if (parts.Length != 3) return null;
-        var page = await definitions.ListAsync(new DefinitionListQuery(parts[1], parts[0], parts[2], null, [], 1, 20), ct);
-        return page.Items.FirstOrDefault(d => d.AppKey == parts[0] && d.Kind == parts[1] && d.Key == parts[2])?.Id;
+        return parts.Length == 3 ? (await definitions.FindAsync(parts[0], parts[1], parts[2], ct))?.Id : null;
+    }
+
+    /// <summary>SCRUM-767: the document of a served definition in one version of its row; null when there is none.</summary>
+    public static async Task<string?> DocumentAsync(IDefinitionService definitions, ServedDefinition served, int version, CancellationToken ct)
+    {
+        var found = served.IsMember ? await definitions.GetHeldVersionAsync(served.Held!, version, ct) : await definitions.GetVersionAsync(served.Row.Id, version, ct);
+        return found.Success ? found.Value!.PayloadJson : null;
     }
 }
 
 /// <summary>
 /// The versions of one definition (filter <c>ref</c> = <c>appKey:kind:key</c>), newest first (SCRUM-784, 789): <c>versionRef</c> (the row id, <c>ref:number</c>), <c>number</c>, <c>status</c>, <c>hash</c>, <c>summary</c>, <c>createdAt</c>,
 /// <c>publishedAt</c>, <c>publishedBy</c>, <c>retiredAt</c> and <c>verdict</c> with <c>reason</c>: for a retired or published version whether it can be published again against today's definitions (allowed, warnings or blocked and why),
-/// for an open draft whether it can be published.
+/// for an open draft whether it can be published. SCRUM-767: a definition a stored container holds shows the versions of its container that changed it, with the hash of its own document; the verdict is of
+/// taking only it back.
 /// </summary>
 public sealed class DefinitionVersionsGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
 {
@@ -78,24 +84,35 @@ public sealed class DefinitionVersionsGridProvider(IServiceScopeFactory scopes) 
         using var scope = scopes.CreateScope();
         var definitions = scope.ServiceProvider.GetRequiredService<IDefinitionService>();
         var impact = scope.ServiceProvider.GetRequiredService<IDefinitionImpact>();
-        var id = await HistoryRows.FindAsync(definitions, reference, ct);
-        if (id is null) return ([], 0);
-        var detail = await definitions.GetAsync(id.Value, ct);
-        if (!detail.Success) return ([], 0);
+        if (await ServedDefinitions.FindAsync(definitions, reference, drafts: false, ct) is not { } served) return ([], 0);
+        var id = served.Row.Id;
+        IReadOnlyList<DefinitionVersionInfo> versions;
+        int? published;
+        if (served.IsMember)
+        {
+            versions = (await definitions.GetHeldVersionsAsync(served.Held!, ct)).Select(v => v.Info).ToList();
+            published = versions.FirstOrDefault(v => v.Status == PEMS.Domain.Entities.Definitions.DefinitionStatus.Published)?.Number;
+        }
+        else
+        {
+            var detail = await definitions.GetAsync(id, ct);
+            if (!detail.Success) return ([], 0);
+            (versions, published) = (detail.Value!.Versions, detail.Value.Summary.PublishedVersion);
+        }
 
         var rows = new List<object>();
-        foreach (var v in detail.Value!.Versions.OrderByDescending(v => v.Number))
+        foreach (var v in versions.OrderByDescending(v => v.Number))
         {
             var verdict = "";
             var reason = "";
-            if (v.Number != detail.Value.Summary.PublishedVersion && v.Status is PEMS.Domain.Entities.Definitions.DefinitionStatus.Retired or PEMS.Domain.Entities.Definitions.DefinitionStatus.Published)
+            if (v.Number != published && v.Status is PEMS.Domain.Entities.Definitions.DefinitionStatus.Retired or PEMS.Domain.Entities.Definitions.DefinitionStatus.Published)
             {
-                var report = await impact.PrecheckRollbackAsync(id.Value, v.Number, ct);
+                var report = served.IsMember ? await impact.PrecheckHeldRollbackAsync(served.Held!, v.Number, ct) : await impact.PrecheckRollbackAsync(id, v.Number, ct);
                 (verdict, reason) = (report.Verdict, report.Text());
             }
             else if (v.Status is PEMS.Domain.Entities.Definitions.DefinitionStatus.Draft or PEMS.Domain.Entities.Definitions.DefinitionStatus.Validated)
             {
-                var report = await impact.PrecheckPublishAsync(id.Value, ct);
+                var report = await impact.PrecheckPublishAsync(id, ct);
                 (verdict, reason) = (report.Verdict, report.Text());
             }
             rows.Add(new Dictionary<string, object?>
@@ -122,12 +139,9 @@ public sealed class DefinitionDiffGridProvider(IServiceScopeFactory scopes) : IG
         if (reference.Length == 0 || !int.TryParse(WorkbenchRows.FilterValue(request, "from"), out var from) || !int.TryParse(WorkbenchRows.FilterValue(request, "to"), out var to)) return ([], 0);
         using var scope = scopes.CreateScope();
         var definitions = scope.ServiceProvider.GetRequiredService<IDefinitionService>();
-        var id = await HistoryRows.FindAsync(definitions, reference, ct);
-        if (id is null) return ([], 0);
-        var a = await definitions.GetVersionAsync(id.Value, from, ct);
-        var b = await definitions.GetVersionAsync(id.Value, to, ct);
-        if (!a.Success || !b.Success) return ([], 0);
-        var rows = PayloadDiff.Compare(a.Value!.PayloadJson, b.Value!.PayloadJson);
+        if (await ServedDefinitions.FindAsync(definitions, reference, drafts: false, ct) is not { } served) return ([], 0);
+        if (await HistoryRows.DocumentAsync(definitions, served, from, ct) is not { } a || await HistoryRows.DocumentAsync(definitions, served, to, ct) is not { } b) return ([], 0);
+        var rows = PayloadDiff.Compare(a, b);
         var page = Math.Max(1, request.Grid.Page);
         IReadOnlyList<object> items = rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize)
             .Select(r => (object)new Dictionary<string, object?> { ["pointer"] = r.Pointer, ["change"] = r.Change, ["from"] = r.From ?? "", ["to"] = r.To ?? "" }).ToList();

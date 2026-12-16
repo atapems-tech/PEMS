@@ -26,13 +26,15 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
     private readonly IReadOnlyList<IDefinitionPublished> _published;
     private readonly IReadOnlyList<IDefinitionDrafted> _drafted;
     private readonly IReadOnlyList<IDefinitionKeyedCheck> _keyedChecks;
+    private readonly IReadOnlyList<IDefinitionsChanged> _changed;
 
     /// <param name="published">SCRUM-1252: what follows a publish (the schema of a module or a model); none in the tests that do not need it.</param>
     /// <param name="drafted">SCRUM-1257: what follows a saved or discarded draft (the change set of a module, model, screen or workflow); none in the tests that do not need it.</param>
     /// <param name="keyedChecks">SCRUM-1262: the checks that need the key and other definitions (the fields of a screen against its model), run on validate and publish after the kind's own
     /// validation, so the REST API, the migrator, the workbench and the change sets refuse the same drafts; none in the tests that do not need them.</param>
+    /// <param name="changed">SCRUM-767: what follows a publish once, with every definition it changed (the module data); none in the tests that do not need it.</param>
     public DefinitionService(PEMSDbContext db, IEnumerable<IDefinitionKind> kinds, DefinitionLimits limits, DefinitionStore store, IEnumerable<IDefinitionPublished>? published = null,
-        IEnumerable<IDefinitionDrafted>? drafted = null, IEnumerable<IDefinitionKeyedCheck>? keyedChecks = null)
+        IEnumerable<IDefinitionDrafted>? drafted = null, IEnumerable<IDefinitionKeyedCheck>? keyedChecks = null, IEnumerable<IDefinitionsChanged>? changed = null)
     {
         _db = db;
         _kinds = kinds.ToDictionary(k => k.Key, StringComparer.Ordinal);
@@ -41,6 +43,7 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         _published = published?.ToList() ?? [];
         _drafted = drafted?.ToList() ?? [];
         _keyedChecks = keyedChecks?.ToList() ?? [];
+        _changed = changed?.ToList() ?? [];
     }
 
     // ------------------------------------------------------------------ reads
@@ -250,9 +253,10 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         }
         MarkValidated(draft, actor);
         await ReplaceReferencesAsync(draft, def.Kind, ct);
+        var before = def.PublishedVersion?.PayloadJson;
         await PublishVersionAsync(def, draft, actor, ct);
         if (fold != null) await ApplyFoldAsync(fold, def, draft, actor, ct);
-        return await SaveDetailAsync(def, ct, evictKind: def.Kind, alsoEvict: fold?.Container.Kind);
+        return await ChangedAsync(def, before, await SaveDetailAsync(def, ct, evictKind: def.Kind, alsoEvict: fold?.Container.Kind), actor, ct);
     }
 
     public async Task<DefinitionOutcome<DefinitionDetail>> RollbackAsync(int id, int toVersion, long expectedEnvelopeRevision, string actor, CancellationToken ct = default, string? changeSummary = null)
@@ -279,10 +283,128 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         _db.DefinitionVersions.Add(copy);
         MarkValidated(copy, actor);
         await ReplaceReferencesAsync(copy, def.Kind, ct);
+        var before = def.PublishedVersion?.PayloadJson;
         await PublishVersionAsync(def, copy, actor, ct, envelopeAlreadyTouched: true);
         if (fold != null) await ApplyFoldAsync(fold, def, copy, actor, ct);
-        return await SaveDetailAsync(def, ct, evictKind: def.Kind, alsoEvict: fold?.Container.Kind);
+        return await ChangedAsync(def, before, await SaveDetailAsync(def, ct, evictKind: def.Kind, alsoEvict: fold?.Container.Kind), actor, ct);
     }
+
+    /// <summary>
+    /// SCRUM-767: tells what follows a publish once which definitions it changed: a container's members and head that differ, or a row of an old kind itself (its repeated publish applies it again, as
+    /// before). Not inside a change set: the set tells it for all its drafts after its transaction committed.
+    /// </summary>
+    private async Task<DefinitionOutcome<DefinitionDetail>> ChangedAsync(Definition def, string? beforeJson, DefinitionOutcome<DefinitionDetail> saved, string actor, CancellationToken ct)
+    {
+        if (!saved.Success || _changed.Count == 0 || DefinitionPublishScope.Current is not null || def.PublishedVersion is not { } published) return saved;
+        static SectionedDefinition Itself(Definition d, string json) => new(d.Kind, d.Key, json, null, null, null, "", d.AppKey);
+        var changed = DefinitionSections.IsContainerKind(def.Kind) ? DefinitionMembers.Changed(def.Kind, def.Key, beforeJson, published.PayloadJson)
+            : [new ChangedDefinition(def.Kind, def.Key, beforeJson is null ? null : Itself(def, beforeJson), Itself(def, published.PayloadJson))];
+        if (changed.Count == 0) return saved;
+        foreach (var hook in _changed)
+        {
+            try { await hook.ChangedAsync(changed, actor, ct); }
+            catch (Exception ex) when (ex is not OperationCanceledException) { }   // each hook logs its own problems; the publish stands
+        }
+        return saved;
+    }
+
+    // ------------------------------------------------------------------ one definition of a container (SCRUM-767)
+
+    public async Task<DefinitionSummary?> FindAsync(string appKey, string kind, string key, CancellationToken ct = default)
+    {
+        var row = await _db.Definitions.AsNoTracking().Where(d => d.AppKey == appKey && d.Kind == kind && d.Key == key).Select(d => new
+        {
+            d, Published = d.PublishedVersion != null ? (int?)d.PublishedVersion.VersionNumber : null,
+            HasDraft = d.Versions.Any(v => v.Status == DefinitionStatus.Draft || v.Status == DefinitionStatus.Validated),
+        }).FirstOrDefaultAsync(ct);
+        return row is null || row.d.Key != key ? null : Summary(row.d, row.Published, row.HasDraft);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<DefinitionVersionPayload>> GetHeldVersionsAsync(HeldDefinition held, CancellationToken ct = default)
+    {
+        if (await HolderRowAsync(held, tracking: false, ct) is not { } def) return [];
+        var served = def.PublishedVersion is { } now ? Document(held, now) : null;
+        var found = new List<(DefinitionVersion Version, string Document, bool Open)>();
+        string? before = null;
+        foreach (var v in def.Versions.OrderBy(v => v.VersionNumber))
+        {
+            var open = v.Status is DefinitionStatus.Draft or DefinitionStatus.Validated;
+            var document = Document(held, v);
+            if (document != null && document != (open ? served : before)) found.Add((v, document, open));
+            if (!open && v.PublishedAtUtc != null) before = document;   // a shipped version kept beside a customer's was never served
+        }
+        // the version that brought the document served now is the published one of this definition, whichever later version of the container still carries it
+        var current = found.LastOrDefault(f => !f.Open && f.Version.PublishedAtUtc != null && f.Document == served).Version;
+        return found.Select(f => new DefinitionVersionPayload(Info(def, f.Version) with
+        {
+            ContentHash = Hash(f.Document), Status = f.Open ? f.Version.Status : f.Version == current ? DefinitionStatus.Published : DefinitionStatus.Retired,
+        }, f.Document)).ToList();
+    }
+
+    /// <inheritdoc />
+    public async Task<DefinitionOutcome<DefinitionVersionPayload>> GetHeldVersionAsync(HeldDefinition held, int versionNumber, CancellationToken ct = default)
+    {
+        var def = await HolderRowAsync(held, tracking: false, ct);
+        return def?.Versions.FirstOrDefault(v => v.VersionNumber == versionNumber) is { } version && Document(held, version) is { } document
+            ? DefinitionOutcome<DefinitionVersionPayload>.Ok(new DefinitionVersionPayload(Info(def, version) with { ContentHash = Hash(document) }, document))
+            : DefinitionOutcome<DefinitionVersionPayload>.NotFound();
+    }
+
+    /// <inheritdoc />
+    public async Task<DefinitionOutcome<DefinitionPackage>> ExportHeldAsync(HeldDefinition held, int? version, CancellationToken ct = default)
+    {
+        if (await HolderRowAsync(held, tracking: false, ct) is not { } def) return DefinitionOutcome<DefinitionPackage>.NotFound();
+        var v = version is { } n ? def.Versions.FirstOrDefault(x => x.VersionNumber == n) : def.PublishedVersion;
+        if (v == null || Located(held, v) is not { } own)
+            return DefinitionOutcome<DefinitionPackage>.Fail(version != null ? DefinitionFailure.NotFound : DefinitionFailure.Conflict, version != null ? "not-found" : "not-published");
+        var document = Canonical(own.PayloadJson);
+        var item = new DefinitionPackageItem(own.Kind, own.Key, own.AppKey ?? def.AppKey, own.TitleJson ?? def.TitleJson, own.Own ? def.DescriptionJson : own.DescriptionJson, document, Hash(document), v.VersionNumber);
+        return DefinitionOutcome<DefinitionPackage>.Ok(new DefinitionPackage(DefinitionPackage.CurrentFormat, DateTime.UtcNow, new[] { item }));
+    }
+
+    /// <inheritdoc />
+    public async Task<DefinitionOutcome<DefinitionDetail>> RollbackHeldAsync(HeldDefinition held, int? toVersion, long expectedEnvelopeRevision, string actor, CancellationToken ct = default)
+    {
+        if (await HolderRowAsync(held, tracking: true, ct) is not { PublishedVersion: { } current } def) return DefinitionOutcome<DefinitionDetail>.NotFound();
+        if (def.Revision != expectedEnvelopeRevision) return DefinitionOutcome<DefinitionDetail>.Stale();
+        if (OpenDraft(def) != null) return DefinitionOutcome<DefinitionDetail>.Invalid(new[] { HolderHasDraft(def) });
+        var target = toVersion is { } n ? def.Versions.FirstOrDefault(v => v.VersionNumber == n)
+            : def.Origin == DefinitionOrigin.System ? def.Versions.FirstOrDefault(v => v.DefinitionVersionId == def.ShippedVersionId) : null;
+        var (kind, key) = (held.Definition.Kind, held.Definition.Key);
+        if (target == null || DefinitionMembers.WithMember(def.Kind, def.Key, current.PayloadJson, target.PayloadJson, kind, key) is not { } payload)
+            return DefinitionOutcome<DefinitionDetail>.Fail(DefinitionFailure.Conflict, toVersion is null ? "not-shipped" : "version-not-found");
+        var canonical = Canonicalize(payload, out var error);
+        if (error != null) return DefinitionOutcome<DefinitionDetail>.Invalid(new[] { error });
+        if (DefinitionMembers.Changed(def.Kind, def.Key, current.PayloadJson, canonical!).Count == 0) return DefinitionOutcome<DefinitionDetail>.Fail(DefinitionFailure.Conflict, "already-published");
+        var errors = Check(def.Kind, canonical!).Concat(OwnershipErrors(def, canonical!)).ToList();   // as an old-key publish that goes into the container (FoldAsync)
+        if (errors.Count > 0) return DefinitionOutcome<DefinitionDetail>.Invalid(errors);
+
+        Touch(def, expectedEnvelopeRevision);
+        var next = NewVersion(def.Versions.Max(v => v.VersionNumber) + 1, canonical!, $"{kind} {key}: " + (toVersion is null ? "reset to the shipped version" : $"rollback to version {toVersion}"), DateTime.UtcNow, actor, current.DefinitionVersionId);
+        next.Definition = def;
+        _db.DefinitionVersions.Add(next);
+        MarkValidated(next, actor);
+        await ReplaceReferencesAsync(next, def.Kind, ct);
+        await PublishVersionAsync(def, next, actor, ct, envelopeAlreadyTouched: true);
+        return await ChangedAsync(def, current.PayloadJson, await SaveDetailAsync(def, ct, evictKind: def.Kind), actor, ct);
+    }
+
+    private async Task<Definition?> HolderRowAsync(HeldDefinition held, bool tracking, CancellationToken ct)
+    {
+        IQueryable<Definition> rows = _db.Definitions.Include(d => d.Versions).Include(d => d.PublishedVersion);
+        if (!tracking) rows = rows.AsNoTracking();
+        return await rows.FirstOrDefaultAsync(d => d.AppKey == held.ContainerAppKey && d.Kind == held.ContainerKind && d.Key == held.ContainerKey, ct);
+    }
+
+    /// <summary>The held definition in a version of its container; null when the version is not sectioned or does not hold it.</summary>
+    private static SectionedDefinition? Located(HeldDefinition held, DefinitionVersion version)
+        => ContainerOf(held.ContainerKind, version.PayloadJson) is { } container ? DefinitionSections.Locate(held.ContainerKind, held.ContainerKey, container, held.Definition.Kind, held.Definition.Key) : null;
+
+    private static string? Document(HeldDefinition held, DefinitionVersion version) => Located(held, version) is { } own ? Canonical(own.PayloadJson) : null;
+
+    private static DefinitionFieldError HolderHasDraft(Definition container)
+        => Err("", "draft-exists", "Def_Err_DraftExists", $"The {container.Kind} {container.Key} that holds this definition has an open draft; publish or discard it first.");
 
     public async Task<DefinitionOutcome<DefinitionUpstream>> GetUpstreamAsync(int id, CancellationToken ct = default)
     {
@@ -301,22 +423,18 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
     /// <inheritdoc />
     public async Task<DefinitionOutcome<DefinitionUpstream>> GetHeldUpstreamAsync(HeldDefinition held, CancellationToken ct = default)
     {
-        var def = await _db.Definitions.Include(d => d.Versions).AsNoTracking()
-            .FirstOrDefaultAsync(d => d.AppKey == held.ContainerAppKey && d.Kind == held.ContainerKind && d.Key == held.ContainerKey, ct);
+        var def = await HolderRowAsync(held, tracking: false, ct);
         var shipped = def?.Versions.FirstOrDefault(v => v.DefinitionVersionId == def.ShippedVersionId);
         var published = def?.Versions.FirstOrDefault(v => v.DefinitionVersionId == def.PublishedVersionId);
         if (def is not { Origin: DefinitionOrigin.System } || shipped == null || published == null) return DefinitionOutcome<DefinitionUpstream>.NotFound();
-        if (MemberIn(published) is not { } mine || MemberIn(shipped) is not { } product) return DefinitionOutcome<DefinitionUpstream>.NotFound();
+        if (Located(held, published)?.PayloadJson is not { } mine || Located(held, shipped)?.PayloadJson is not { } product) return DefinitionOutcome<DefinitionUpstream>.NotFound();
 
         // the member is customized when it differs from the shipped one; the update changed it when the shipped version its container descends from held another document
         var customized = def.IsCustomized && !JsonNode.DeepEquals(JsonNode.Parse(mine), JsonNode.Parse(product));
         var basedOn = BasedOnShipped(def, published);
         var upstreamChanged = customized && basedOn != null && basedOn != shipped.VersionNumber
-            && !(def.Versions.FirstOrDefault(v => v.VersionNumber == basedOn) is { } origin && MemberIn(origin) is { } was && JsonNode.DeepEquals(JsonNode.Parse(was), JsonNode.Parse(product)));
+            && !(def.Versions.FirstOrDefault(v => v.VersionNumber == basedOn) is { } origin && Located(held, origin)?.PayloadJson is { } was && JsonNode.DeepEquals(JsonNode.Parse(was), JsonNode.Parse(product)));
         return Upstream(customized, upstreamChanged, shipped.VersionNumber, basedOn, published.VersionNumber, mine, product);
-
-        string? MemberIn(DefinitionVersion version) => ContainerOf(held.ContainerKind, version.PayloadJson) is { } container
-            ? DefinitionSections.Locate(held.ContainerKind, held.ContainerKey, container, held.Definition.Kind, held.Definition.Key)?.PayloadJson : null;
     }
 
     private static DefinitionOutcome<DefinitionUpstream> Upstream(bool customized, bool upstreamChanged, int shippedVersion, int? basedOn, int publishedVersion, string publishedJson, string shippedJson)
@@ -727,7 +845,7 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
             .FirstOrDefaultAsync(d => d.AppKey == held.ContainerAppKey && d.Kind == held.ContainerKind && d.Key == held.ContainerKey, ct);
         if (container?.PublishedVersion is not { } current) return (null, null);
         if (OpenDraft(container) != null)
-            return (null, Err("", "draft-exists", "Def_Err_DraftExists", $"The {container.Kind} {container.Key} that holds this definition has an open draft; publish or discard it first."));
+            return (null, HolderHasDraft(container));
         if (JsonNode.Parse(current.PayloadJson) is not JsonObject payload || DefinitionSections.Locate(container.Kind, container.Key, payload, def.Kind, def.Key) is not { } place) return (null, null);
         if (JsonNode.Parse(payloadJson) is not JsonObject flat) return (null, Err("", "type", "Def_Err_Type", "The payload must be a JSON object."));
         if (DefinitionSections.Replace(container.Kind, payload, place, flat) is { } problem) return (null, Err("", "container", "Def_Err_Type", problem));
@@ -1124,6 +1242,9 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         if (node is not JsonObject) { error = Err("", "type", "Def_Err_Type", "The payload must be a JSON object."); return null; }
         return Sort(node)!.ToJsonString(CanonicalOptions);
     }
+
+    /// <summary>The canonical text of a stored payload (its limits were checked when it was stored).</summary>
+    private static string Canonical(string payloadJson) => Sort(JsonNode.Parse(payloadJson))!.ToJsonString(CanonicalOptions);
 
     private static readonly JsonSerializerOptions CanonicalOptions = new() { WriteIndented = false, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 

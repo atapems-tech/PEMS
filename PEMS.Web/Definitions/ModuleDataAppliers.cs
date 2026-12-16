@@ -40,32 +40,44 @@ public static class ModuleDataAppliers
 
 /// <summary>
 /// SCRUM-1272: what the migrator center did after it shipped definitions (SCRUM-767) follows the publish now, because an imported definition stays a draft until it is published: publishing or
-/// rolling back a menu runs the sidebar sync, and a permission set, a record type, reference data or a help article runs the module-data appliers, so it takes effect without a restart. Not inside a
-/// change set (it holds the four kinds, which have their own hooks). Runs in its own scope; problems are logged and the publish stands.
+/// rolling back a menu runs the sidebar sync, and a permission set, a record type, reference data or a help article runs the module-data appliers, so it takes effect without a restart.
+/// SCRUM-767: also one that a container holds, when the publish changed it: once for everything a publish or a change set changed, after it is final. Never inside the transaction of a change set
+/// (the appliers open their own connection). Runs in its own scope; problems are logged and the publish stands.
 /// </summary>
-public sealed class ModuleDataOnPublish(IServiceScopeFactory scopes, ILogger<ModuleDataOnPublish>? log = null) : PEMS.Application.Definitions.IDefinitionPublished
+public sealed class ModuleDataOnPublish(IServiceScopeFactory scopes, ILogger<ModuleDataOnPublish>? log = null) : PEMS.Application.Definitions.IDefinitionsChanged
 {
     /// <summary>The kinds whose published definitions the module-data appliers read.</summary>
     public static readonly IReadOnlySet<string> ApplierKinds = new HashSet<string>(StringComparer.Ordinal) { "permission-set", "record-type", "reference-data", "help-article" };
 
-    public async Task PublishedAsync(string kind, string key, string appKey, string actor, CancellationToken ct = default)
+    public async Task ChangedAsync(IReadOnlyList<PEMS.Application.Definitions.ChangedDefinition> changed, string actor, CancellationToken ct = default)
     {
-        if (PEMS.Application.Definitions.DefinitionPublishScope.Current is not null || (kind != "menu" && !ApplierKinds.Contains(kind))) return;
+        if (PEMS.Application.Definitions.DefinitionPublishScope.Current is not null) return;
+        var menus = changed.Where(c => c.Kind == "menu").Select(c => c.Key).ToList();
+        if (menus.Count > 0)
+            await FollowAsync("menu " + string.Join(", ", menus), async services =>
+            {
+                var items = await PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(services, ct);
+                log?.LogInformation("Menu {Key} published by {Actor}: {Changed} sidebar item(s) changed.", string.Join(", ", menus), actor, items);
+            });
+        var data = changed.Where(c => ApplierKinds.Contains(c.Kind)).Select(c => c.Kind + " " + c.Key).ToList();
+        if (data.Count == 0) return;
+        var names = string.Join(", ", data);
+        await FollowAsync(names, async services =>
+        {
+            foreach (var problem in await ModuleDataAppliers.ApplyAsync(services, ct)) log?.LogWarning("Module data after {Definitions} was published: {Problem}", names, problem);
+        });
+    }
+
+    private async Task FollowAsync(string what, Func<IServiceProvider, Task> run)
+    {
         try
         {
             using var scope = scopes.CreateScope();
-            if (kind == "menu")
-            {
-                var changed = await PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(scope.ServiceProvider, ct);
-                log?.LogInformation("Menu {Key} published by {Actor}: {Changed} sidebar item(s) changed.", key, actor, changed);
-                return;
-            }
-            var problems = await ModuleDataAppliers.ApplyAsync(scope.ServiceProvider, ct);
-            foreach (var problem in problems) log?.LogWarning("Module data after {Kind} {Key} was published: {Problem}", kind, key, problem);
+            await run(scope.ServiceProvider);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            log?.LogError(ex, "What follows the publish of {Kind} {Key} failed; it applies at the next start.", kind, key);
+            log?.LogError(ex, "What follows the publish of {Definitions} failed; it applies at the next start.", what);
         }
     }
 }

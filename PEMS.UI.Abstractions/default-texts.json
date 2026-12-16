@@ -128,6 +128,27 @@
       "fa": "{0} ردیف تأییدشده ثبت نهایی شد ({1} ردیف رد شد)."
     },
 
+    "workbench.valid": {
+      "en": "The draft of the {0} {1} is valid. It changes: {2}.",
+      "fa": "پیش‌نویس {0} {1} معتبر است. این‌ها را تغییر می‌دهد: {2}."
+    },
+    "workbench.published": {
+      "en": "The draft of the {0} {1} was published. It changed: {2}.",
+      "fa": "پیش‌نویس {0} {1} منتشر شد. این‌ها را تغییر داد: {2}."
+    },
+    "workbench.nothingToDiscard": {
+      "en": "The open draft of the {0} {1} does not change the {2} {3}: there is nothing to discard.",
+      "fa": "پیش‌نویس باز {0} {1} چیزی از {2} {3} را تغییر نمی‌دهد: چیزی برای حذف نیست."
+    },
+    "workbench.containerDraft": {
+      "en": "The {0} {1} that holds this definition has an open draft; publish or discard it first.",
+      "fa": "{0} {1} که این تعریف در آن است پیش‌نویس باز دارد؛ نخست آن را منتشر کنید یا کنار بگذارید."
+    },
+    "workbench.notInVersion": {
+      "en": "Version {0} of the {1} {2} does not hold the {3} {4}.",
+      "fa": "نسخهٔ {0} از {1} {2}، {3} {4} را ندارد."
+    },
+
     "package.refused": { "en": "The package was not accepted: {0}", "fa": "بسته پذیرفته نشد: {0}" },
     "package.imported": {
       "en": "Imported as drafts: {0} new, {1} with a new draft; nothing is published.",

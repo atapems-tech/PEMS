@@ -276,7 +276,9 @@ Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file
   (`DefinitionSections.Replace`) and the container gets a new published version in the same save. A draft of an archived old row opens
   from what the container holds now. The designers (`KindDesigner`, `DefinitionDesigner`) edit an old key inside its container
   (`DefinitionSections.Edit`), and read it as its old document.
-- **The `[admin]` tables** list what the store serves under the old kind and key: the container's head (flat), else the row itself.
+- **The `[admin]` tables** list what the store serves under the old kind and key: the container's head (flat), else the row itself. A container that is not served as itself (a screen headed by a
+  page, a model headed by a record type, a module without settings) has its version and references in `definition-version` and `definition-reference`, and no row in its kind's table
+  (`AdminDefinitionTables.WriteVersionAsync`, SCRUM-767), so its change set can be undone and exported.
 - **A flat version of a same-key row (SCRUM-1316).** A same-key row never publishes the old flat shape again, so the container's members are
   never left to their archived old rows: a flat payload (one customized before the move, met at the next start; a rollback to a version of
   before the move; a flat draft) goes into the head of the row's container (its published version, else its shipped one), and the container
@@ -284,7 +286,7 @@ Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file
 - **The tools read through the index (SCRUM-1316).** The workbench's translations grid and kind counts, the definition editor (its payload,
   problems and schema grids, and the schema's examples) and the impact check enumerate definitions as the engines are served them
   (`DefinitionStore.PublishedOfKindsAsync`): the ones the stored containers give, by their old kind and key, then the rows of their own. An
-  old key held by a container opens in the editor from its container (`DefinitionEditorPayload.LoadServedAsync`), and its difference from
+  old key held by a container opens in the editor from its container (`ServedDefinitions`), and its difference from
   the shipped version is that of the member inside the container (`GetHeldUpstreamAsync`, SCRUM-1317). A container's references
   are its members' (`DefinitionMembers.References`): the impact check names the member that uses a target, and compares a container draft
   with the published container member by member (`DefinitionMembers.Compatibility`), each finding at the member's place.
@@ -292,6 +294,15 @@ Exceptions: one (the module `core` over 1 MiB), placed by hand as above; no file
   reported: refused while something outside the draft uses it or when it is a form, else a warning.
 - **One check for validate, publish and the change set (SCRUM-767).** `IDefinitionService.CheckDraftAsync` says what a publish of the draft would refuse and writes nothing; the check of a
   change set asks it and has no rules of its own. The platform fields of a held form and the two-person rule of a held definition hold as for a row of their own.
+- **One lookup by the old key (SCRUM-767).** `ServedDefinitions` says where `appKey:kind:key` is stored (a container that holds it, else its own row; an archived old row while it has an open draft and its container
+  has none) and is the only way the editor, the designers, the workbench, the history, the export and the preview find a definition, so what is shown is what is changed. A change is put back at its place in the
+  container; a container never gets a flat document. A container that is its own head is shown and edited as that old document.
+- **What a member's buttons do (SCRUM-767).** Save, discard, roll back and reset of a held definition change only it (`DefinitionMembers.WithMember`, `IDefinitionService.RollbackHeldAsync`); the last two make one new
+  version of the container and are refused while it has an open draft. Validate and publish take the container's whole draft, and the answer names what it changes. The history of a member is the container's versions that
+  changed it, its export is an item of its old kind, and the list has one row per definition. The container's own reference still means its whole row for discard, roll back and reset.
+- **What follows a publish (SCRUM-767).** `IDefinitionsChanged` is told once with the definitions that really differ, by their old kinds, after the publish is final: by the definition service for a publish of its own, by the
+  change set after its transaction committed (never inside it, never for a set that failed). The module data appliers and the sidebar sync hang on it. After a set, committed or not, the definition cache forgets everything
+  (`DefinitionStore.Forget`).
 
 ## 11. Adopted tables and two lifecycles (SCRUM-1323, fast wave W2-M)
 

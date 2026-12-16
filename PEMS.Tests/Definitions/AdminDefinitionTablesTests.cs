@@ -75,6 +75,26 @@ public sealed class AdminDefinitionTablesTests
         Assert.Equal(new object?[] { "survey", "question", "question-flow" }, flowParameters.Take(3).ToArray());
     }
 
+    [Fact]
+    public void A_container_that_is_not_served_as_itself_writes_only_its_version_and_references()   // SCRUM-767
+    {
+        var item = Item("screen", "survey.board", """{"pages":{}}""", new DefinitionRef("form", "survey-new", "form"));
+        var (sql, parameters) = AdminDefinitionTables.VersionCommand(item)!.Value;
+        Assert.Equal(new object?[] { "survey", null, "board" }, parameters.Take(3).ToArray());
+        Assert.DoesNotContain("[admin].[screen]", sql, StringComparison.Ordinal);   // no row of its own: it would be served, and the start would retire it
+        Assert.StartsWith("BEGIN TRY BEGIN TRANSACTION; UPDATE [admin].[definition-version] SET [status] = N'retired'", sql, StringComparison.Ordinal);
+        Assert.EndsWith("ROLLBACK TRANSACTION; THROW; END CATCH;", sql, StringComparison.Ordinal);
+        Assert.Contains("survey-new", parameters);
+
+        // the statements of the history are the ones of a written row, only their parameters have other numbers
+        static string[] History(string text) => System.Text.RegularExpressions.Regex.Replace(text[text.IndexOf("UPDATE [admin].[definition-version]", StringComparison.Ordinal)..], "@p[0-9]+", "@p").Split("; ");
+        Assert.Equal(History(AdminDefinitionTables.WriteCommand(item)!.Value.Sql), History(sql));
+        Assert.Null(AdminDefinitionTables.VersionCommand(Item("page", "survey-list")));
+        // every parameter is used, and every one used is there
+        var named = System.Text.RegularExpressions.Regex.Matches(sql, "@p([0-9]+)").Select(m => int.Parse(m.Groups[1].Value)).Distinct().Order();
+        Assert.Equal(Enumerable.Range(0, parameters.Count), named);
+    }
+
     [Theory]
     [InlineData("workflow", "erm-approval")]
     [InlineData("module", "Survey")]

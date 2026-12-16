@@ -346,18 +346,8 @@ public sealed class DefinitionDesigner(IDefinitionService definitions, IDefiniti
     public async Task<List<DefinitionValueRow>> ValueAsync(string reference, string pointer)
     {
         var at = string.IsNullOrWhiteSpace(pointer) ? "/" : pointer.Trim();
-        var parts = (reference ?? "").Split(':', 3);
-        if (parts.Length != 3) return [];
-        var page = await definitions.ListAsync(new DefinitionListQuery(parts[1], parts[0], parts[2], null, [], 1, 20));
-        var found = page.Items.FirstOrDefault(d => d.Kind == parts[1] && d.Key == parts[2] && d.AppKey == parts[0]);
-        if (found is null) return [];
-        var draft = await definitions.GetDraftAsync(found.Id);
-        var payload = draft.Success ? draft.Value!.PayloadJson
-            : found.PublishedVersion is { } v && await definitions.GetVersionAsync(found.Id, v) is { Success: true } published ? published.Value!.PayloadJson : null;
-        JsonNode? root;
-        try { root = payload is null ? null : JsonNode.Parse(payload); }
-        catch (JsonException) { return []; }
-        if (root is null) return [];
+        // SCRUM-767: the document EditAsync changes, so the form opens with the value it will replace
+        if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served || ServedDefinitions.Parse((await ServedDefinitions.CurrentAsync(definitions, served))?.Document) is not { } root) return [];
 
         var node = JsonPointer.Resolve(root, at);
         var type = DefinitionValueTypes.Of(node);
@@ -422,37 +412,9 @@ public sealed class DefinitionDesigner(IDefinitionService definitions, IDefiniti
 
     // ------------------------------------------------------------------ the draft edit
 
-    private async Task<(bool Success, string? Error)> EditAsync(string reference, string actor, string summary, Func<JsonNode, string?> change)
-    {
-        var parts = (reference ?? "").Split(':', 3);
-        if (parts.Length != 3) return (false, "The reference is appKey:kind:key.");
-        // SCRUM-1315: an old key held by a stored container (model, flow, screen, module) is edited in its container, at its place there
-        var held = await definitions.HolderAsync(parts[0], parts[1], parts[2]);
-        var (rowAppKey, rowKind, rowKey) = held is null ? (parts[0], parts[1], parts[2]) : (held.ContainerAppKey, held.ContainerKind, held.ContainerKey);
-        var page = await definitions.ListAsync(new DefinitionListQuery(rowKind, rowAppKey, rowKey, null, [], 1, 20));
-        var id = page.Items.FirstOrDefault(d => d.Kind == rowKind && d.Key == rowKey && d.AppKey == rowAppKey)?.Id;
-        if (id is null) return (false, $"The definition {parts[1]}/{parts[2]} does not exist.");
-
-        var draft = await definitions.GetDraftAsync(id.Value);
-        if (!draft.Success)
-        {
-            var detail = await definitions.GetAsync(id.Value);
-            if (!detail.Success) return Answer(detail);
-            var opened = await definitions.CreateDraftAsync(id.Value, null, detail.Value!.Summary.Revision, actor);
-            if (!opened.Success) return Answer(opened);
-            draft = opened;
-        }
-
-        JsonNode? root;
-        try { root = JsonNode.Parse(draft.Value!.PayloadJson); }
-        catch (JsonException) { return (false, "The draft is not valid JSON."); }
-        if (root is null) return (false, "The draft is empty.");
-        var problem = held is not null && root is JsonObject container && DefinitionSections.IsSectioned(rowKind, container)
-            ? DefinitionSections.Edit(rowKind, rowKey, container, parts[1], parts[2], flat => change(flat))
-            : change(root);
-        if (problem != null) return (false, problem);
-        return Answer(await definitions.SaveDraftAsync(id.Value, root.ToJsonString(), summary, draft.Value.Info.Revision, actor));
-    }
+    // SCRUM-1315: an old key held by a stored container (model, flow, screen, module) is edited in its container, at its place there
+    private Task<(bool Success, string? Error)> EditAsync(string reference, string actor, string summary, Func<JsonNode, string?> change)
+        => ServedDefinitions.EditAsync(definitions, reference, actor, summary, (root, _) => change(root));
 
     // ------------------------------------------------------------------ JSON Pointer helpers
 
@@ -511,12 +473,5 @@ public sealed class DefinitionDesigner(IDefinitionService definitions, IDefiniti
         }
         error = $"'{pointer}' is not a list.";
         return null;
-    }
-
-    private static (bool Success, string? Error) Answer<T>(DefinitionOutcome<T> outcome)
-    {
-        if (outcome.Success) return (true, null);
-        var first = outcome.Errors?.FirstOrDefault();
-        return (false, first is null ? outcome.Code ?? "The definition could not be saved." : $"{first.Pointer} {first.Message}".Trim());
     }
 }

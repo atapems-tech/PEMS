@@ -380,7 +380,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         var screen = world.NewEditor();
         var (draft, _) = await ShippedPackageWorld.OpenAsync(screen, "screen", "core.departments", Label);
         var refused = await new DefinitionWorkbench(screen.Definitions, screen.Impact, protect).PublishAsync("core:screen:core.departments", ShippedPackageWorld.User);
-        Assert.Equal((false, TwoPersonPublish.Message), refused);
+        Assert.Equal((false, TwoPersonPublish.Message), (refused.Success, refused.Error));
         await ShippedPackageWorld.DiscardAsync(screen, draft);
     }
 

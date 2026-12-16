@@ -16,6 +16,9 @@ public sealed record ImpactReport(string Verdict, IReadOnlyList<ImpactItem> Item
 
     /// <summary>The report as one line per finding, for a message to a person.</summary>
     public string Text() => string.Join(" ", Items.Where(i => i.Severity != "safe").Select(i => $"[{i.Severity}] {i.Path}: {i.Message}"));
+
+    /// <summary>SCRUM-767: the same with the Persian message of each finding that has one.</summary>
+    public string TextFa() => string.Join(" ", Items.Where(i => i.Severity != "safe").Select(i => $"[{i.Severity}] {i.Path}: {i.MessageFa ?? i.Message}"));
 }
 
 /// <summary>What a definition points at: the <c>Kind</c> and <c>Key</c> of the target, the <c>Role</c> of the reference and whether the target <c>Exists</c> as a published definition (components of the interface registry and links to code routes are always reported as existing).</summary>
@@ -50,6 +53,13 @@ public interface IDefinitionImpact
 
     /// <summary>The check before publishing a retired version again: its references against today's definitions and its changes against the published version.</summary>
     Task<ImpactReport> PrecheckRollbackAsync(int id, int toVersion, CancellationToken ct = default);
+
+    /// <summary>
+    /// SCRUM-767: the same check for one old definition a stored container holds, when only it goes back to what <paramref name="toVersion"/> of its container holds
+    /// (<see cref="IDefinitionService.RollbackHeldAsync"/>): what its own document needs and changes. The default refuses.
+    /// </summary>
+    Task<ImpactReport> PrecheckHeldRollbackAsync(HeldDefinition held, int toVersion, CancellationToken ct = default)
+        => Task.FromResult(ImpactReport.From([new ImpactItem("blocked", "/", "This definition cannot be rolled back on its own.")]));
 }
 
 /// <summary>

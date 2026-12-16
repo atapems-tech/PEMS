@@ -120,6 +120,32 @@ public interface IDefinitionService
     /// edit an old key through it. The default (a store without containers): none.
     /// </summary>
     Task<HeldDefinition?> HolderAsync(string appKey, string kind, string key, CancellationToken ct = default) => Task.FromResult<HeldDefinition?>(null);
+
+    /// <summary>SCRUM-767: the row of exactly this app, kind and key, or null. The default looks in the first matches of the list.</summary>
+    async Task<DefinitionSummary?> FindAsync(string appKey, string kind, string key, CancellationToken ct = default)
+        => (await ListAsync(new DefinitionListQuery(kind, appKey, key, null, [], 1, 50), ct)).Items.FirstOrDefault(d => d.AppKey == appKey && d.Kind == kind && d.Key == key);
+
+    // ---- SCRUM-767: one old definition a stored container holds (held, from HolderAsync, never the container's own row); the version numbers are the container's
+
+    /// <summary>
+    /// The versions of the container that changed the held definition, oldest first, each with the definition's own document and its hash: a version that changed something else is left out, the one
+    /// that brought the document served now is the published one, and an open draft is there when it changes the definition. The default: none.
+    /// </summary>
+    Task<IReadOnlyList<DefinitionVersionPayload>> GetHeldVersionsAsync(HeldDefinition held, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<DefinitionVersionPayload>>([]);
+
+    /// <summary>The held definition's own document in a version of its container. The default: NotFound.</summary>
+    Task<DefinitionOutcome<DefinitionVersionPayload>> GetHeldVersionAsync(HeldDefinition held, int versionNumber, CancellationToken ct = default)
+        => Task.FromResult(DefinitionOutcome<DefinitionVersionPayload>.NotFound());
+
+    /// <summary>Exports the held definition as an item of its old kind, from the container's published version or <paramref name="version"/>; its import and publish put it back into its container. The default: NotFound.</summary>
+    Task<DefinitionOutcome<DefinitionPackage>> ExportHeldAsync(HeldDefinition held, int? version, CancellationToken ct = default) => Task.FromResult(DefinitionOutcome<DefinitionPackage>.NotFound());
+
+    /// <summary>
+    /// Publishes a new version of the container in which only the held definition is as in <paramref name="toVersion"/> (null: as the product ships it); every other definition of the container stays.
+    /// Refused while the container has an open draft. The default: NotFound.
+    /// </summary>
+    Task<DefinitionOutcome<DefinitionDetail>> RollbackHeldAsync(HeldDefinition held, int? toVersion, long expectedEnvelopeRevision, string actor, CancellationToken ct = default)
+        => Task.FromResult(DefinitionOutcome<DefinitionDetail>.NotFound());
 }
 
 /// <param name="TitleJson">The title as TranslatableText JSON ({"fa": "...", "en": "..."}); null when the owner does not carry one.</param>

@@ -184,10 +184,13 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
 
     /// <summary>SCRUM-767: the definitions the draft changes, adds or removes, by old kind and key, against the published version of its row.</summary>
     private async Task<IReadOnlyList<ChangedDefinition>> ChangedAsync(ChangeSetItem d, int defId, string payload, CancellationToken ct)
+        => DefinitionMembers.Changed(d.Kind, d.Key, await PublishedAsync(defId, ct), payload);
+
+    /// <summary>The payload of the published version of a row, or null.</summary>
+    private async Task<string?> PublishedAsync(int defId, CancellationToken ct)
     {
         var detail = await definitions.GetAsync(defId, ct);
-        var published = detail.Success && detail.Value!.Summary.PublishedVersion is { } v && await definitions.GetVersionAsync(defId, v, ct) is { Success: true } now ? now.Value!.PayloadJson : null;
-        return DefinitionMembers.Changed(d.Kind, d.Key, published, payload);
+        return detail.Success && detail.Value!.Summary.PublishedVersion is { } v && await definitions.GetVersionAsync(defId, v, ct) is { Success: true } now ? now.Value!.PayloadJson : null;
     }
 
     /// <summary>SCRUM-767: the addresses of a draft once published: its own when it is served as itself, then those of the pages and forms it changes or adds in its container.</summary>
@@ -287,16 +290,9 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
         if (await SecondPersonAsync(drafts, actor, ct) is { } waits) return waits;
         var modules = check.Modules;
 
-        var failure = await InTransactionAsync(id, actor, drafts, async (scope, rolledBack) =>
+        var failure = await InTransactionAsync(id, actor, async (scope, rolledBack, changed) =>
         {
-            foreach (var d in drafts)
-            {
-                var defId = await FindAsync(d.Kind, d.Key, ct);
-                var draft = defId is null ? null : await definitions.GetDraftAsync(defId.Value, ct);
-                if (draft is not { Success: true }) return ChangeSetOutcome.Refused($"{d.Reference}: the draft is gone.", $"{d.Reference}: پیش‌نویس دیگر نیست.");
-                if (Refusal(d, await definitions.PublishAsync(defId!.Value, draft.Value!.Info.Revision, actor, ct)) is { } refused) return refused;
-                if (ScopeRefusal(scope) is { } failed) return failed;
-            }
+            if (await PublishDraftsAsync(drafts, actor, scope, changed, ct) is { } refused) return refused;
             var run = await ModelSchemaApplier.ApplyModulesAsync(services, modules, actor, id, ct);
             if (run.Failed)
             {
@@ -307,6 +303,21 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
             return await ChangeSetTables.SetStatusAsync(db, id, [ChangeSetStatus.Open, ChangeSetStatus.Ready], ChangeSetStatus.Published, actor, ct) ? null : Moved;
         }, ct);
         return failure ?? ChangeSetOutcome.Done(ChangeSetText.Of("changeSet.published", drafts.Count, modules.Count));
+    }
+
+    /// <summary>Publishes the open draft of each item in the running transaction, and collects what each of them changes; the first refusal, or null.</summary>
+    public async Task<ChangeSetOutcome?> PublishDraftsAsync(IReadOnlyList<ChangeSetItem> drafts, string actor, DefinitionPublishScope scope, List<ChangedDefinition> changed, CancellationToken ct = default)
+    {
+        foreach (var d in drafts)
+        {
+            var defId = await FindAsync(d.Kind, d.Key, ct);
+            var draft = defId is null ? null : await definitions.GetDraftAsync(defId.Value, ct);
+            if (draft is not { Success: true }) return ChangeSetOutcome.Refused($"{d.Reference}: the draft is gone.", $"{d.Reference}: پیش‌نویس دیگر نیست.");
+            changed.AddRange(await ChangedAsync(d, defId!.Value, draft.Value!.PayloadJson, ct));
+            if (Refusal(d, await definitions.PublishAsync(defId.Value, draft.Value.Info.Revision, actor, ct)) is { } refused) return refused;
+            if (ScopeRefusal(scope) is { } failed) return failed;
+        }
+        return null;
     }
 
     /// <summary>
@@ -399,11 +410,12 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
             return new ChangeSetOutcome(false, new(string.Join(" ", refusals.Select(r => r.En)), string.Join(" ", refusals.Select(r => r.Fa))));
 
         var note = $"Undo of change set {id}";
-        var failure = await InTransactionAsync(id, actor, items, async (scope, _) =>
+        var failure = await InTransactionAsync(id, actor, async (scope, _, changed) =>
         {
             foreach (var (item, defId, revision, previous) in steps)
             {
                 ChangeSetOutcome? refused;
+                var mine = previous is null ? null : await definitions.GetVersionAsync(defId, item.Version, ct);
                 if (previous is not { } back)
                     refused = await ChangeSetTables.UnpublishAsync(db, cache, item.Kind, item.Key, actor, ct) ? null
                         : ChangeSetOutcome.Refused($"{item.Reference} could not be taken out of the published set.", $"{item.Reference} از تعریف‌های منتشرشده بیرون برده نشد.");
@@ -411,6 +423,8 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
                 else refused = Refusal(item, await definitions.RollbackAsync(defId, back, revision, actor, ct, note));
                 if (refused is not null) return refused;
                 if (ScopeRefusal(scope) is { } failed) return failed;
+                // SCRUM-767: what the undo changes back (a definition that is published no more has nothing to apply)
+                if (mine is { Success: true } && await PublishedAsync(defId, ct) is { } now) changed.AddRange(DefinitionMembers.Changed(item.Kind, item.Key, mine.Value!.PayloadJson, now));
             }
             return await ChangeSetTables.SetStatusAsync(db, id, [ChangeSetStatus.Published], ChangeSetStatus.Undone, actor, ct) ? null : Moved;
         }, ct);
@@ -460,12 +474,14 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
 
     /// <summary>
     /// Runs <paramref name="body"/> in one database transaction (inside the execution strategy) with the publish scope of the set: a refusal or an exception rolls everything back. Afterwards the
-    /// definition caches drop what they read inside it; a schema change that was rolled back is written to the ledger as failed.
+    /// definition caches drop what they read inside it; a schema change that was rolled back is written to the ledger as failed. SCRUM-767: what the body says it changed is told once to what
+    /// follows a publish (<see cref="IDefinitionsChanged"/>), after the commit and outside the scope; not when the set failed.
     /// </summary>
-    private async Task<ChangeSetOutcome?> InTransactionAsync(int id, string actor, IReadOnlyList<ChangeSetItem> items, Func<DefinitionPublishScope, List<SchemaResult>, Task<ChangeSetOutcome?>> body,
+    public async Task<ChangeSetOutcome?> InTransactionAsync(int id, string actor, Func<DefinitionPublishScope, List<SchemaResult>, List<ChangedDefinition>, Task<ChangeSetOutcome?>> body,
         CancellationToken ct)
     {
         var rolledBack = new List<SchemaResult>();
+        var changed = new List<ChangedDefinition>();
         ChangeSetOutcome? failure = null;
         var joined = db.Database.CurrentTransaction is not null;   // inside a steps action: its transaction is the one, and it rolls back on a refusal
         try
@@ -473,17 +489,20 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
             if (joined)
             {
                 using var inner = DefinitionPublishScope.Begin(id);
-                failure = await body(inner, rolledBack);
+                failure = await body(inner, rolledBack, changed);
+                if (failure is null && changed.Count > 0)   // the action's transaction is still open: what follows opens its own connection, so it cannot run here
+                    log.LogInformation("Change set {Id} is part of a larger action: the module data of what it changed is applied at the next start.", id);
                 return failure;
             }
             var strategy = db.Database.CreateExecutionStrategy();
             await strategy.ExecuteAsync(async () =>
             {
                 rolledBack.Clear();
+                changed.Clear();
                 db.ChangeTracker.Clear();
                 await using var tx = await db.Database.BeginTransactionAsync(ct);
                 using var scope = DefinitionPublishScope.Begin(id);
-                failure = await body(scope, rolledBack);
+                failure = await body(scope, rolledBack, changed);
                 if (failure is null) { await tx.CommitAsync(ct); return; }
                 try { await tx.RollbackAsync(ct); }
                 catch (Exception ex) when (ex is InvalidOperationException or System.Data.Common.DbException) { }   // the server rolled it back already
@@ -497,8 +516,9 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
         finally
         {
             if (!joined) db.ChangeTracker.Clear();
-            foreach (var kind in SlugKinds.DefinitionKinds) cache.Forget(kind, items.Where(i => i.Kind == kind).Select(i => i.Key));
+            cache.Forget();   // SCRUM-767: everything read inside it, also the old keys the containers of the set give
         }
+        if (failure is null) await FollowAsync(id, changed, actor);
         if (failure is not null && rolledBack.Count > 0)
         {
             try { await ModelSchemaApplier.WriteFailedAsync(services, rolledBack, actor, id, ct); }
@@ -506,6 +526,17 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
         }
         if (failure is not null) log.LogWarning("Change set {Id} was not changed: {Reason}", id, failure.Message.En);
         return failure;
+    }
+
+    /// <summary>Tells what follows a publish; the set is published whatever happens here, so a request that ended does not stop it and a problem is only logged.</summary>
+    private async Task FollowAsync(int id, IReadOnlyList<ChangedDefinition> changed, string actor)
+    {
+        if (changed.Count == 0) return;
+        foreach (var hook in services.GetServices<IDefinitionsChanged>())
+        {
+            try { await hook.ChangedAsync(changed, actor, CancellationToken.None); }
+            catch (Exception ex) { log.LogError(ex, "Change set {Id}: what follows its publish failed; it applies at the next start.", id); }
+        }
     }
 
     private async Task<int?> FindAsync(string kind, string key, CancellationToken ct)

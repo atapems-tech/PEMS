@@ -36,9 +36,9 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
         var items = new List<DefinitionPackageItem>();
         foreach (var v in versions)
         {
-            var id = await HistoryRows.FindAsync(definitions, v.Reference, ct);
-            if (id is null) return new(items, new($"The definition {v.Reference} does not exist.", $"تعریف {v.Reference} وجود ندارد."));
-            var exported = await definitions.ExportAsync(id.Value, v.Version, ct);
+            // SCRUM-767: a definition a stored container holds leaves as an item of its old kind, as before the containers
+            if (await ServedDefinitions.FindAsync(definitions, v.Reference, drafts: false, ct) is not { } served) return new(items, new($"The definition {v.Reference} does not exist.", $"تعریف {v.Reference} وجود ندارد."));
+            var exported = served.IsMember ? await definitions.ExportHeldAsync(served.Held!, v.Version, ct) : await definitions.ExportAsync(served.Row.Id, v.Version, ct);
             if (!exported.Success || exported.Value!.Items.Count == 0)
                 return new(items, v.Version is { } n
                     ? new($"Version {n} of {v.Reference} no longer exists.", $"نسخهٔ {n} از {v.Reference} دیگر نیست.")

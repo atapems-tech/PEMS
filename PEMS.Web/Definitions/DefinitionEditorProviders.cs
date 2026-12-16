@@ -33,48 +33,12 @@ public static class DefinitionEditorLinks
 /// <summary>Reads the payload the editor works on: the open draft of <c>appKey:kind:key</c>, otherwise its published version.</summary>
 public static class DefinitionEditorPayload
 {
-    public static async Task<(DefinitionSummary? Definition, string? Payload, bool IsDraft)> LoadAsync(IDefinitionService definitions, string reference, CancellationToken ct)
-    {
-        var parts = reference.Split(':', 3);
-        if (parts.Length != 3) return (null, null, false);
-        var found = (await definitions.ListAsync(new DefinitionListQuery(parts[1], parts[0], parts[2], null, [], 1, 20), ct)).Items
-            .FirstOrDefault(d => d.Kind == parts[1] && d.Key == parts[2] && d.AppKey == parts[0]);
-        if (found is null) return (null, null, false);
-        var draft = await definitions.GetDraftAsync(found.Id, ct);
-        if (draft.Success) return (found, draft.Value!.PayloadJson, true);
-        if (found.PublishedVersion is { } v && (await definitions.GetVersionAsync(found.Id, v, ct)) is { Success: true } published) return (found, published.Value!.PayloadJson, false);
-        return (found, null, false);
-    }
-
     /// <summary>
-    /// SCRUM-1316: as <see cref="LoadAsync"/>, for an old key a stored container holds (a member, or a head kept under another key): the container's open draft, otherwise its published
-    /// version, given back as the old document, with the container's summary under the old kind and key (the designers edit it inside its container, SCRUM-1315).
+    /// SCRUM-1316: the definition as the engines get it, also one a stored container holds: its old document in the container's open draft, otherwise in its published version. SCRUM-767: found by
+    /// <see cref="ServedDefinitions"/>, the lookup the designers and the workbench change it by, so a row of the editor shows the value its form opens and replaces.
     /// </summary>
-    public static async Task<(DefinitionSummary? Definition, string? Payload, bool IsDraft)> LoadServedAsync(IDefinitionService definitions, string reference, CancellationToken ct)
-    {
-        if (await HeldAsync(definitions, reference, ct) is { } held)
-        {
-            var (container, payload, isDraft) = await LoadAsync(definitions, $"{held.ContainerAppKey}:{held.ContainerKind}:{held.ContainerKey}", ct);
-            if (container is not null)
-                return (container with { Kind = held.Definition.Kind, Key = held.Definition.Key }, MemberOf(held, payload), isDraft);
-        }
-        return await LoadAsync(definitions, reference, ct);
-    }
-
-    /// <summary>SCRUM-1316: the old definition <c>appKey:kind:key</c> when a stored container holds it under another key or as a member; null for a row of its own.</summary>
-    public static async Task<HeldDefinition?> HeldAsync(IDefinitionService definitions, string reference, CancellationToken ct)
-    {
-        var parts = reference.Split(':', 3);
-        return parts.Length == 3 && parts[2].Length > 0 && await definitions.HolderAsync(parts[0], parts[1], parts[2], ct) is { SameRow: false } held ? held : null;
-    }
-
-    /// <summary>SCRUM-1316: the old document <paramref name="held"/> inside the container payload <paramref name="payload"/>; the payload itself when it is not sectioned.</summary>
-    private static string? MemberOf(HeldDefinition held, string? payload)
-    {
-        if (Parse(payload) is not JsonObject root) return payload;
-        if (!DefinitionSections.IsSectioned(held.ContainerKind, root)) return payload;
-        return DefinitionSections.Locate(held.ContainerKind, held.ContainerKey, root, held.Definition.Kind, held.Definition.Key)?.PayloadJson;
-    }
+    public static async Task<(ServedDefinition? Served, ServedPayload? Payload)> LoadAsync(IDefinitionService definitions, string reference, CancellationToken ct)
+        => await ServedDefinitions.FindAsync(definitions, reference, ct: ct) is { } served ? (served, await ServedDefinitions.CurrentAsync(definitions, served, ct)) : (null, null);
 
     public static JsonNode? Parse(string? payload)
     {
@@ -103,8 +67,9 @@ public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes, Co
         var pointer = WorkbenchRows.FilterValue(request, "pointer");
         if (pointer.Length == 0) pointer = "/";
         using var scope = scopes.CreateScope();
-        var (found, payload, _) = await DefinitionEditorPayload.LoadServedAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), reference, ct);   // SCRUM-1316
-        if (found is null) return ([], 0);
+        var (served, version) = await DefinitionEditorPayload.LoadAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), reference, ct);
+        if (served is null) return ([], 0);
+        var (found, payload) = (served.Summary, version?.Document);
         var current = DefinitionEditorPayload.Parse(payload);
 
         IReadOnlyList<SchemaProperty> properties;
@@ -219,7 +184,8 @@ public static class DefinitionEditorProblems
 
 /// <summary>
 /// Every problem of one definition by pointer (SCRUM-1200), filter <c>ref</c> (appKey:kind:key): the findings of the kind's validator for the open draft (otherwise the published version). Rows: rowId, pointer,
-/// code, message, openUrl (the editor at the part that holds the problem) and editUrl (the form for the value at the pointer).
+/// code, message, openUrl (the editor at the part that holds the problem) and editUrl (the form for the value at the pointer). SCRUM-767: a container shows the problems of everything it holds (its
+/// publish is refused for any of them); one inside another definition is opened under that definition's own reference.
 /// </summary>
 public sealed class DefinitionProblemsGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
 {
@@ -230,25 +196,60 @@ public sealed class DefinitionProblemsGridProvider(IServiceScopeFactory scopes) 
     {
         var reference = WorkbenchRows.FilterValue(request, "ref");
         using var scope = scopes.CreateScope();
-        var (found, payload, _) = await DefinitionEditorPayload.LoadServedAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), reference, ct);   // SCRUM-1316
-        if (found is null || payload is null) return ([], 0);
-        var rows = Rows(reference, DefinitionEditorPayload.Parse(payload), await DefinitionEditorProblems.OfAsync(scope.ServiceProvider, found, payload, ct));
+        var (served, version) = await DefinitionEditorPayload.LoadAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), reference, ct);
+        if (served is null || version?.Document is not { } document) return ([], 0);
+        var problems = await DefinitionEditorProblems.OfAsync(scope.ServiceProvider, served.Summary, served.IsMember ? document : version.RowPayload, ct);
+        var rows = Rows(reference, DefinitionEditorPayload.Parse(document), problems, served.IsMember ? null : new DefinitionPlaces(served.Row, version.RowPayload));
         var page = Math.Max(1, request.Grid.Page);
         return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);
     }
 
-    public static List<object> Rows(string reference, JsonNode? root, IReadOnlyList<DefinitionFieldError> problems)
+    public static List<object> Rows(string reference, JsonNode? root, IReadOnlyList<DefinitionFieldError> problems, DefinitionPlaces? places = null)
         => problems.Select((p, i) =>
         {
             var pointer = DefinitionEditorProblems.Normalize(p.Pointer);
-            var parent = JsonPointer.Parent(pointer);
+            var (at, inside, document) = places?.MemberAt(pointer) ?? (reference, pointer, root);
+            var parent = JsonPointer.Parent(inside);
             return (object)new Dictionary<string, object?>
             {
                 ["rowId"] = reference + "|" + i, ["pointer"] = pointer, ["code"] = p.Code, ["message"] = p.Message,
-                ["openUrl"] = DefinitionEditorLinks.Open(reference, parent),
-                ["editUrl"] = pointer == "/" ? "" : DefinitionEditorLinks.Edit(reference, pointer, DefinitionValueTypes.Of(JsonPointer.Resolve(root, pointer)), parent)
+                ["openUrl"] = DefinitionEditorLinks.Open(at, parent),
+                ["editUrl"] = inside == "/" ? "" : DefinitionEditorLinks.Edit(at, inside, DefinitionValueTypes.Of(JsonPointer.Resolve(document, inside)), parent)
             };
         }).ToList();
+}
+
+/// <summary>
+/// SCRUM-767: from a pointer into a container's payload to the reference and pointer under which the editor shows that part: a definition the container holds is opened by its own reference, and the
+/// head's sections are the old document of the container's own reference (<see cref="DefinitionSections.Heads"/>). A payload that is not a sectioned container has no places: its pointers are its own.
+/// </summary>
+public sealed class DefinitionPlaces(DefinitionSummary row, string? payloadJson)
+{
+    private readonly IReadOnlyList<SectionedDefinition> _held = ServedDefinitions.Parse(payloadJson) is { } root && DefinitionSections.IsSectioned(row.Kind, root)
+        ? DefinitionSections.Expand(row.Kind, row.Key, root).Definitions : [];
+
+    /// <summary>The member that holds the pointer, the pointer inside it and its document; null when no member does (a finding in the head already has the old document's pointer).</summary>
+    public (string Reference, string Pointer, JsonNode? Document)? MemberAt(string pointer)
+        => _held.FirstOrDefault(d => !d.Own && (pointer == d.Pointer || pointer.StartsWith(d.Pointer + "/", StringComparison.Ordinal))) is { } member
+            ? (Reference(member), DefinitionEditorProblems.Normalize(pointer[member.Pointer.Length..]), DefinitionEditorPayload.Parse(member.PayloadJson)) : null;
+
+    /// <summary>Where the editor opens a part of the container as it is stored: in a member, in the head's old document, or at the root of what is nearest.</summary>
+    public (string Reference, string Pointer) StoredAt(string reference, string pointer)
+    {
+        if (_held.Count == 0) return (reference, pointer);
+        if (MemberAt(pointer) is { } inside) return (inside.Reference, inside.Pointer);
+        var parts = JsonPointer.Segments(pointer);
+        if (parts.Count > 1 && _held.FirstOrDefault(d => !d.Own && d.Pointer.StartsWith(JsonPointer.Of(parts.Take(2)) + "/", StringComparison.Ordinal)) is { } entry) return (Reference(entry), "/");   // its title or description
+        if (_held.FirstOrDefault(d => d.Own) is not { } head || parts.Count == 0) return (reference, "/");
+        var rows = DefinitionSections.Heads[head.Kind];
+        if (rows is null) return (reference, parts[0] == row.Kind ? JsonPointer.Of(parts.Skip(1)) : "/");   // a screen's section is the old document itself
+        foreach (var (name, place) in rows.OrderBy(r => r.Value.Property is null))
+            if (place.Section == parts[0] && (place.Property is null || (parts.Count > 1 && place.Property == parts[1])))
+                return (reference, JsonPointer.Of(parts.Skip(place.Property is null ? 1 : 2).Prepend(name)));
+        return (reference, "/");
+    }
+
+    private string Reference(SectionedDefinition held) => $"{held.AppKey ?? row.AppKey}:{held.Kind}:{held.Key}";
 }
 
 /// <summary>
@@ -267,28 +268,30 @@ public sealed class DefinitionUpstreamGridProvider(IServiceScopeFactory scopes) 
         var reference = WorkbenchRows.FilterValue(request, "ref");
         using var scope = scopes.CreateScope();
         var definitions = scope.ServiceProvider.GetRequiredService<IDefinitionService>();
-        DefinitionOutcome<DefinitionUpstream> upstream;
-        if (await DefinitionEditorPayload.HeldAsync(definitions, reference, ct) is { } held) upstream = await definitions.GetHeldUpstreamAsync(held, ct);
-        else
-        {
-            var (found, _, _) = await DefinitionEditorPayload.LoadAsync(definitions, reference, ct);
-            if (found is null) return ([], 0);
-            upstream = await definitions.GetUpstreamAsync(found.Id, ct);
-        }
+        if (await ServedDefinitions.FindAsync(definitions, reference, drafts: false, ct) is not { } served) return ([], 0);
+        var upstream = served.IsMember ? await definitions.GetHeldUpstreamAsync(served.Held!, ct) : await definitions.GetUpstreamAsync(served.Row.Id, ct);
         if (!upstream.Success) return ([], 0);
-        var rows = Rows(reference, upstream.Value!);
+        // SCRUM-767: a container's own row is reset as a whole, so it shows every difference; a part of another definition is opened under that definition's reference
+        var places = served.Held is { SameRow: true } ? new DefinitionPlaces(served.Row, (await ServedDefinitions.PublishedAsync(definitions, served.Row, ct))?.PayloadJson) : null;
+        var rows = Rows(reference, upstream.Value!, places);
         var page = Math.Max(1, request.Grid.Page);
         return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);
     }
 
-    public static List<object> Rows(string reference, DefinitionUpstream upstream)
+    public static List<object> Rows(string reference, DefinitionUpstream upstream, DefinitionPlaces? places = null)
         => upstream.Diff.Select((d, i) => (object)new Dictionary<string, object?>
         {
             ["rowId"] = reference + "|" + i, ["pointer"] = DefinitionEditorProblems.Normalize(d.Pointer), ["change"] = d.Change, ["published"] = d.Published ?? "", ["shipped"] = d.Shipped ?? "",
             ["customized"] = upstream.Customized, ["upstreamChanged"] = upstream.UpstreamChanged, ["shippedVersion"] = upstream.ShippedVersion,
             ["basedOnShippedVersion"] = upstream.BasedOnShippedVersion, ["publishedVersion"] = upstream.PublishedVersion, ["truncated"] = upstream.Truncated,
-            ["openUrl"] = DefinitionEditorLinks.Open(reference, JsonPointer.Parent(DefinitionEditorProblems.Normalize(d.Pointer)))
+            ["openUrl"] = OpenUrl(reference, DefinitionEditorProblems.Normalize(d.Pointer), places)
         }).ToList();
+
+    private static string OpenUrl(string reference, string pointer, DefinitionPlaces? places)
+    {
+        var (at, inside) = places?.StoredAt(reference, pointer) ?? (reference, pointer);
+        return DefinitionEditorLinks.Open(at, JsonPointer.Parent(inside));
+    }
 }
 
 /// <summary>SCRUM-1217: the part of a component's options schema one group (settings or inputs) of a rendered component holds.</summary>

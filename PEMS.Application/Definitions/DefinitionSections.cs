@@ -290,7 +290,12 @@ public static class DefinitionSections
                 }
             }
         }
-        if (origin is not null) origin["props"] = new JsonArray(flat.Select(p => (JsonNode?)JsonValue.Create(p.Key)).ToArray());
+        if (origin is not null)
+        {
+            // SCRUM-767: the names keep their order and new ones follow, so a document that comes back with its properties sorted (an import) gives the same container
+            var old = (origin["props"] as JsonArray ?? []).Select(Str).OfType<string>().Where(flat.ContainsKey).ToList();
+            origin["props"] = new JsonArray(old.Concat(flat.Select(p => p.Key)).Distinct(StringComparer.Ordinal).Select(p => (JsonNode?)JsonValue.Create(p)).ToArray());
+        }
         return null;
     }
 

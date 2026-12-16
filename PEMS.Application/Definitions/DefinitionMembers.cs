@@ -216,6 +216,27 @@ public static class DefinitionMembers
             .Where(c => !Same(c.Before, c.After)).ToList();
     }
 
+    /// <summary>
+    /// SCRUM-767: the container <paramref name="currentJson"/> with only the definition (<paramref name="kind"/>, <paramref name="key"/>) as <paramref name="sourceJson"/>, another payload of the same
+    /// container, holds it: a member's whole entry (its payload, title, description and version), or the head's sections. Everything else stays as it is, so a discard, a rollback or a reset of one
+    /// form changes only that form, as before the containers. Null when one of them is not sectioned or the source does not hold the definition.
+    /// </summary>
+    public static string? WithMember(string containerKind, string containerKey, string currentJson, string sourceJson, string kind, string key)
+    {
+        if (Sectioned(containerKind, currentJson) is not { } current || Sectioned(containerKind, sourceJson) is not { } source) return null;
+        if (DefinitionSections.Locate(containerKind, containerKey, source, kind, key) is not { } held) return null;
+        if (held.Own)
+        {
+            foreach (var old in current.Select(p => p.Key).Where(n => !IsMemberSection(containerKind, n)).ToList()) current.Remove(old);
+            foreach (var (section, value) in source.Where(p => !IsMemberSection(containerKind, p.Key))) current[section] = value?.DeepClone();
+            return current.ToJsonString();
+        }
+        var name = held.Pointer.Split('/')[1];   // its section
+        if (current[name] is not JsonObject target) current[name] = target = new JsonObject();
+        target[key] = ((JsonObject)source[name]!)[key]!.DeepClone();
+        return current.ToJsonString();
+    }
+
     /// <summary>SCRUM-767: the definitions the published payload gives and the new one does not (<see cref="Changed"/>).</summary>
     public static IReadOnlyList<SectionedDefinition> Removed(string kind, string key, string fromJson, string toJson)
         => Changed(kind, key, fromJson, toJson).Where(c => c.After is null).Select(c => c.Before!).ToList();

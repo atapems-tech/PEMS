@@ -88,6 +88,21 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
         return await CheckAsync(def, target.PayloadJson, new DraftedDefinitions([await DraftedAsync(def, target, ct)]), ct, rollback: true);
     }
 
+    public async Task<ImpactReport> PrecheckHeldRollbackAsync(HeldDefinition held, int toVersion, CancellationToken ct = default)
+    {
+        var def = await db.Definitions.AsNoTracking().Include(d => d.Versions).FirstOrDefaultAsync(d => d.AppKey == held.ContainerAppKey && d.Kind == held.ContainerKind && d.Key == held.ContainerKey, ct);
+        var target = def?.Versions.FirstOrDefault(v => v.VersionNumber == toVersion && v.Status is DefinitionStatus.Published or DefinitionStatus.Retired);
+        if (def == null || target == null) return ImpactReport.From([new ImpactItem("blocked", "/toVersion", "That version does not exist or was never published.")]);
+        var (kind, key) = (held.Definition.Kind, held.Definition.Key);
+        if (await CurrentAsync(def, ct) is not { } current || DefinitionMembers.WithMember(def.Kind, def.Key, current, target.PayloadJson, kind, key) is not { } payload)
+            return ImpactReport.From([Finding("blocked", "/toVersion", "workbench.notInVersion", toVersion, def.Kind, def.Key, kind, key)]);
+        var report = await CheckAsync(def, payload, new DraftedDefinitions([new DraftedRow(def.Kind, def.Key, def.AppKey, target.VersionNumber, def.TitleJson, current, payload)]), ct, rollback: true);
+        // the other definitions of the container do not change, so what one of them misses already is no reason against this one
+        var own = DefinitionSections.Locate(def.Kind, def.Key, (System.Text.Json.Nodes.JsonObject)System.Text.Json.Nodes.JsonNode.Parse(payload)!, kind, key)!;
+        var needed = DefinitionMembers.References(kind, own.PayloadJson, _kinds).Select(r => $"/references/{(r.ToKind == "component-definition" ? "component" : r.ToKind)}/{r.ToKey}").ToHashSet(StringComparer.Ordinal);
+        return ImpactReport.From(report.Items.Where(i => !i.Path.StartsWith("/references/", StringComparison.Ordinal) || needed.Contains(i.Path)).ToList());
+    }
+
     private async Task<Definition?> LoadAsync(int id, CancellationToken ct)
         => await db.Definitions.AsNoTracking().Include(d => d.Versions).FirstOrDefaultAsync(d => d.DefinitionId == id, ct);
 
