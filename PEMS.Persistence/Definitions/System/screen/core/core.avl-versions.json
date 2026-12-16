@@ -75,7 +75,10 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 25,
-                  "height": 540
+                  "height": 540,
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "avl-versions",

@@ -69,7 +69,10 @@
                 "key": "status",
                 "width": 160
               }
-            ]
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

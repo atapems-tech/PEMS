@@ -237,7 +237,10 @@
                 ]
               }
             ],
-            "filtersResetUrl": "/p/my-work"
+            "filtersResetUrl": "/p/my-work",
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "regions": {
             "header": [

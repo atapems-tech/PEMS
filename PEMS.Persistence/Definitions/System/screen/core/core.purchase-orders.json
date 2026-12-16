@@ -147,7 +147,10 @@
                   "newLabel": {
                     "en": "New purchase order",
                     "fa": "سفارش خرید جدید"
-                  }
+                  },
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 }
               }
             ]

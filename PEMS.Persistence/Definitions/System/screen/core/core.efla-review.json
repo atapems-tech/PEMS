@@ -151,7 +151,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 5,
-                  "height": 160
+                  "height": 160,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "batch",
@@ -258,7 +260,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 50,
-                  "height": 560
+                  "height": 560,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "rows",

@@ -259,7 +259,10 @@
             "newLabel": {
               "fa": "تنظیمات استراتژی جدید",
               "en": "New strategy settings"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

@@ -305,6 +305,10 @@
                       ]
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               },
               {
@@ -364,6 +368,10 @@
                       "type": "bool"
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               },
               {
@@ -430,6 +438,10 @@
                       "type": "number"
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               },
               {
@@ -493,6 +505,10 @@
                       "filterable": false
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "embedded",
+                  "density": "compact"
                 }
               }
             ]

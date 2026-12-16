@@ -98,7 +98,10 @@
                   }
                 ]
               }
-            ]
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

@@ -827,7 +827,8 @@
                           "key": "status",
                           "width": 160
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     },
                     "tab": {
                       "key": "workflow",
@@ -1025,7 +1026,8 @@
                             }
                           ]
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     },
                     "tab": {
                       "key": "submissions",
@@ -1123,7 +1125,8 @@
                             }
                           ]
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     },
                     "tab": {
                       "key": "files",
@@ -1348,7 +1351,8 @@
                             }
                           ]
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     },
                     "tab": {
                       "key": "comments",
@@ -1443,7 +1447,8 @@
                             "fa": "نظر"
                           }
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     },
                     "tab": {
                       "key": "workflow",
@@ -1528,7 +1533,8 @@
                             }
                           ]
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     },
                     "tab": {
                       "key": "letters",

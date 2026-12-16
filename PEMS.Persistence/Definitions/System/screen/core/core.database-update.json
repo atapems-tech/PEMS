@@ -223,7 +223,10 @@
                   "newLabel": {
                     "en": "Apply pending updates",
                     "fa": "اعمال به‌روزرسانی‌های در انتظار"
-                  }
+                  },
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 }
               },
               {
@@ -256,7 +259,10 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 20,
-                  "height": 240
+                  "height": 240,
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "database-update-preflight",

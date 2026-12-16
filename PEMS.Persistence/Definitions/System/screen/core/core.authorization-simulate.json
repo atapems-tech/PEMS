@@ -114,7 +114,10 @@
                 "width": 120,
                 "filterable": false
               }
-            ]
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

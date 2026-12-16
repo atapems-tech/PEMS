@@ -163,7 +163,10 @@
                   "newLabel": {
                     "en": "New vendor",
                     "fa": "فروشنده‌ی جدید"
-                  }
+                  },
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 }
               }
             ]

@@ -78,7 +78,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 5,
-                  "height": 150
+                  "height": 150,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "simulation",

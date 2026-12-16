@@ -127,7 +127,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 1,
-                  "height": 90
+                  "height": 90,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "mdr-import-tools",

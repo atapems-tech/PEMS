@@ -153,7 +153,10 @@
                   "newLabel": {
                     "en": "New contract",
                     "fa": "قرارداد جدید"
-                  }
+                  },
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 }
               }
             ]

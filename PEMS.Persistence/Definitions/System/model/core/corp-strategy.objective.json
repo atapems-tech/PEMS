@@ -272,7 +272,8 @@
                       "width": 130,
                       "type": "number"
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               }
             ],

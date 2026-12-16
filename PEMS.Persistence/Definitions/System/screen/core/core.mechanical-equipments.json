@@ -213,7 +213,10 @@
                   "newLabel": {
                     "en": "New mechanical equipment",
                     "fa": "تجهیز مکانیکی جدید"
-                  }
+                  },
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 }
               }
             ]

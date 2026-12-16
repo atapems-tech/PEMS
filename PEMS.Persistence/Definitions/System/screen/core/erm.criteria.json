@@ -106,7 +106,10 @@
             "newLabel": {
               "fa": "جدید: معیارهای ریسک",
               "en": "New: Risk criteria"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

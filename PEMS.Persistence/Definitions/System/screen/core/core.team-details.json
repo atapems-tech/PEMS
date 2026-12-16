@@ -270,7 +270,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 260
+                  "height": 260,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "members",
@@ -370,7 +372,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 260
+                  "height": 260,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "nodes",
@@ -506,7 +510,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 320
+                  "height": 320,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "positions",
@@ -642,7 +648,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 260
+                  "height": 260,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "history",

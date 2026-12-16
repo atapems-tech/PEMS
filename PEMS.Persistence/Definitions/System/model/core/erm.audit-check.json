@@ -223,7 +223,10 @@
             "newLabel": {
               "fa": "جدید: ردیف‌های چک‌لیست ممیزی",
               "en": "New: Audit checklist rows"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

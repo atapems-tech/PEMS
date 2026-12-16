@@ -566,7 +566,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 260
+                  "height": 260,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "skills",
@@ -657,7 +659,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 260
+                  "height": 260,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "qualifications",
@@ -764,7 +768,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 260
+                  "height": 260,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "certifications",
@@ -879,7 +885,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 260
+                  "height": 260,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "rates",
@@ -951,7 +959,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 260
+                  "height": 260,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "team-history",

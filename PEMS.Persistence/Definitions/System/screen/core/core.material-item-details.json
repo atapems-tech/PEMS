@@ -313,7 +313,8 @@
                       "key": "status",
                       "width": 110
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "stock",
@@ -384,7 +385,8 @@
                       "key": "reason",
                       "width": 240
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "tx",
@@ -449,7 +451,8 @@
                       },
                       "width": 140
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "source",

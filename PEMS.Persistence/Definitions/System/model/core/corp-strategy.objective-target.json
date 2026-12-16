@@ -154,7 +154,10 @@
             "newLabel": {
               "fa": "هدف سالانه جدید",
               "en": "New yearly target"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

@@ -140,7 +140,10 @@
                   ],
                   "pageSize": 25,
                   "height": 560,
-                  "viewsKey": "mr-quotations"
+                  "viewsKey": "mr-quotations",
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 }
               }
             ]

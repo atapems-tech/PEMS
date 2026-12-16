@@ -175,7 +175,9 @@
                 "id": "statuses",
                 "component": "data-grid",
                 "settings": {
-                  "selectable": false
+                  "selectable": false,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "statuses",
@@ -345,7 +347,9 @@
                 "id": "transitions",
                 "component": "data-grid",
                 "settings": {
-                  "selectable": false
+                  "selectable": false,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "transitions",
@@ -554,7 +558,9 @@
                 "id": "problems",
                 "component": "data-grid",
                 "settings": {
-                  "selectable": false
+                  "selectable": false,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "problems",

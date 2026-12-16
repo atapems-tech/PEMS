@@ -135,7 +135,8 @@
                     },
                     "width": 160
                   }
-                ]
+                ],
+                "density": "compact"
               }
             },
             {
@@ -174,7 +175,8 @@
                     },
                     "width": 160
                   }
-                ]
+                ],
+                "density": "compact"
               }
             }
           ]

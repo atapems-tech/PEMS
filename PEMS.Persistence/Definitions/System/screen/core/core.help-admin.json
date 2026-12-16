@@ -148,7 +148,10 @@
             "newLabel": {
               "en": "New help article",
               "fa": "مقاله‌ی راهنمای جدید"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

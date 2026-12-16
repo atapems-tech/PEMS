@@ -206,7 +206,10 @@
             "newLabel": {
               "fa": "عضو نهاد جدید",
               "en": "New body member"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

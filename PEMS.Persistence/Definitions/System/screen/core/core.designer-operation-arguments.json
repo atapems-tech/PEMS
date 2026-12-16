@@ -78,7 +78,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 50,
-                  "height": 300
+                  "height": 300,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "operation-arguments",

@@ -95,7 +95,10 @@
             "newLabel": {
               "fa": "جدید: گزارش‌های فصلی تخصصی",
               "en": "New: Specialist quarterly reports"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

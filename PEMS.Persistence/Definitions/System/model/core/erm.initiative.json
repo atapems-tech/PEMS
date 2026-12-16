@@ -274,7 +274,10 @@
             "newLabel": {
               "fa": "جدید: اقدام‌های ارتقای بلوغ",
               "en": "New: Maturity improvement initiatives"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

@@ -124,7 +124,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 5,
-                  "height": 130
+                  "height": 130,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "head",
@@ -243,7 +245,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 100,
-                  "height": 520
+                  "height": 520,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "points",

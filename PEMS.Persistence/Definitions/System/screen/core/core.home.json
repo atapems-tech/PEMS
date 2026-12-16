@@ -32,10 +32,308 @@
           "fa": "داشبورد اصلی: شمارنده‌ها، کارهای من، مدارک بر اساس وضعیت، عملکرد دیسیپلین‌ها و ویجت‌های من (تعریف صفحه)"
         },
         "payload": {
-          "layout": "detail-page",
+          "layout": "dashboard-page",
           "route": "home",
           "regions": {
-            "content": [
+            "header": [
+              {
+                "id": "bklit-host",
+                "component": "script-island",
+                "inputs": {
+                  "id": "home-dashboard-charts",
+                  "bootId": "home-dashboard-boot",
+                  "module": "/dist/dashboards/dashboards.js",
+                  "styles": [
+                    "/dist/dashboards/dashboards.css"
+                  ]
+                }
+              }
+            ],
+            "kpis": [
+              {
+                "id": "t-projects",
+                "component": "kpi-tile",
+                "settings": {
+                  "variant": "minimal",
+                  "tone": "primary"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Active Projects",
+                    "fa": "پروژه‌های فعال"
+                  },
+                  "icon": "bi-kanban"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/home-kpis",
+                    "first": true,
+                    "map": {
+                      "value": "projects"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-documents",
+                "component": "kpi-tile",
+                "settings": {
+                  "variant": "minimal"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Engineering Documents",
+                    "fa": "مدارک مهندسی"
+                  },
+                  "icon": "bi-file-earmark-text"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/home-kpis",
+                    "first": true,
+                    "map": {
+                      "value": "documents"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-pending",
+                "component": "kpi-tile",
+                "settings": {
+                  "variant": "minimal",
+                  "tone": "warning"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Pending Approval",
+                    "fa": "در انتظار تأیید"
+                  },
+                  "icon": "bi-hourglass-split"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/home-kpis",
+                    "first": true,
+                    "map": {
+                      "value": "pendingApproval"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-rejected",
+                "component": "kpi-tile",
+                "settings": {
+                  "variant": "minimal",
+                  "tone": "danger"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Rejected Documents",
+                    "fa": "مدارک ردشده"
+                  },
+                  "icon": "bi-x-circle"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/home-kpis",
+                    "first": true,
+                    "map": {
+                      "value": "rejected"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-returned",
+                "component": "kpi-tile",
+                "settings": {
+                  "variant": "minimal",
+                  "tone": "warning"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Returned With Comments (CO/AC)",
+                    "fa": "بازگشتی با نظر (CO/AC)"
+                  },
+                  "icon": "bi-chat-left-text"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/home-kpis",
+                    "first": true,
+                    "map": {
+                      "value": "returnedWithComments"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-revisions",
+                "component": "kpi-tile",
+                "settings": {
+                  "variant": "minimal"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Open Revisions",
+                    "fa": "بازنگری‌های باز"
+                  },
+                  "icon": "bi-clock-history"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/home-kpis",
+                    "first": true,
+                    "map": {
+                      "value": "openRevisions"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-mr",
+                "component": "kpi-tile",
+                "settings": {
+                  "variant": "minimal"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Open MR / MRQ",
+                    "fa": "MR / MRQ باز"
+                  },
+                  "icon": "bi-cart-check"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/home-kpis",
+                    "first": true,
+                    "map": {
+                      "value": "openMr"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-contracts",
+                "component": "kpi-tile",
+                "settings": {
+                  "variant": "minimal"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Active Contracts",
+                    "fa": "قراردادهای فعال"
+                  },
+                  "icon": "bi-file-earmark-ruled"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/home-kpis",
+                    "first": true,
+                    "map": {
+                      "value": "activeContracts"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-work-orders",
+                "component": "kpi-tile",
+                "settings": {
+                  "variant": "minimal"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Open Work Orders (CMMS)",
+                    "fa": "دستورکارهای باز (CMMS)"
+                  },
+                  "icon": "bi-clipboard-check"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/home-kpis",
+                    "first": true,
+                    "map": {
+                      "value": "openWorkOrders"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-ai",
+                "component": "kpi-tile",
+                "settings": {
+                  "variant": "minimal",
+                  "tone": "danger"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "AI Alerts (Failed Analysis)",
+                    "fa": "هشدارهای هوش مصنوعی (تحلیل ناموفق)"
+                  },
+                  "icon": "bi-robot"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/home-kpis",
+                    "first": true,
+                    "map": {
+                      "value": "aiAlerts"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-equipment",
+                "component": "kpi-tile",
+                "settings": {
+                  "variant": "minimal",
+                  "tone": "success"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Registered Equipment",
+                    "fa": "تجهیزات ثبت‌شده"
+                  },
+                  "icon": "bi-gear"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/home-kpis",
+                    "first": true,
+                    "map": {
+                      "value": "equipment"
+                    }
+                  }
+                }
+              },
+              {
+                "id": "t-transmittals",
+                "component": "kpi-tile",
+                "settings": {
+                  "variant": "minimal"
+                },
+                "inputs": {
+                  "label": {
+                    "en": "Transmittals",
+                    "fa": "ترنسمیتال‌ها"
+                  },
+                  "icon": "bi-send"
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/home-kpis",
+                    "first": true,
+                    "map": {
+                      "value": "transmittals"
+                    }
+                  }
+                }
+              }
+            ],
+            "main": [
               {
                 "id": "h-attention",
                 "component": "content-blocks",
@@ -58,7 +356,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 280
+                  "height": 280,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "home-attention",
@@ -93,265 +393,9 @@
                     }
                   ]
                 }
-              },
-              {
-                "id": "t-projects",
-                "component": "kpi-tile",
-                "settings": {
-                  "tone": "primary"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "Active Projects",
-                    "fa": "پروژه‌های فعال"
-                  },
-                  "icon": "bi-kanban"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/home-kpis",
-                    "first": true,
-                    "map": {
-                      "value": "projects"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "t-documents",
-                "component": "kpi-tile",
-                "inputs": {
-                  "label": {
-                    "en": "Engineering Documents",
-                    "fa": "مدارک مهندسی"
-                  },
-                  "icon": "bi-file-earmark-text"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/home-kpis",
-                    "first": true,
-                    "map": {
-                      "value": "documents"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "t-pending",
-                "component": "kpi-tile",
-                "settings": {
-                  "tone": "warning"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "Pending Approval",
-                    "fa": "در انتظار تأیید"
-                  },
-                  "icon": "bi-hourglass-split"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/home-kpis",
-                    "first": true,
-                    "map": {
-                      "value": "pendingApproval"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "t-rejected",
-                "component": "kpi-tile",
-                "settings": {
-                  "tone": "danger"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "Rejected Documents",
-                    "fa": "مدارک ردشده"
-                  },
-                  "icon": "bi-x-circle"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/home-kpis",
-                    "first": true,
-                    "map": {
-                      "value": "rejected"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "t-returned",
-                "component": "kpi-tile",
-                "settings": {
-                  "tone": "warning"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "Returned With Comments (CO/AC)",
-                    "fa": "بازگشتی با نظر (CO/AC)"
-                  },
-                  "icon": "bi-chat-left-text"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/home-kpis",
-                    "first": true,
-                    "map": {
-                      "value": "returnedWithComments"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "t-revisions",
-                "component": "kpi-tile",
-                "inputs": {
-                  "label": {
-                    "en": "Open Revisions",
-                    "fa": "بازنگری‌های باز"
-                  },
-                  "icon": "bi-clock-history"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/home-kpis",
-                    "first": true,
-                    "map": {
-                      "value": "openRevisions"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "t-mr",
-                "component": "kpi-tile",
-                "inputs": {
-                  "label": {
-                    "en": "Open MR / MRQ",
-                    "fa": "MR / MRQ باز"
-                  },
-                  "icon": "bi-cart-check"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/home-kpis",
-                    "first": true,
-                    "map": {
-                      "value": "openMr"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "t-contracts",
-                "component": "kpi-tile",
-                "inputs": {
-                  "label": {
-                    "en": "Active Contracts",
-                    "fa": "قراردادهای فعال"
-                  },
-                  "icon": "bi-file-earmark-ruled"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/home-kpis",
-                    "first": true,
-                    "map": {
-                      "value": "activeContracts"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "t-work-orders",
-                "component": "kpi-tile",
-                "inputs": {
-                  "label": {
-                    "en": "Open Work Orders (CMMS)",
-                    "fa": "دستورکارهای باز (CMMS)"
-                  },
-                  "icon": "bi-clipboard-check"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/home-kpis",
-                    "first": true,
-                    "map": {
-                      "value": "openWorkOrders"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "t-ai",
-                "component": "kpi-tile",
-                "settings": {
-                  "tone": "danger"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "AI Alerts (Failed Analysis)",
-                    "fa": "هشدارهای هوش مصنوعی (تحلیل ناموفق)"
-                  },
-                  "icon": "bi-robot"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/home-kpis",
-                    "first": true,
-                    "map": {
-                      "value": "aiAlerts"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "t-equipment",
-                "component": "kpi-tile",
-                "settings": {
-                  "tone": "success"
-                },
-                "inputs": {
-                  "label": {
-                    "en": "Registered Equipment",
-                    "fa": "تجهیزات ثبت‌شده"
-                  },
-                  "icon": "bi-gear"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/home-kpis",
-                    "first": true,
-                    "map": {
-                      "value": "equipment"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "t-transmittals",
-                "component": "kpi-tile",
-                "inputs": {
-                  "label": {
-                    "en": "Transmittals",
-                    "fa": "ترنسمیتال‌ها"
-                  },
-                  "icon": "bi-send"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/home-kpis",
-                    "first": true,
-                    "map": {
-                      "value": "transmittals"
-                    }
-                  }
-                }
-              },
+              }
+            ],
+            "middle": [
               {
                 "id": "h-status",
                 "component": "content-blocks",
@@ -394,7 +438,9 @@
                     "fa": "هنوز مدرکی برای نمودار نیست."
                   }
                 }
-              },
+              }
+            ],
+            "side": [
               {
                 "id": "h-disciplines",
                 "component": "content-blocks",
@@ -417,7 +463,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 360
+                  "height": 360,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "home-disciplines",
@@ -506,7 +554,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 10,
-                  "height": 320
+                  "height": 320,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "home-widgets",

@@ -6,7 +6,7 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Functions.Workspace;
 
 /// <summary>One notification of the inbox page; <c>Status</c> is Unread, Read or Dismissed.</summary>
-public sealed record NotificationRow(int NotificationId, string Title, string Message, string CreatedDate, string Status);
+public sealed record NotificationRow(int NotificationId, string Title, string Message, string CreatedDate, string Status, bool IsUnread = false);
 
 /// <summary>The answer of a notification action: the error is a resource key.</summary>
 public sealed record NotificationActionResult(bool Success, string? ErrorKey);
@@ -36,7 +36,7 @@ public sealed class NotificationFunctions(INotificationService service, PEMSDbCo
         {
             var result = await service.GetInboxAsync(userId.Value, string.IsNullOrWhiteSpace(filter) ? "all" : filter, page, PageSize);
             rows.AddRange(result.Items.Select(n => new NotificationRow(n.NotificationId, n.Title, n.Message, n.CreatedDate.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture),
-                n.DismissedDate.HasValue ? "Dismissed" : n.IsRead ? "Read" : "Unread")));
+                n.DismissedDate.HasValue ? "Dismissed" : n.IsRead ? "Read" : "Unread", !n.IsRead && !n.DismissedDate.HasValue)));
             if (result.Items.Count == 0 || rows.Count >= result.TotalCount) break;
         }
         return rows;

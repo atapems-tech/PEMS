@@ -98,7 +98,10 @@
             "en": "New maturity row",
             "fa": "سطر ارزیابی بلوغ جدید"
           },
-          "newPermission": "maturity.row.write"
+          "newPermission": "maturity.row.write",
+          "variant": "minimal",
+          "fit": "viewport",
+          "density": "compact"
         }
       },
       "origin": {

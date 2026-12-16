@@ -166,7 +166,10 @@
                   "newLabel": {
                     "en": "New procurement package",
                     "fa": "بسته‌ی تدارکات جدید"
-                  }
+                  },
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 }
               }
             ]

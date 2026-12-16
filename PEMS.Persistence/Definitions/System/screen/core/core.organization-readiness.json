@@ -119,7 +119,10 @@
                 "width": 170,
                 "type": "number"
               }
-            ]
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

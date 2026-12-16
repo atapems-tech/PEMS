@@ -176,7 +176,10 @@
             "newLabel": {
               "fa": "جزء اقدام جدید",
               "en": "New action component"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

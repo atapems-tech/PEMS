@@ -88,7 +88,10 @@
             "newLabel": {
               "en": "New tag",
               "fa": "برچسب جدید"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

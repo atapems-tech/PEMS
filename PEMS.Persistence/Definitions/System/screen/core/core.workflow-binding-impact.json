@@ -104,7 +104,10 @@
                 "filterable": false,
                 "type": "number"
               }
-            ]
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

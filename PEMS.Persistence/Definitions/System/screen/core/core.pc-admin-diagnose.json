@@ -110,7 +110,9 @@
                 "id": "lines",
                 "component": "data-grid",
                 "settings": {
-                  "pageSize": 50
+                  "pageSize": 50,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "pc-admin-diagnose-lines",

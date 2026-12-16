@@ -73,7 +73,10 @@
                   }
                 ]
               }
-            ]
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "regions": {
             "header": [

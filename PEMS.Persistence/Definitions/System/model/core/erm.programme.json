@@ -242,7 +242,10 @@
             "newLabel": {
               "fa": "جدید: اعلام ریسک برنامه‌ها",
               "en": "New: Programme risk declarations"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

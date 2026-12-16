@@ -211,13 +211,19 @@
                       "valueField": "value"
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "minimal"
                 }
               },
               {
                 "id": "items",
                 "component": "data-grid",
                 "settings": {
-                  "selectable": true
+                  "selectable": true,
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "task-all-work",
@@ -351,7 +357,8 @@
                       "en": "No tasks here.",
                       "fa": "وظیفه‌ای وجود ندارد."
                     }
-                  }
+                  },
+                  "bulkPosition": "bottom"
                 }
               }
             ]

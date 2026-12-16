@@ -103,6 +103,9 @@
                       "labelField": "userName"
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "minimal"
                 }
               },
               {
@@ -139,7 +142,8 @@
                         "fa": "مقدار دامنه"
                       }
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -201,7 +205,10 @@
                       },
                       "width": 360
                     }
-                  ]
+                  ],
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 }
               }
             ]

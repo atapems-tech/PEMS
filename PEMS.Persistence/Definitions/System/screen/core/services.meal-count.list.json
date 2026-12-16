@@ -72,7 +72,10 @@
           "newLabel": {
             "fa": "آمار روزانه‌ی جدید",
             "en": "New daily meal count"
-          }
+          },
+          "variant": "minimal",
+          "fit": "viewport",
+          "density": "compact"
         }
       },
       "origin": {

@@ -200,7 +200,8 @@
                       "width": 130,
                       "type": "number"
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               }
             ]
@@ -319,7 +320,10 @@
             "newLabel": {
               "fa": "گام اقدام جدید",
               "en": "New action step"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

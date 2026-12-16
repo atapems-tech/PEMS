@@ -73,7 +73,10 @@
                 "width": 140,
                 "type": "date"
               }
-            ]
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

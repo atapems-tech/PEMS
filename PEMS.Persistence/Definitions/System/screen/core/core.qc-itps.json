@@ -100,7 +100,10 @@
             "newLabel": {
               "en": "New ITP",
               "fa": "ITP جدید"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

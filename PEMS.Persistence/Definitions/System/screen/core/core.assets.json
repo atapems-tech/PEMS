@@ -142,7 +142,10 @@
             "newLabel": {
               "en": "New asset",
               "fa": "دارایی جدید"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

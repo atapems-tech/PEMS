@@ -154,7 +154,10 @@
             "newLabel": {
               "fa": "پیوند نقشه‌ی استراتژی جدید",
               "en": "New strategy map link"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

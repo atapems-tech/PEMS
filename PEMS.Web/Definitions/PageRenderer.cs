@@ -943,12 +943,34 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         var entries = new JsonArray();
         foreach (var row in rows.Where(r => Cell(r, "part") is "history" or ""))
         {
-            if (Cell(row, "title") is not { Length: > 0 } title) continue;
+            var title = Cell(row, "title") is { Length: > 0 } t ? t : Cell(row, "action");
+            if (string.IsNullOrEmpty(title)) continue;
             // the engine keeps local times without an offset; the component's date-time needs one
             var when = DateTimeOffset.TryParse(Cell(row, "when"), CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out var at) ? at.ToString("o", CultureInfo.InvariantCulture) : null;
             if (when is null) continue;
-            var entry = new JsonObject { ["title"] = title, ["when"] = when, ["tone"] = Cell(row, "tone") is { Length: > 0 } tone ? tone : "neutral" };
-            foreach (var name in new[] { "detail", "actor", "comment" }) if (Cell(row, name) is { Length: > 0 } text) entry[name] = text;
+            var rawTone = Cell(row, "tone");
+            if (string.IsNullOrEmpty(rawTone))
+            {
+                var sig = (title + " " + Cell(row, "decision")).ToLowerInvariant();
+                rawTone = sig.Contains("reject") || sig.Contains("return") ? "danger"
+                    : sig.Contains("approve") || sig.Contains("issue") || sig.Contains("complete") ? "success"
+                    : sig.Contains("comment") || sig.Contains("hold") || sig.Contains("revise") ? "warning"
+                    : sig.Contains("submit") || sig.Contains("start") || sig.Contains("check") ? "info"
+                    : "neutral";
+            }
+            var entry = new JsonObject { ["title"] = title, ["when"] = when, ["tone"] = rawTone };
+            var detail = Cell(row, "detail");
+            if (string.IsNullOrEmpty(detail))
+            {
+                var from = Cell(row, "from");
+                var to = Cell(row, "to");
+                if (!string.IsNullOrEmpty(from) || !string.IsNullOrEmpty(to))
+                    detail = $"{(string.IsNullOrEmpty(from) ? "—" : from)} → {(string.IsNullOrEmpty(to) ? "—" : to)}";
+            }
+            if (!string.IsNullOrEmpty(detail)) entry["detail"] = detail;
+            var actor = Cell(row, "actor") is { Length: > 0 } a ? a : Cell(row, "by");
+            if (!string.IsNullOrEmpty(actor)) entry["actor"] = actor;
+            if (Cell(row, "comment") is { Length: > 0 } comment) entry["comment"] = comment;
             entries.Add(entry);
         }
         options["entries"] = entries;

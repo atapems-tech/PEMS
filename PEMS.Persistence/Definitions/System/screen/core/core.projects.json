@@ -136,7 +136,10 @@
             "newLabel": {
               "en": "New project",
               "fa": "پروژه جدید"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

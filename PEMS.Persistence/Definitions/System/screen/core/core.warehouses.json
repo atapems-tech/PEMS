@@ -85,7 +85,10 @@
             "newLabel": {
               "en": "New warehouse",
               "fa": "انبار جدید"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

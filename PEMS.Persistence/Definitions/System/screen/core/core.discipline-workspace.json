@@ -32,11 +32,31 @@
           "fa": "یک دیسیپلین: وظایف، مدارک، تجهیزات، VDR و MR/MRQ (تعریف صفحه)"
         },
         "payload": {
-          "layout": "detail-page",
+          "layout": "dashboard-page",
           "route": "discipline-workspace",
           "permission": "DisciplineWorkspace.View",
           "regions": {
-            "content": [
+            "header": [
+              {
+                "id": "hero",
+                "component": "record-view",
+                "settings": {
+                  "variant": "minimal"
+                },
+                "inputs": {
+                  "id": "dw-hero",
+                  "hero": {
+                    "titleKey": "title"
+                  },
+                  "fields": []
+                },
+                "bindings": {
+                  "record": {
+                    "source": "/d/dw-summary?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}",
+                    "first": true
+                  }
+                }
+              },
               {
                 "id": "filters",
                 "component": "page-filters",
@@ -81,28 +101,28 @@
                       "labelField": "projectName"
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "minimal"
                 }
               },
               {
-                "id": "t-title",
-                "component": "kpi-tile",
+                "id": "back",
+                "component": "button",
+                "settings": {
+                  "tone": "neutral",
+                  "css": "pems-btn--floating"
+                },
                 "inputs": {
                   "label": {
-                    "en": "Workspace",
-                    "fa": "فضای کاری"
+                    "en": "Workspaces",
+                    "fa": "فضاهای کاری"
                   },
-                  "icon": "bi-diagram-3"
-                },
-                "bindings": {
-                  "record": {
-                    "source": "/d/dw-summary?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}",
-                    "first": true,
-                    "map": {
-                      "value": "title"
-                    }
-                  }
+                  "href": "/p/discipline-workspaces"
                 }
-              },
+              }
+            ],
+            "kpis": [
               {
                 "id": "t-documents",
                 "component": "kpi-tile",
@@ -231,24 +251,9 @@
                     }
                   }
                 }
-              },
-              {
-                "id": "h-tasks",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "h-tasks",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Tasks / Activities / Deliverables",
-                        "fa": "وظایف / فعالیت‌ها / خروجی‌ها"
-                      }
-                    }
-                  ]
-                }
-              },
+              }
+            ],
+            "footer": [
               {
                 "id": "add-task",
                 "component": "content-blocks",
@@ -264,14 +269,26 @@
                       }
                     }
                   ]
+                },
+                "tab": {
+                  "key": "tasks",
+                  "label": {
+                    "en": "Tasks",
+                    "fa": "وظایف و فعالیت‌ها"
+                  },
+                  "icon": "bi-list-task",
+                  "showCount": true,
+                  "variant": "minimal"
                 }
               },
               {
                 "id": "tasks",
                 "component": "data-grid",
                 "settings": {
-                  "pageSize": 10,
-                  "height": 320
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact",
+                  "pageSize": 25
                 },
                 "inputs": {
                   "id": "tasks",
@@ -279,7 +296,8 @@
                   "columns": [
                     {
                       "key": "type",
-                      "width": 120
+                      "width": 120,
+                      "type": "badge"
                     },
                     {
                       "key": "title",
@@ -308,7 +326,8 @@
                     },
                     {
                       "key": "status",
-                      "width": 120
+                      "width": 120,
+                      "type": "badge"
                     },
                     {
                       "key": "overdue",
@@ -359,32 +378,33 @@
                       ]
                     }
                   ],
-                  "url": "/d/dw-tasks?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"
-                }
-              },
-              {
-                "id": "h-docs",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "h-docs",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Documents",
-                        "fa": "مدارک"
-                      }
-                    }
-                  ]
+                  "url": "/d/dw-tasks?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}",
+                  "rowToneField": "overdue",
+                  "dockLinks": {
+                    "from": "add-task",
+                    "to": "toolbar",
+                    "icons": [
+                      "bi-plus-lg"
+                    ]
+                  }
+                },
+                "tab": {
+                  "key": "tasks",
+                  "label": {
+                    "en": "Tasks",
+                    "fa": "وظایف و فعالیت‌ها"
+                  },
+                  "icon": "bi-list-task"
                 }
               },
               {
                 "id": "documents",
                 "component": "data-grid",
                 "settings": {
-                  "pageSize": 10,
-                  "height": 320
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact",
+                  "pageSize": 25
                 },
                 "inputs": {
                   "id": "documents",
@@ -396,7 +416,8 @@
                         "en": "Doc No",
                         "fa": "شماره مدرک"
                       },
-                      "width": 180
+                      "width": 180,
+                      "href": "/p/eng-doc-details?id={id}"
                     },
                     {
                       "key": "title",
@@ -404,7 +425,8 @@
                     },
                     {
                       "key": "status",
-                      "width": 140
+                      "width": 140,
+                      "type": "badge"
                     },
                     {
                       "key": "_actions",
@@ -422,31 +444,25 @@
                     }
                   ],
                   "url": "/d/dw-documents?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"
-                }
-              },
-              {
-                "id": "h-equipment",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "h-equipment",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Equipment",
-                        "fa": "تجهیزات"
-                      }
-                    }
-                  ]
+                },
+                "tab": {
+                  "key": "documents",
+                  "label": {
+                    "en": "Documents",
+                    "fa": "مدارک مهندسی"
+                  },
+                  "icon": "bi-file-earmark-text",
+                  "showCount": true
                 }
               },
               {
                 "id": "equipment",
                 "component": "data-grid",
                 "settings": {
-                  "pageSize": 10,
-                  "height": 320
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact",
+                  "pageSize": 25
                 },
                 "inputs": {
                   "id": "equipment",
@@ -454,7 +470,8 @@
                   "columns": [
                     {
                       "key": "tagNumber",
-                      "width": 180
+                      "width": 180,
+                      "href": "/p/equipment-passport?id={id}"
                     },
                     {
                       "key": "name",
@@ -476,31 +493,25 @@
                     }
                   ],
                   "url": "/d/dw-equipment?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"
-                }
-              },
-              {
-                "id": "h-vdr",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "h-vdr",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "VDR items",
-                        "fa": "اقلام VDR"
-                      }
-                    }
-                  ]
+                },
+                "tab": {
+                  "key": "equipment",
+                  "label": {
+                    "en": "Equipment",
+                    "fa": "تجهیزات"
+                  },
+                  "icon": "bi-gear",
+                  "showCount": true
                 }
               },
               {
                 "id": "vdr",
                 "component": "data-grid",
                 "settings": {
-                  "pageSize": 10,
-                  "height": 320
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact",
+                  "pageSize": 25
                 },
                 "inputs": {
                   "id": "vdr",
@@ -512,7 +523,8 @@
                         "en": "Doc No",
                         "fa": "شماره مدرک"
                       },
-                      "width": 200
+                      "width": 200,
+                      "href": "/p/vdr-details?id={id}"
                     },
                     {
                       "key": "vendor",
@@ -520,7 +532,8 @@
                     },
                     {
                       "key": "status",
-                      "width": 140
+                      "width": 140,
+                      "type": "badge"
                     },
                     {
                       "key": "_actions",
@@ -538,31 +551,25 @@
                     }
                   ],
                   "url": "/d/dw-vdr-items?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}"
-                }
-              },
-              {
-                "id": "h-mr",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "h-mr",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "MR / MRQ",
-                        "fa": "MR / MRQ"
-                      }
-                    }
-                  ]
+                },
+                "tab": {
+                  "key": "vdr",
+                  "label": {
+                    "en": "VDR items",
+                    "fa": "اقلام VDR"
+                  },
+                  "icon": "bi-journal-check",
+                  "showCount": true
                 }
               },
               {
                 "id": "mrs",
                 "component": "data-grid",
                 "settings": {
-                  "pageSize": 10,
-                  "height": 320
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact",
+                  "pageSize": 25
                 },
                 "inputs": {
                   "id": "mrs",
@@ -578,10 +585,20 @@
                     },
                     {
                       "key": "status",
-                      "width": 140
+                      "width": 140,
+                      "type": "badge"
                     }
                   ],
                   "url": "/d/dw-mrs?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"
+                },
+                "tab": {
+                  "key": "mrs",
+                  "label": {
+                    "en": "MR / MRQ",
+                    "fa": "MR / MRQ"
+                  },
+                  "icon": "bi-cart-check",
+                  "showCount": true
                 }
               }
             ]

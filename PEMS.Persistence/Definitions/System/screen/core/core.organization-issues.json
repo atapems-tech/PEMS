@@ -325,7 +325,10 @@
                       },
                       "width": 480
                     }
-                  ]
+                  ],
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 }
               },
               {
@@ -377,7 +380,8 @@
                       "width": 150,
                       "type": "datetime"
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -428,7 +432,8 @@
                       "key": "status",
                       "width": 140
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               },
               {
@@ -473,7 +478,8 @@
                       "key": "status",
                       "width": 160
                     }
-                  ]
+                  ],
+                  "density": "compact"
                 }
               }
             ]

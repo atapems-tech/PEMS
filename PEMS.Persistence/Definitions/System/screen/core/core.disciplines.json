@@ -134,7 +134,10 @@
             "newLabel": {
               "en": "New discipline",
               "fa": "دیسیپلین جدید"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

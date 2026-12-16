@@ -207,7 +207,10 @@
                   "newLabel": {
                     "en": "New strategy",
                     "fa": "استراتژی جدید"
-                  }
+                  },
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 }
               }
             ]

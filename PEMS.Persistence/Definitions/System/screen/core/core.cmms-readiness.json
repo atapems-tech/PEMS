@@ -278,7 +278,9 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 20,
-                  "height": 420
+                  "height": 420,
+                  "variant": "embedded",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "classes",

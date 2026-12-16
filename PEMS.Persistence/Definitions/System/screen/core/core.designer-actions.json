@@ -69,7 +69,10 @@
                 },
                 "width": 480
               }
-            ]
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

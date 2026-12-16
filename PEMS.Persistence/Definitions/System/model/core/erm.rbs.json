@@ -199,7 +199,10 @@
             "newLabel": {
               "fa": "جدید: ساختار شکست ریسک",
               "en": "New: Risk breakdown structure"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }

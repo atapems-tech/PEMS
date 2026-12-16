@@ -59,7 +59,10 @@
           "newLabel": {
             "fa": "ردیف تنظیمات جدید",
             "en": "New settings row"
-          }
+          },
+          "variant": "minimal",
+          "fit": "viewport",
+          "density": "compact"
         }
       },
       "origin": {

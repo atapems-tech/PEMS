@@ -105,7 +105,10 @@
           "newLabel": {
             "fa": "درخواست آژانس جدید",
             "en": "New taxi request"
-          }
+          },
+          "variant": "minimal",
+          "fit": "viewport",
+          "density": "compact"
         }
       },
       "origin": {

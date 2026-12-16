@@ -47,6 +47,7 @@ else
         {
             var css = string.IsNullOrEmpty(Options.Href) ? "kpi-card" : "kpi-card kpi-link text-decoration-none";
             if (Options.Compact) css += " kpi-card--compact";
+            if (Options.Tone is "danger" or "success" or "warning") css += " kpi-card--" + Options.Tone;
             return string.IsNullOrWhiteSpace(Options.Css) ? css : css + " " + Options.Css.Trim();
         }
     }
@@ -57,9 +58,19 @@ else
     private string SubText => Options.Sub is null ? "" : Locale.Text(Options.Sub);
     private string HintText => Options.Hint is null ? "" : Locale.Text(Options.Hint);
     /// <summary>The stored value in its format, or the empty text (a dash by default).</summary>
-    private string ValueText => string.IsNullOrWhiteSpace(Options.Value)
-        ? (Options.EmptyText is null ? "-" : Locale.Text(Options.EmptyText))
-        : Options.Format == "percent" && !Options.Value.TrimEnd().EndsWith('%') ? Options.Value.Trim() + "%" : Options.Value;
+    private string ValueText
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(Options.Value))
+                return Options.EmptyText is null ? "-" : Locale.Text(Options.EmptyText);
+            var raw = Options.Value.Trim();
+            var formatted = decimal.TryParse(raw, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var num)
+                ? num.ToString("#,0.##", System.Globalization.CultureInfo.CurrentCulture)
+                : raw;
+            return Options.Format == "percent" && !formatted.EndsWith('%') ? formatted + "%" : formatted;
+        }
+    }
     private string ValueCss => Options.Tone is "danger" or "success" or "warning" ? "kpi-value kpi-value--" + Options.Tone : "kpi-value";
     private RenderFragment Body => b =>
     {

@@ -188,7 +188,10 @@
                   "newLabel": {
                     "en": "Add a custom link",
                     "fa": "افزودن پیوند سفارشی"
-                  }
+                  },
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "items",

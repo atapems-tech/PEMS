@@ -70,7 +70,10 @@
                 "width": 170,
                 "type": "number"
               }
-            ]
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "regions": {
             "content": [
@@ -96,7 +99,10 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 24,
-                  "height": 260
+                  "height": 260,
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "definition-growth",
@@ -154,7 +160,10 @@
                 "component": "data-grid",
                 "settings": {
                   "pageSize": 20,
-                  "height": 320
+                  "height": 320,
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 },
                 "inputs": {
                   "id": "definition-health",

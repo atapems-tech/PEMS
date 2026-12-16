@@ -183,7 +183,10 @@
                       },
                       "width": 120
                     }
-                  ]
+                  ],
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 },
                 "tab": {
                   "key": "rows",

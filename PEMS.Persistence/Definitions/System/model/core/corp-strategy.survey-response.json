@@ -188,7 +188,10 @@
             "newLabel": {
               "fa": "پاسخ نظرسنجی SWOT جدید",
               "en": "New swot survey answer"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

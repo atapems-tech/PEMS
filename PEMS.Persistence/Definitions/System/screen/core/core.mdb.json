@@ -78,6 +78,9 @@
                       "labelField": "name"
                     }
                   ]
+                },
+                "settings": {
+                  "variant": "minimal"
                 }
               },
               {
@@ -178,7 +181,10 @@
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "variant": "minimal",
+                  "fit": "viewport",
+                  "density": "compact"
                 }
               }
             ]
@@ -314,7 +320,9 @@
                     "component": "data-grid",
                     "settings": {
                       "pageSize": 1,
-                      "height": 110
+                      "height": 110,
+                      "variant": "embedded",
+                      "density": "compact"
                     },
                     "inputs": {
                       "id": "mdb-actions",
@@ -456,7 +464,8 @@
                             }
                           ]
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {
@@ -553,7 +562,8 @@
                             }
                           ]
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {
@@ -650,7 +660,8 @@
                             }
                           ]
                         }
-                      ]
+                      ],
+                      "density": "compact"
                     }
                   },
                   {

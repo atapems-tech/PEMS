@@ -125,7 +125,10 @@
             "newLabel": {
               "en": "New approval rule",
               "fa": "قاعده‌ی تأیید جدید"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           },
           "details": {
             "title": {

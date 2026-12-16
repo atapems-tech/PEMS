@@ -121,7 +121,10 @@
             "newLabel": {
               "fa": "جدید: اقدام‌های تیمار",
               "en": "New: Treatment actions"
-            }
+            },
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact"
           }
         }
       }
