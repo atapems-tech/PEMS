@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Services;
 using PEMS.Web.Security;
 
 namespace PEMS.Web.Controllers;
@@ -135,8 +136,7 @@ public class FilesController : Controller
 
         if (attachment.LetterId.HasValue)
         {
-            var exists = await _context.Letters.AnyAsync(x => x.LetterId == attachment.LetterId.Value);
-            return exists ? (true, null) : (false, "Parent letter not found");
+            return await CheckLetterAccessAsync(attachment.LetterId.Value);
         }
 
         if (attachment.TechnicalQueryId.HasValue)
@@ -162,6 +162,20 @@ public class FilesController : Controller
         // بدون هیچ FK والدی (مثلاً پیوست‌های Comment/Reply ماژول VDR که طبق طراحی موجود
         // DocumentId ندارند) - سطح دسترسی امروز هم همین است: فقط ورود معتبر
         return (true, null);
+    }
+
+    /// <summary>
+    /// A file of a letter is open to whoever may open the letter: the right of the letter page (Correspondence.View), then the one rule of the letters (<see cref="LetterVisibility"/>, the same as
+    /// LetterAccessRules.CanView); SystemAdmin and Correspondence.Approve see every letter. Before, it was enough that the letter existed.
+    /// </summary>
+    private async Task<(bool Allowed, string? Reason)> CheckLetterAccessAsync(int letterId)
+    {
+        if (!(await _accessControlService.AuthorizeForRolesAsync(_currentUser.Roles, "Correspondence", "View")).Allowed) return (false, "No right to view letters");
+        var seesAll = _currentUser.Roles.Contains(PEMS.Persistence.Identity.SystemRoles.SystemAdmin)
+            || (await _accessControlService.AuthorizeForRolesAsync(_currentUser.Roles, "Correspondence", "Approve")).Allowed;
+        var letters = _context.Letters.AsNoTracking().Where(x => x.LetterId == letterId && x.IsActive);
+        var visible = await (await LetterVisibility.ApplyAsync(_context, letters, seesAll, _currentUser.UserId)).AnyAsync();
+        return visible ? (true, null) : (false, "The letter is not visible to this user");
     }
 
     private async Task<(bool Allowed, string? Reason)> CheckEngineeringDocumentAccessAsync(int documentId)
