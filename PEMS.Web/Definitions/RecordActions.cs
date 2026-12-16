@@ -290,22 +290,23 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
         var rows = await RecordDb.RowsAsync(db, sql, parameters, names, ct);
         if (rows.Count > limit) return ActionOutcome.Refused(Msg($"The template has more than {limit} rows.", $"الگو بیش از {limit} ردیف دارد."));
 
-        await using var own = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null;
-        var written = new List<IReadOnlyDictionary<string, object?>>();
-        var flow = await ModelFlows.ForAsync(services, type, ct);   // SCRUM-1264: a model with a workflow starts each row in its initial status
-        foreach (var source1 in rows)
+        return await RecordTransaction.RunAsync(db, async () =>
         {
-            var row = new Dictionary<string, object?>(StringComparer.Ordinal);
-            if (MapRow(type, map, source1, invocation.UserName, row) is { } bad)
-                return ActionOutcome.Refused(Msg($"The template value '{bad}' does not fit the record.", $"مقدار «{bad}» الگو با رکورد جور نیست."));
-            if (EntityJson.Str(p["parent"]) is { } parent) row[parent] = parentId;
-            // SCRUM-1302 (E1-A5): the steps of record.create for each row (no gate: createFrom has no deny); the rollups once for all the rows below
-            if (await RecordWrites.CreateRowAsync(services, db, type, row, invocation.UserName, invocation.Roles, null, flow, p, rollups: false, ct) is { } refused) return refused;
-            written.Add(row);
-        }
-        await RecordWrites.RollupsAsync(services, db, type, written, invocation.UserName, ct);   // SCRUM-35: once for all the rows, inside the transaction
-        if (own is not null) await own.CommitAsync(ct);
-        return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["count"] = rows.Count.ToString(CultureInfo.InvariantCulture) });
+            var written = new List<IReadOnlyDictionary<string, object?>>();
+            var flow = await ModelFlows.ForAsync(services, type, ct);   // SCRUM-1264: a model with a workflow starts each row in its initial status
+            foreach (var source1 in rows)
+            {
+                var row = new Dictionary<string, object?>(StringComparer.Ordinal);
+                if (MapRow(type, map, source1, invocation.UserName, row) is { } bad)
+                    return ActionOutcome.Refused(Msg($"The template value '{bad}' does not fit the record.", $"مقدار «{bad}» الگو با رکورد جور نیست."));
+                if (EntityJson.Str(p["parent"]) is { } parent) row[parent] = parentId;
+                // SCRUM-1302 (E1-A5): the steps of record.create for each row (no gate: createFrom has no deny); the rollups once for all the rows below
+                if (await RecordWrites.CreateRowAsync(services, db, type, row, invocation.UserName, invocation.Roles, null, flow, p, rollups: false, ct) is { } refused) return refused;
+                written.Add(row);
+            }
+            await RecordWrites.RollupsAsync(services, db, type, written, invocation.UserName, ct);   // SCRUM-35: once for all the rows, inside the transaction
+            return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["count"] = rows.Count.ToString(CultureInfo.InvariantCulture) });
+        }, ct);
     }
 }
 

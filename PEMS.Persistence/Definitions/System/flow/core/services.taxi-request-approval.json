@@ -35,7 +35,7 @@
         "nameFa": "تأیید مدیر مستقیم",
         "order": 1,
         "stageType": "Sequential",
-        "approvalStrategy": "AnyApproval",
+        "approvalStrategy": "FirstResponse",
         "isMandatory": true,
         "businessStatus": "manager-approval",
         "responsible": {
@@ -50,7 +50,7 @@
         "order": 2,
         "stageType": "Sequential",
         "responsibleRole": "Services.Manager",
-        "approvalStrategy": "AnyApproval",
+        "approvalStrategy": "FirstResponse",
         "isMandatory": true,
         "businessStatus": "head-approval"
       }

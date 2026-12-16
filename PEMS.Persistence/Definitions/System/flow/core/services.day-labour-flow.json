@@ -36,7 +36,7 @@
         "order": 1,
         "stageType": "Sequential",
         "responsibleRole": "Services.Manager",
-        "approvalStrategy": "AnyApproval",
+        "approvalStrategy": "FirstResponse",
         "isMandatory": true,
         "businessStatus": "services-approval"
       },
@@ -47,7 +47,7 @@
         "order": 2,
         "stageType": "Sequential",
         "responsibleRole": "Services.Security",
-        "approvalStrategy": "AnyApproval",
+        "approvalStrategy": "FirstResponse",
         "isMandatory": true,
         "businessStatus": "security-approval"
       },
@@ -58,7 +58,7 @@
         "order": 3,
         "stageType": "Sequential",
         "responsibleRole": "Services.GeneralServicesOfficer",
-        "approvalStrategy": "AnyApproval",
+        "approvalStrategy": "FirstResponse",
         "isMandatory": true,
         "businessStatus": "attendance"
       }

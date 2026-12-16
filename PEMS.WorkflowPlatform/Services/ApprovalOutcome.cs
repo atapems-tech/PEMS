@@ -11,6 +11,9 @@ public static class ApprovalOutcome
 {
     public const string FirstResponse = "FirstResponse", MinimumCount = "MinimumCount", AllApprovalsRequired = "AllApprovalsRequired", MandatoryRolesOnly = "MandatoryRolesOnly";
 
+    /// <summary>The strategies the engine knows. The version validator and the check of a workflow definition read this one list.</summary>
+    public static readonly IReadOnlySet<string> Strategies = new HashSet<string>(StringComparer.Ordinal) { AllApprovalsRequired, MandatoryRolesOnly, MinimumCount, FirstResponse };
+
     /// <summary>
     /// The stage's outcome (Approve, Reject, or for a stage that is not parallel, the last action), or null while it waits. <paramref name="parallel"/> is the old StageType == "Parallel";
     /// a stage with one participant decides by that participant's action.

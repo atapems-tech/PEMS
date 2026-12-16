@@ -36,7 +36,7 @@
         "order": 1,
         "stageType": "Sequential",
         "responsibleRole": "Services.Manager",
-        "approvalStrategy": "AnyApproval",
+        "approvalStrategy": "FirstResponse",
         "isMandatory": true,
         "businessStatus": "plan-approval"
       },
@@ -47,7 +47,7 @@
         "order": 2,
         "stageType": "Sequential",
         "responsibleRole": "Services.SportOfficer",
-        "approvalStrategy": "AnyApproval",
+        "approvalStrategy": "FirstResponse",
         "isMandatory": true,
         "businessStatus": "planned"
       }

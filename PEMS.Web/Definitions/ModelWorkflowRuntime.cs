@@ -555,12 +555,10 @@ public static class ModelFlows
         comment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim();
         if (comment is { Length: > MaxComment }) return ActionOutcome.Refused("comment", Msg($"The comment has at most {MaxComment} characters.", $"توضیح حداکثر {MaxComment} نویسه است."));
 
-        await using var own = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null;
-        var taken = transition.ByVote && flow.Status(current)?.Vote is { } vote
-            ? await VoteAsync(services, db, flow, type, id, row, field, stored, current, transition, vote, comment, actor, initiator, invocation, ct)
-            : await TakeAsync(services, db, flow, type, id, row, field, stored, current, transition, comment, actor, initiator, invocation, ct);
-        if (taken.Ok && own is not null) await own.CommitAsync(ct);   // a refusal disposes the transaction uncommitted: the whole step is undone
-        return taken;
+        // a refusal is not committed: the whole step is undone
+        return await RecordTransaction.RunAsync(db, () => transition.ByVote && flow.Status(current)?.Vote is { } vote
+            ? VoteAsync(services, db, flow, type, id, row, field, stored, current, transition, vote, comment, actor, initiator, invocation, ct)
+            : TakeAsync(services, db, flow, type, id, row, field, stored, current, transition, comment, actor, initiator, invocation, ct), ct);
     }
 
     /// <summary>
@@ -577,11 +575,8 @@ public static class ModelFlows
         if (flow.Leaving(current, transitionSlug) is not { } transition)
             return ActionOutcome.Refused(Msg("This step is not available at the record's current status.", "این گام در وضعیت فعلی رکورد در دسترس نیست."));
         var initiator = flow.Statuses.Any(s => s.Responsible) ? await ModelFlowActors.InitiatorAsync(db, flow, type, id, ct) : null;
-        await using var own = db.Database.CurrentTransaction is null ? await db.Database.BeginTransactionAsync(ct) : null;
-        var taken = await TakeAsync(services, db, flow, type, id, row, field, stored, current, transition, null, null, initiator,
-            new ActionInvocation(new Dictionary<string, string?>(), "fa", [], ModelFlowTimers.SystemUser), ct);
-        if (taken.Ok && own is not null) await own.CommitAsync(ct);
-        return taken;
+        return await RecordTransaction.RunAsync(db, () => TakeAsync(services, db, flow, type, id, row, field, stored, current, transition, null, null, initiator,
+            new ActionInvocation(new Dictionary<string, string?>(), "fa", [], ModelFlowTimers.SystemUser), ct), ct);
     }
 
     /// <summary>

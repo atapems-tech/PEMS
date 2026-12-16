@@ -95406,7 +95406,7 @@
       "name": "Strategic corrective action",
       "statuses": {
         "effectiveness-check": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "CorpStrategy.Committee",
           "title": {
@@ -95416,7 +95416,7 @@
           "type": "Sequential"
         },
         "in-progress": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "CorpStrategy.UnitRep",
           "title": {
@@ -95461,7 +95461,7 @@
       "name": "Macro strategy approval",
       "statuses": {
         "committee-review": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "CorpStrategy.Committee",
           "title": {
@@ -95471,7 +95471,7 @@
           "type": "Sequential"
         },
         "council-approval": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "CorpStrategy.Council",
           "title": {
@@ -95516,7 +95516,7 @@
       "name": "Scorecard objective approval",
       "statuses": {
         "committee-review": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "CorpStrategy.Committee",
           "title": {
@@ -95526,7 +95526,7 @@
           "type": "Sequential"
         },
         "council-approval": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "CorpStrategy.Council",
           "title": {
@@ -95571,7 +95571,7 @@
       "name": "Unit programme approval",
       "statuses": {
         "alignment-check": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "CorpStrategy.Office",
           "title": {
@@ -95581,7 +95581,7 @@
           "type": "Sequential"
         },
         "council-approval": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 3,
           "role": "CorpStrategy.Council",
           "title": {
@@ -95591,7 +95591,7 @@
           "type": "Sequential"
         },
         "unit-manager-approval": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "CorpStrategy.UnitManager",
           "title": {

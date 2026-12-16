@@ -11,8 +11,8 @@ public sealed class WorkflowDefinitionKindTests
     private const string Sample = """
         { "module": "ToolLoans", "context": "LoanApproval", "name": "Tool loan approval",
           "stages": [
-            { "key": "requested", "name": "Requested", "nameFa": "درخواست شده", "order": 1, "stageType": "Sequential", "responsibleRole": "ToolLoans.StoreKeeper", "approvalStrategy": "AnyApproval", "isMandatory": true },
-            { "key": "on-loan", "name": "On loan", "nameFa": "در امانت", "order": 2, "stageType": "Sequential", "responsibleRole": "ToolLoans.StoreKeeper", "approvalStrategy": "AnyApproval", "isMandatory": true } ],
+            { "key": "requested", "name": "Requested", "nameFa": "درخواست شده", "order": 1, "stageType": "Sequential", "responsibleRole": "ToolLoans.StoreKeeper", "approvalStrategy": "FirstResponse", "isMandatory": true },
+            { "key": "on-loan", "name": "On loan", "nameFa": "در امانت", "order": 2, "stageType": "Sequential", "responsibleRole": "ToolLoans.StoreKeeper", "approvalStrategy": "FirstResponse", "isMandatory": true } ],
           "transitions": [
             { "from": null, "to": "requested", "action": "Start", "priority": 0 },
             { "from": "requested", "to": "on-loan", "action": "Approve", "priority": 0 },
@@ -40,6 +40,15 @@ public sealed class WorkflowDefinitionKindTests
         Assert.Contains(Check(Sample.Replace("\"nameFa\": \"در امانت\", ", "")), e => e.Pointer == "/stages/1/nameFa");
         Assert.Contains(Check(Sample.Replace("\"priority\": 0 } ] }", "\"priority\": 0, \"script\": \"x\" } ] }")), e => e.Code == "unknown-property");
         Assert.Contains(Check(Sample.Replace("\"to\": \"on-loan\"", "\"to\": \"returned\"")), e => e.Code == "invalid-workflow");
+    }
+
+    /// <summary>26 shipped workflows said AnyApproval, which the engine does not know: every light test passed and no database got them. Now the file itself is refused.</summary>
+    [Fact]
+    public void SCRUM_767_an_approval_strategy_the_engine_does_not_know_is_refused()
+    {
+        var error = Assert.Single(Check(Sample.Replace("\"on-loan\", \"name\"", "\"on-loan\", \"minimumApprovalCount\": 1, \"name\"").Replace("\"order\": 2, \"stageType\": \"Sequential\", \"responsibleRole\": \"ToolLoans.StoreKeeper\", \"approvalStrategy\": \"FirstResponse\"",
+            "\"order\": 2, \"stageType\": \"Sequential\", \"responsibleRole\": \"ToolLoans.StoreKeeper\", \"approvalStrategy\": \"AnyApproval\"")));
+        Assert.Equal(("/stages/1/approvalStrategy", "unknown-value"), (error.Pointer, error.Code));
     }
 
     private const string SlugSample = """

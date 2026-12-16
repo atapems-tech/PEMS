@@ -17,9 +17,9 @@ public sealed class WorkflowResponsibleTests
     private const string Sample = """
         { "module": "Services", "context": "QuotaDelivery", "name": "Quota delivery",
           "stages": [
-            { "key": "manager-approval", "name": "Manager approval", "nameFa": "تأیید مدیر", "order": 1, "stageType": "Sequential", "approvalStrategy": "AnyApproval", "isMandatory": true,
+            { "key": "manager-approval", "name": "Manager approval", "nameFa": "تأیید مدیر", "order": 1, "stageType": "Sequential", "approvalStrategy": "FirstResponse", "isMandatory": true,
               "responsible": { "kind": "requester-manager", "level": 1 } },
-            { "key": "receipt", "name": "Receipt", "nameFa": "تحویل", "order": 2, "stageType": "Sequential", "approvalStrategy": "AnyApproval", "isMandatory": true,
+            { "key": "receipt", "name": "Receipt", "nameFa": "تحویل", "order": 2, "stageType": "Sequential", "approvalStrategy": "FirstResponse", "isMandatory": true,
               "responsible": { "kind": "record-field", "field": "receiver" } } ],
           "transitions": [
             { "from": null, "to": "manager-approval", "action": "Start", "priority": 0 },

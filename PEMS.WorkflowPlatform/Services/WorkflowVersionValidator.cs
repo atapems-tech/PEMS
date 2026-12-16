@@ -173,7 +173,7 @@ public class WorkflowVersionValidator : IWorkflowVersionValidator
             var roleCount = (s.ResponsibleRole ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Length;
             if (s.StageType is not ("Sequential" or "Parallel"))
                 r.Issues.Add(Err("STAGE_TYPE_INVALID", $"نوع مرحله‌ی «{s.Name}» نامعتبر است.", s.WorkflowStageId));
-            if (s.ApprovalStrategy is not ("AllApprovalsRequired" or "MandatoryRolesOnly" or "MinimumCount" or "FirstResponse"))
+            if (!ApprovalOutcome.Strategies.Contains(s.ApprovalStrategy ?? ""))
                 r.Issues.Add(Err("APPROVAL_STRATEGY_INVALID", $"راهبرد تایید مرحله‌ی «{s.Name}» نامعتبر است.", s.WorkflowStageId));
             if (s.ApprovalStrategy == "MinimumCount")
             {

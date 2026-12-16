@@ -63623,7 +63623,7 @@
       "name": "Excellence self-assessment",
       "statuses": {
         "approval": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 3,
           "role": "Productivity.Committee",
           "title": {
@@ -63633,7 +63633,7 @@
           "type": "Sequential"
         },
         "consensus": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "Productivity.Specialist",
           "title": {
@@ -63643,7 +63643,7 @@
           "type": "Sequential"
         },
         "scoring": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "Productivity.Assessor",
           "title": {
@@ -63696,7 +63696,7 @@
       "name": "Benchmarking",
       "statuses": {
         "approval": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "Productivity.Committee",
           "title": {
@@ -63706,7 +63706,7 @@
           "type": "Sequential"
         },
         "reporting": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "Productivity.Specialist",
           "title": {
@@ -63746,7 +63746,7 @@
       "name": "Change need",
       "statuses": {
         "awaiting-result": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "Productivity.Specialist",
           "title": {
@@ -63756,7 +63756,7 @@
           "type": "Sequential"
         },
         "referral": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "Productivity.Specialist",
           "title": {
@@ -63795,7 +63795,7 @@
       "name": "Transformation program",
       "statuses": {
         "approval": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "Productivity.Committee",
           "title": {
@@ -63805,7 +63805,7 @@
           "type": "Sequential"
         },
         "running": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "Productivity.Specialist",
           "title": {
@@ -63815,7 +63815,7 @@
           "type": "Sequential"
         },
         "sustaining": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 3,
           "role": "Productivity.Specialist",
           "title": {
@@ -63868,7 +63868,7 @@
       "name": "Improvement project",
       "statuses": {
         "charter-review": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "Productivity.UnitManager",
           "title": {
@@ -63878,7 +63878,7 @@
           "type": "Sequential"
         },
         "closing-review": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 3,
           "role": "Productivity.Specialist",
           "title": {
@@ -63888,7 +63888,7 @@
           "type": "Sequential"
         },
         "running": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "Productivity.ProjectLeader",
           "title": {
@@ -63898,7 +63898,7 @@
           "type": "Sequential"
         },
         "standardization": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 4,
           "role": "Productivity.Specialist",
           "title": {
@@ -63956,7 +63956,7 @@
       "name": "Saving approval",
       "statuses": {
         "check": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 1,
           "role": "Productivity.Specialist",
           "title": {
@@ -63966,7 +63966,7 @@
           "type": "Sequential"
         },
         "finance": {
-          "approval": "AnyApproval",
+          "approval": "FirstResponse",
           "order": 2,
           "role": "Productivity.FinanceReviewer",
           "title": {

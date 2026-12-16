@@ -362,9 +362,8 @@ public sealed class ModelFlowCutoverStep(IServiceScopeFactory scopes, ILogger<Mo
             }
             try
             {
-                await using var tx = await db.Database.BeginTransactionAsync(cancellationToken);
-                var report = await ModelFlowCutover.RunAsync(db, type, flow, legacy, old, new SqlCutoverTarget(services, db, type, flow, legacy), cancellationToken);
-                await tx.CommitAsync(cancellationToken);
+                var report = await RecordTransaction.RunAsync(db, () => ModelFlowCutover.RunAsync(db, type, flow, legacy, old, new SqlCutoverTarget(services, db, type, flow, legacy), cancellationToken),
+                    _ => true, cancellationToken);
                 if (!report.AlreadyDone) logger.Log(report.Complete ? LogLevel.Information : LogLevel.Warning, "Cut-over {Summary}. Unknown: {Unknown}", report.Summary(), string.Join("; ", report.Unknown));
             }
             catch (Exception e) when (e is DbException or DbUpdateException or InvalidOperationException)
