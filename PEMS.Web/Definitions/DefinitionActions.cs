@@ -410,6 +410,13 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
             ? OptionsAccess.Allowed : OptionsAccess.Denied;
     }
 
+    /// <summary>SCRUM-767: the options of one data source for a part that is no form field (the filters of a page), decided and read as <see cref="HydrateAsync"/> does it.</summary>
+    public async Task<(OptionsAccess Access, IReadOnlyList<FieldOption> Options)> OptionsAsync(string key, PipelineRequest request, CancellationToken ct = default)
+    {
+        var decided = await AccessAsync(key, request, ct);
+        return decided == OptionsAccess.Allowed ? (decided, await LoadAsync(key, request, new(StringComparer.Ordinal), [], ct)) : (decided, []);
+    }
+
     private async Task<IReadOnlyList<FieldOption>> LoadAsync(string key, PipelineRequest request, Dictionary<string, string?> query, List<string> problems, CancellationToken ct)
     {
         var (decided, published, root, provider) = await DecideAsync(key, request, ct);

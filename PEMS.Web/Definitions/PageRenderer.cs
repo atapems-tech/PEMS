@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
+using PEMS.UI.Abstractions;
 using PEMS.UI.Manifest;
 using PEMS.UI.Rendering;
 
@@ -31,7 +32,7 @@ public interface IPagePartObserver
 /// </summary>
 public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManifestCatalog catalog, IDefinitionStore store, DataSourceExecutor? data = null,
     Microsoft.AspNetCore.Antiforgery.IAntiforgery? antiforgery = null, Microsoft.AspNetCore.Http.IHttpContextAccessor? http = null, IDefinitionAccess? access = null,
-    ActionExecutor? actionExecutor = null)
+    ActionExecutor? actionExecutor = null, FormOptionsHydrator? optionLists = null)
 {
     /// <summary>
     /// SCRUM-1270: a part or a row action that names a <c>permission</c> is shown only to a user who has it (the instance's <c>permission</c>; a row action's <c>permission</c> in the
@@ -1048,7 +1049,8 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
     /// </summary>
     /// <summary>
     /// The choices of the select filters of a <c>page-filters</c> bar (batch 5): <c>bindings.filterOptions</c> is a list of <c>{ field, source, valueField, labelField }</c>; the rows of the /d/ source (at most 200, read with the rights of the user)
-    /// become the <c>options</c> of the field with that name. A value that is not text is shown as it is.
+    /// become the <c>options</c> of the field with that name. A value that is not text is shown as it is. SCRUM-767: a source that is a list of options (the same one a form field names) gives its
+    /// options as they are, value and label in fa and en.
     /// </summary>
     private async Task<bool> ApplyFilterOptionsAsync(JsonArray bindings, JsonObject options, PipelineRequest request, string appKey, string id, List<string> problems, CancellationToken ct)
     {
@@ -1062,6 +1064,16 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             var labelField = (string?)binding["labelField"];   // without one the label is the "label" of a row that has it (the rows of an options operation), else the value
             var key = source is not null && System.Text.RegularExpressions.Regex.Match(source, "^/d/([a-z0-9][a-z0-9._-]*)$") is { Success: true } m ? m.Groups[1].Value : null;
             if (key is null || field is null || valueField is null) { problems.Add($"Instance \"{id}\": a filter choice binding needs a /d/ source, a field and a valueField."); return false; }
+            if (optionLists is not null)
+            {
+                var (decided, list) = await optionLists.OptionsAsync(key, request with { AppKey = appKey }, ct);
+                if (decided == OptionsAccess.Allowed)
+                {
+                    if (fields.OfType<JsonObject>().FirstOrDefault(f => (string?)f["name"] == field) is { } select) select["options"] = JsonSerializer.SerializeToNode(list, PemsJson.Options);
+                    continue;
+                }
+                if (decided is not (OptionsAccess.NotOptions or OptionsAccess.Forbidden)) { problems.Add($"Instance \"{id}\": the filter choices of \"{field}\" are not available ({decided})."); return false; }
+            }
             var result = await data.QueryAsync(key, [new("page", "1"), new("pageSize", "200")], request.Culture, request.Roles, request.UserName, appKey, ct);
             if (result.Status != DataStatus.Ok) { problems.Add($"Instance \"{id}\": the filter choices of \"{field}\" are not available ({result.Status})."); return false; }
             var choices = new JsonArray();
