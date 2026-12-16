@@ -10,5 +10,40 @@
     "reason": "The variance of a run no longer adds or compares quantities of different units; the new status UnitMismatch has a fa/en label.",
     "jira": "SCRUM-898",
     "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1p~1production-oee/parts/oee/columns/oeeBand/labels",
+    "new": {
+      "Unavailable": {
+        "en": "Unavailable",
+        "fa": "در دسترس نیست"
+      }
+    },
+    "reason": "Performance was output against the ordered quantity. It is the actual rate against an approved theoretical rate, which is not stored, so Performance and OEE are unavailable; the band says so in fa/en.",
+    "jira": "SCRUM-899",
+    "kind": "change"
+  },
+  {
+    "pointer": "/addresses/~1p~1production-oee/parts/oee/columns/orderAttainmentPercent",
+    "new": {
+      "actions": [],
+      "filterable": true,
+      "header": {
+        "en": "Order attainment %",
+        "fa": "تحقق سفارش ٪"
+      },
+      "hidden": false,
+      "hideZero": false,
+      "inlineActions": 1,
+      "key": "orderAttainmentPercent",
+      "revealOnHover": false,
+      "showAvatar": false,
+      "sortable": true,
+      "type": "number",
+      "width": 140
+    },
+    "reason": "Performance was output against the ordered quantity. It is the actual rate against an approved theoretical rate, which is not stored, so Performance and OEE are unavailable; the good output against the order keeps its own column.",
+    "jira": "SCRUM-899",
+    "kind": "change"
   }
 ]

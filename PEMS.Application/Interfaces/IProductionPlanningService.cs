@@ -43,6 +43,11 @@ public sealed record OrderShortageSummaryDto(
     string AdvisoryNote,
     List<OrderMaterialShortageRowDto> Lines);
 
+/// <summary>
+/// OEE of one work center (ISO 22400). SCRUM-899: <see cref="PerformancePercent"/> is the actual rate against an approved theoretical rate. No such rate is stored yet, so Performance and OEE are
+/// null (unavailable, never 0 or 100) and <see cref="OeeBand"/> is <c>Unavailable</c>, or <c>NoData</c> without runs. <see cref="OrderAttainmentPercent"/> is something else: the good output against
+/// the ordered quantity, null when nothing was ordered.
+/// </summary>
 public sealed record WorkCenterOeeRowDto(
     int ProductionWorkCenterId,
     string WorkCenterCode,
@@ -52,10 +57,11 @@ public sealed record WorkCenterOeeRowDto(
     decimal DowntimeMinutes,
     decimal GoodOutputQuantity,
     decimal LossQuantity,
+    decimal? OrderAttainmentPercent,
     decimal AvailabilityPercent,
-    decimal PerformancePercent,
+    decimal? PerformancePercent,
     decimal QualityPercent,
-    decimal OeePercent,
+    decimal? OeePercent,
     string OeeBand);
 
 public interface IProductionPlanningService
