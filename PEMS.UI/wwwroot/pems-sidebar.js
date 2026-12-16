@@ -24,14 +24,13 @@ document.querySelectorAll('.pems-sidebar .nav-link, .pems-sidebar .nav-section-t
         var KEY = 'pems.mailbox.rail.collapsed';
         var isRtl = (document.documentElement.getAttribute('dir') || '').toLowerCase() === 'rtl';
         var isFa = (document.documentElement.getAttribute('lang') || '').toLowerCase().indexOf('fa') === 0;
-        var labelCollapse = isFa ? 'جمع کردن منوی کارتابل' : 'Collapse side panel';
-        var labelExpand = isFa ? 'باز کردن منوی کارتابل' : 'Expand side panel';
 
         document.querySelectorAll('.pems-mailbox').forEach(function (box) {
             var rail = box.querySelector(':scope > .pems-mailbox__rail');
             if (!rail || rail.querySelector('.pems-mailbox__rail-toggle')) return;
 
-            // SCRUM-1280: the button is the shell's mailbox-rail-toggle script template (pems-template.js), not built here
+            // SCRUM-1280: the button is the shell's mailbox-rail-toggle script template (pems-template.js), not built here; SCRUM-1282: its labels are the
+            // template's data-label-collapse and data-label-expand, in the language of the page
             if (!window.PemsTemplate) return;
             var btn = window.PemsTemplate.clone('mailbox-rail-toggle');
             var icon = btn.querySelector('[data-slot="icon"]');
@@ -39,7 +38,7 @@ document.querySelectorAll('.pems-sidebar .nav-link, .pems-sidebar .nav-section-t
             function apply(collapsed) {
                 box.classList.toggle('is-rail-collapsed', collapsed);
                 btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-                var tip = collapsed ? labelExpand : labelCollapse;
+                var tip = btn.getAttribute(collapsed ? 'data-label-expand' : 'data-label-collapse');
                 btn.setAttribute('aria-label', tip);
                 btn.setAttribute('title', tip);
                 icon.className = 'bi ' + (collapsed

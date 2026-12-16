@@ -7,10 +7,13 @@ namespace PEMS.Application.Common;
 /// </summary>
 public static class LetterResponseRules
 {
-    public static readonly string[] AnsweredChildStatuses = { "Issued", "Sent", "Acknowledged", "Closed", "Registered", "UnderReview", "Referred" };
+    public static readonly string[] AnsweredChildStatuses =
+    {
+        LetterStatuses.Issued, LetterStatuses.Sent, LetterStatuses.Acknowledged, LetterStatuses.Closed, LetterStatuses.Registered, LetterStatuses.UnderReview, LetterStatuses.Referred
+    };
 
     // نامه‌ی بسته یا ردشده دیگر پاسخ‌خواه نیست
-    public static readonly string[] FinishedStatuses = { "Closed", "Rejected" };
+    public static readonly string[] FinishedStatuses = { LetterStatuses.Closed, LetterStatuses.Rejected };
 
     public static string? Validate(bool responseRequired, DateTime? dueDate, DateTime letterDate)
     {

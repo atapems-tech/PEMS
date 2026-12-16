@@ -171,8 +171,8 @@
         <template data-pems-template="auto-table-wrap"><div class="table-responsive" data-pems-auto="1"></div></template>
         <template data-pems-template="nav-label"><span class="nav-label"></span></template>
         <template data-pems-template="col-resize-handle"><span class="pems-col-resize-handle" aria-hidden="true"></span></template>
-        @* SCRUM-1280: the collapse toggle pems-sidebar.js puts at the top of a mailbox rail (layout mailbox-page) *@
-        <template data-pems-template="mailbox-rail-toggle"><button type="button" class="pems-mailbox__rail-toggle" aria-expanded="true"><i class="bi" aria-hidden="true" data-slot="icon"></i></button></template>
+        @* SCRUM-1280: the collapse toggle pems-sidebar.js puts at the top of a mailbox rail (layout mailbox-page); SCRUM-1282: its two labels (tooltip and aria-label) are here, the script only picks one *@
+        <template data-pems-template="mailbox-rail-toggle"><button type="button" class="pems-mailbox__rail-toggle" aria-expanded="true" data-label-collapse="@Locale.Text(RailCollapse)" data-label-expand="@Locale.Text(RailExpand)"><i class="bi" aria-hidden="true" data-slot="icon"></i></button></template>
         @* SCRUM-1291: the expand/collapse toggle pems-sidebar.js puts before a parent node of a hierarchical side-panel-nav list (SCRUM-1249) *@
         <template data-pems-template="sidenav-tree-toggle"><button type="button" class="pems-sidenav__tree-toggle" aria-expanded="true"><i class="bi bi-chevron-down" aria-hidden="true"></i></button></template>
         <template data-pems-template="sel-no-results"><div class="no-results" data-slot="text"></div></template>
@@ -283,4 +283,6 @@
     [Parameter, EditorRequired] public ScriptTemplatesOptions Options { get; set; } = default!;
     private static readonly TranslatableText RowsPerPage = TranslatableText.Of(("en", "Rows per page"), ("fa", "تعداد ردیف در صفحه"));
     private static readonly TranslatableText CloseText = TranslatableText.Of(("en", "Close"), ("fa", "بستن"));
+    private static readonly TranslatableText RailCollapse = TranslatableText.Of(("en", "Collapse side panel"), ("fa", "جمع کردن منوی کارتابل"));
+    private static readonly TranslatableText RailExpand = TranslatableText.Of(("en", "Expand side panel"), ("fa", "باز کردن منوی کارتابل"));
 }

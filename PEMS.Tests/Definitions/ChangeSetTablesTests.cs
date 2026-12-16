@@ -32,6 +32,15 @@ public sealed class ChangeSetTablesTests
     }
 
     [Fact]
+    public void The_status_of_a_version_is_a_parameter_never_a_text_in_the_sql()   // SCRUM-1282
+    {
+        Assert.Contains("[version] = @p4 AND [status] = @p10;", ChangeSetTables.TrackSql, StringComparison.Ordinal);                  // the update finds the draft
+        Assert.Contains("VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p10, @p8, @p7, @p9);", ChangeSetTables.TrackSql, StringComparison.Ordinal);   // the insert writes it
+        var source = File.ReadAllText(Path.Combine(PEMS.Tests.TestSupport.SupportedReleases.RepoRoot(), "PEMS.Persistence", "Definitions", "ChangeSetTables.cs"));
+        foreach (var status in ChangeSetItemStatus.All) Assert.DoesNotContain($"N'{status}'", source, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_publish_names_who_published_and_moves_only_from_the_given_statuses()
     {
         var (sql, parameters) = ChangeSetTables.StatusCommand(7, [ChangeSetStatus.Open, ChangeSetStatus.Ready], ChangeSetStatus.Published, "admin");
