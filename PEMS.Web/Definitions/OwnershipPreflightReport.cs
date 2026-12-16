@@ -33,8 +33,18 @@ public sealed class OwnershipPreflightReport(IServiceScopeFactory scopes)
         using var scope = scopes.CreateScope();
         var kinds = scope.ServiceProvider.GetServices<IDefinitionKind>().ToList();
         var limits = scope.ServiceProvider.GetService<DefinitionLimits>() ?? new DefinitionLimits();
-        var package = SystemDefinitionSeeder.LoadPackage(kinds, limits, Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName));
+        var package = Shipped(kinds, limits, Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName));
         return await scope.ServiceProvider.GetRequiredService<IDefinitionPreflight>().CheckOwnershipAsync(package, ct);
+    }
+
+    /// <summary>
+    /// What the next start ships (SCRUM-1317): the files as the seeder ships them, the four kinds as containers, so a conflict in a form a container holds is reported here and not first at the start.
+    /// Every file is checked first, as the seeder does.
+    /// </summary>
+    public static IReadOnlyList<ShippedDefinition> Shipped(IReadOnlyCollection<IDefinitionKind> kinds, DefinitionLimits limits, string folder)
+    {
+        SystemDefinitionSeeder.LoadPackage(kinds, limits, folder);
+        return SystemDefinitionSeeder.LoadContainers(folder);
     }
 }
 

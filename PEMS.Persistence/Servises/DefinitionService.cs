@@ -779,7 +779,7 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
     /// <summary>
     /// SCRUM-1318 follow-up (start-up, after <see cref="ArchiveHeldAsync"/>): a container an earlier version of the product shipped and this one does not (the shared screens of the module core,
     /// whose members the module containers took over) is archived the same way: Retired, no longer published, nothing deleted. Only a row that is the product's and untouched (Origin System, not
-    /// customized, published as it was shipped) and that serves nothing any more: every definition it holds is served from another published container. So no address, answer or permission changes.
+    /// customized, published as it was shipped, no open draft) and that serves nothing any more: every definition it holds is served from another published container. So no address, answer or permission changes.
     /// A row that does not pass stays published and is named in <paramref name="kept"/> when the product shipped it. Idempotent.
     /// </summary>
     public async Task<int> ArchiveUnshippedAsync(IReadOnlyList<ShippedDefinition> package, CancellationToken ct = default, ICollection<string>? kept = null)
@@ -790,7 +790,8 @@ public sealed class DefinitionService : IDefinitionService, IDefinitionShipper, 
         var serving = index.All.Select(h => (h.ContainerKind, h.ContainerAppKey, h.ContainerKey)).ToHashSet();
         var kinds = DefinitionSections.ContainerKinds.ToList();
         var rows = await _db.Definitions.AsNoTracking().Where(d => kinds.Contains(d.Kind) && d.Origin == DefinitionOrigin.System && d.PublishedVersionId != null)
-            .Select(d => new { d.DefinitionId, d.Kind, d.Key, d.AppKey, Untouched = !d.IsCustomized && d.PublishedVersionId == d.ShippedVersionId }).ToListAsync(ct);
+            .Select(d => new { d.DefinitionId, d.Kind, d.Key, d.AppKey, Untouched = !d.IsCustomized && d.PublishedVersionId == d.ShippedVersionId
+                && !d.Versions.Any(v => v.Status == DefinitionStatus.Draft || v.Status == DefinitionStatus.Validated) }).ToListAsync(ct);
         var ids = new List<int>();
         foreach (var d in rows.Where(d => !shipped.Contains((d.Kind, d.AppKey, d.Key)) && index.IsContainer(d.Kind, d.Key, d.AppKey)))
         {

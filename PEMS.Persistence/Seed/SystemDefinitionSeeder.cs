@@ -51,7 +51,7 @@ public static class SystemDefinitionSeeder
         var keptUnshipped = new List<string>();
         var unshipped = await services.GetRequiredService<IDefinitionShipper>().ArchiveUnshippedAsync(containers, ct, keptUnshipped);
         if (unshipped > 0) log?.LogInformation("Containers no longer shipped archived, other containers serve their definitions: {Count}.", unshipped);
-        foreach (var key in keptUnshipped) log?.LogInformation("Container no longer shipped, kept published (customized, or it still serves a definition): {Definition}.", key);
+        foreach (var key in keptUnshipped) log?.LogInformation("Container no longer shipped, kept published (customized, an open draft, or it still serves a definition): {Definition}.", key);
         services.GetService<ModuleSwitch>()?.Changed();   // SCRUM-1030: the module definitions may have changed; the appliers that follow read the switch again
         return result;
     }

@@ -517,6 +517,7 @@ public class DefinitionServiceTests
     [InlineData("serves")]       // it still serves items.edit, which no other container holds
     [InlineData("customized")]
     [InlineData("customer")]
+    [InlineData("draft")]        // somebody is working on it
     public async Task SCRUM_1318_a_container_no_longer_shipped_stays_while_it_serves_something_or_is_not_the_products_own(string why)
     {
         var w = new DefinitionTestWorld();
@@ -528,9 +529,10 @@ public class DefinitionServiceTests
         Assert.True((await s.ShipAsync(package, "system")).Ok);
         db.ChangeTracker.Clear();
         var row = await db.Definitions.SingleAsync(d => d.Key == "items.shared");
+        if (why == "draft") Assert.NotNull((await WithScreens(w).Service.CreateDraftAsync(row.DefinitionId, null, row.Revision, User)).Value);
         if (why == "customized") row.IsCustomized = true;
         if (why == "customer") row.Origin = DefinitionOrigin.Customer;
-        await db.SaveChangesAsync();
+        if (why != "draft") await db.SaveChangesAsync();
 
         var kept = new List<string>();
         Assert.Equal(0, await WithScreens(w).Service.ArchiveUnshippedAsync(package, default, kept));
